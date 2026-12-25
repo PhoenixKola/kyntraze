@@ -1,8 +1,19 @@
 /** Original synthesised audio for Fracture Arena (WebAudio): separate master / music / sfx / ui buses, a voice cap, an arena-flavoured looping score, and cues for every sport event. Unlocks on the first user gesture and tears down when the mode closes. */
-export interface Levels { master: number; music: number; sfx: number; ui: number; muted: boolean }
+export interface Levels {
+  master: number;
+  music: number;
+  sfx: number;
+  ui: number;
+  muted: boolean;
+}
 export const DEFAULT_LEVELS: Levels = { master: 0.8, music: 0.5, sfx: 0.8, ui: 0.7, muted: false };
 type Bus = 'sfx' | 'ui';
-const SCALES: Record<string, number[]> = { aetherfall: [0, 4, 7, 11, 12, 16], gloam: [0, 3, 7, 10, 12, 15], ashen: [0, 3, 7, 8, 12, 15], paradox: [0, 2, 7, 9, 12, 14] };
+const SCALES: Record<string, number[]> = {
+  aetherfall: [0, 4, 7, 11, 12, 16],
+  gloam: [0, 3, 7, 10, 12, 15],
+  ashen: [0, 3, 7, 8, 12, 15],
+  paradox: [0, 2, 7, 9, 12, 14],
+};
 const ROOT: Record<string, number> = { aetherfall: 55, gloam: 49, ashen: 46.25, paradox: 52 };
 
 export class ArenaAudio {
@@ -155,7 +166,8 @@ export class ArenaAudio {
         this.tone('sfx', 440, 1760, 0.5, 'triangle', 0.2 * v, 0.08);
         break;
       case 'form':
-        for (let i = 0; i < 6; i++) this.tone('sfx', 196 * 2 ** (i / 3), 196 * 2 ** (i / 3 + 1.2), 0.55, i % 2 ? 'triangle' : 'sawtooth', 0.17 * v, i * 0.055);
+        for (let i = 0; i < 6; i++)
+          this.tone('sfx', 196 * 2 ** (i / 3), 196 * 2 ** (i / 3 + 1.2), 0.55, i % 2 ? 'triangle' : 'sawtooth', 0.17 * v, i * 0.055);
         this.hiss('sfx', 0.38, 0.45 * v, 180, 7000, 0, 2);
         this.tone('sfx', 90, 28, 0.9, 'sine', 0.8 * v, 0.34);
         this.hiss('sfx', 0.9, 0.5 * v, 6000, 500, 0.34, 0.8);
@@ -259,7 +271,16 @@ export class ArenaAudio {
       if (st % 4 === 0) this.tone('music', root * 2 ** (ch / 12), root * 2 ** (ch / 12) * 0.98, sp * 3.4, 'sawtooth', 0.34, t, 0.01);
       if (st % 2 === 0 || this.intensity > 0.5) {
         const n = scale[(st * 3 + bar * 2) % scale.length] + ch;
-        this.tone('music', root * 4 * 2 ** (n / 12), root * 4 * 2 ** (n / 12), sp * 1.7, 'triangle', 0.14 + this.intensity * 0.05, t, 0.006);
+        this.tone(
+          'music',
+          root * 4 * 2 ** (n / 12),
+          root * 4 * 2 ** (n / 12),
+          sp * 1.7,
+          'triangle',
+          0.14 + this.intensity * 0.05,
+          t,
+          0.006,
+        );
       }
       if (!this.calm && st % 8 === 0) this.tone('music', 90, 40, 0.18, 'sine', 0.55, t);
       if (!this.calm && st % 4 === 2) this.hiss('music', 0.05, 0.1 + this.intensity * 0.06, 6000, 7000, t);

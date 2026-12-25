@@ -2,12 +2,41 @@
 
 export const A = (s: string) => `astra:${s}` as const;
 /** acts (HeroCast.act) */
-export const ACT = { crush: A('crush'), orbit: A('orbit'), horizon: A('horizon'), worldbreaker: A('worldbreaker'), verdict: A('verdict') } as const;
+export const ACT = {
+  crush: A('crush'),
+  orbit: A('orbit'),
+  horizon: A('horizon'),
+  worldbreaker: A('worldbreaker'),
+  verdict: A('verdict'),
+} as const;
 /** presentation events (AbilityEvent.kind) */
 export const EV = {
-  volley: A('volley'), shard_hit: A('shard_hit'), finisher: A('finisher'), crush_cast: A('crush_cast'), crush_pull: A('crush_pull'), crush_snap: A('crush_snap'), crush_slam: A('crush_slam'),
-  orbit_start: A('orbit_start'), orbit_hit: A('orbit_hit'), orbit_end: A('orbit_end'), orbit_release: A('orbit_release'), horizon_cast: A('horizon_cast'), horizon_absorb: A('horizon_absorb'), horizon_collapse: A('horizon_collapse'),
-  od_start: A('od_start'), od_end: A('od_end'), verdict_cast: A('verdict_cast'), verdict_pull: A('verdict_pull'), verdict_snap: A('verdict_snap'), fly_start: A('fly_start'), fly_land: A('fly_land'), ult_cast: A('ult_cast'), ult_lift: A('ult_lift'), ult_slam: A('ult_slam'), coil: A('coil'), coil_pulse: A('coil_pulse'),
+  volley: A('volley'),
+  shard_hit: A('shard_hit'),
+  finisher: A('finisher'),
+  crush_cast: A('crush_cast'),
+  crush_pull: A('crush_pull'),
+  crush_snap: A('crush_snap'),
+  crush_slam: A('crush_slam'),
+  orbit_start: A('orbit_start'),
+  orbit_hit: A('orbit_hit'),
+  orbit_end: A('orbit_end'),
+  orbit_release: A('orbit_release'),
+  horizon_cast: A('horizon_cast'),
+  horizon_absorb: A('horizon_absorb'),
+  horizon_collapse: A('horizon_collapse'),
+  od_start: A('od_start'),
+  od_end: A('od_end'),
+  verdict_cast: A('verdict_cast'),
+  verdict_pull: A('verdict_pull'),
+  verdict_snap: A('verdict_snap'),
+  fly_start: A('fly_start'),
+  fly_land: A('fly_land'),
+  ult_cast: A('ult_cast'),
+  ult_lift: A('ult_lift'),
+  ult_slam: A('ult_slam'),
+  coil: A('coil'),
+  coil_pulse: A('coil_pulse'),
 } as const;
 
 export const ASTRA = {

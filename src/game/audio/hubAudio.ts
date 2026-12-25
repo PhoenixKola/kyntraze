@@ -3,9 +3,19 @@ import { sharedAbilityAudio } from './abilityAudio';
 /** Fracture Nexus sound: all synthesized at runtime (no sample files). Ambient pad + shimmer bells + wind + a portal hum that swells when the gate is hovered, plus hub-specific interaction sounds. Routed through the shared music / sfx / ui buses, so mute and the volume sliders apply. Nothing here has been verified by ear. */
 import type { CharacterId } from '../../characters/catalog';
 type HeroKey = CharacterId;
-const CHORDS: number[][] = [[110, 164.81, 220, 261.63], [87.31, 130.81, 174.61, 220], [130.81, 196, 261.63, 329.63], [98, 146.83, 196, 246.94]];
+const CHORDS: number[][] = [
+  [110, 164.81, 220, 261.63],
+  [87.31, 130.81, 174.61, 220],
+  [130.81, 196, 261.63, 329.63],
+  [98, 146.83, 196, 246.94],
+];
 const PENTA = [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
-interface Graph { ctx: AudioContext; music: AudioNode; sfx: AudioNode; ui: AudioNode }
+interface Graph {
+  ctx: AudioContext;
+  music: AudioNode;
+  sfx: AudioNode;
+  ui: AudioNode;
+}
 
 class HubAudio {
   private g: Graph | null = null;
@@ -244,7 +254,17 @@ class HubAudio {
       }
     }, 3500);
   }
-  private tone(c: AudioContext, o: GainNode, type: OscillatorType, f0: number, f1: number, t: number, dur: number, peak: number, delay = 0) {
+  private tone(
+    c: AudioContext,
+    o: GainNode,
+    type: OscillatorType,
+    f0: number,
+    f1: number,
+    t: number,
+    dur: number,
+    peak: number,
+    delay = 0,
+  ) {
     const s = c.createOscillator(),
       e = c.createGain();
     s.type = type;

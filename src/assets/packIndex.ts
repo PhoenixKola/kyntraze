@@ -27,14 +27,28 @@ export function parsePackIndex(raw: unknown): PackLookup {
   if ((raw as { version?: unknown } | null)?.version !== 1 || !packs || typeof packs !== 'object') return () => null;
   const twice = new Set<string>();
   for (const p of Object.values(packs as Record<string, RawPack>)) {
-    if (typeof p?.dir !== 'string' || !DIR.test(p.dir) || p.dir.includes('..') || !Array.isArray(p.pages) || !p.entries || typeof p.entries !== 'object') continue;
+    if (
+      typeof p?.dir !== 'string' ||
+      !DIR.test(p.dir) ||
+      p.dir.includes('..') ||
+      !Array.isArray(p.pages) ||
+      !p.entries ||
+      typeof p.entries !== 'object'
+    )
+      continue;
     const pages = p.pages as unknown[];
     for (const [name, e] of Object.entries(p.entries as Record<string, unknown>)) {
-      if (!NAME.test(name) || name.includes('..') || !Array.isArray(e) || e.length !== 5 || !e.every(n => Number.isInteger(n) && n >= 0)) continue;
-      const [i, x, y, w, h] = e as number[], page = pages[i];
+      if (!NAME.test(name) || name.includes('..') || !Array.isArray(e) || e.length !== 5 || !e.every(n => Number.isInteger(n) && n >= 0))
+        continue;
+      const [i, x, y, w, h] = e as number[],
+        page = pages[i];
       if (typeof page !== 'string' || !PAGE.test(page) || !w || !h || x + w > MAX_SIDE || y + h > MAX_SIDE) continue;
       const key = p.dir + name;
-      if (map.has(key) || twice.has(key)) { map.delete(key); twice.add(key); continue; }   // ambiguous: neither copy is trusted
+      if (map.has(key) || twice.has(key)) {
+        map.delete(key);
+        twice.add(key);
+        continue;
+      } // ambiguous: neither copy is trusted
       map.set(key, { page, x, y, w, h });
     }
   }

@@ -9,27 +9,83 @@ import { Avatar, Follower, Patroller, type Intent } from '../world/sim';
 import { artUrl, imageCount, loadImage, nexusArt, prune } from './assets';
 import { LAYERS, MOMENT_ART, layerUrl, type LayerDef } from '../layers';
 import { drawLayer, orbitAt } from './layers';
-import { FAM_FRAMES, famArt, famHover, famMotion, drawFrame, drawFamiliar, heroUrls, loadFamiliar, loadHero, type HeroSet } from './sprites';
+import {
+  FAM_FRAMES,
+  famArt,
+  famHover,
+  famMotion,
+  drawFrame,
+  drawFamiliar,
+  heroUrls,
+  loadFamiliar,
+  loadHero,
+  type HeroSet,
+} from './sprites';
 import { Locomotion, type ClipSet, type Pose } from '../world/locomotion';
 
 export type TargetKind = 'portal' | 'host' | 'hero' | 'spot' | 'creature';
-export interface Target { kind: TargetKind; id: string; label: string; at: Pt }
-export interface RuntimeOpts {
-  canvas: HTMLCanvasElement; prompt: HTMLElement | null; avatar: AvatarId; appearance: number; hideFamiliar: boolean; reduced: boolean; statuses: Record<GameId, DistrictStatus>; beastIds: string[];
-  onTarget: (t: Target | null) => void; onTravel: (to: SpaceId, anchor: string) => void; onStep: () => void; onFamiliar: () => void; onReady: (space: SpaceDef) => void; onNearPortal: (g: GameId | null) => void;
+export interface Target {
+  kind: TargetKind;
+  id: string;
+  label: string;
+  at: Pt;
 }
-interface Fx { kind: MomentId; at: Pt; t: number; dur: number; seed: number }
-interface Spark { x: number; y: number; vx: number; vy: number; life: number; max: number; s: number; c: string }
+export interface RuntimeOpts {
+  canvas: HTMLCanvasElement;
+  prompt: HTMLElement | null;
+  avatar: AvatarId;
+  appearance: number;
+  hideFamiliar: boolean;
+  reduced: boolean;
+  statuses: Record<GameId, DistrictStatus>;
+  beastIds: string[];
+  onTarget: (t: Target | null) => void;
+  onTravel: (to: SpaceId, anchor: string) => void;
+  onStep: () => void;
+  onFamiliar: () => void;
+  onReady: (space: SpaceDef) => void;
+  onNearPortal: (g: GameId | null) => void;
+}
+interface Fx {
+  kind: MomentId;
+  at: Pt;
+  t: number;
+  dur: number;
+  seed: number;
+}
+interface Spark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  max: number;
+  s: number;
+  c: string;
+}
 const MAX_SPARKS = 160;
 type RigMod = typeof import('../../beasts/rig/RigCreature');
 /** an earned Beasts visitor in the Sanctuary: its still picture, and an articulated pose canvas when the shared creature rig can draw it */
-interface Visitor { img: HTMLImageElement; at: Pt; phase: number; id: string; hop: number; near?: boolean; lean?: number; cv?: HTMLCanvasElement | null; greetAt?: number }
+interface Visitor {
+  img: HTMLImageElement;
+  at: Pt;
+  phase: number;
+  id: string;
+  hop: number;
+  near?: boolean;
+  lean?: number;
+  cv?: HTMLCanvasElement | null;
+  greetAt?: number;
+}
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const depth = (y: number) => 0.82 + 0.3 * clamp((y - 430) / 456, 0, 1);
 const HERO_SCALE = 1.0;
 /** where every painted host's neck sits, as a fraction of the image height (the puppet split line) */
 const HOST_NECK = 0.185;
-const rgba = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const rgba = (hex: string, a: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+};
 
 export class CityRuntime {
   private ctx: CanvasRenderingContext2D;
@@ -183,7 +239,8 @@ export class CityRuntime {
     heroes.set(hero, mine);
     if (res && theirs) heroes.set(res, theirs);
     // sheets are not manifest URLs: keep every sheet image of the loaded heroes
-    for (const hs of heroes.values()) for (const d of Object.values(hs)) for (const c of [d.Idle, d.Run, d.Walk, d.Greet]) if (c) keep.add(c.img.src);
+    for (const hs of heroes.values())
+      for (const d of Object.values(hs)) for (const c of [d.Idle, d.Run, d.Walk, d.Greet]) if (c) keep.add(c.img.src);
     const creatures: typeof this.creatures = [];
     if (sp.id === 'beasts') await this.loadCreatures(keep, creatures);
     if (!live()) return;
@@ -253,7 +310,14 @@ export class CityRuntime {
     imgs.forEach((img, i) => {
       if (img) {
         keep.add(img.src);
-        into.push({ img, at: slots[i], phase: i * 1.7, id: ids[i], hop: 0, cv: rig?.hasRig(ids[i]) ? document.createElement('canvas') : null });
+        into.push({
+          img,
+          at: slots[i],
+          phase: i * 1.7,
+          id: ids[i],
+          hop: 0,
+          cv: rig?.hasRig(ids[i]) ? document.createElement('canvas') : null,
+        });
       }
     });
   }
@@ -404,7 +468,12 @@ export class CityRuntime {
     if (sp.portal) out.push({ kind: 'portal', id: sp.portal.game, label: GAMES[sp.portal.game].title, at: sp.portal.spot });
     if (sp.host) out.push({ kind: 'host', id: sp.host.id, label: `Talk to ${sp.host.name}`, at: [sp.host.at[0], sp.host.at[1] + 20] });
     if (this.patrol && this.patrolHero)
-      out.push({ kind: 'hero', id: this.patrolHero, label: `Talk to ${this.patrolHero[0].toUpperCase()}${this.patrolHero.slice(1)}`, at: this.patrol.pos });
+      out.push({
+        kind: 'hero',
+        id: this.patrolHero,
+        label: `Talk to ${this.patrolHero[0].toUpperCase()}${this.patrolHero.slice(1)}`,
+        at: this.patrol.pos,
+      });
     for (const s of sp.spots) out.push({ kind: 'spot', id: s.id, label: s.label, at: s.at });
     for (const c of this.creatures) out.push({ kind: 'creature', id: c.id, label: 'Greet the creature', at: c.at });
     return out;
@@ -594,7 +663,10 @@ export class CityRuntime {
     if (sp.host && this.host) items.push({ y: sp.host.at[1], draw: () => this.drawHost(g, t, dt) });
     for (const c of this.creatures) items.push({ y: c.at[1], draw: () => this.drawCreature(g, c, t) });
     if (this.patrol && this.patrolHero)
-      items.push({ y: this.patrol.pos[1], draw: () => this.drawHeroAt(g, this.patrolHero!, this.patrol!.pos, this.patrol!.face, this.patrolPose) });
+      items.push({
+        y: this.patrol.pos[1],
+        draw: () => this.drawHeroAt(g, this.patrolHero!, this.patrol!.pos, this.patrol!.face, this.patrolPose),
+      });
     items.push({ y: this.avatar.pos[1], draw: () => this.drawHeroAt(g, this.o.avatar, this.avatar.pos, this.avatar.face, this.pose) });
     if (!this.o.hideFamiliar && this.famSheet) items.push({ y: this.fam.pos[1] + 1, draw: () => this.drawFam(g, t) });
     LAYERS[sp.id].forEach((L, i) => {
@@ -736,7 +808,8 @@ export class CityRuntime {
     }
     if (d.anim === 'sway' && !calm) g.transform(1, 0, Math.sin(t * 1.4 + d.at[0] * 0.01) * 0.045, 1, 0, 0);
     if (d.anim === 'pulse' || d.anim === 'flicker') {
-      const glow = d.anim === 'flicker' ? 0.5 + 0.5 * Math.sin(t * 9 + d.at[0]) * Math.sin(t * 5.3) : 0.5 + 0.5 * Math.sin(t * 1.8 + d.at[0]);
+      const glow =
+        d.anim === 'flicker' ? 0.5 + 0.5 * Math.sin(t * 9 + d.at[0]) * Math.sin(t * 5.3) : 0.5 + 0.5 * Math.sin(t * 1.8 + d.at[0]);
       g.shadowColor = rgba(this.accent(), calm ? 0.3 : 0.2 + glow * 0.5);
       g.shadowBlur = 26;
     }
@@ -770,7 +843,9 @@ export class CityRuntime {
     const bow = calm ? 0 : Math.sin(Math.min(1, this.hostGreet / 0.75) * Math.PI),
       speech = talk && !calm ? Math.max(0, Math.sin(this.talkT * 1.9)) : 0;
     const lean = calm ? 0 : side * a * 0.022 + Math.sin(t * 0.5 + h.at[0]) * 0.006;
-    const headRot = calm ? 0 : (side * a * 2.2 + Math.sin(t * 0.37 + h.at[1]) * 0.7 + speech * Math.sin(this.talkT * 7.5) * 1.6) * (Math.PI / 180),
+    const headRot = calm
+        ? 0
+        : (side * a * 2.2 + Math.sin(t * 0.37 + h.at[1]) * 0.7 + speech * Math.sin(this.talkT * 7.5) * 1.6) * (Math.PI / 180),
       headDip = calm ? 0 : bow * 3.2 + speech * Math.abs(Math.sin(this.talkT * 7.5)) * 1.2;
     g.save();
     g.translate(h.at[0], h.at[1]);

@@ -31,7 +31,17 @@ export function PauseMenu({ s, online = false, modeLabel, onResume, onHome, onSe
   ];
   if (ask)
     return (
-      <Ask title="Abandon this run?" kicker={`${roundedTime(s.seconds)} played, level ${s.level}`} yes="Abandon run" no="Keep fighting" onYes={onHome} onNo={() => setAsk(false)} testId="abandon-ask" yesTestId="abandon-yes" noTestId="abandon-no">
+      <Ask
+        title="Abandon this run?"
+        kicker={`${roundedTime(s.seconds)} played, level ${s.level}`}
+        yes="Abandon run"
+        no="Keep fighting"
+        onYes={onHome}
+        onNo={() => setAsk(false)}
+        testId="abandon-ask"
+        yesTestId="abandon-yes"
+        noTestId="abandon-no"
+      >
         {loss}
       </Ask>
     );
@@ -43,7 +53,13 @@ export function PauseMenu({ s, online = false, modeLabel, onResume, onHome, onSe
       note={online ? 'The run is paused for both runners.' : s.partner ? 'Both runners are paused.' : 'Nothing moves until you resume.'}
       onClose={onResume}
       entries={[
-        { id: 'resume', label: 'Resume run', hint: 'Back into the fight, exactly where it stopped.', testId: 'pause-resume', run: onResume },
+        {
+          id: 'resume',
+          label: 'Resume run',
+          hint: 'Back into the fight, exactly where it stopped.',
+          testId: 'pause-resume',
+          run: onResume,
+        },
         { id: 'settings', label: 'Settings', hint: 'Sound, screen effects and controls.', testId: 'pause-settings', run: onSettings },
         { id: 'abandon', label: 'Abandon run', hint: loss, tone: 'danger', testId: 'pause-abandon', run: () => setAsk(true) },
       ]}

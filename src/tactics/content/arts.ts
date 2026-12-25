@@ -3,21 +3,69 @@ import type { AbilityDef, Element, HitDef } from '../core/types';
 import { A, H } from './lib';
 
 const at = (on: 'primary' | 'adjacent', hits: HitDef[]): HitDef[] => hits.map(h => ({ ...h, on }));
-export const ult = (owner: string, id: string, name: string, o: Partial<AbilityDef> & Pick<AbilityDef, 'text' | 'target' | 'hits'>): AbilityDef => A({ id, name, kind: 'ultimate', owner, delay: 1.6, breakPower: 40, icon: id, gain: {}, tags: ['ultimate'], ...o });
+export const ult = (
+  owner: string,
+  id: string,
+  name: string,
+  o: Partial<AbilityDef> & Pick<AbilityDef, 'text' | 'target' | 'hits'>,
+): AbilityDef => A({ id, name, kind: 'ultimate', owner, delay: 1.6, breakPower: 40, icon: id, gain: {}, tags: ['ultimate'], ...o });
 export const ULTIMATES: Record<string, string> = { kai: 'ult_kai', ren: 'ult_ren', sora: 'ult_sora', vex: 'ult_vex', astra: 'ult_astra' };
 export const ULTIMATE_ABILITIES: AbilityDef[] = [
-  ult('kai', 'ult_kai', 'Heaven-Splitting Nova', { text: 'The dragon carries a sun above the field and brings it down on every foe.', target: 'all', hits: H(0.4, 0.4, 0.4, 1.9), stat: 'pow', element: 'solar', breakPower: 46 }),
-  ult('ren', 'ult_ren', 'Ninefold Ruin', { text: 'Nine blows on one foe, each with a tail of fire behind it; the neighbours are caught in the last.', target: 'adjacent', hits: [...at('primary', H(0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 2.2)), ...at('adjacent', H(1.2))], element: 'physical', breakPower: 56, tags: ['ultimate', 'melee'] }),
-  ult('sora', 'ult_sora', 'Zenith Phoenix', { text: 'The phoenix rises over the field: it scours every foe and restores 20% HP to every standing hero.', target: 'all', hits: H(0.5, 0.5, 1.2), stat: 'pow', element: 'astral', restore: { party: 0.2 } }),
-  ult('vex', 'ult_vex', 'Last Oath: Null Horizon', { text: 'One cut along the horizon. The target takes the whole of it, its neighbours the edge; ordinary foes left under a quarter HP are finished.', target: 'adjacent', hits: [...at('primary', H(0.9, 0.9, 2.6)), ...at('adjacent', H(1.5))], element: 'void', execute: 0.25, status: [{ id: 'oath', to: 'primary' }], tags: ['ultimate', 'melee'] }),
-  ult('astra', 'ult_astra', 'Worldbreaker', { text: 'Astra lifts the sky and lets it fall: every foe takes the crush, and each Gravity Weight it carries is spent on a final blow.', target: 'all', hits: H(0.5, 0.5, 0.7, 1.7), stat: 'pow', element: 'void', consume: { id: 'weight', coef: 0.5, splash: 0 }, breakPower: 50 }),
+  ult('kai', 'ult_kai', 'Heaven-Splitting Nova', {
+    text: 'The dragon carries a sun above the field and brings it down on every foe.',
+    target: 'all',
+    hits: H(0.4, 0.4, 0.4, 1.9),
+    stat: 'pow',
+    element: 'solar',
+    breakPower: 46,
+  }),
+  ult('ren', 'ult_ren', 'Ninefold Ruin', {
+    text: 'Nine blows on one foe, each with a tail of fire behind it; the neighbours are caught in the last.',
+    target: 'adjacent',
+    hits: [...at('primary', H(0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 2.2)), ...at('adjacent', H(1.2))],
+    element: 'physical',
+    breakPower: 56,
+    tags: ['ultimate', 'melee'],
+  }),
+  ult('sora', 'ult_sora', 'Zenith Phoenix', {
+    text: 'The phoenix rises over the field: it scours every foe and restores 20% HP to every standing hero.',
+    target: 'all',
+    hits: H(0.5, 0.5, 1.2),
+    stat: 'pow',
+    element: 'astral',
+    restore: { party: 0.2 },
+  }),
+  ult('vex', 'ult_vex', 'Last Oath: Null Horizon', {
+    text: 'One cut along the horizon. The target takes the whole of it, its neighbours the edge; ordinary foes left under a quarter HP are finished.',
+    target: 'adjacent',
+    hits: [...at('primary', H(0.9, 0.9, 2.6)), ...at('adjacent', H(1.5))],
+    element: 'void',
+    execute: 0.25,
+    status: [{ id: 'oath', to: 'primary' }],
+    tags: ['ultimate', 'melee'],
+  }),
+  ult('astra', 'ult_astra', 'Worldbreaker', {
+    text: 'Astra lifts the sky and lets it fall: every foe takes the crush, and each Gravity Weight it carries is spent on a final blow.',
+    target: 'all',
+    hits: H(0.5, 0.5, 0.7, 1.7),
+    stat: 'pow',
+    element: 'void',
+    consume: { id: 'weight', coef: 0.5, splash: 0 },
+    breakPower: 50,
+  }),
 ];
 
 /** one strike of a team technique, by the named hero's own ATK or POW and element */
-const by = (hero: string, stat: 'atk' | 'pow', element: Element, ...coefs: number[]): HitDef[] => coefs.map(coef => ({ coef, by: hero, stat, element }));
+const by = (hero: string, stat: 'atk' | 'pow', element: Element, ...coefs: number[]): HitDef[] =>
+  coefs.map(coef => ({ coef, by: hero, stat, element }));
 /** a full Link gauge is the team's whole relay, so its strikes are scaled to land as the heaviest thing the party owns outside an Ultimate */
 const LINK_MUL = { pair: 1.85, trio: 1.6 };
-const link = (id: string, name: string, heroes: string[], o: Partial<AbilityDef> & Pick<AbilityDef, 'text' | 'target' | 'hits'>): AbilityDef => {
+const link = (
+  id: string,
+  name: string,
+  heroes: string[],
+  o: Partial<AbilityDef> & Pick<AbilityDef, 'text' | 'target' | 'hits'>,
+): AbilityDef => {
   const mul = heroes.length > 2 ? LINK_MUL.trio : LINK_MUL.pair;
   return A({
     id,

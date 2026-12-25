@@ -23,16 +23,37 @@ export interface Registry<T extends CharacterDef = CharacterDef> {
 const frozen = <A>(a: A): A => Object.freeze(a);
 export function createRegistry<const T extends CharacterDef>(defs: readonly T[]): Registry<T> {
   const sorted = frozen([...defs].sort((a, b) => a.order - b.order));
-  const byId = new Map<string, T>(); for (const d of sorted) { if (!ID_RE.test(d.id) || byId.has(d.id)) throw new Error(`character registry: bad or duplicate id "${d.id}"`); byId.set(d.id, d); }
-  const published = frozen(sorted.filter(d => d.status === 'published')), byComp = new Map(sorted.map(d => [d.companion.id, d]));
-  const need = (id: string) => { const d = byId.get(id); if (!d) throw new Error(`unknown character "${id}"`); return d; };
+  const byId = new Map<string, T>();
+  for (const d of sorted) {
+    if (!ID_RE.test(d.id) || byId.has(d.id)) throw new Error(`character registry: bad or duplicate id "${d.id}"`);
+    byId.set(d.id, d);
+  }
+  const published = frozen(sorted.filter(d => d.status === 'published')),
+    byComp = new Map(sorted.map(d => [d.companion.id, d]));
+  const need = (id: string) => {
+    const d = byId.get(id);
+    if (!d) throw new Error(`unknown character "${id}"`);
+    return d;
+  };
   return {
-    all: sorted, published, ids: frozen(published.map(d => d.id)),
+    all: sorted,
+    published,
+    ids: frozen(published.map(d => d.id)),
     has: (id): id is T['id'] => typeof id === 'string' && byId.get(id)?.status === 'published',
-    get: id => byId.get(id), require: need,
-    forms: id => need(id).forms, form: (id, f) => byId.get(id)?.forms.find(x => x.id === f), formAtStage: (id, s) => byId.get(id)?.forms.find(x => x.stage === s),
-    stageOf: f => { const h = f.split('.')[0], d = byId.get(h); return d?.forms.find(x => x.id === f)?.stage; },
-    companion: id => need(id).companion, fusion: id => need(id).fusion, heroOfCompanion: c => byComp.get(c),
-    forMode: mode => frozen(published.filter(d => d.modes[mode])), roleIn: (id, mode) => byId.get(id)?.modes[mode]?.role,
+    get: id => byId.get(id),
+    require: need,
+    forms: id => need(id).forms,
+    form: (id, f) => byId.get(id)?.forms.find(x => x.id === f),
+    formAtStage: (id, s) => byId.get(id)?.forms.find(x => x.stage === s),
+    stageOf: f => {
+      const h = f.split('.')[0],
+        d = byId.get(h);
+      return d?.forms.find(x => x.id === f)?.stage;
+    },
+    companion: id => need(id).companion,
+    fusion: id => need(id).fusion,
+    heroOfCompanion: c => byComp.get(c),
+    forMode: mode => frozen(published.filter(d => d.modes[mode])),
+    roleIn: (id, mode) => byId.get(id)?.modes[mode]?.role,
   };
 }

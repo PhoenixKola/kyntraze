@@ -10,31 +10,74 @@ export type FamId = string;
 /** canonical companion of each hero (from src/characters) */
 export const FAM_OF = Object.fromEntries(characters.forMode('convergence').map(c => [c.id, c.companion.id])) as Record<string, FamId>;
 /** Convergence-local adapter: the recruitable unit that stands for each companion (a unit id is not a companion id) */
-export const FAM_UNIT: Record<string, string> = { dragon: 'wyrmling', fox: 'kit', phoenix: 'fledgling', guardian: 'guardian', orvath: 'leviathan' };
+export const FAM_UNIT: Record<string, string> = {
+  dragon: 'wyrmling',
+  fox: 'kit',
+  phoenix: 'fledgling',
+  guardian: 'guardian',
+  orvath: 'leviathan',
+};
 /** the hero units are recruited under their canonical hero id */
 export const HERO_OF_UNIT: Record<string, HeroId> = Object.fromEntries(characters.forMode('convergence').map(c => [c.id, c.id]));
 
 export interface FormDef {
-  id: string; name: string; hero: HeroId; stage: number;
+  id: string;
+  name: string;
+  hero: HeroId;
+  stage: number;
   /** Resonance (0..100) at which this form is entered */ need: number;
-  hpMul: number; atkMul: number; armor: number; resist: number;
-  ability: Ability; range?: number; windup?: number; recover?: number; move?: number; mods?: Partial<Mods>;
-  /** the public art folder for this form (east sheet set) */ art: string; blurb: string; counter: string;
+  hpMul: number;
+  atkMul: number;
+  armor: number;
+  resist: number;
+  ability: Ability;
+  range?: number;
+  windup?: number;
+  recover?: number;
+  move?: number;
+  mods?: Partial<Mods>;
+  /** the public art folder for this form (east sheet set) */ art: string;
+  blurb: string;
+  counter: string;
 }
 export const RES = {
   /** Resonance per basic hit the hero lands */ hit: 4,
   /** per ability that actually resolved */ cast: 12,
-  /** per percent of max HP lost to a single hit, capped per hit */ taken: 0.5, takenCap: 6,
+  /** per percent of max HP lost to a single hit, capped per hit */ taken: 0.5,
+  takenCap: 6,
 };
 export const BOND = { famHit: 5, famCast: 16, heroHit: 2, heroCast: 5, full: 100 };
 /** logical Overdrive length (ticks, 20 per second) and how long a blocked return waits before the familiar stays out for the round */
-export const OD_TICKS = 120, REFORM_WAIT = 60, FORM_TICKS = 14, ARRIVE_TICKS = 9;
+export const OD_TICKS = 120,
+  REFORM_WAIT = 60,
+  FORM_TICKS = 14,
+  ARRIVE_TICKS = 9;
 /** Overdrive only borrows power for six seconds: attack and cadence, nothing else */
-export const OD_ATK = 1.15, OD_RECOVER = 0.15;
+export const OD_ATK = 1.15,
+  OD_RECOVER = 0.15;
 
-const ab = (id: string, name: string, family: Family, power: number, windup: number, recover: number, p: AbilityParams = {}): Ability => ({ id, name, family, power, windup, recover, p });
-const F = (hero: HeroId, stage: number, id: string, name: string, art: string, need: number, mul: [number, number], ability: Ability, blurb: string, counter: string, extra: Partial<FormDef> = {}): FormDef =>
-  ({ id, name, hero, stage, need, hpMul: mul[0], atkMul: mul[1], armor: 0, resist: 0, ability, art, blurb, counter, ...extra });
+const ab = (id: string, name: string, family: Family, power: number, windup: number, recover: number, p: AbilityParams = {}): Ability => ({
+  id,
+  name,
+  family,
+  power,
+  windup,
+  recover,
+  p,
+});
+const F = (
+  hero: HeroId,
+  stage: number,
+  id: string,
+  name: string,
+  art: string,
+  need: number,
+  mul: [number, number],
+  ability: Ability,
+  blurb: string,
+  counter: string,
+  extra: Partial<FormDef> = {},
+): FormDef => ({ id, name, hero, stage, need, hpMul: mul[0], atkMul: mul[1], armor: 0, resist: 0, ability, art, blurb, counter, ...extra });
 
 /** stage 0 keeps the ability in units.ts; its entry only names the form and its art */
 export const HERO_FORMS: Record<string, FormDef[]> = {
@@ -253,23 +296,86 @@ export const HERO_FORMS: Record<string, FormDef[]> = {
   ],
 };
 export const FORM_COUNT: Record<string, number> = { kai: 4, ren: 3, sora: 3, vex: 3, astra: 3 };
-export const TOTAL_FORMS = 16, TRANSFORMATIONS = 11;
+export const TOTAL_FORMS = 16,
+  TRANSFORMATIONS = 11;
 
 /** each Overdrive swaps the signature for six seconds while the matched familiar rides inside the hero */
-export interface OverdriveDef { hero: HeroId; fam: FamId; name: string; ability: Ability; blurb: string }
+export interface OverdriveDef {
+  hero: HeroId;
+  fam: FamId;
+  name: string;
+  ability: Ability;
+  blurb: string;
+}
 export const OVERDRIVE: Record<string, OverdriveDef> = {
-  kai: { hero: 'kai', fam: 'dragon', name: 'Dragon Descent', ability: ab('dragon_descent', 'Dragon Descent', 'burst', 330, 9, 8, { radius: 2, center: 'target', splash: 0.7 }), blurb: 'The Solar Wyrmling rides inside Kai: his signature becomes a two-cell dragonfire burst.' },
-  ren: { hero: 'ren', fam: 'fox', name: 'Nine-Tail Whirl', ability: ab('nine_tail_whirl', 'Nine-Tail Whirl', 'spin', 230, 8, 8, { selfHeal: 6, status: { kind: 'expose', ticks: 60, pct: 20 } }), blurb: 'The Ember Kit wraps Ren in nine tails: a whirl that exposes everything beside him.' },
-  sora: { hero: 'sora', fam: 'phoenix', name: 'Dawn Star Rain', ability: ab('dawn_star_rain', 'Dawn Star Rain', 'volley', 190, 9, 8, { n: 5 }), blurb: 'The Dawn Fledgling lifts Sora: five star lines across the foes in reach.' },
-  astra: { hero: 'astra', fam: 'orvath', name: 'Infinite Horizon', ability: ab('infinite_horizon', 'Infinite Horizon', 'expose', 90, 9, 8, { center: 'self', radius: 2, status: { kind: 'expose', ticks: 80, pct: 30 } }), blurb: 'Orvath coils around Astra: every foe within two cells is compressed and exposed.' },
-  vex: { hero: 'vex', fam: 'guardian', name: 'Abyssal Bind', ability: ab('abyssal_bind', 'Abyssal Bind', 'root', 200, 9, 8, { center: 'self', radius: 2, status: { kind: 'root', ticks: 30, pct: 0 } }), blurb: 'The Abyssal Warden stands behind Vex: foes within two cells are bound for a moment.' },
+  kai: {
+    hero: 'kai',
+    fam: 'dragon',
+    name: 'Dragon Descent',
+    ability: ab('dragon_descent', 'Dragon Descent', 'burst', 330, 9, 8, { radius: 2, center: 'target', splash: 0.7 }),
+    blurb: 'The Solar Wyrmling rides inside Kai: his signature becomes a two-cell dragonfire burst.',
+  },
+  ren: {
+    hero: 'ren',
+    fam: 'fox',
+    name: 'Nine-Tail Whirl',
+    ability: ab('nine_tail_whirl', 'Nine-Tail Whirl', 'spin', 230, 8, 8, { selfHeal: 6, status: { kind: 'expose', ticks: 60, pct: 20 } }),
+    blurb: 'The Ember Kit wraps Ren in nine tails: a whirl that exposes everything beside him.',
+  },
+  sora: {
+    hero: 'sora',
+    fam: 'phoenix',
+    name: 'Dawn Star Rain',
+    ability: ab('dawn_star_rain', 'Dawn Star Rain', 'volley', 190, 9, 8, { n: 5 }),
+    blurb: 'The Dawn Fledgling lifts Sora: five star lines across the foes in reach.',
+  },
+  astra: {
+    hero: 'astra',
+    fam: 'orvath',
+    name: 'Infinite Horizon',
+    ability: ab('infinite_horizon', 'Infinite Horizon', 'expose', 90, 9, 8, {
+      center: 'self',
+      radius: 2,
+      status: { kind: 'expose', ticks: 80, pct: 30 },
+    }),
+    blurb: 'Orvath coils around Astra: every foe within two cells is compressed and exposed.',
+  },
+  vex: {
+    hero: 'vex',
+    fam: 'guardian',
+    name: 'Abyssal Bind',
+    ability: ab('abyssal_bind', 'Abyssal Bind', 'root', 200, 9, 8, {
+      center: 'self',
+      radius: 2,
+      status: { kind: 'root', ticks: 30, pct: 0 },
+    }),
+    blurb: 'The Abyssal Warden stands behind Vex: foes within two cells are bound for a moment.',
+  },
 };
 
 /** every ability a unit can cast, by id: base kits, form signatures and Overdrive signatures */
-export const FORM_ABILITY: Record<string, Ability> = Object.fromEntries([...Object.values(HERO_FORMS).flat().map(f => f.ability), ...Object.values(OVERDRIVE).map(o => o.ability)].map(a => [a.id, a]));
+export const FORM_ABILITY: Record<string, Ability> = Object.fromEntries(
+  [
+    ...Object.values(HERO_FORMS)
+      .flat()
+      .map(f => f.ability),
+    ...Object.values(OVERDRIVE).map(o => o.ability),
+  ].map(a => [a.id, a]),
+);
 export const formOf = (hero: HeroId, stage: number): FormDef => HERO_FORMS[hero][Math.max(0, Math.min(FORM_COUNT[hero] - 1, stage))];
 /** the unit definition a hero fights with in a given form */
 export function formUnit(base: UnitDef, f: FormDef): UnitDef {
-  return { ...base, ability: f.stage === 0 ? base.ability : f.ability, range: f.range ?? base.range, windup: f.windup ?? base.windup, recover: f.recover ?? base.recover, move: f.move ?? base.move, armor: base.armor + f.armor, resist: base.resist + f.resist };
+  return {
+    ...base,
+    ability: f.stage === 0 ? base.ability : f.ability,
+    range: f.range ?? base.range,
+    windup: f.windup ?? base.windup,
+    recover: f.recover ?? base.recover,
+    move: f.move ?? base.move,
+    armor: base.armor + f.armor,
+    resist: base.resist + f.resist,
+  };
 }
-export function odUnit(fu: UnitDef, hero: HeroId): UnitDef { return { ...fu, ability: OVERDRIVE[hero].ability }; }
+export function odUnit(fu: UnitDef, hero: HeroId): UnitDef {
+  return { ...fu, ability: OVERDRIVE[hero].ability };
+}

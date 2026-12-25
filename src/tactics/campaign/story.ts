@@ -1,10 +1,33 @@
 /** The campaign's written story: "The Far Side", an aftermath of Fracture Chronicles. Canon it builds on and never undoes: the four keepers knotted the Unbroken Line, the Sovereign's cutting ended, and the seam itself stayed open with something on the far side noticing. That something ("the Answer") has no shape of its own, so it wears what the hollow offices left behind. */
-export type Speaker = 'NARRATOR' | 'KAI' | 'REN' | 'SORA' | 'VEX' | 'ASTRA' | 'MIRA' | 'OREN' | 'ILO' | 'SEF' | 'BRAM' | 'HESTA' | 'THE ANSWER';
-export interface Line { who: Speaker; text: string }
-export interface SceneDef { id: string; chapter: number; title: string; place: string; /** art key under art/tactics/story, or an area map for field talk */ art: string; lines: Line[] }
+export type Speaker =
+  'NARRATOR' | 'KAI' | 'REN' | 'SORA' | 'VEX' | 'ASTRA' | 'MIRA' | 'OREN' | 'ILO' | 'SEF' | 'BRAM' | 'HESTA' | 'THE ANSWER';
+export interface Line {
+  who: Speaker;
+  text: string;
+}
+export interface SceneDef {
+  id: string;
+  chapter: number;
+  title: string;
+  place: string /** art key under art/tactics/story, or an area map for field talk */;
+  art: string;
+  lines: Line[];
+}
 
-const S = (id: string, chapter: number, title: string, place: string, art: string, lines: [Speaker, string][]): SceneDef => ({ id, chapter, title, place, art, lines: lines.map(([who, text]) => ({ who, text })) });
-const N: Speaker = 'NARRATOR', K: Speaker = 'KAI', R: Speaker = 'REN', O: Speaker = 'SORA', V: Speaker = 'VEX', AS: Speaker = 'ASTRA';
+const S = (id: string, chapter: number, title: string, place: string, art: string, lines: [Speaker, string][]): SceneDef => ({
+  id,
+  chapter,
+  title,
+  place,
+  art,
+  lines: lines.map(([who, text]) => ({ who, text })),
+});
+const N: Speaker = 'NARRATOR',
+  K: Speaker = 'KAI',
+  R: Speaker = 'REN',
+  O: Speaker = 'SORA',
+  V: Speaker = 'VEX',
+  AS: Speaker = 'ASTRA';
 
 const LIST: SceneDef[] = [
   /* ------------------------------------------------------------- chapter 1 */
@@ -188,16 +211,57 @@ export const SCENES: Record<string, SceneDef> = Object.fromEntries(LIST.map(s =>
 
 export const CHAPTERS: { n: number; name: string; area: string; hero: string; art: string; blurb: string }[] = [
   { n: 1, name: 'The Light Left On', area: 'gloam', hero: 'kai', art: 'key_ch1', blurb: 'A relay Kai once ran past lights itself.' },
-  { n: 2, name: 'The Gate Held Open', area: 'ashen', hero: 'ren', art: 'key_ch2', blurb: 'The outer gate is being pushed from outside the world.' },
-  { n: 3, name: 'Names Without Singers', area: 'aetherfall', hero: 'sora', art: 'key_ch3', blurb: 'The Citadel choir sings the keepers’ names without breathing.' },
-  { n: 4, name: 'What the Oath Is For', area: 'paradox', hero: 'vex', art: 'key_ch4', blurb: 'The folds have stopped replaying the past. They rehearse you.' },
+  {
+    n: 2,
+    name: 'The Gate Held Open',
+    area: 'ashen',
+    hero: 'ren',
+    art: 'key_ch2',
+    blurb: 'The outer gate is being pushed from outside the world.',
+  },
+  {
+    n: 3,
+    name: 'Names Without Singers',
+    area: 'aetherfall',
+    hero: 'sora',
+    art: 'key_ch3',
+    blurb: 'The Citadel choir sings the keepers’ names without breathing.',
+  },
+  {
+    n: 4,
+    name: 'What the Oath Is For',
+    area: 'paradox',
+    hero: 'vex',
+    art: 'key_ch4',
+    blurb: 'The folds have stopped replaying the past. They rehearse you.',
+  },
   { n: 5, name: 'The Far Side', area: 'seam', hero: 'kai', art: 'key_ch5', blurb: 'Walk the stitched road and keep the seam.' },
 ];
 
 export const CREDITS: [string, string[]][] = [
   ['KYNTRAZE', ['Fracture Tactics', 'The Far Side']],
-  ['The keepers', ['Kai, bonded to the dragon', 'Ren, bonded to the fox', 'Sora, bonded to the phoenix', 'Vex, bonded to the guardian', 'Astra, bonded to the leviathan']],
-  ['Those who stayed', ['Mira, relay technician', 'Oren, gatewarden', 'Ilo, who listens', 'Sef, archivist', 'Bram, merchant', 'Hesta, lorekeeper']],
-  ['Made with', ['Phaser, React and TypeScript', 'Hero rigs built in Blender', 'Illustration generated with ImageGen and finished by script', 'Music and sound from Fracture Rush']],
+  [
+    'The keepers',
+    [
+      'Kai, bonded to the dragon',
+      'Ren, bonded to the fox',
+      'Sora, bonded to the phoenix',
+      'Vex, bonded to the guardian',
+      'Astra, bonded to the leviathan',
+    ],
+  ],
+  [
+    'Those who stayed',
+    ['Mira, relay technician', 'Oren, gatewarden', 'Ilo, who listens', 'Sef, archivist', 'Bram, merchant', 'Hesta, lorekeeper'],
+  ],
+  [
+    'Made with',
+    [
+      'Phaser, React and TypeScript',
+      'Hero rigs built in Blender',
+      'Illustration generated with ImageGen and finished by script',
+      'Music and sound from Fracture Rush',
+    ],
+  ],
   ['', ['Thank you for keeping the watch.']],
 ];

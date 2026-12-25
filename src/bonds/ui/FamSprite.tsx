@@ -4,22 +4,74 @@ import type { BondStage } from '../model';
 import { bodyManifest, bodyRows, bodyUrl, FAM_EXTRA } from '../assets';
 import { famPalette } from '../../content/familiars';
 
-interface Man { fw: number; fh: number; cols: number; rows: number }
-let manP: Promise<Record<string, Man>> | null = null; let manV: Record<string, Man> | null = null;
+interface Man {
+  fw: number;
+  fh: number;
+  cols: number;
+  rows: number;
+}
+let manP: Promise<Record<string, Man>> | null = null;
+let manV: Record<string, Man> | null = null;
 export const U = (p: string) => `${import.meta.env.BASE_URL ?? '/'}${p.replace(/^\//, '')}`;
 function useFamManifest(): Record<string, Man> | null {
   const [m, set] = useState<Record<string, Man> | null>(manV);
-  useEffect(() => { if (manV) return; manP ??= fetch(U('art/fam/manifest.json')).then(r => r.json()).catch(() => ({})); let live = true; void manP.then(v => { manV = v; if (live) set(v); }); return () => { live = false; }; }, []);
+  useEffect(() => {
+    if (manV) return;
+    manP ??= fetch(U('art/fam/manifest.json'))
+      .then(r => r.json())
+      .catch(() => ({}));
+    let live = true;
+    void manP.then(v => {
+      manV = v;
+      if (live) set(v);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   return m;
 }
 /** transparent margin under the body in each sheet's idle frame, as a fraction of frame height (measured from the shipped sheets), so a contact shadow lands under the feet rather than under the empty frame */
-const FEET: Record<string, number> = { dragon: .211, fox: .223, phoenix: .224, guardian: .25, orvath: .23, dragon_s2: .152, dragon_s3: .036, fox_s2: .104, fox_s3: .099, guardian_s2: .115, guardian_s3: .156, phoenix_s2: .007, phoenix_s3: .056, orvath_s2: .135, orvath_s3: .109 };
+const FEET: Record<string, number> = {
+  dragon: 0.211,
+  fox: 0.223,
+  phoenix: 0.224,
+  guardian: 0.25,
+  orvath: 0.23,
+  dragon_s2: 0.152,
+  dragon_s3: 0.036,
+  fox_s2: 0.104,
+  fox_s3: 0.099,
+  guardian_s2: 0.115,
+  guardian_s3: 0.156,
+  phoenix_s2: 0.007,
+  phoenix_s3: 0.056,
+  orvath_s2: 0.135,
+  orvath_s3: 0.109,
+};
 export type Pose = 'idle' | 'move' | 'windup' | 'strike' | 'recover' | 'hit' | 'greet' | 'happy' | 'rest' | 'turn';
 const FRAMES = (pose: Pose, stage: BondStage): number[] => {
   switch (pose) {
-    case 'move': return [4, 5, 6, 7]; case 'windup': return [8]; case 'strike': return [9]; case 'recover': return [10]; case 'hit': return [11];
-    case 'greet': return stage > 1 ? [FAM_EXTRA.greet] : [0, 1]; case 'happy': return stage > 1 ? [FAM_EXTRA.happy] : [9]; case 'rest': return stage > 1 ? [FAM_EXTRA.rest] : [10]; case 'turn': return stage > 1 ? [FAM_EXTRA.turn] : [0];
-    default: return [0, 1, 2, 3];
+    case 'move':
+      return [4, 5, 6, 7];
+    case 'windup':
+      return [8];
+    case 'strike':
+      return [9];
+    case 'recover':
+      return [10];
+    case 'hit':
+      return [11];
+    case 'greet':
+      return stage > 1 ? [FAM_EXTRA.greet] : [0, 1];
+    case 'happy':
+      return stage > 1 ? [FAM_EXTRA.happy] : [9];
+    case 'rest':
+      return stage > 1 ? [FAM_EXTRA.rest] : [10];
+    case 'turn':
+      return stage > 1 ? [FAM_EXTRA.turn] : [0];
+    default:
+      return [0, 1, 2, 3];
   }
 };
 export function FamSprite({

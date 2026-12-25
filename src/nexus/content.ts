@@ -4,37 +4,164 @@ import type { GameId, SpaceId } from './registry';
 import type { AvatarId } from './save/profile';
 import type { Motion } from './layers';
 
-export const W = 1600, H = 900;
+export const W = 1600,
+  H = 900;
 export type Dir = 'south' | 'west' | 'north' | 'east';
-export type Ambient = 'motes' | 'embers' | 'leaves' | 'fireflies' | 'mist' | 'constellation' | 'orbit' | 'beams' | 'glints' | 'crowd' | 'compass' | 'scan' | 'routes' | 'heat';
-export interface Anchor { id: string; at: Pt; face: Dir }
-export interface Exit { id: string; to: SpaceId; at: Pt; r: number; label: string; /** anchor id in the target space the player arrives on */ arrive: string; face: Dir }
-export interface Portal { game: GameId; /** base of the structure, on its dais */ at: Pt; /** drawn height in world units */ h: number; /** where the avatar stands to use it */ spot: Pt; r: number }
-export type MomentId = 'compass' | 'altar' | 'routemap' | 'cards' | 'holotable' | 'creature' | 'rally' | 'gravity' | 'bonds';
-export interface Spot { id: string; at: Pt; r: number; label: string; moment: MomentId; lines: string[]; block?: Ellipse }
-export interface DecorDef { /** index of the cell in the district decor sheet (0..5) */ cell: number; at: Pt; h: number; anim: 'sway' | 'bob' | 'pulse' | 'flicker' | 'orbit' | 'none'; /** drawn above everything (sky elements) */ sky?: boolean; flip?: boolean; phase?: number; /** an authored motion (cloth, swing, glow) that replaces `anim` */ motion?: Motion; pivot?: [number, number] }
-export interface HostDef { id: string; name: string; role: string; cell: number; at: Pt; h: number; r: number; face: Dir }
-export interface HeroPost { hero: AvatarId; path: Pt[]; dwell: number }
-export interface SpaceDef {
-  id: SpaceId; name: string; kicker: string; accent: string; plate: string; /** y of the front edge of the dais: the ground starts here */ top: number; dais: Ellipse;
-  walk: Pt[]; block: Ellipse[]; anchors: Anchor[]; exits: Exit[]; portal?: Portal; spots: Spot[]; decor: DecorDef[]; host?: HostDef; heroPost?: HeroPost; ambient: Ambient[];
+export type Ambient =
+  | 'motes'
+  | 'embers'
+  | 'leaves'
+  | 'fireflies'
+  | 'mist'
+  | 'constellation'
+  | 'orbit'
+  | 'beams'
+  | 'glints'
+  | 'crowd'
+  | 'compass'
+  | 'scan'
+  | 'routes'
+  | 'heat';
+export interface Anchor {
+  id: string;
+  at: Pt;
+  face: Dir;
 }
-const ground = (top: number): Pt[] => [[190, top], [1410, top], [1500, top + 110], [1594, 886], [6, 886], [100, top + 110]];
-const toPlaza = (from: GameId, face: Dir = 'north'): Exit => ({ id: 'to_plaza', to: 'plaza', at: [800, 828], r: 78, label: 'Back to the Plaza', arrive: `from_${from}`, face });
-const anchorsFor = (_g: GameId, top: number, cx: number): Anchor[] => [{ id: 'from_plaza', at: [800, 752], face: 'north' }, { id: 'portal', at: [cx, top + 52], face: 'north' }, { id: 'from_game', at: [cx, top + 76], face: 'south' }];
-const portalFor = (game: GameId, cx: number, top: number, cy: number, h: number): Portal => ({ game, at: [cx, cy], h, spot: [cx, top + 40], r: 96 });
+export interface Exit {
+  id: string;
+  to: SpaceId;
+  at: Pt;
+  r: number;
+  label: string /** anchor id in the target space the player arrives on */;
+  arrive: string;
+  face: Dir;
+}
+export interface Portal {
+  game: GameId /** base of the structure, on its dais */;
+  at: Pt /** drawn height in world units */;
+  h: number /** where the avatar stands to use it */;
+  spot: Pt;
+  r: number;
+}
+export type MomentId = 'compass' | 'altar' | 'routemap' | 'cards' | 'holotable' | 'creature' | 'rally' | 'gravity' | 'bonds';
+export interface Spot {
+  id: string;
+  at: Pt;
+  r: number;
+  label: string;
+  moment: MomentId;
+  lines: string[];
+  block?: Ellipse;
+}
+export interface DecorDef {
+  /** index of the cell in the district decor sheet (0..5) */ cell: number;
+  at: Pt;
+  h: number;
+  anim: 'sway' | 'bob' | 'pulse' | 'flicker' | 'orbit' | 'none' /** drawn above everything (sky elements) */;
+  sky?: boolean;
+  flip?: boolean;
+  phase?: number /** an authored motion (cloth, swing, glow) that replaces `anim` */;
+  motion?: Motion;
+  pivot?: [number, number];
+}
+export interface HostDef {
+  id: string;
+  name: string;
+  role: string;
+  cell: number;
+  at: Pt;
+  h: number;
+  r: number;
+  face: Dir;
+}
+export interface HeroPost {
+  hero: AvatarId;
+  path: Pt[];
+  dwell: number;
+}
+export interface SpaceDef {
+  id: SpaceId;
+  name: string;
+  kicker: string;
+  accent: string;
+  plate: string /** y of the front edge of the dais: the ground starts here */;
+  top: number;
+  dais: Ellipse;
+  walk: Pt[];
+  block: Ellipse[];
+  anchors: Anchor[];
+  exits: Exit[];
+  portal?: Portal;
+  spots: Spot[];
+  decor: DecorDef[];
+  host?: HostDef;
+  heroPost?: HeroPost;
+  ambient: Ambient[];
+}
+const ground = (top: number): Pt[] => [
+  [190, top],
+  [1410, top],
+  [1500, top + 110],
+  [1594, 886],
+  [6, 886],
+  [100, top + 110],
+];
+const toPlaza = (from: GameId, face: Dir = 'north'): Exit => ({
+  id: 'to_plaza',
+  to: 'plaza',
+  at: [800, 828],
+  r: 78,
+  label: 'Back to the Plaza',
+  arrive: `from_${from}`,
+  face,
+});
+const anchorsFor = (_g: GameId, top: number, cx: number): Anchor[] => [
+  { id: 'from_plaza', at: [800, 752], face: 'north' },
+  { id: 'portal', at: [cx, top + 52], face: 'north' },
+  { id: 'from_game', at: [cx, top + 76], face: 'south' },
+];
+const portalFor = (game: GameId, cx: number, top: number, cy: number, h: number): Portal => ({
+  game,
+  at: [cx, cy],
+  h,
+  spot: [cx, top + 40],
+  r: 96,
+});
 
 const DISTRICT_TOPS: Record<GameId, { top: number; dais: Ellipse }> = {
-  rush: { top: 426, dais: { cx: 925, cy: 375, rx: 295, ry: 44 } }, tactics: { top: 432, dais: { cx: 870, cy: 372, rx: 300, ry: 50 } }, legends: { top: 462, dais: { cx: 805, cy: 402, rx: 315, ry: 56 } },
-  convergence: { top: 452, dais: { cx: 770, cy: 384, rx: 290, ry: 62 } }, beasts: { top: 450, dais: { cx: 810, cy: 402, rx: 240, ry: 46 } }, arena: { top: 470, dais: { cx: 960, cy: 422, rx: 230, ry: 46 } },
+  rush: { top: 426, dais: { cx: 925, cy: 375, rx: 295, ry: 44 } },
+  tactics: { top: 432, dais: { cx: 870, cy: 372, rx: 300, ry: 50 } },
+  legends: { top: 462, dais: { cx: 805, cy: 402, rx: 315, ry: 56 } },
+  convergence: { top: 452, dais: { cx: 770, cy: 384, rx: 290, ry: 62 } },
+  beasts: { top: 450, dais: { cx: 810, cy: 402, rx: 240, ry: 46 } },
+  arena: { top: 470, dais: { cx: 960, cy: 422, rx: 230, ry: 46 } },
 };
 const D = DISTRICT_TOPS;
 export const PLAZA_GATES: { game: GameId; at: Pt; face: Dir }[] = [
-  { game: 'rush', at: [170, 690], face: 'west' }, { game: 'tactics', at: [410, 492], face: 'north' }, { game: 'legends', at: [1190, 492], face: 'north' },
-  { game: 'convergence', at: [1430, 690], face: 'east' }, { game: 'beasts', at: [380, 832], face: 'south' }, { game: 'arena', at: [1220, 832], face: 'south' },
+  { game: 'rush', at: [170, 690], face: 'west' },
+  { game: 'tactics', at: [410, 492], face: 'north' },
+  { game: 'legends', at: [1190, 492], face: 'north' },
+  { game: 'convergence', at: [1430, 690], face: 'east' },
+  { game: 'beasts', at: [380, 832], face: 'south' },
+  { game: 'arena', at: [1220, 832], face: 'south' },
 ];
-const plazaExits: Exit[] = PLAZA_GATES.map(g => ({ id: `to_${g.game}`, to: g.game, at: g.at, r: 70, label: '', arrive: 'from_plaza', face: 'north' as Dir }));
-const plazaAnchors: Anchor[] = [{ id: 'start', at: [800, 640], face: 'south' }, ...PLAZA_GATES.map(g => ({ id: `from_${g.game}`, at: [g.at[0] + (800 - g.at[0]) * 0.17, g.at[1] + (640 - g.at[1]) * 0.17] as Pt, face: (g.at[0] < 800 ? 'east' : 'west') as Dir }))];
+const plazaExits: Exit[] = PLAZA_GATES.map(g => ({
+  id: `to_${g.game}`,
+  to: g.game,
+  at: g.at,
+  r: 70,
+  label: '',
+  arrive: 'from_plaza',
+  face: 'north' as Dir,
+}));
+const plazaAnchors: Anchor[] = [
+  { id: 'start', at: [800, 640], face: 'south' },
+  ...PLAZA_GATES.map(g => ({
+    id: `from_${g.game}`,
+    at: [g.at[0] + (800 - g.at[0]) * 0.17, g.at[1] + (640 - g.at[1]) * 0.17] as Pt,
+    face: (g.at[0] < 800 ? 'east' : 'west') as Dir,
+  })),
+];
 
 export const SPACES: Record<SpaceId, SpaceDef> = {
   plaza: {
@@ -287,19 +414,60 @@ export const anchorOf = (s: SpaceDef, id: string): Anchor => s.anchors.find(a =>
 
 /** Decor placed on the plates: ground pieces are depth-sorted with the avatar (nonblocking), `sky` pieces drift in the backdrop. Cell numbers index the district decor sheet. */
 const DECOR: Record<SpaceId, DecorDef[]> = {
-  plaza: [{ cell: 0, at: [96, 650], h: 250, anim: 'sway', motion: { kind: 'hang', speed: 0.8, amp: 9 } }, { cell: 5, at: [1506, 652], h: 230, anim: 'none' }, { cell: 3, at: [214, 520], h: 150, anim: 'flicker' }, { cell: 2, at: [1398, 520], h: 128, anim: 'pulse' },
-    { cell: 1, at: [330, 190], h: 150, anim: 'bob', sky: true }, { cell: 4, at: [1290, 180], h: 190, anim: 'orbit', sky: true, phase: 2 }],
-  rush: [{ cell: 0, at: [112, 650], h: 260, anim: 'sway', motion: { kind: 'hang', speed: 0.95, amp: 11 } }, { cell: 1, at: [1392, 526], h: 150, anim: 'flicker' }, { cell: 2, at: [262, 478], h: 150, anim: 'none' }, { cell: 3, at: [1488, 660], h: 170, anim: 'none' },
-    { cell: 4, at: [330, 200], h: 150, anim: 'bob', sky: true }, { cell: 5, at: [1496, 866], h: 130, anim: 'pulse' }],
-  tactics: [{ cell: 0, at: [112, 660], h: 260, anim: 'sway', motion: { kind: 'hang', speed: 0.7, amp: 8 } }, { cell: 1, at: [1486, 706], h: 170, anim: 'none' }, { cell: 2, at: [1300, 586], h: 210, anim: 'none' },
-    { cell: 4, at: [300, 730], h: 130, anim: 'flicker' }, { cell: 5, at: [1420, 846], h: 160, anim: 'sway' }],
-  legends: [{ cell: 0, at: [806, 250], h: 120, anim: 'orbit', sky: true }, { cell: 2, at: [112, 660], h: 260, anim: 'sway', motion: { kind: 'hang', speed: 0.6, amp: 7 } }, { cell: 3, at: [1386, 210], h: 150, anim: 'bob', sky: true },
-    { cell: 4, at: [1444, 610], h: 150, anim: 'pulse' }, { cell: 5, at: [300, 300], h: 90, anim: 'bob', sky: true }],
-  convergence: [{ cell: 0, at: [112, 660], h: 260, anim: 'sway', motion: { kind: 'hang', speed: 0.55, amp: 6 } }, { cell: 1, at: [400, 260], h: 90, anim: 'bob', sky: true }, { cell: 2, at: [1446, 606], h: 170, anim: 'pulse' }, { cell: 3, at: [1280, 590], h: 180, anim: 'pulse' },
-    { cell: 4, at: [800, 200], h: 220, anim: 'orbit', sky: true }, { cell: 5, at: [206, 530], h: 170, anim: 'none' }],
-  beasts: [{ cell: 0, at: [118, 726], h: 190, anim: 'sway' }, { cell: 1, at: [1296, 330], h: 170, anim: 'sway', sky: true }, { cell: 2, at: [1310, 610], h: 170, anim: 'none' }, { cell: 3, at: [1486, 790], h: 150, anim: 'none' },
-    { cell: 4, at: [212, 566], h: 260, anim: 'sway', motion: { kind: 'flag', speed: 0.9, amp: 9 } }, { cell: 5, at: [1090, 250], h: 100, anim: 'bob', sky: true }, { cell: 6, at: [1052, 800], h: 230, anim: 'none' }],
-  arena: [{ cell: 0, at: [124, 664], h: 290, anim: 'sway', motion: { kind: 'flag', speed: 1.5, amp: 14 } }, { cell: 1, at: [1484, 566], h: 300, anim: 'pulse' }, { cell: 2, at: [436, 660], h: 150, anim: 'none' }, { cell: 3, at: [1404, 806], h: 140, anim: 'none' },
-    { cell: 4, at: [1290, 566], h: 130, anim: 'pulse' }, { cell: 5, at: [206, 546], h: 180, anim: 'sway', motion: { kind: 'hang', speed: 1.1, amp: 8 } }],
+  plaza: [
+    { cell: 0, at: [96, 650], h: 250, anim: 'sway', motion: { kind: 'hang', speed: 0.8, amp: 9 } },
+    { cell: 5, at: [1506, 652], h: 230, anim: 'none' },
+    { cell: 3, at: [214, 520], h: 150, anim: 'flicker' },
+    { cell: 2, at: [1398, 520], h: 128, anim: 'pulse' },
+    { cell: 1, at: [330, 190], h: 150, anim: 'bob', sky: true },
+    { cell: 4, at: [1290, 180], h: 190, anim: 'orbit', sky: true, phase: 2 },
+  ],
+  rush: [
+    { cell: 0, at: [112, 650], h: 260, anim: 'sway', motion: { kind: 'hang', speed: 0.95, amp: 11 } },
+    { cell: 1, at: [1392, 526], h: 150, anim: 'flicker' },
+    { cell: 2, at: [262, 478], h: 150, anim: 'none' },
+    { cell: 3, at: [1488, 660], h: 170, anim: 'none' },
+    { cell: 4, at: [330, 200], h: 150, anim: 'bob', sky: true },
+    { cell: 5, at: [1496, 866], h: 130, anim: 'pulse' },
+  ],
+  tactics: [
+    { cell: 0, at: [112, 660], h: 260, anim: 'sway', motion: { kind: 'hang', speed: 0.7, amp: 8 } },
+    { cell: 1, at: [1486, 706], h: 170, anim: 'none' },
+    { cell: 2, at: [1300, 586], h: 210, anim: 'none' },
+    { cell: 4, at: [300, 730], h: 130, anim: 'flicker' },
+    { cell: 5, at: [1420, 846], h: 160, anim: 'sway' },
+  ],
+  legends: [
+    { cell: 0, at: [806, 250], h: 120, anim: 'orbit', sky: true },
+    { cell: 2, at: [112, 660], h: 260, anim: 'sway', motion: { kind: 'hang', speed: 0.6, amp: 7 } },
+    { cell: 3, at: [1386, 210], h: 150, anim: 'bob', sky: true },
+    { cell: 4, at: [1444, 610], h: 150, anim: 'pulse' },
+    { cell: 5, at: [300, 300], h: 90, anim: 'bob', sky: true },
+  ],
+  convergence: [
+    { cell: 0, at: [112, 660], h: 260, anim: 'sway', motion: { kind: 'hang', speed: 0.55, amp: 6 } },
+    { cell: 1, at: [400, 260], h: 90, anim: 'bob', sky: true },
+    { cell: 2, at: [1446, 606], h: 170, anim: 'pulse' },
+    { cell: 3, at: [1280, 590], h: 180, anim: 'pulse' },
+    { cell: 4, at: [800, 200], h: 220, anim: 'orbit', sky: true },
+    { cell: 5, at: [206, 530], h: 170, anim: 'none' },
+  ],
+  beasts: [
+    { cell: 0, at: [118, 726], h: 190, anim: 'sway' },
+    { cell: 1, at: [1296, 330], h: 170, anim: 'sway', sky: true },
+    { cell: 2, at: [1310, 610], h: 170, anim: 'none' },
+    { cell: 3, at: [1486, 790], h: 150, anim: 'none' },
+    { cell: 4, at: [212, 566], h: 260, anim: 'sway', motion: { kind: 'flag', speed: 0.9, amp: 9 } },
+    { cell: 5, at: [1090, 250], h: 100, anim: 'bob', sky: true },
+    { cell: 6, at: [1052, 800], h: 230, anim: 'none' },
+  ],
+  arena: [
+    { cell: 0, at: [124, 664], h: 290, anim: 'sway', motion: { kind: 'flag', speed: 1.5, amp: 14 } },
+    { cell: 1, at: [1484, 566], h: 300, anim: 'pulse' },
+    { cell: 2, at: [436, 660], h: 150, anim: 'none' },
+    { cell: 3, at: [1404, 806], h: 140, anim: 'none' },
+    { cell: 4, at: [1290, 566], h: 130, anim: 'pulse' },
+    { cell: 5, at: [206, 546], h: 180, anim: 'sway', motion: { kind: 'hang', speed: 1.1, amp: 8 } },
+  ],
 };
 for (const id of Object.keys(DECOR) as SpaceId[]) SPACES[id].decor = DECOR[id];

@@ -13,5 +13,9 @@ export const hexArt = (metal: number) => cvArt(`ui/hex-${metal}.webp`);
 /** the material of each tier: border, glow and a short name used by assistive text */
 export const TIER = [
   { name: '', c: '#555' },
-  { name: 'Iron', c: '#b9c2cf' }, { name: 'Jade', c: '#7fd6a0' }, { name: 'Sky', c: '#6fb2ff' }, { name: 'Amethyst', c: '#c58bff' }, { name: 'Sun gold', c: '#ffc65a' },
+  { name: 'Iron', c: '#b9c2cf' },
+  { name: 'Jade', c: '#7fd6a0' },
+  { name: 'Sky', c: '#6fb2ff' },
+  { name: 'Amethyst', c: '#c58bff' },
+  { name: 'Sun gold', c: '#ffc65a' },
 ] as const;

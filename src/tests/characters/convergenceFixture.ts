@@ -4,8 +4,39 @@ import type { Ability, UnitDef } from '../../convergence/content/units';
 import type { FormDef } from '../../convergence/content/forms';
 
 const H = 'fixture-hero';
-const ab = (id: string, name: string, family: Ability['family'], power: number, windup: number, recover: number, p: Ability['p'] = {}): Ability => ({ id, name, family, power, windup, recover, p });
-const form = (stage: number, id: string, name: string, art: string, need: number, hpMul: number, atkMul: number, ability: Ability): FormDef => ({ id, name, hero: H, stage, need, hpMul, atkMul, armor: 0, resist: 0, ability, art, blurb: 'Fixture form.', counter: 'Fixture counter.' });
+const ab = (
+  id: string,
+  name: string,
+  family: Ability['family'],
+  power: number,
+  windup: number,
+  recover: number,
+  p: Ability['p'] = {},
+): Ability => ({ id, name, family, power, windup, recover, p });
+const form = (
+  stage: number,
+  id: string,
+  name: string,
+  art: string,
+  need: number,
+  hpMul: number,
+  atkMul: number,
+  ability: Ability,
+): FormDef => ({
+  id,
+  name,
+  hero: H,
+  stage,
+  need,
+  hpMul,
+  atkMul,
+  armor: 0,
+  resist: 0,
+  ability,
+  art,
+  blurb: 'Fixture form.',
+  counter: 'Fixture counter.',
+});
 export const convergenceFixture = (): ConvergenceBundle => ({
   hero: H,
   unit: {
@@ -58,7 +89,16 @@ export const convergenceFixture = (): ConvergenceBundle => ({
     counter: 'Fixture counter.',
   } as UnitDef,
   forms: [
-    form(0, 'fx_base', 'Fixture Base', 'sora', 0, 1, 1, ab('prism_field', 'Prism Field', 'zone', 80, 9, 10, { radius: 1, pulses: 3, gap: 10 })),
+    form(
+      0,
+      'fx_base',
+      'Fixture Base',
+      'sora',
+      0,
+      1,
+      1,
+      ab('prism_field', 'Prism Field', 'zone', 80, 9, 10, { radius: 1, pulses: 3, gap: 10 }),
+    ),
     form(1, 'fx_ascent', 'Fixture Ascent', 'sora-f1', 45, 1.12, 1.12, ab('prism_bolt', 'Prism Bolt', 'bolt', 260, 9, 10, { pierce: 0.5 })),
     form(2, 'fx_zenith', 'Fixture Zenith', 'sora-f2', 90, 1.25, 1.28, ab('prism_rain', 'Prism Rain', 'volley', 190, 9, 10, { n: 4 })),
   ],

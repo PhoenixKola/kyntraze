@@ -3,11 +3,26 @@ export type GameId = 'rush' | 'tactics' | 'legends' | 'convergence' | 'beasts' |
 export const GAME_IDS: readonly GameId[] = ['rush', 'tactics', 'legends', 'convergence', 'beasts', 'arena'];
 export type SpaceId = 'plaza' | GameId;
 /** A native entry shortcut: the game's own screen, reached through the game's own route. An unknown id lands on the game's home. */
-export interface Shortcut { id: string; label: string; hint: string }
+export interface Shortcut {
+  id: string;
+  label: string;
+  hint: string;
+}
 export interface GameDef {
-  id: GameId; title: string; short: string; genre: string; line: string; district: string; place: string; accent: string; hue: number;
-  /** native screen the primary action lands on */ landing: string; primary: string; shortcuts: Shortcut[];
-  /** art under public/art (relative) */ key: string; testId: string;
+  id: GameId;
+  title: string;
+  short: string;
+  genre: string;
+  line: string;
+  district: string;
+  place: string;
+  accent: string;
+  hue: number;
+  /** native screen the primary action lands on */ landing: string;
+  primary: string;
+  shortcuts: Shortcut[];
+  /** art under public/art (relative) */ key: string;
+  testId: string;
 }
 export const GAMES: Record<GameId, GameDef> = {
   rush: {
@@ -127,4 +142,5 @@ export const GAMES: Record<GameId, GameDef> = {
 };
 export const isGameId = (v: unknown): v is GameId => typeof v === 'string' && (GAME_IDS as readonly string[]).includes(v);
 /** Whether a shortcut id is one the game really exposes; anything else is treated as "land on home". */
-export const safeShortcut = (g: GameId, s: unknown): string | null => (typeof s === 'string' && GAMES[g].shortcuts.some(x => x.id === s) ? s : null);
+export const safeShortcut = (g: GameId, s: unknown): string | null =>
+  typeof s === 'string' && GAMES[g].shortcuts.some(x => x.id === s) ? s : null;

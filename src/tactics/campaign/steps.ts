@@ -5,19 +5,42 @@ export type AreaId = 'nexus' | 'gloam' | 'ashen' | 'aetherfall' | 'paradox' | 's
 export const AREA_IDS: readonly AreaId[] = ['nexus', 'gloam', 'ashen', 'aetherfall', 'paradox', 'seam'];
 
 export type Step =
-  | { id: string; kind: 'scene'; scene: string; /** the scene plays where the party stands; only after reaching this area */ area?: AreaId; recruit?: string }
+  | {
+      id: string;
+      kind: 'scene';
+      scene: string /** the scene plays where the party stands; only after reaching this area */;
+      area?: AreaId;
+      recruit?: string;
+    }
   | { id: string; kind: 'go'; area: AreaId; objective: string }
-  | { id: string; kind: 'battle'; encounter: string; area: AreaId; objective: string; /** a hero the fight cannot start without */ needs?: string; /** the campaign's name for the fight */ title?: string }
+  | {
+      id: string;
+      kind: 'battle';
+      encounter: string;
+      area: AreaId;
+      objective: string /** a hero the fight cannot start without */;
+      needs?: string /** the campaign's name for the fight */;
+      title?: string;
+    }
   | { id: string; kind: 'chapter'; n: number }
   | { id: string; kind: 'end' };
 
 const scene = (id: string, o: { area?: AreaId; recruit?: string } = {}): Step => ({ id, kind: 'scene', scene: id, ...o });
 const go = (id: string, area: AreaId, objective: string): Step => ({ id, kind: 'go', area, objective });
-const fight = (encounter: string, area: AreaId, objective: string, o: { needs?: string; title?: string } = {}): Step => ({ id: `win_${encounter}`, kind: 'battle', encounter, area, objective, ...o });
+const fight = (encounter: string, area: AreaId, objective: string, o: { needs?: string; title?: string } = {}): Step => ({
+  id: `win_${encounter}`,
+  kind: 'battle',
+  encounter,
+  area,
+  objective,
+  ...o,
+});
 const chapter = (n: number): Step => ({ id: `chapter_${n}`, kind: 'chapter', n });
 
 export const STEPS: readonly Step[] = [
-  scene('prologue'), chapter(1), go('go_gloam', 'gloam', 'Step through the gate to the Gloam Circuit'),
+  scene('prologue'),
+  chapter(1),
+  go('go_gloam', 'gloam', 'Step through the gate to the Gloam Circuit'),
   scene('ch1_open', { area: 'gloam' }),
   fight('patrol', 'gloam', 'Break the patrol at the relay gate'),
   scene('ren_join', { recruit: 'ren' }),
@@ -27,7 +50,8 @@ export const STEPS: readonly Step[] = [
   scene('warden_pre'),
   fight('warden', 'gloam', 'Face the Warden in the guardian ring', { title: 'The Warden’s Echo' }),
   scene('ch1_end'),
-  chapter(2), go('go_ashen', 'ashen', 'Travel to the Ashen Expanse'),
+  chapter(2),
+  go('go_ashen', 'ashen', 'Travel to the Ashen Expanse'),
   scene('ch2_open', { area: 'ashen', recruit: 'vex' }),
   fight('ashen_normal', 'ashen', 'Drive the raiders from the causeway'),
   scene('ashen_mid'),
@@ -37,7 +61,8 @@ export const STEPS: readonly Step[] = [
   scene('seraph_pre'),
   fight('seraph', 'ashen', 'Bring down the Seraph on the scorched ring', { title: 'The Seraph’s Echo' }),
   scene('ch2_end'),
-  chapter(3), go('go_aetherfall', 'aetherfall', 'Travel to Aetherfall Citadel'),
+  chapter(3),
+  go('go_aetherfall', 'aetherfall', 'Travel to Aetherfall Citadel'),
   scene('ch3_open', { area: 'aetherfall' }),
   fight('aether_normal', 'aetherfall', 'Pass the citadel watch'),
   fight('aether_elite', 'aetherfall', 'Break the bastion in the garden court'),
@@ -49,7 +74,8 @@ export const STEPS: readonly Step[] = [
   scene('choir_pre'),
   fight('hollow_choir', 'aetherfall', 'Silence the Choir with Sora', { needs: 'sora', title: 'The Choir Without Breath' }),
   scene('ch3_end'),
-  chapter(4), go('go_paradox', 'paradox', 'Travel to the Paradox Dimension'),
+  chapter(4),
+  go('go_paradox', 'paradox', 'Travel to the Paradox Dimension'),
   scene('ch4_open', { area: 'paradox' }),
   fight('paradox_normal', 'paradox', 'Break your own reflections'),
   fight('paradox_elite', 'paradox', 'Lift the weight in the clock hall'),
@@ -58,25 +84,64 @@ export const STEPS: readonly Step[] = [
   scene('regent_pre'),
   fight('paradox_regent', 'paradox', 'Strike the Regent that moves first', { title: 'The Regent’s Echo' }),
   scene('ch4_end'),
-  chapter(5), go('go_seam', 'seam', 'Walk to the seam'),
+  chapter(5),
+  go('go_seam', 'seam', 'Walk to the seam'),
   scene('ch5_open', { area: 'seam' }),
   fight('chronophage', 'seam', 'Break the hunger on the stitched road', { title: 'The Hunger Between' }),
   scene('final_pre'),
   fight('void_sovereign', 'seam', 'Keep the seam', { title: 'The Empty Seat' }),
-  scene('ending'), scene('epilogue'),
+  scene('ending'),
+  scene('epilogue'),
   { id: 'end', kind: 'end' },
 ];
 export const stepIndex = (id: string) => STEPS.findIndex(s => s.id === id);
 
 /** Optional boss trials: they open once the story passes `after`, and need their hero. */
-export interface TrialDef { encounter: string; area: AreaId; needs: string; after: string; name: string; before: string; won: string }
+export interface TrialDef {
+  encounter: string;
+  area: AreaId;
+  needs: string;
+  after: string;
+  name: string;
+  before: string;
+  won: string;
+}
 export const TRIALS: readonly TrialDef[] = [
-  { encounter: 'mirror_tyrant', area: 'ashen', needs: 'ren', after: 'ch2_end', name: 'Trial: The Price, Again', before: 'trial_mirror_pre', won: 'trial_mirror_end' },
-  { encounter: 'oathkeeper', area: 'gloam', needs: 'vex', after: 'ch3_end', name: 'Trial: Judgment Asked', before: 'trial_oath_pre', won: 'trial_oath_end' },
+  {
+    encounter: 'mirror_tyrant',
+    area: 'ashen',
+    needs: 'ren',
+    after: 'ch2_end',
+    name: 'Trial: The Price, Again',
+    before: 'trial_mirror_pre',
+    won: 'trial_mirror_end',
+  },
+  {
+    encounter: 'oathkeeper',
+    area: 'gloam',
+    needs: 'vex',
+    after: 'ch3_end',
+    name: 'Trial: Judgment Asked',
+    before: 'trial_oath_pre',
+    won: 'trial_oath_end',
+  },
 ];
 
 /** Side quests have a giver and several things to find; discoveries are one hidden thing. Each pays one keepsake nobody sells. */
-export interface QuestDef { id: string; area: AreaId; kind: 'quest' | 'discovery'; name: string; giver?: string; parts: string[]; reward: string; shards: number; after: string; offer: string[]; done: string; hint: string }
+export interface QuestDef {
+  id: string;
+  area: AreaId;
+  kind: 'quest' | 'discovery';
+  name: string;
+  giver?: string;
+  parts: string[];
+  reward: string;
+  shards: number;
+  after: string;
+  offer: string[];
+  done: string;
+  hint: string;
+}
 export const QUESTS: readonly QuestDef[] = [
   {
     id: 'q_logs',
@@ -149,7 +214,10 @@ export const QUESTS: readonly QuestDef[] = [
     shards: 130,
     after: 'ch3_open',
     hint: 'Three broken organ pipes still hold a true note.',
-    offer: ['Before the copy, three pipes sang a name each with the right pause. Listen to them for me.', 'My legs will not take the loft stairs any more.'],
+    offer: [
+      'Before the copy, three pipes sang a name each with the right pause. Listen to them for me.',
+      'My legs will not take the loft stairs any more.',
+    ],
     done: 'You waited at each one. I could tell. Take my fork, it only rings for patient hands.',
   },
   {
@@ -176,7 +244,10 @@ export const QUESTS: readonly QuestDef[] = [
     shards: 150,
     after: 'ch4_open',
     hint: 'Three loose shards show something the folds did not copy.',
-    offer: ['Three shards fell out of the rehearsal. Whatever is in them was never copied.', 'I would like to file at least one honest thing today.'],
+    offer: [
+      'Three shards fell out of the rehearsal. Whatever is in them was never copied.',
+      'I would like to file at least one honest thing today.',
+    ],
     done: 'Each shows someone waiting for someone else. No wonder it could not use them. Wear this one.',
   },
   {
@@ -194,4 +265,5 @@ export const QUESTS: readonly QuestDef[] = [
   },
 ];
 export const QUEST_BY_ID: Record<string, QuestDef> = Object.fromEntries(QUESTS.map(q => [q.id, q]));
-if (import.meta.env?.DEV) for (const s of STEPS) if (s.kind === 'scene' && !SCENES[s.scene]) throw new Error(`campaign: missing scene ${s.scene}`);
+if (import.meta.env?.DEV)
+  for (const s of STEPS) if (s.kind === 'scene' && !SCENES[s.scene]) throw new Error(`campaign: missing scene ${s.scene}`);

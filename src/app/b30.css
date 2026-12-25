@@ -1,14 +1,94 @@
 /* ---- objective tracker (legendary recipes) ---- */
-.hud-quest { position: absolute; left: var(--pad); bottom: calc(118 * var(--hu)); z-index: 3; min-width: calc(172 * var(--hu)); max-width: calc(220 * var(--hu)); padding: calc(6 * var(--hu)) calc(10 * var(--hu)) calc(7 * var(--hu)); pointer-events: none; background: linear-gradient(90deg, rgba(5, 10, 18, .88), rgba(5, 10, 18, .7)); border: 1px solid rgba(95, 200, 205, .3); border-left: calc(3 * var(--hu)) solid #ffcf86; box-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
-.hud-quest h4 { margin: 0 0 calc(4 * var(--hu)); display: flex; align-items: center; gap: calc(6 * var(--hu)); font-size: max(10px, calc(10 * var(--hu))); letter-spacing: .16em; color: #ffd98a; text-transform: uppercase; font-weight: 700; }
-.hud-quest h4 i { width: calc(6 * var(--hu)); height: calc(6 * var(--hu)); min-width: 5px; min-height: 5px; background: #ffcf86; transform: rotate(45deg); }
-.hud-quest ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(3 * var(--hu)); }
-.hud-quest li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: calc(7 * var(--hu)); color: #d7e9ec; }
-.hud-quest .q-name { font-size: max(10px, calc(12 * var(--hu))); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px #000; }
-.hud-quest .q-pips { display: inline-flex; gap: 2px; } .hud-quest .q-pips u { display: block; width: calc(10 * var(--hu)); min-width: 6px; height: calc(5 * var(--hu)); min-height: 4px; background: #12212c; border: 1px solid #2f5062; } .hud-quest .q-pips u.on { background: #ffcf86; border-color: #ffcf86; box-shadow: 0 0 6px rgba(255, 190, 110, .6); }
-.hud-quest b { font-size: max(10px, calc(12 * var(--hu))); color: #e9f6f7; min-width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; } .hud-quest li.met .q-name, .hud-quest li.met b { color: #ffd36a; }
+.hud-quest {
+  position: absolute;
+  left: var(--pad);
+  bottom: calc(118 * var(--hu));
+  z-index: 3;
+  min-width: calc(172 * var(--hu));
+  max-width: calc(220 * var(--hu));
+  padding: calc(6 * var(--hu)) calc(10 * var(--hu)) calc(7 * var(--hu));
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(5, 10, 18, 0.88), rgba(5, 10, 18, 0.7));
+  border: 1px solid rgba(95, 200, 205, 0.3);
+  border-left: calc(3 * var(--hu)) solid #ffcf86;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+.hud-quest h4 {
+  margin: 0 0 calc(4 * var(--hu));
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--hu));
+  font-size: max(10px, calc(10 * var(--hu)));
+  letter-spacing: 0.16em;
+  color: #ffd98a;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.hud-quest h4 i {
+  width: calc(6 * var(--hu));
+  height: calc(6 * var(--hu));
+  min-width: 5px;
+  min-height: 5px;
+  background: #ffcf86;
+  transform: rotate(45deg);
+}
+.hud-quest ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(3 * var(--hu));
+}
+.hud-quest li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: calc(7 * var(--hu));
+  color: #d7e9ec;
+}
+.hud-quest .q-name {
+  font-size: max(10px, calc(12 * var(--hu)));
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px #000;
+}
+.hud-quest .q-pips {
+  display: inline-flex;
+  gap: 2px;
+}
+.hud-quest .q-pips u {
+  display: block;
+  width: calc(10 * var(--hu));
+  min-width: 6px;
+  height: calc(5 * var(--hu));
+  min-height: 4px;
+  background: #12212c;
+  border: 1px solid #2f5062;
+}
+.hud-quest .q-pips u.on {
+  background: #ffcf86;
+  border-color: #ffcf86;
+  box-shadow: 0 0 6px rgba(255, 190, 110, 0.6);
+}
+.hud-quest b {
+  font-size: max(10px, calc(12 * var(--hu)));
+  color: #e9f6f7;
+  min-width: 2.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.hud-quest li.met .q-name,
+.hud-quest li.met b {
+  color: #ffd36a;
+}
 
 /* ---- title: a living Kai (spotlight, fracture rings, orbiting shards, embers, a slow transformation flare) ---- */
 
 /* ---- level-up polish ---- */
-.hud-quest { transform: scale(.82); transform-origin: 0 100%; }
+.hud-quest {
+  transform: scale(0.82);
+  transform-origin: 0 100%;
+}

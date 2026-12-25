@@ -5,9 +5,13 @@ export class FixedStep {
     this.accumulator += Math.min(Math.max(deltaMs / 1000, 0), RULES.maxFrameDelta);
     let ticks = 0;
     while (this.accumulator >= RULES.fixedDelta && ticks < 6) {
-      step(RULES.fixedDelta); this.accumulator -= RULES.fixedDelta; ticks++;
+      step(RULES.fixedDelta);
+      this.accumulator -= RULES.fixedDelta;
+      ticks++;
     }
     return ticks;
   }
-  reset() { this.accumulator = 0; }
+  reset() {
+    this.accumulator = 0;
+  }
 }

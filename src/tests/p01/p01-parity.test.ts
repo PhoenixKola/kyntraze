@@ -19,7 +19,10 @@ const FILE = new URL('./p01-baseline.json', import.meta.url);
 describe('Perfection P01 cross-engine deterministic parity', () => {
   it('Rush (solo, Mastery, Bond, Living, Nemesis, Odyssey, co-op, snapshots) and the five other engines match the recorded digests', () => {
     const now = allTraces();
-    if (process.env.P01_TRACE_OUT) { writeFileSync(process.env.P01_TRACE_OUT, JSON.stringify(now, null, 1)); return; }
+    if (process.env.P01_TRACE_OUT) {
+      writeFileSync(process.env.P01_TRACE_OUT, JSON.stringify(now, null, 1));
+      return;
+    }
     expect(existsSync(FILE)).toBe(true);
     const base = JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, string[]>;
     expect(Object.keys(now).sort()).toEqual(Object.keys(base).sort());

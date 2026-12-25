@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "maxSize": 3000000,
+    "includes": [
+      "src/**",
+      "e2e/**",
+      "harness/**",
+      "electron/**",
+      "scripts/**",
+      "*.ts",
+      "*.json",
+      "!package-lock.json",
+      "!tsconfig*.json",
+      "!!art",
+      "!!art-source",
+      "!!public",
+      "!!dist",
+      "!!release",
+      "!!build",
+      "!!prompts",
+      "!!docs",
+      "!!test-results"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 140
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "arrowParentheses": "asNeeded"
+    }
+  },
+  "assist": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": false
+  }
+}

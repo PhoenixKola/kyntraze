@@ -49,10 +49,22 @@ import { ENEMIES, isBoss as isBossKind, type MobKind } from '../../content/enemi
 import { damageEnemy } from '../../sim/CombatSystem';
 import { sharedAbilityAudio, type AbilityAudio, type B21Sound } from '../audio/abilityAudio';
 /** presentation hold after the finale boss falls (render time only; the sim is already in the victory phase) */
-const VICTORY_CELEBRATE_MS = 1800, VICTORY_RESULTS_MS = 4300;
+const VICTORY_CELEBRATE_MS = 1800,
+  VICTORY_RESULTS_MS = 4300;
 const SLOWMO = { dodgeMs: 460, dodgeK: 0.28 } as const;
 /** Kai's ultimate cinematic: push-in over the first beat, a slow creep while the strikes land, a short freeze on every strike, freeze + slow-motion + flash on the cannon, and a snap out past neutral. */
-const ULT_CINEMA = { pushT: 0.45, push: 1.14, creep: 0.04, cannonT: 1.7, release: 0.96, dim: 0.34, strikeStopMs: 55, cannonStopMs: 130, cannonSlowMs: 380, cannonSlowK: 0.4 } as const;
+const ULT_CINEMA = {
+  pushT: 0.45,
+  push: 1.14,
+  creep: 0.04,
+  cannonT: 1.7,
+  release: 0.96,
+  dim: 0.34,
+  strikeStopMs: 55,
+  cannonStopMs: 130,
+  cannonSlowMs: 380,
+  cannonSlowK: 0.4,
+} as const;
 export class ArenaScene extends Phaser.Scene {
   private simulation!: Simulation;
   private controller!: InputController;
@@ -86,14 +98,16 @@ export class ArenaScene extends Phaser.Scene {
     void this.audio?.unlock();
   };
   private hitstopLeft = 0;
-  /** a short presentation slow-motion (a perfect dodge, the ultimate's release): solo local runs only, the sim just receives scaled ticks */ private slowLeft = 0;
+  /** a short presentation slow-motion (a perfect dodge, the ultimate's release): solo local runs only, the sim just receives scaled ticks */
+  private slowLeft = 0;
   private slowK = 1;
   private slowCur = 0;
   private ultCur = 0;
   /** Reduced Effects setting OR the OS-level prefers-reduced-motion request: both calm the presentation (never the simulation). */
   private get reduced() {
     return (
-      this.bridge.getSettings().reducedEffects || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      this.bridge.getSettings().reducedEffects ||
+      (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     );
   }
   private lastPtrX = NaN;
@@ -110,7 +124,13 @@ export class ArenaScene extends Phaser.Scene {
     const net = this.bridge.getNet();
     this.simulation = net
       ? (new RemoteSimulation(net, this.seed, this.arena) as unknown as Simulation)
-      : new Simulation(this.seed, this.arena, this.bridge.getUnlocks().cometheart, !!this.bridge.getUnlocks().stillfire, this.bridge.getRunConfig());
+      : new Simulation(
+          this.seed,
+          this.arena,
+          this.bridge.getUnlocks().cometheart,
+          !!this.bridge.getUnlocks().stillfire,
+          this.bridge.getRunConfig(),
+        );
     const applyZoom = () => this.cameras.main.setZoom(fitZoom(this.scale.width, this.scale.height));
     applyZoom();
     this.scale.on(Phaser.Scale.Events.RESIZE, applyZoom);
@@ -149,7 +169,12 @@ export class ArenaScene extends Phaser.Scene {
       if (hp) {
         const sv = loadSave();
         this.simulation.joinPartner(
-          { ...NO_CONFIG, hero: hp, ...progressConfig(sv, hp), ...(this.simulation.state.plan.bondArts ? { bondArt: artFor(hp) ?? undefined } : {}) },
+          {
+            ...NO_CONFIG,
+            hero: hp,
+            ...progressConfig(sv, hp),
+            ...(this.simulation.state.plan.bondArts ? { bondArt: artFor(hp) ?? undefined } : {}),
+          },
           'local',
           ['P1', 'P2'],
         );
@@ -226,7 +251,10 @@ export class ArenaScene extends Phaser.Scene {
             q = this.simulation.state.player,
             r = this.game.canvas.getBoundingClientRect(),
             k = r.width / this.scale.width;
-          return { x: r.left + r.width / 2 + (q.x - c.midPoint.x) * c.zoom * k, y: r.top + r.height / 2 + (q.y - 40 - c.midPoint.y) * c.zoom * k };
+          return {
+            x: r.left + r.width / 2 + (q.x - c.midPoint.x) * c.zoom * k,
+            y: r.top + r.height / 2 + (q.y - 40 - c.midPoint.y) * c.zoom * k,
+          };
         },
         hand: () => this.entityRenderer.handAnchor(),
         form: () => this.entityRenderer.formStats(),
@@ -350,7 +378,8 @@ export class ArenaScene extends Phaser.Scene {
     } else {
       this.floorImg = createArenaFloor(this, this.arena);
       this.props = new ArenaProps(this, this.arena);
-      this.ambience = import.meta.env.DEV && new URLSearchParams(window.location.search).get('noamb') === '1' ? null : new Ambience(this, this.arena);
+      this.ambience =
+        import.meta.env.DEV && new URLSearchParams(window.location.search).get('noamb') === '1' ? null : new Ambience(this, this.arena);
       this.hazardView = new ArenaHazardView(this);
     }
     this.b22 = new B22Overlay(this);
@@ -432,7 +461,12 @@ export class ArenaScene extends Phaser.Scene {
       }
     }
     (this.maFx ??= new MasteryFx(this)).update(s, this.reduced, this.audio, Math.min(0.05, delta / 1000), this.entityRenderer.heroSprite);
-    (this.dodgeFx ??= new DodgeFx(this)).update(s, Math.min(0.05, (this.slowLeft > 0 ? simDelta : delta) / 1000), this.reduced, this.entityRenderer.heroSprite);
+    (this.dodgeFx ??= new DodgeFx(this)).update(
+      s,
+      Math.min(0.05, (this.slowLeft > 0 ? simDelta : delta) / 1000),
+      this.reduced,
+      this.entityRenderer.heroSprite,
+    );
     if (s.phase === 'dead' && this.entityRenderer.deathPresented()) this.bridge.markDeathShown();
     const hp = this.entityRenderer.debugPose(),
       k0 = formKey(s.hero, s.player.form) ?? (s.hero === 'kai' && s.hx.kk?.surge ? 'surge' : null);
@@ -501,7 +535,12 @@ export class ArenaScene extends Phaser.Scene {
     } else this.victoryClock = -1;
     this.debug?.draw(s);
     this.fx.render(s, this.reduced);
-    this.worldFeel?.update(s, Math.min(0.05, (simDelta === 0 && s.phase === 'running' ? 0 : delta) / 1000), this.reduced, twoFighters || this.splitOn);
+    this.worldFeel?.update(
+      s,
+      Math.min(0.05, (simDelta === 0 && s.phase === 'running' ? 0 : delta) / 1000),
+      this.reduced,
+      twoFighters || this.splitOn,
+    );
     this.readout?.update(s, s.phase === 'running' && simDelta > 0 ? delta / 1000 : 0, this.reduced);
     this.audio?.setMuted(this.bridge.getSettings().mute);
     this.audio?.sync(s);
@@ -541,7 +580,8 @@ export class ArenaScene extends Phaser.Scene {
     for (const ev of s.b22.ev) {
       if (ev.id <= this.ultCur) continue;
       this.ultCur = ev.id;
-      if (s.hero !== 'kai' || s.party || this.simulation instanceof RemoteSimulation || s.phase !== 'running' || s.b22.ult.act?.variant) continue;
+      if (s.hero !== 'kai' || s.party || this.simulation instanceof RemoteSimulation || s.phase !== 'running' || s.b22.ult.act?.variant)
+        continue;
       if (ev.kind === 'ult_strike') this.hitstopLeft = Math.max(this.hitstopLeft, ULT_CINEMA.strikeStopMs);
       else if (ev.kind === 'ult_cannon') {
         this.hitstopLeft = Math.max(this.hitstopLeft, ULT_CINEMA.cannonStopMs);

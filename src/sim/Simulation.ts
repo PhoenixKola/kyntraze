@@ -20,7 +20,17 @@ import { updateHero } from './HeroSystem';
 import { gradeRun } from './GameTelemetry';
 import { updateArenaHazards } from './ArenaHazards';
 import { setActiveArena } from './CollisionSystem';
-import { initOdyssey, stepOdysseyIdle, updateOdyssey, odysseyDepart, odysseyStay, odysseyPick, odysseyVote, odysseyReady, odysseyAbstain } from './OdysseySystem';
+import {
+  initOdyssey,
+  stepOdysseyIdle,
+  updateOdyssey,
+  odysseyDepart,
+  odysseyStay,
+  odysseyPick,
+  odysseyVote,
+  odysseyReady,
+  odysseyAbstain,
+} from './OdysseySystem';
 import type { ArenaId } from '../content/arenas';
 import { applyRunConfig, NO_CONFIG, type RunConfig } from './RunConfig';
 import { updateB22 } from './B22Tick';
@@ -34,15 +44,34 @@ import { beginEndlessLeg, continueEndless, extractNow } from './B22Tick';
 import { startLiving, updateLiving } from './LivingFractures';
 import { updateFamiliar } from './Familiar';
 import { registerBondArts } from './BondArts';
-import { createParty, inSlot, queueSurplusLevels, queueTurns, standing, swapTo, tether, updateRevives, type Edge, type Slot } from './CoopSystem';
+import {
+  createParty,
+  inSlot,
+  queueSurplusLevels,
+  queueTurns,
+  standing,
+  swapTo,
+  tether,
+  updateRevives,
+  type Edge,
+  type Slot,
+} from './CoopSystem';
 import { resolveCoop } from './CoopCombos';
 import type { RunConfig as RunCfg } from './RunConfig';
 /** Seconds a refused Q / E / R press stays armed (B20). */
 export const ABILITY_BUFFER = 0.2;
 /** V is a hold/release technique; a press refused only because another cast, a dash or a cooldown is about to end used to be lost (the edge was already consumed). It is now retried for V_BUFFER seconds, even if the key was already released (a tap then releases at the minimum hold). */
 const V_BUFFER = 0.3;
-function stepV(s: GameState, input: InputState, prev: { sig: boolean; od: boolean }, bf: { v: number }, dt: number): { sig: boolean; od: boolean } {
-  const before = s.cast ?? s.hx.act ?? null, retry = bf.v > 0 && !input.sigAbort, press = !!(input.sig || input.sigHeld) && !prev.sig;
+function stepV(
+  s: GameState,
+  input: InputState,
+  prev: { sig: boolean; od: boolean },
+  bf: { v: number },
+  dt: number,
+): { sig: boolean; od: boolean } {
+  const before = s.cast ?? s.hx.act ?? null,
+    retry = bf.v > 0 && !input.sigAbort,
+    press = !!(input.sig || input.sigHeld) && !prev.sig;
   const k = kaiCombatInput(s, retry ? { ...input, sig: true } : input, retry ? { ...prev, sig: false } : prev);
   const started = (s.cast ?? s.hx.act ?? null) !== before;
   bf.v = input.sigAbort || started ? 0 : press ? V_BUFFER : retry ? Math.max(0, bf.v - dt) : 0;
@@ -120,7 +149,8 @@ function fighterTick(s: GameState, dt: number) {
   if (s.hero !== 'kai') updateHero(s, dt);
   updateFamiliar(s, dt);
 }
-registerAstra(); registerBondArts();   // B65: a hero registered after B64 is in place before any run starts (browser, Electron and the authoritative server all load this module)
+registerAstra();
+registerBondArts(); // B65: a hero registered after B64 is in place before any run starts (browser, Electron and the authoritative server all load this module)
 export class Simulation {
   readonly state: GameState;
   readonly rng: SeededRng;
@@ -130,7 +160,8 @@ export class Simulation {
     setActiveArena(arenaId);
     this.state = makeState(seed, arenaId, cometUnlocked, apexUnlocked);
     applyRunConfig(this.state, config);
-    if (config.plan?.mode === 'odyssey') initOdyssey(this.state, config.odyssey?.entry ?? (arenaId === 'ashen' ? 'ashen' : 'gloam'), config.odyssey?.runId);
+    if (config.plan?.mode === 'odyssey')
+      initOdyssey(this.state, config.odyssey?.entry ?? (arenaId === 'ashen' ? 'ashen' : 'gloam'), config.odyssey?.runId);
     startLiving(this.state);
     if (this.state.plan.cycle > 0) this.state.b22.endless = { fromT: 0, cycle: 0, bossAt: 120, offered: false, extracted: false };
   }
@@ -199,7 +230,13 @@ export class Simulation {
       // the form selector freezes the run just like the reveal; only its own input is read
       const fd = !!(input.f || input.fHeld);
       trackAim(s, input);
-      updateSelector(s, dt, { pick: input.selPick, move: input.selMove, confirm: input.selConfirm, cancel: input.selCancel, fEdge: fd && !this.edge.f });
+      updateSelector(s, dt, {
+        pick: input.selPick,
+        move: input.selMove,
+        confirm: input.selConfirm,
+        cancel: input.selCancel,
+        fEdge: fd && !this.edge.f,
+      });
       this.edge.f = fd;
       this.edge.q = input.q;
       this.edge.e = !!input.beam || !!input.beamHeld;
@@ -253,8 +290,7 @@ export class Simulation {
     if (!ok) return false;
     const s = this.state;
     if (s.party) this.advanceQueue();
-    else if (s.phase === 'running' && s.player.xp >= s.player.nextXp)
-      gainXp(s, 0.000001, () => this.openLevel());
+    else if (s.phase === 'running' && s.player.xp >= s.player.nextXp) gainXp(s, 0.000001, () => this.openLevel());
     return true;
   }
   /** Opens the level-up screen for the active fighter. With every card already taken there is nothing to ask, so the run goes straight on. */
@@ -294,7 +330,12 @@ export class Simulation {
   autoPick() {
     const s = this.state;
     if (s.phase !== 'upgrade') return false;
-    const o = this.view(() => ({ card: s.upgradeOffers[0], branch: s.b22.branchOffer?.a, relic: s.b22.relicOffer?.[0], legend: s.b22.legendOffer }));
+    const o = this.view(() => ({
+      card: s.upgradeOffers[0],
+      branch: s.b22.branchOffer?.a,
+      relic: s.b22.relicOffer?.[0],
+      legend: s.b22.legendOffer,
+    }));
     if (o.branch) return this.chooseBranch(o.branch);
     if (o.relic) return this.chooseRelic(o.relic);
     if (o.card) return this.chooseUpgrade(o.card);
@@ -384,7 +425,14 @@ export class Simulation {
   }
   stats() {
     const s = this.state;
-    return gradeRun({ seed: s.seed, survivalSeconds: s.time, kills: s.kills, level: s.player.level, victory: s.phase === 'victory', bosses: s.bossesDefeated });
+    return gradeRun({
+      seed: s.seed,
+      survivalSeconds: s.time,
+      kills: s.kills,
+      level: s.player.level,
+      victory: s.phase === 'victory',
+      bosses: s.bossesDefeated,
+    });
   }
 
   /* ------------------------------------------------------------------ B22.6 party step */

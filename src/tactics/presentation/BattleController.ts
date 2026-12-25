@@ -1,11 +1,31 @@
 /** Glue between the pure engine and everything that shows it. Owns the battle, hands the presenter ordered events in batches, runs the timing windows on the presenter's monotonic clock (frame-driven, frozen by pause / blur), and keeps a *display* model that the scene advances as each event lands so the HUD never runs ahead of the animation. No Phaser, no DOM. */
 import { ABILITIES, STATUSES } from '../content';
-import { abilitiesOf, actorOf, createBattle, extraAbilities, needsTarget, preview, projectQueue, react, restore, serialize, submit, whyNot, type BattleOptions, type PreviewTarget } from '../core/engine';
+import {
+  abilitiesOf,
+  actorOf,
+  createBattle,
+  extraAbilities,
+  needsTarget,
+  preview,
+  projectQueue,
+  react,
+  restore,
+  serialize,
+  submit,
+  whyNot,
+  type BattleOptions,
+  type PreviewTarget,
+} from '../core/engine';
 import { RULES, gradeAttack, gradeReaction, timingScale } from '../core/rules';
 import type { BattleEvent, BattleState, Command, Grade, ReactionKind, TimingGrade } from '../core/types';
 
 export type BattlePace = 'cinematic' | 'standard' | 'quick';
-export interface TacticsSettings { timing: 'standard' | 'extended' | 'auto'; quick: boolean; reduced: boolean; /** presentation speed; older saves only carry `quick` */ pace?: BattlePace }
+export interface TacticsSettings {
+  timing: 'standard' | 'extended' | 'auto';
+  quick: boolean;
+  reduced: boolean /** presentation speed; older saves only carry `quick` */;
+  pace?: BattlePace;
+}
 export const DEFAULT_SETTINGS: TacticsSettings = { timing: 'standard', quick: false, reduced: false, pace: 'standard' };
 export const paceOf = (s: TacticsSettings): BattlePace => s.pace ?? (s.quick ? 'quick' : 'standard');
 /** Multiplier on every presentation duration. Standard is deliberately a little slower than the raw choreography so each action can be read. */
@@ -29,15 +49,52 @@ export interface ActorView {
   intent: { ability: string; targets: string[] } | null;
 }
 /** One timed press. `centre` is the moment the blow lands: the presenter opens the window `lead` ms before that and reports the real contact with `meet`. */
-export interface Prompt { kind: 'reaction' | 'attack'; live: boolean; elapsed: number; total: number; centre: number; lead: number; scale: number; kinds: ReactionKind[]; cmd?: Command; targets: string[]; /** pressed, waiting for the blow to land */ answer?: Answer; /** the blow is landing now */ met?: () => void }
-export interface Answer { kind: ReactionKind | 'strike'; grade: Grade | TimingGrade; /** which side of the beat a press fell on; none = no press at all */ off: 'early' | 'late' | 'on' | 'none' }
+export interface Prompt {
+  kind: 'reaction' | 'attack';
+  live: boolean;
+  elapsed: number;
+  total: number;
+  centre: number;
+  lead: number;
+  scale: number;
+  kinds: ReactionKind[];
+  cmd?: Command;
+  targets: string[] /** pressed, waiting for the blow to land */;
+  answer?: Answer /** the blow is landing now */;
+  met?: () => void;
+}
+export interface Answer {
+  kind: ReactionKind | 'strike';
+  grade: Grade | TimingGrade /** which side of the beat a press fell on; none = no press at all */;
+  off: 'early' | 'late' | 'on' | 'none';
+}
 /** how long after contact a press still counts */
 const LATE = { attack: RULES.window.attackPerfect / 2, reaction: 120 } as const;
 /** A screen-space moment the HUD draws over the stage: a portrait cut-in or the verdict on a timed press. Presentation only. */
-export interface Overlay { n: number; kind: 'cutin' | 'stamp'; title: string; sub?: string; hero?: string; form?: number; tint?: string; grade?: 'perfect' | 'good' | 'miss'; ms: number }
-export interface Result { outcome: 'won' | 'lost'; turns: number; damageDealt: number; damageTaken: number; perfects: number; seed: number }
+export interface Overlay {
+  n: number;
+  kind: 'cutin' | 'stamp';
+  title: string;
+  sub?: string;
+  hero?: string;
+  form?: number;
+  tint?: string;
+  grade?: 'perfect' | 'good' | 'miss';
+  ms: number;
+}
+export interface Result {
+  outcome: 'won' | 'lost';
+  turns: number;
+  damageDealt: number;
+  damageTaken: number;
+  perfects: number;
+  seed: number;
+}
 
-export interface ControllerHooks { onSafe?: (json: string, state: BattleState) => void; onOver?: (r: Result, state: BattleState) => void }
+export interface ControllerHooks {
+  onSafe?: (json: string, state: BattleState) => void;
+  onOver?: (r: Result, state: BattleState) => void;
+}
 export class BattleController {
   state: BattleState;
   mode: UiMode = 'loading';
@@ -245,7 +302,8 @@ export class BattleController {
     p.elapsed += Math.min(dtMs, 50);
     if (this.staged) {
       if (!p.met) p.elapsed = Math.min(p.elapsed, p.centre);
-      else if (p.elapsed > p.centre + LATE[p.kind] * p.scale) this.answer({ kind: p.kind === 'attack' ? 'strike' : 'dodge', grade: p.kind === 'attack' ? 'ok' : 'miss', off: 'none' });
+      else if (p.elapsed > p.centre + LATE[p.kind] * p.scale)
+        this.answer({ kind: p.kind === 'attack' ? 'strike' : 'dodge', grade: p.kind === 'attack' ? 'ok' : 'miss', off: 'none' });
       return;
     }
     if (p.kind === 'reaction' && p.elapsed > p.total + 90) this.resolveReaction('dodge', 'miss');

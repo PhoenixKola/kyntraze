@@ -78,14 +78,51 @@ export class SignatureFx {
           a = Math.atan2(ty - e.y, tx - e.x),
           by = -30 * sc;
         if (f === 1) {
-          this.fx(KX.streak, e.x, e.y + by, { life: 0.28, tint: st.mid, rot: a, ox: 0, s0: (d + 50) / 64, s1: (d + 50) / 64, sy: 3 + tier, a0: 0.9, a1: 0 });
-          this.fx(KX.streak, e.x, e.y + by, { life: 0.2, tint: st.core, rot: a, ox: 0, s0: (d + 40) / 64, s1: (d + 40) / 64, sy: 1.2, a0: 1, a1: 0 });
+          this.fx(KX.streak, e.x, e.y + by, {
+            life: 0.28,
+            tint: st.mid,
+            rot: a,
+            ox: 0,
+            s0: (d + 50) / 64,
+            s1: (d + 50) / 64,
+            sy: 3 + tier,
+            a0: 0.9,
+            a1: 0,
+          });
+          this.fx(KX.streak, e.x, e.y + by, {
+            life: 0.2,
+            tint: st.core,
+            rot: a,
+            ox: 0,
+            s0: (d + 40) / 64,
+            s1: (d + 40) / 64,
+            sy: 1.2,
+            a0: 1,
+            a1: 0,
+          });
         } else if (f === 2) {
           for (let i = 0; i < 3; i++) {
             const u = (i + 1) / 4;
-            this.fx(KX.glow, e.x + (tx - e.x) * u, e.y + by + (ty - e.y) * u, { life: 0.2 + 0.06 * i, tint: st.mid, s0: 0.5, s1: 0.2, a0: 0.7, a1: 0 });
+            this.fx(KX.glow, e.x + (tx - e.x) * u, e.y + by + (ty - e.y) * u, {
+              life: 0.2 + 0.06 * i,
+              tint: st.mid,
+              s0: 0.5,
+              s1: 0.2,
+              a0: 0.7,
+              a1: 0,
+            });
           }
-          this.fx(KX.streak, e.x, e.y + by, { life: 0.2, tint: st.hot, rot: a, ox: 0, s0: (d + 40) / 64, s1: (d + 40) / 64, sy: 2, a0: 1, a1: 0 });
+          this.fx(KX.streak, e.x, e.y + by, {
+            life: 0.2,
+            tint: st.hot,
+            rot: a,
+            ox: 0,
+            s0: (d + 40) / 64,
+            s1: (d + 40) / 64,
+            sy: 2,
+            a0: 1,
+            a1: 0,
+          });
         } else {
           this.fx(KX.seam, e.x, e.y + by, {
             life: 0.4,
@@ -99,7 +136,17 @@ export class SignatureFx {
             a0: 0.85,
             a1: 0,
           });
-          this.fx(KX.seam, e.x, e.y + by, { life: 0.3, tint: st.hot, rot: a, ox: 0, s0: (d + 50) / 128, s1: (d + 50) / 128, sy: 0.6, a0: 1, a1: 0 });
+          this.fx(KX.seam, e.x, e.y + by, {
+            life: 0.3,
+            tint: st.hot,
+            rot: a,
+            ox: 0,
+            s0: (d + 50) / 128,
+            s1: (d + 50) / 128,
+            sy: 0.6,
+            a0: 1,
+            a1: 0,
+          });
         }
         this.shake(80, 0.0016 + 0.0006 * tier, reduced);
         break;
@@ -116,7 +163,16 @@ export class SignatureFx {
         this.fx(KX.shock, x, y, { life: 0.2, tint: st.hot, rot: a, s0: 0.05, s1: 0.32, sy: 2.6, a0: 1, a1: 0 }); // pressure crest across the strike
         if (f === 1) {
           for (const sgn of [1, -1])
-            this.fx(KX.spiral, x, y, { life: 0.5, tint: sgn > 0 ? st.mid : st.hot, s0: 0.15, s1: 0.55 + 0.1 * tier, spin: sgn * 9, rot: a, a0: 0.95, a1: 0 });
+            this.fx(KX.spiral, x, y, {
+              life: 0.5,
+              tint: sgn > 0 ? st.mid : st.hot,
+              s0: 0.15,
+              s1: 0.55 + 0.1 * tier,
+              spin: sgn * 9,
+              rot: a,
+              a0: 0.95,
+              a1: 0,
+            });
         } else if (f === 2) {
           for (let i = 0; i < 3; i++)
             this.fx(KX.claw, x, y, {
@@ -163,7 +219,16 @@ export class SignatureFx {
         this.fx(KX.glow, e.x, e.y - 12, { life: 0.3, tint: st.deep, s0: 0.5, s1: 0.9, a0: 0.6, a1: 0 });
         for (let i = 0; i < (reduced ? 2 : 6); i++) {
           const a = rnd() * TAU;
-          this.fx(KX.spark, e.x, e.y - 12, { life: 0.35, tint: st.mid, vx: Math.cos(a) * 60, vy: Math.sin(a) * 40 + 30, s0: 0.4, s1: 0.1, a0: 0.8, a1: 0 });
+          this.fx(KX.spark, e.x, e.y - 12, {
+            life: 0.35,
+            tint: st.mid,
+            vx: Math.cos(a) * 60,
+            vy: Math.sin(a) * 40 + 30,
+            s0: 0.4,
+            s1: 0.1,
+            a0: 0.8,
+            a1: 0,
+          });
         }
         this.hit = null;
         break;
@@ -175,7 +240,16 @@ export class SignatureFx {
       case 'sig_cancel':
         if (e.kind === 'sig_end' && this.hit?.f === 3) {
           const st = kaiStyle(3);
-          this.fx(KX.seam, this.hit.x, this.hit.y - 16 * sc, { life: 0.45, tint: st.shadow, blend: 'normal', s0: 0.9, s1: 0.05, sy: 1.4, a0: 0.8, a1: 0 });
+          this.fx(KX.seam, this.hit.x, this.hit.y - 16 * sc, {
+            life: 0.45,
+            tint: st.shadow,
+            blend: 'normal',
+            s0: 0.9,
+            s1: 0.05,
+            sy: 1.4,
+            a0: 0.8,
+            a1: 0,
+          });
         }
         this.hit = null;
         break; // the dark seam seals
@@ -206,7 +280,18 @@ export class SignatureFx {
         L = Math.hypot(ex - fx, ey - fy) || 1,
         ang = Math.atan2(ey - fy, ex - fx),
         steps = reduced ? 4 : 8;
-      this.fx(KX.streak, fx, fy, { life: 0.34, tint: st.mid, rot: ang, ox: 0, s0: L / 64, s1: L / 64, sy: 2.4, a0: 0.75, a1: 0, depth: 3.8 });
+      this.fx(KX.streak, fx, fy, {
+        life: 0.34,
+        tint: st.mid,
+        rot: ang,
+        ox: 0,
+        s0: L / 64,
+        s1: L / 64,
+        sy: 2.4,
+        a0: 0.75,
+        a1: 0,
+        depth: 3.8,
+      });
       for (let i = 1; i <= steps; i++) {
         const u = i / steps,
           px = fx + (ex - fx) * u,
@@ -232,7 +317,17 @@ export class SignatureFx {
         y = (e.ty ?? e.y) - 14 * sc,
         flip = step % 2 ? 1 : -1;
       this.fx(KX.glow, x, y, { life: 0.2, tint: st.shadow, blend: 'normal', s0: 0.3, s1: 0.55, a0: 0.55, a1: 0 });
-      this.fx(KX.crescent, x, y, { life: 0.22, tint: st.shadow, blend: 'normal', rot: flip * 0.9, s0: 0.45, s1: 0.62, sy: flip, a0: 0.75, a1: 0 });
+      this.fx(KX.crescent, x, y, {
+        life: 0.22,
+        tint: st.shadow,
+        blend: 'normal',
+        rot: flip * 0.9,
+        s0: 0.45,
+        s1: 0.62,
+        sy: flip,
+        a0: 0.75,
+        a1: 0,
+      });
       this.fx(KX.crescent, x, y, { life: 0.18, tint: st.hot, rot: flip * 0.9, s0: 0.42, s1: 0.58, sy: flip, a0: 1, a1: 0, delay: 0.03 });
       return;
     }
@@ -273,7 +368,16 @@ export class SignatureFx {
       if (!reduced && (fin || step % 2)) this.boltFx(tx, ty, tx + Math.cos(a) * 30 * k, ty + Math.sin(a) * 30 * k, st, 0.1);
     } else {
       const flip = step % 2 ? 1 : -1;
-      this.fx(KX.crescent, tx, ty, { life: 0.16 * k, tint: st.hot, rot: a + flip * 0.4, s0: 0.3 * k, s1: 0.42 * k, sy: flip, a0: 1, a1: 0 });
+      this.fx(KX.crescent, tx, ty, {
+        life: 0.16 * k,
+        tint: st.hot,
+        rot: a + flip * 0.4,
+        s0: 0.3 * k,
+        s1: 0.42 * k,
+        sy: flip,
+        a0: 1,
+        a1: 0,
+      });
       this.fx(KX.crescent, tx - Math.cos(a) * 3, ty - Math.sin(a) * 3, {
         life: 0.2 * k,
         tint: st.shadow,
@@ -320,7 +424,16 @@ export class SignatureFx {
     if (f === 1) {
       // Solar Vortex: textured spiral arms with an open centre, the true splash ring, embers curling away
       const R = big ? SIG.flare.bigR : SIG.flare.splashR + SIG.flare.splashGrow * tier;
-      this.fx(KX.spiral, x, y - 6, { life: big ? 0.7 : 0.5, tint: st.mid, s0: (R * 0.3) / 122, s1: R / 122, spin: 7, a0: 0.95, a1: 0, depth: 11.3 });
+      this.fx(KX.spiral, x, y - 6, {
+        life: big ? 0.7 : 0.5,
+        tint: st.mid,
+        s0: (R * 0.3) / 122,
+        s1: R / 122,
+        spin: 7,
+        a0: 0.95,
+        a1: 0,
+        depth: 11.3,
+      });
       this.fx(KX.spiral, x, y - 6, {
         life: big ? 0.6 : 0.42,
         tint: st.hot,
@@ -385,7 +498,17 @@ export class SignatureFx {
         this.fx(KX.lens, x, y, { life: 0.12, tint: st.hot, s0: (R * 1.6) / 120, s1: 0.1, a0: 0.4, a1: 1 });
         this.fx(KX.glow, x, y - 10, { life: 0.3, tint: st.core, s0: 0.3, s1: 2.2, a0: 1, a1: 0, delay: 0.1 });
         this.fx(KX.shock, x, y, { life: 0.45, tint: st.hot, s0: 0.1, s1: R / 124, a0: 1, a1: 0.1, delay: 0.1, depth: 3.8 });
-        this.fx(KX.fracture, x, y, { life: 1.4, tint: st.shadow, blend: 'normal', s0: R / 128, s1: R / 128, a0: 0.6, a1: 0, depth: 3.3, delay: 0.1 });
+        this.fx(KX.fracture, x, y, {
+          life: 1.4,
+          tint: st.shadow,
+          blend: 'normal',
+          s0: R / 128,
+          s1: R / 128,
+          a0: 0.6,
+          a1: 0,
+          depth: 3.3,
+          delay: 0.1,
+        });
         this.fx(KX.fracture, x, y, { life: 0.45, tint: st.mid, s0: R / 128, s1: R / 128, a0: 0.7, a1: 0, depth: 3.32, delay: 0.1 });
       } else {
         this.fx(KX.shock, x, y, { life: 0.26, tint: st.mid, s0: 0.2, s1: R / 124, a0: 0.9, a1: 0, depth: 3.8 });
@@ -445,7 +568,16 @@ export class SignatureFx {
     }
   }
 
-  update(dt: number, s: GameState, hand: { x: number; y: number } | null, hx: number, hy: number, sc: number, reduced: boolean, active: boolean) {
+  update(
+    dt: number,
+    s: GameState,
+    hand: { x: number; y: number } | null,
+    hx: number,
+    hy: number,
+    sc: number,
+    reduced: boolean,
+    active: boolean,
+  ) {
     this.clock += dt;
     this.snap = Math.max(0, this.snap - dt * 5);
     this.ink.begin();
@@ -483,7 +615,11 @@ export class SignatureFx {
       this.ink.size(KX.spiral, h.x, h.y, R * 2.6, R * 2.6, { rot: k * (6 + 3 * tier), tint: st.mid, a: 0.9 });
       this.ink.size(KX.spiral, h.x, h.y, R * 2.0, R * 2.0, { rot: -k * 8 + 1, tint: st.hot, a: 0.75 });
       this.ink.size(KX.glow, h.x, h.y, R * 1.2, R * 1.2, { tint: st.core, a: 1 });
-      if (top) this.ink.size(KX.lens, h.x, h.y, R * 2.4 * (1 + 0.06 * Math.sin(k * 30)), R * 2.4 * (1 + 0.06 * Math.sin(k * 30)), { tint: st.core, a: 0.85 });
+      if (top)
+        this.ink.size(KX.lens, h.x, h.y, R * 2.4 * (1 + 0.06 * Math.sin(k * 30)), R * 2.4 * (1 + 0.06 * Math.sin(k * 30)), {
+          tint: st.core,
+          a: 0.85,
+        });
     } else if (f === 2) {
       // a thunder sphere with tilted orbital comet rings and arcs crawling over it
       const R = (8 + 4 * tier) * sc;
@@ -521,7 +657,11 @@ export class SignatureFx {
       this.ink.size(KX.disc, h.x, h.y, ring * 2.2, ring * 2.2, { tint: st.shadow, a: 0.55, blend: 'normal' });
       filaments(this.ink, h.x, h.y, 70 * sc, reduced ? 2 : 6, k * 0.8, st.mid, 0.75, undefined, 1.1);
       for (let i = 0; i < 2; i++)
-        this.ink.size(KX.lens, h.x, h.y, ring * 2, ring * 2 * (i ? 0.34 : 1), { rot: i ? k * 0.7 : -k * 0.4, tint: i ? st.hot : st.core, a: 0.85 });
+        this.ink.size(KX.lens, h.x, h.y, ring * 2, ring * 2 * (i ? 0.34 : 1), {
+          rot: i ? k * 0.7 : -k * 0.4,
+          tint: i ? st.hot : st.core,
+          a: 0.85,
+        });
       this.ink.size(KX.orb, h.x, h.y, R * 2.2, R * 2.2, { tint: st.shadow, a: 1, blend: 'normal' });
       this.ink.size(KX.rimS, h.x, h.y, R * 2.3, R * 2.3, { tint: st.core, a: 0.95 });
     }

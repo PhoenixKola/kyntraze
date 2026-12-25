@@ -40,7 +40,7 @@ const FRAG = [
   '    vec3 vv = mix(veil, veil2, 0.5 + 0.5 * sin(px.y * 0.07 + px.x * 0.03 + time * 1.3));',
   '    if (col.a < 0.5) {',
   '      float d = n1 > 0.5 ? 1.5 : n2 > 0.5 ? 3.5 : n3 > 0.5 ? 5.8 : ring12(8.0) > 0.5 ? 8.0 : ring12(10.0) > 0.5 ? 10.0 : ring12(12.5) > 0.5 ? 12.5 : (pfx.w > 13.0 && ring12(15.0) > 0.5) ? 15.0 : (pfx.w > 16.0 && ring12(18.0) > 0.5) ? 18.0 : 99.0;',
-      // mode 0 (pfx.z) is Kai's incarnation: thin hard refraction lines. Modes 1-3 are soft painterly shapes: 1 spiral arms around the chest, 2 rising noise wisps (flame, smoke), 3 directional glints (glass, silk); pat = (x scale, y scale, speed, sharpness)',
+  // mode 0 (pfx.z) is Kai's incarnation: thin hard refraction lines. Modes 1-3 are soft painterly shapes: 1 spiral arms around the chest, 2 rising noise wisps (flame, smoke), 3 directional glints (glass, silk); pat = (x scale, y scale, speed, sharpness)',
   'float lines;',
   'if (pfx.z < 0.5) { float ph = dot(px, pat.xy) + pfx.x * hash(vec2(floor(px.x / 4.0), 7.0)); lines = step(abs(fract(ph - time * pat.z) - 0.5), pat.w) * smoothstep(2.5, 4.5, d) * smoothstep(pfx.w - 1.5, 7.0, d); }',
   'else { float sh; if (pfx.z < 1.5) { sh = pow(0.5 + 0.5 * cos(6.2831 * (length(q * vec2(1.0, 1.6)) * pat.x * 60.0 + atan(q.y, q.x) * pat.y - time * pat.z)), pat.w); }',
@@ -60,31 +60,81 @@ const FRAG = [
 import { CONTOUR, type Palette } from '../../presentation/rush/edgePalette';
 export * from '../../presentation/rush/edgePalette';
 
-export class ContourController extends (Phaser as unknown as { Filters: { Controller: new (camera: unknown, node: string) => Record<string, unknown> } }).Filters.Controller {
-  power = 0; time = 0; pal: Palette = CONTOUR.flare;
+export class ContourController extends (
+  Phaser as unknown as { Filters: { Controller: new (camera: unknown, node: string) => Record<string, unknown> } }
+).Filters.Controller {
+  power = 0;
+  time = 0;
+  pal: Palette = CONTOUR.flare;
   /** Target C6 Stillfire Dragon Incarnation: 0..1 second-skin strength, its reveal radius from the sternum (0 = a point, 1 = whole body) and its two colours */
-  skin = 0; reveal = 1; veil = [0.16, 0.22, 0.52]; seam = [0.86, 0.9, 1];
+  skin = 0;
+  reveal = 1;
+  veil = [0.16, 0.22, 0.52];
+  seam = [0.86, 0.9, 1];
   /** the skin's material (SkinMaterial in edgePalette); the defaults are Kai's incarnation veil */
-  veil2 = [0.16, 0.22, 0.52]; pat = [0.55 / 7, 1 / 7, 0.12, 0.045]; pfx = [0, 0, 0, 12.5]; ctr = [0.5, 0.42]; body = 0.08; lineK = 0.35;
+  veil2 = [0.16, 0.22, 0.52];
+  pat = [0.55 / 7, 1 / 7, 0.12, 0.045];
+  pfx = [0, 0, 0, 12.5];
+  ctr = [0.5, 0.42];
+  body = 0.08;
+  lineK = 0.35;
   /** state-reactive extras (set by the renderer from real activity): faster flow, rougher edge, more attached sparks */
-  jagAdd = 0; sparkAdd = 0;
-  constructor(camera: unknown) { super(camera, 'FilterContour'); (this as unknown as Record<string, unknown>).setPaddingOverride && (this as unknown as { setPaddingOverride: (a: number, b: number, c: number, d: number) => void }).setPaddingOverride(-22, -22, 22, 22); }
+  jagAdd = 0;
+  sparkAdd = 0;
+  constructor(camera: unknown) {
+    super(camera, 'FilterContour');
+    (this as unknown as Record<string, unknown>).setPaddingOverride &&
+      (this as unknown as { setPaddingOverride: (a: number, b: number, c: number, d: number) => void }).setPaddingOverride(
+        -22,
+        -22,
+        22,
+        22,
+      );
+  }
 }
 /** Per Phaser game: a recreated game (hero change, retry) registers its own renderer again. */
 const registered = new WeakSet<Phaser.Game>();
 export function registerContourFilter(game: Phaser.Game) {
-  if (registered.has(game)) return; const r = game.renderer as unknown as { renderNodes?: { addNodeConstructor: (n: string, c: unknown) => void } }; if (!r.renderNodes) return;
-  const P = Phaser as unknown as { Class: new (d: Record<string, unknown>) => unknown; Renderer: { WebGL: { RenderNodes: { BaseFilterShader: new (...a: unknown[]) => unknown } } } };
+  if (registered.has(game)) return;
+  const r = game.renderer as unknown as { renderNodes?: { addNodeConstructor: (n: string, c: unknown) => void } };
+  if (!r.renderNodes) return;
+  const P = Phaser as unknown as {
+    Class: new (d: Record<string, unknown>) => unknown;
+    Renderer: { WebGL: { RenderNodes: { BaseFilterShader: new (...a: unknown[]) => unknown } } };
+  };
   const Base = P.Renderer.WebGL.RenderNodes.BaseFilterShader as unknown as { call: (...a: unknown[]) => void };
   const Node = new P.Class({
     Extends: Base,
-    initialize: function FilterContour(this: unknown, manager: unknown) { Base.call(this, 'FilterContour', manager, null, FRAG); },
-    setupUniforms: function (this: { programManager: { setUniform: (n: string, v: unknown) => void } }, c: ContourController, dc: { width: number; height: number }) {
-      const pm = this.programManager; pm.setUniform('resolution', [dc.width, dc.height]); pm.setUniform('time', c.time); pm.setUniform('flow', c.pal.flow); pm.setUniform('power', c.power); pm.setUniform('jag', Math.min(1.4, c.pal.jag + c.jagAdd)); pm.setUniform('sparks', Math.min(1.4, c.pal.sparks + c.sparkAdd));
-      pm.setUniform('c1', c.pal.c1); pm.setUniform('c2', c.pal.c2); pm.setUniform('c3', c.pal.c3);
-      pm.setUniform('skin', c.skin); pm.setUniform('reveal', c.reveal); pm.setUniform('veil', c.veil); pm.setUniform('seam', c.seam); pm.setUniform('veil2', c.veil2); pm.setUniform('pat', c.pat); pm.setUniform('pfx', c.pfx); pm.setUniform('ctr', c.ctr); pm.setUniform('body', c.body); pm.setUniform('lineK', c.lineK);
+    initialize: function FilterContour(this: unknown, manager: unknown) {
+      Base.call(this, 'FilterContour', manager, null, FRAG);
+    },
+    setupUniforms: function (
+      this: { programManager: { setUniform: (n: string, v: unknown) => void } },
+      c: ContourController,
+      dc: { width: number; height: number },
+    ) {
+      const pm = this.programManager;
+      pm.setUniform('resolution', [dc.width, dc.height]);
+      pm.setUniform('time', c.time);
+      pm.setUniform('flow', c.pal.flow);
+      pm.setUniform('power', c.power);
+      pm.setUniform('jag', Math.min(1.4, c.pal.jag + c.jagAdd));
+      pm.setUniform('sparks', Math.min(1.4, c.pal.sparks + c.sparkAdd));
+      pm.setUniform('c1', c.pal.c1);
+      pm.setUniform('c2', c.pal.c2);
+      pm.setUniform('c3', c.pal.c3);
+      pm.setUniform('skin', c.skin);
+      pm.setUniform('reveal', c.reveal);
+      pm.setUniform('veil', c.veil);
+      pm.setUniform('seam', c.seam);
+      pm.setUniform('veil2', c.veil2);
+      pm.setUniform('pat', c.pat);
+      pm.setUniform('pfx', c.pfx);
+      pm.setUniform('ctr', c.ctr);
+      pm.setUniform('body', c.body);
+      pm.setUniform('lineK', c.lineK);
     },
   });
-  r.renderNodes.addNodeConstructor('FilterContour', Node); registered.add(game);
+  r.renderNodes.addNodeConstructor('FilterContour', Node);
+  registered.add(game);
 }
-

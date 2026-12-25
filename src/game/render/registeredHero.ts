@@ -4,15 +4,34 @@
  * and clip named. */
 import Phaser from 'phaser';
 import type { GameState, InputState } from '../../sim/GameState';
-import { PROFILE_REGISTRY_KEY, ProfileAnimator, profileClipFrame, profileTextureKey, stageCount, stageValue, type HeroRenderProfile, type ProfilePose, type ProfileSet } from '../../assets/heroProfile';
+import {
+  PROFILE_REGISTRY_KEY,
+  ProfileAnimator,
+  profileClipFrame,
+  profileTextureKey,
+  stageCount,
+  stageValue,
+  type HeroRenderProfile,
+  type ProfilePose,
+  type ProfileSet,
+} from '../../assets/heroProfile';
 import type { HeroActView } from '../../assets/heroAnimation';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { AstraFxView } from './astraFx';
 import type { FlightView } from '../../presentation/rush/flightPresentation';
 
-export interface HeroFxLike { update(s: GameState, dt: number, reduced: boolean, crowded: boolean, wx: number, wy: number): void; takeShake(): number; cameraZoom(): number; takeHitstop(): number; destroy(): void }
+export interface HeroFxLike {
+  update(s: GameState, dt: number, reduced: boolean, crowded: boolean, wx: number, wy: number): void;
+  takeShake(): number;
+  cameraZoom(): number;
+  takeHitstop(): number;
+  destroy(): void;
+}
 const FX = new Map<string, (scene: Phaser.Scene, mine: boolean) => HeroFxLike>();
-export function registerHeroFx(hero: string, make: (scene: Phaser.Scene, mine: boolean) => HeroFxLike) { if (FX.has(hero)) throw new Error(`hero fx for "${hero}" is already registered`); FX.set(hero, make); }
+export function registerHeroFx(hero: string, make: (scene: Phaser.Scene, mine: boolean) => HeroFxLike) {
+  if (FX.has(hero)) throw new Error(`hero fx for "${hero}" is already registered`);
+  FX.set(hero, make);
+}
 registerHeroFx('astra', (scene, mine) => new AstraFxView(scene, mine));
 
 export class RegisteredHeroView {
@@ -98,7 +117,9 @@ export class RegisteredHeroView {
       form: p.form,
       flying: p.flyT > 0,
       flight: o.flight,
-      cinema: state.cinema ? ({ t: state.cinema.t, dur: state.cinema.dur, commitAt: state.cinema.commitAt, to: state.cinema.to } as never) : null,
+      cinema: state.cinema
+        ? ({ t: state.cinema.t, dur: state.cinema.dur, commitAt: state.cinema.commitAt, to: state.cinema.to } as never)
+        : null,
       act: view,
       strike: state.hx.strike,
       od: p.odT > 0,
@@ -145,7 +166,16 @@ export class RegisteredHeroView {
   private bank = 0;
   private ghosts: { spr: Phaser.GameObjects.Sprite; life: number }[] = [];
   private ghostClock = 0;
-  private silhouettes(state: GameState, dt: number, sprite: Phaser.GameObjects.Sprite, x: number, y: number, scale: number, reduced: boolean, speed: number) {
+  private silhouettes(
+    state: GameState,
+    dt: number,
+    sprite: Phaser.GameObjects.Sprite,
+    x: number,
+    y: number,
+    scale: number,
+    reduced: boolean,
+    speed: number,
+  ) {
     const p = state.player,
       f = p.form,
       moving = speed > 60,

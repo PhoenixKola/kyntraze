@@ -15,13 +15,25 @@ const BOTH: Trigger = { when: 'resolved', cond: 'both', perRound: 1, effects: [{
 export const BASE: Record<string, { triggers: Trigger[]; goals: Goal[] }> = {
   kai: { triggers: [MOMENTUM], goals: [g('impact', 2, 'Deal damage with Kai’s strikes or Kai Techniques, on separate occasions')] },
   ren: { triggers: [BRANDING], goals: [g('impact', 2, 'Deal damage with Ren’s strikes or Ren Techniques, on separate occasions')] },
-  sora: { triggers: [{ when: 'summon', target: { side: 'enemy', label: 'an enemy unit' }, effects: [{ op: 'mark', who: 'target', mark: 'trace', n: 1 }] }], goals: [g('affect', 2, 'Resolve Sora Techniques that affect units')] },
-  astra: { triggers: [{ when: 'technique', perRound: 1, effects: [{ op: 'mark', who: 'weakest', mark: 'weight', n: 1 }] }], goals: [g('affect', 2, 'Resolve Astra Techniques that affect units')] },
-  vex: { triggers: [{ when: 'summon', effects: [{ op: 'keyword', who: 'self', keyword: 'barrier', until: 'permanent' }] }], goals: [g('prevent', 2, 'Prevent damage to Vex with Barrier, Guard or Ward, on separate occasions')] },
+  sora: {
+    triggers: [
+      { when: 'summon', target: { side: 'enemy', label: 'an enemy unit' }, effects: [{ op: 'mark', who: 'target', mark: 'trace', n: 1 }] },
+    ],
+    goals: [g('affect', 2, 'Resolve Sora Techniques that affect units')],
+  },
+  astra: {
+    triggers: [{ when: 'technique', perRound: 1, effects: [{ op: 'mark', who: 'weakest', mark: 'weight', n: 1 }] }],
+    goals: [g('affect', 2, 'Resolve Astra Techniques that affect units')],
+  },
+  vex: {
+    triggers: [{ when: 'summon', effects: [{ op: 'keyword', who: 'self', keyword: 'barrier', until: 'permanent' }] }],
+    goals: [g('prevent', 2, 'Prevent damage to Vex with Barrier, Guard or Ward, on separate occasions')],
+  },
 };
 
 type Draft = Omit<CardDef, 'allegiance' | 'rarity' | 'kind' | 'hero' | 'actor'>;
-const chain = (hero: HeroId, kind: 'form' | 'overdrive', list: Draft[]): CardDef[] => list.map(f => ({ ...f, allegiance: hero, kind, hero, rarity: 'champion', actor: { kind: 'hero', hero } }));
+const chain = (hero: HeroId, kind: 'form' | 'overdrive', list: Draft[]): CardDef[] =>
+  list.map(f => ({ ...f, allegiance: hero, kind, hero, rarity: 'champion', actor: { kind: 'hero', hero } }));
 const od = RULES.fusion;
 
 export const FORMS: CardDef[] = [
@@ -46,7 +58,10 @@ export const FORMS: CardDef[] = [
       hp: 7,
       text: 'Momentum. Comet Chain: 1 time each round, when your Technique damages an enemy unit, deal 1 damage to the enemy Core.',
       triggers: [MOMENTUM, { when: 'resolved', cond: 'damagedEnemy', perRound: 1, effects: [{ op: 'core', amount: 1 }] }],
-      goals: [g('combat', 1, 'Survive a combat where Kai strikes or is struck'), g('offensiveDamage', 1, 'Deal damage with a Kai Technique')],
+      goals: [
+        g('combat', 1, 'Survive a combat where Kai strikes or is struck'),
+        g('offensiveDamage', 1, 'Deal damage with a Kai Technique'),
+      ],
     },
     {
       id: 'kai_f3',
@@ -119,7 +134,10 @@ export const FORMS: CardDef[] = [
       hp: 6,
       text: 'When Vex strikes a unit, put 1 Oath Mark on it.',
       triggers: [OATHBLADE],
-      goals: [g('reaction', 2, 'Resolve Vex Reactive Techniques that take effect'), g('weather', 2, 'Vex survives separate hostile hits, taken or prevented')],
+      goals: [
+        g('reaction', 2, 'Resolve Vex Reactive Techniques that take effect'),
+        g('weather', 2, 'Vex survives separate hostile hits, taken or prevented'),
+      ],
     },
     {
       id: 'vex_f2',

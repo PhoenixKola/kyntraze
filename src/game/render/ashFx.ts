@@ -5,7 +5,21 @@ import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { ImpactDirector } from './impactDirector';
 
-export const ASH_FX = ['ef_head', 'ef_stream', 'ef_paw', 'ef_jaw', 'af_claws', 'af_erupt', 'af_crater', 'af_tail', 'af_brand', 'af_front', 'af_cinders', 'af_core', 'af_bite'] as const;
+export const ASH_FX = [
+  'ef_head',
+  'ef_stream',
+  'ef_paw',
+  'ef_jaw',
+  'af_claws',
+  'af_erupt',
+  'af_crater',
+  'af_tail',
+  'af_brand',
+  'af_front',
+  'af_cinders',
+  'af_core',
+  'af_bite',
+] as const;
 export const ashKey = (n: string) => `b33-${n}`;
 export const ashUrl = (n: string) => `/art/b33/${n}.webp`;
 /** P04: the Overdrive Eclipse fox aura, four-frame loops per view (rest/stream = side, flare = front, back), pixel art on black drawn with ADD blend like Form I's Crimson fox (art/p04/eclipse-aura) */
@@ -13,11 +27,39 @@ const ECL_VIEWS = ['rest', 'stream', 'flare', 'back'] as const;
 export const ECL_NAMES = ECL_VIEWS.flatMap(v => [0, 1, 2, 3].map(i => `${v}${i}`));
 export const eclKey = (n: string) => `ecl-${n}`;
 export const eclUrl = (n: string) => `/art/fx/ren-eclipse/${n}.png`;
-const GY = KAI_GROUND_DY, MID = GY - 34, ADD = Phaser.BlendModes.ADD, NORMAL = Phaser.BlendModes.NORMAL;
+const GY = KAI_GROUND_DY,
+  MID = GY - 34,
+  ADD = Phaser.BlendModes.ADD,
+  NORMAL = Phaser.BlendModes.NORMAL;
 const ang = (dx: number, dy: number) => Math.atan2(dy, dx);
 const EMBER = 0xff9a3c;
-interface Pop { im: Phaser.GameObjects.Image; t: number; dur: number; w: number; grow: number; vx: number; vy: number; spin: number; fade: 'out' | 'inout' | 'snap'; a: number; sy: number }
-interface PopOpt { depth?: number; blend?: Phaser.BlendModes; rot?: number; origin?: [number, number]; sy?: number; vx?: number; vy?: number; spin?: number; grow?: number; fade?: 'out' | 'inout' | 'snap'; a?: number; flip?: boolean }
+interface Pop {
+  im: Phaser.GameObjects.Image;
+  t: number;
+  dur: number;
+  w: number;
+  grow: number;
+  vx: number;
+  vy: number;
+  spin: number;
+  fade: 'out' | 'inout' | 'snap';
+  a: number;
+  sy: number;
+}
+interface PopOpt {
+  depth?: number;
+  blend?: Phaser.BlendModes;
+  rot?: number;
+  origin?: [number, number];
+  sy?: number;
+  vx?: number;
+  vy?: number;
+  spin?: number;
+  grow?: number;
+  fade?: 'out' | 'inout' | 'snap';
+  a?: number;
+  flip?: boolean;
+}
 const MAX_POPS = 130;
 type Slot = 'core' | 'gauntlet' | 'ghost' | 'tele';
 
@@ -29,7 +71,12 @@ export class AshFx {
   private shake = 0;
   private clock = 0;
   private ghost: Phaser.GameObjects.Image | null = null;
-  private readonly aura: Record<(typeof ECL_VIEWS)[number], Phaser.GameObjects.Image | null> = { rest: null, stream: null, flare: null, back: null };
+  private readonly aura: Record<(typeof ECL_VIEWS)[number], Phaser.GameObjects.Image | null> = {
+    rest: null,
+    stream: null,
+    flare: null,
+    back: null,
+  };
   private facing = 'east';
   private wE = 1;
   private wS = 0;
@@ -137,7 +184,16 @@ export class AshFx {
       const sc = (q.w / q.im.width) * (1 + (q.grow - 1) * (1 - (1 - u) ** 2));
       q.im.setScale(sc, sc * q.sy);
       q.im.setAlpha(
-        q.a * (q.fade === 'inout' ? Math.sin(u * Math.PI) : q.fade === 'snap' ? (u < 0.5 ? 1 : 1 - (u - 0.5) / 0.5) : u < 0.1 ? u / 0.1 : 1 - (u - 0.1) / 0.9),
+        q.a *
+          (q.fade === 'inout'
+            ? Math.sin(u * Math.PI)
+            : q.fade === 'snap'
+              ? u < 0.5
+                ? 1
+                : 1 - (u - 0.5) / 0.5
+              : u < 0.1
+                ? u / 0.1
+                : 1 - (u - 0.1) / 0.9),
       );
       q.im.x += q.vx * dt;
       q.im.y += q.vy * dt;

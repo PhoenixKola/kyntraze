@@ -4,7 +4,18 @@ import { activeRegistry } from '../../characters/resolve';
 import { FAM_FORMS, famPalette } from '../../content/familiars';
 import { BOND_RULES, MODE_CAPS, TRIALS, bondDefs, type BondStage, type TrialId } from '../model';
 import { artsOfCompanion, type BondArtDef } from '../arts';
-import { bondKey, bondOf, bondEarnsHere, effectiveArt, effectiveLook, effectiveStage, exportBond, importBond, resetBond, BOND_UNLOCK_KEY } from '../profile';
+import {
+  bondKey,
+  bondOf,
+  bondEarnsHere,
+  effectiveArt,
+  effectiveLook,
+  effectiveStage,
+  exportBond,
+  importBond,
+  resetBond,
+  BOND_UNLOCK_KEY,
+} from '../profile';
 import { FamSprite, U, type Pose } from './FamSprite';
 import { Ceremony } from './Ceremony';
 import { useBond } from './useBond';
@@ -13,33 +24,147 @@ import { properName } from '../../ui/text';
 import { useScrollMore } from '../../ui/useScrollMore';
 
 const ROMAN = ['I', 'II', 'III'];
-const MODE_LABEL: Record<string, string> = { nexus: 'Nexus', rush: 'Rush', tactics: 'Tactics', legends: 'Legends', convergence: 'Convergence', beasts: 'Beasts', arena: 'Arena' };
+const MODE_LABEL: Record<string, string> = {
+  nexus: 'Nexus',
+  rush: 'Rush',
+  tactics: 'Tactics',
+  legends: 'Legends',
+  convergence: 'Convergence',
+  beasts: 'Beasts',
+  arena: 'Arena',
+};
 const formName = (h: { forms: readonly { name?: string }[] }, i: number) => h.forms[i]?.name ?? `Form ${i + 1}`;
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
-export function BondSanctuary({ mode = 'sanctuary', hero: focusHero, reduced = false, onClose }: { mode?: 'sanctuary' | 'readonly'; hero?: string; reduced?: boolean; onClose: () => void }) {
-  const defs = useMemo(() => bondDefs(), []), [p, upd] = useBond(), start = Math.max(0, defs.findIndex(d => d.hero === focusHero)), [sel, setSel] = useState(start);
-  const def = defs[sel], hdef = activeRegistry().require(def.hero), id = def.companion, cb = bondOf(p, id), owned = effectiveStage(p, id), look = effectiveLook(p, id), art = effectiveArt(p, id);
-  const info = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null); useScrollMore(info, [sel]); useScrollMore(body, [sel]);
-  const [pv, setPv] = useState<BondStage>(look), [form, setForm] = useState(0), [pose, setPose] = useState<Pose>('idle'), [fuse, setFuse] = useState(false), [ceremony, setCeremony] = useState<2 | 3 | null>(null), [note, setNote] = useState(''), [data, setData] = useState(false), [txt, setTxt] = useState('');
-  const poseT = useRef(0), forms = FAM_FORMS[def.hero] ?? 1, pal = famPalette(def.hero, form), ac = hex(pal.accent), arts = artsOfCompanion(id), unlockAll = bondKey() === BOND_UNLOCK_KEY, earns = bondEarnsHere(), ro = mode === 'readonly';
-  useEffect(() => { setPv(effectiveLook(p, id)); setForm(0); setPose('idle'); setFuse(false); setNote(''); }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
-  const act = (po: Pose, line: string) => { setPose(po); setNote(line); window.clearTimeout(poseT.current); poseT.current = window.setTimeout(() => { setPose('idle'); }, 2200); };
+export function BondSanctuary({
+  mode = 'sanctuary',
+  hero: focusHero,
+  reduced = false,
+  onClose,
+}: {
+  mode?: 'sanctuary' | 'readonly';
+  hero?: string;
+  reduced?: boolean;
+  onClose: () => void;
+}) {
+  const defs = useMemo(() => bondDefs(), []),
+    [p, upd] = useBond(),
+    start = Math.max(
+      0,
+      defs.findIndex(d => d.hero === focusHero),
+    ),
+    [sel, setSel] = useState(start);
+  const def = defs[sel],
+    hdef = activeRegistry().require(def.hero),
+    id = def.companion,
+    cb = bondOf(p, id),
+    owned = effectiveStage(p, id),
+    look = effectiveLook(p, id),
+    art = effectiveArt(p, id);
+  const info = useRef<HTMLDivElement>(null),
+    body = useRef<HTMLDivElement>(null);
+  useScrollMore(info, [sel]);
+  useScrollMore(body, [sel]);
+  const [pv, setPv] = useState<BondStage>(look),
+    [form, setForm] = useState(0),
+    [pose, setPose] = useState<Pose>('idle'),
+    [fuse, setFuse] = useState(false),
+    [ceremony, setCeremony] = useState<2 | 3 | null>(null),
+    [note, setNote] = useState(''),
+    [data, setData] = useState(false),
+    [txt, setTxt] = useState('');
+  const poseT = useRef(0),
+    forms = FAM_FORMS[def.hero] ?? 1,
+    pal = famPalette(def.hero, form),
+    ac = hex(pal.accent),
+    arts = artsOfCompanion(id),
+    unlockAll = bondKey() === BOND_UNLOCK_KEY,
+    earns = bondEarnsHere(),
+    ro = mode === 'readonly';
+  useEffect(() => {
+    setPv(effectiveLook(p, id));
+    setForm(0);
+    setPose('idle');
+    setFuse(false);
+    setNote('');
+  }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
+  const act = (po: Pose, line: string) => {
+    setPose(po);
+    setNote(line);
+    window.clearTimeout(poseT.current);
+    poseT.current = window.setTimeout(() => {
+      setPose('idle');
+    }, 2200);
+  };
   useEffect(() => () => window.clearTimeout(poseT.current), []);
   const key = (e: KeyboardEvent) => {
-    if (ceremony) return; const t = e.target as HTMLElement;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !/^(TEXTAREA|INPUT)$/.test(t.tagName)) { e.preventDefault(); setSel(s => (s + (e.key === 'ArrowRight' ? 1 : defs.length - 1)) % defs.length); }
-    else if (e.key === 'Tab') { const f = [...e.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]),textarea,[tabindex="0"]')]; if (!f.length) return; const a = f[0], b = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); } else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); } }
+    if (ceremony) return;
+    const t = e.target as HTMLElement;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    } else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !/^(TEXTAREA|INPUT)$/.test(t.tagName)) {
+      e.preventDefault();
+      setSel(s => (s + (e.key === 'ArrowRight' ? 1 : defs.length - 1)) % defs.length);
+    } else if (e.key === 'Tab') {
+      const f = [...e.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]),textarea,[tabindex="0"]')];
+      if (!f.length) return;
+      const a = f[0],
+        b = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) {
+        e.preventDefault();
+        b.focus();
+      } else if (!e.shiftKey && document.activeElement === b) {
+        e.preventDefault();
+        a.focus();
+      }
+    }
   };
-  const root = useRef<HTMLDivElement>(null); useEffect(() => { const prev = document.activeElement as HTMLElement | null; root.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true }); return () => prev?.focus?.({ preventScroll: true }); }, []);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    root.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
+    return () => prev?.focus?.({ preventScroll: true });
+  }, []);
   const trialRow = (t: TrialId) => {
-    const done = !!cb.trials[t] || unlockAll, prog = t === 'C' ? `${Math.min(cb.counters.merges, BOND_RULES.merges)}/${BOND_RULES.merges}` : t === 'F' ? `${Math.min(cb.foes.length, BOND_RULES.rivals)}/${BOND_RULES.rivals}` : '';
-    return <li key={t} className={done ? 'done' : ''}><i aria-hidden="true">{done ? '✓' : t}</i><span><b>{TRIALS[t].title}</b><small>{TRIALS[t].hint}</small></span>{prog && !done && <em>{prog}</em>}<span className="bd-sr">{done ? 'Completed' : 'Not yet'}</span></li>;
+    const done = !!cb.trials[t] || unlockAll,
+      prog =
+        t === 'C'
+          ? `${Math.min(cb.counters.merges, BOND_RULES.merges)}/${BOND_RULES.merges}`
+          : t === 'F'
+            ? `${Math.min(cb.foes.length, BOND_RULES.rivals)}/${BOND_RULES.rivals}`
+            : '';
+    return (
+      <li key={t} className={done ? 'done' : ''}>
+        <i aria-hidden="true">{done ? '✓' : t}</i>
+        <span>
+          <b>{TRIALS[t].title}</b>
+          <small>{TRIALS[t].hint}</small>
+        </span>
+        {prog && !done && <em>{prog}</em>}
+        <span className="bd-sr">{done ? 'Completed' : 'Not yet'}</span>
+      </li>
+    );
   };
-  const tier = (n: 2 | 3) => (n === 2 ? BOND_RULES.tier2 : BOND_RULES.tier3), got = (n: 2 | 3) => (unlockAll ? BOND_RULES.need : Math.min(BOND_RULES.need, tier(n).filter(t => cb.trials[t]).length));
-  const wear = (s: BondStage) => { upd(x => ({ ...x, c: { ...x.c, [id]: { ...bondOf(x, id), look: s } } })); setNote(s === 1 ? 'Back to the original look.' : `${def.stages[s - 1].title} is now how it appears.`); };
-  const pickArt = (a: BondArtDef | null) => { upd(x => ({ ...x, c: { ...x.c, [id]: { ...bondOf(x, id), art: a?.id ?? null } } })); setNote(a ? `${a.name} is ready for Bond Arts runs.` : 'The original assist will be used.'); };
-  const finishCeremony = () => { const s = ceremony; setCeremony(null); if (!s) return; upd(x => ({ ...x, c: { ...x.c, [id]: { ...bondOf(x, id), look: s, ceremony: { ...bondOf(x, id).ceremony, [s]: true } } } })); setPv(s); act('happy', def.voice.happy); };
+  const tier = (n: 2 | 3) => (n === 2 ? BOND_RULES.tier2 : BOND_RULES.tier3),
+    got = (n: 2 | 3) => (unlockAll ? BOND_RULES.need : Math.min(BOND_RULES.need, tier(n).filter(t => cb.trials[t]).length));
+  const wear = (s: BondStage) => {
+    upd(x => ({ ...x, c: { ...x.c, [id]: { ...bondOf(x, id), look: s } } }));
+    setNote(s === 1 ? 'Back to the original look.' : `${def.stages[s - 1].title} is now how it appears.`);
+  };
+  const pickArt = (a: BondArtDef | null) => {
+    upd(x => ({ ...x, c: { ...x.c, [id]: { ...bondOf(x, id), art: a?.id ?? null } } }));
+    setNote(a ? `${a.name} is ready for Bond Arts runs.` : 'The original assist will be used.');
+  };
+  const finishCeremony = () => {
+    const s = ceremony;
+    setCeremony(null);
+    if (!s) return;
+    upd(x => ({ ...x, c: { ...x.c, [id]: { ...bondOf(x, id), look: s, ceremony: { ...bondOf(x, id).ceremony, [s]: true } } } }));
+    setPv(s);
+    act('happy', def.voice.happy);
+  };
   const pending: (2 | 3) | null = owned >= 3 && !cb.ceremony[3] ? 3 : owned >= 2 && !cb.ceremony[2] ? 2 : null;
   return (
     <div
@@ -197,7 +322,14 @@ export function BondSanctuary({ mode = 'sanctuary', hero: focusHero, reduced = f
                 Hero form <em>(colours only, not growth)</em>
               </span>
               {Array.from({ length: forms }, (_, i) => (
-                <button key={i} type="button" role="tab" aria-selected={form === i} className={form === i ? 'on' : ''} onClick={() => setForm(i)}>
+                <button
+                  key={i}
+                  type="button"
+                  role="tab"
+                  aria-selected={form === i}
+                  className={form === i ? 'on' : ''}
+                  onClick={() => setForm(i)}
+                >
                   {formName(hdef, i)}
                 </button>
               ))}
@@ -205,7 +337,13 @@ export function BondSanctuary({ mode = 'sanctuary', hero: focusHero, reduced = f
             {!ro && (
               <div className="bd-choose">
                 {pv <= owned ? (
-                  <button type="button" className="bd-btn primary" disabled={look === pv && !pending} onClick={() => wear(pv)} data-testid="bond-wear">
+                  <button
+                    type="button"
+                    className="bd-btn primary"
+                    disabled={look === pv && !pending}
+                    onClick={() => wear(pv)}
+                    data-testid="bond-wear"
+                  >
                     {look === pv ? 'Currently worn' : `Wear ${def.stages[pv - 1].title}`}
                   </button>
                 ) : (
@@ -261,7 +399,14 @@ export function BondSanctuary({ mode = 'sanctuary', hero: focusHero, reduced = f
                 Bond Arts <em>optional · unranked</em>
               </h4>
               <div className="bd-artrow" role="radiogroup" aria-label="Bond Art">
-                <button type="button" role="radio" aria-checked={!art} className={`bd-art ${!art ? 'on' : ''}`} disabled={ro} onClick={() => pickArt(null)}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={!art}
+                  className={`bd-art ${!art ? 'on' : ''}`}
+                  disabled={ro}
+                  onClick={() => pickArt(null)}
+                >
                   <span className="bd-ic none" aria-hidden="true">
                     ∅
                   </span>
@@ -289,8 +434,8 @@ export function BondSanctuary({ mode = 'sanctuary', hero: focusHero, reduced = f
                 })}
               </div>
               <p className="bd-fine">
-                Switch on <b>Bond Arts</b> when you set up a Classic, Endless, Expedition or Odyssey run. The choice is fixed for that run, never ranked, and
-                ignored online.
+                Switch on <b>Bond Arts</b> when you set up a Classic, Endless, Expedition or Odyssey run. The choice is fixed for that run,
+                never ranked, and ignored online.
               </p>
             </div>
             <div className="bd-modes">
@@ -302,7 +447,9 @@ export function BondSanctuary({ mode = 'sanctuary', hero: focusHero, reduced = f
                     <li key={m} title={c.note} className={c.cosmeticInPlay ? 'in' : 'gal'} data-testid={`bd-mode-${m}`}>
                       <b>{MODE_LABEL[m]}</b>
                       <small>
-                        {c.cosmeticInPlay ? `${c.where}${c.bondArts ? ' · Bond Arts' : ''}${c.viewerLocal ? ' · your screen only' : ''}` : 'Gallery only'}
+                        {c.cosmeticInPlay
+                          ? `${c.where}${c.bondArts ? ' · Bond Arts' : ''}${c.viewerLocal ? ' · your screen only' : ''}`
+                          : 'Gallery only'}
                       </small>
                     </li>
                   );

@@ -19,7 +19,10 @@ describe('card inventory', () => {
     }
   });
   it('lists no art that is missing from disk', () => {
-    for (const a of ART) expect(existsSync(`public/art/legends/${a}.webp`) || existsSync(`public/art/legends/cards/${a}.webp`), `${a}.webp missing`).toBe(true);
+    for (const a of ART)
+      expect(existsSync(`public/art/legends/${a}.webp`) || existsSync(`public/art/legends/cards/${a}.webp`), `${a}.webp missing`).toBe(
+        true,
+      );
   });
   it('has unique ids and a rule text on every deckable card', () => {
     expect(new Set(CARDS.map(c => c.id)).size).toBe(CARDS.length);

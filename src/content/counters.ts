@@ -13,4 +13,7 @@ export const COUNTER_INFO: Record<string, { name: string; text: string }> = {
   vex: { name: 'Twice-Cut Rift', text: 'his next cut tears a line through the crowd, and the line cuts again.' },
   astra: { name: 'Collapsing Star', text: 'her next volley opens a well that drags foes together and bursts.' },
 };
-export const counterTip = (hero: string) => { const c = COUNTER_INFO[hero]; return c ? ` Perfect dodge (${c.name}): slip through an attack and time slows; ${c.text}` : ''; };
+export const counterTip = (hero: string) => {
+  const c = COUNTER_INFO[hero];
+  return c ? ` Perfect dodge (${c.name}): slip through an attack and time slows; ${c.text}` : '';
+};

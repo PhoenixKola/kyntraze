@@ -1,5 +1,11 @@
 /** Written by art/forms/build.py: frame size, frame count and root point of every transformation piece in public/art/forms. */
-export interface PieceArt { w: number; h: number; frames: number; ox: number; oy: number }
+export interface PieceArt {
+  w: number;
+  h: number;
+  frames: number;
+  ox: number;
+  oy: number;
+}
 export const PIECES = {
   'kai1-mantle': { w: 212, h: 191, frames: 8, ox: 0.8854, oy: 0.1107 },
   'kai2-wing': { w: 229, h: 224, frames: 8, ox: 0.9037, oy: 0.8375 },

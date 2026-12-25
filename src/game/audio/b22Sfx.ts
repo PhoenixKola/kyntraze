@@ -1,6 +1,15 @@
 import { SIGNATURES, type Shape } from '../../presentation/rush/advancedFx';
 /** B22 original sound effects, synthesised at runtime from simple recipes (sweeps, noise, FM): no samples, no files, no licences. Each B22 sim event maps to one recipe so a parry, a relic proc, an ultimate or a realm boss phase is audibly distinct. Buffers are built once and cached. */
-export interface Recipe { f0: number; f1: number; dur: number; noise: number; decay: number; wave: 'sine' | 'saw' | 'square' | 'bell'; gain: number; fm?: number }
+export interface Recipe {
+  f0: number;
+  f1: number;
+  dur: number;
+  noise: number;
+  decay: number;
+  wave: 'sine' | 'saw' | 'square' | 'bell';
+  gain: number;
+  fm?: number;
+}
 export const SFX: Record<string, Recipe> = {
   /* transformations: the painting opens (air, then a rising note), the landing (a floor drop under a bright crack, heavier per tier), low Drive, and the light going out */
   form_paint: { f0: 110, f1: 880, dur: 0.55, noise: 0.75, decay: 3.2, wave: 'saw', gain: 0.7 },
@@ -78,29 +87,72 @@ export const SFX: Record<string, Recipe> = {
 };
 /** B25.1 Kai combat identity cues (original, runtime-synthesised like every B22 cue). Per form: dry martial contact / hot solar burst / crackling fangs / airy silver strike; charge bed + tier ticks, release whoosh, hit / block / miss, per-form follow-up, dragon manifest, flight and Form Shift accents. */
 Object.assign(SFX, {
-  ka_0: { f0: 180, f1: 90, dur: 0.09, noise: 0.6, decay: 26, wave: 'sine', gain: 0.45 }, ka_0f: { f0: 700, f1: 150, dur: 0.2, noise: 0.7, decay: 12, wave: 'saw', gain: 0.5 },
-  ka_1: { f0: 300, f1: 120, dur: 0.14, noise: 0.6, decay: 14, wave: 'saw', gain: 0.5 }, ka_1f: { f0: 260, f1: 70, dur: 0.3, noise: 0.6, decay: 8, wave: 'saw', gain: 0.7 },
-  ka_2: { f0: 900, f1: 300, dur: 0.12, noise: 0.55, decay: 18, wave: 'square', gain: 0.4 }, ka_2f: { f0: 140, f1: 60, dur: 0.35, noise: 0.5, decay: 8, wave: 'saw', gain: 0.75 }, ka_chain: { f0: 1600, f1: 500, dur: 0.1, noise: 0.5, decay: 20, wave: 'square', gain: 0.3 },
-  ka_3: { f0: 1500, f1: 900, dur: 0.15, noise: 0.15, decay: 12, wave: 'bell', gain: 0.32, fm: 1.6 }, ka_3f: { f0: 1000, f1: 2200, dur: 0.3, noise: 0.1, decay: 6, wave: 'bell', gain: 0.4, fm: 2 },
-  sg_charge_1: { f0: 160, f1: 520, dur: 0.5, noise: 0.2, decay: 3, wave: 'saw', gain: 0.45 }, sg_charge_2: { f0: 220, f1: 1100, dur: 0.5, noise: 0.3, decay: 3, wave: 'saw', gain: 0.45 }, sg_charge_3: { f0: 300, f1: 1500, dur: 0.6, noise: 0.05, decay: 3, wave: 'bell', gain: 0.4, fm: 1.8 },
-  sg_tier: { f0: 600, f1: 1200, dur: 0.15, noise: 0, decay: 12, wave: 'bell', gain: 0.4 }, sg_release: { f0: 300, f1: 1400, dur: 0.18, noise: 0.6, decay: 10, wave: 'saw', gain: 0.5 },
-  sg_hit_1: { f0: 120, f1: 40, dur: 0.5, noise: 0.6, decay: 5, wave: 'saw', gain: 1.0 }, sg_hit_2: { f0: 200, f1: 60, dur: 0.45, noise: 0.5, decay: 5, wave: 'saw', gain: 1.0 }, sg_hit_3: { f0: 900, f1: 80, dur: 0.5, noise: 0.3, decay: 4, wave: 'sine', gain: 0.9 },
-  sg_pulse_1: { f0: 110, f1: 50, dur: 0.3, noise: 0.5, decay: 8, wave: 'sine', gain: 0.7 }, sg_pulse_2: { f0: 1000, f1: 200, dur: 0.25, noise: 0.5, decay: 10, wave: 'square', gain: 0.6 }, sg_pulse_3: { f0: 1400, f1: 60, dur: 0.6, noise: 0.3, decay: 4, wave: 'sine', gain: 0.9 },
-  sg_block: { f0: 220, f1: 110, dur: 0.2, noise: 0.5, decay: 16, wave: 'square', gain: 0.6 }, sg_miss: { f0: 600, f1: 200, dur: 0.15, noise: 0.5, decay: 12, wave: 'sine', gain: 0.25 },
-  od_1: { f0: 70, f1: 200, dur: 1.1, noise: 0.5, decay: 2, wave: 'saw', gain: 0.9 }, od_2: { f0: 60, f1: 300, dur: 1.1, noise: 0.6, decay: 2, wave: 'saw', gain: 1.0 }, od_3: { f0: 300, f1: 900, dur: 1.2, noise: 0.1, decay: 2.2, wave: 'bell', gain: 0.7, fm: 2 }, od_end: { f0: 600, f1: 120, dur: 0.6, noise: 0.3, decay: 4, wave: 'sine', gain: 0.5 },
-  fl_start: { f0: 200, f1: 800, dur: 0.35, noise: 0.5, decay: 7, wave: 'saw', gain: 0.5 }, fl_slam: { f0: 120, f1: 40, dur: 0.4, noise: 0.6, decay: 7, wave: 'sine', gain: 0.9 }, fl_soft: { f0: 400, f1: 200, dur: 0.15, noise: 0.3, decay: 12, wave: 'sine', gain: 0.3 },
-  fs_1: { f0: 400, f1: 1200, dur: 0.25, noise: 0.2, decay: 9, wave: 'saw', gain: 0.5 }, fs_2: { f0: 500, f1: 1500, dur: 0.25, noise: 0.3, decay: 9, wave: 'square', gain: 0.45 }, fs_3: { f0: 800, f1: 1800, dur: 0.3, noise: 0.05, decay: 7, wave: 'bell', gain: 0.45, fm: 1.5 },
+  ka_0: { f0: 180, f1: 90, dur: 0.09, noise: 0.6, decay: 26, wave: 'sine', gain: 0.45 },
+  ka_0f: { f0: 700, f1: 150, dur: 0.2, noise: 0.7, decay: 12, wave: 'saw', gain: 0.5 },
+  ka_1: { f0: 300, f1: 120, dur: 0.14, noise: 0.6, decay: 14, wave: 'saw', gain: 0.5 },
+  ka_1f: { f0: 260, f1: 70, dur: 0.3, noise: 0.6, decay: 8, wave: 'saw', gain: 0.7 },
+  ka_2: { f0: 900, f1: 300, dur: 0.12, noise: 0.55, decay: 18, wave: 'square', gain: 0.4 },
+  ka_2f: { f0: 140, f1: 60, dur: 0.35, noise: 0.5, decay: 8, wave: 'saw', gain: 0.75 },
+  ka_chain: { f0: 1600, f1: 500, dur: 0.1, noise: 0.5, decay: 20, wave: 'square', gain: 0.3 },
+  ka_3: { f0: 1500, f1: 900, dur: 0.15, noise: 0.15, decay: 12, wave: 'bell', gain: 0.32, fm: 1.6 },
+  ka_3f: { f0: 1000, f1: 2200, dur: 0.3, noise: 0.1, decay: 6, wave: 'bell', gain: 0.4, fm: 2 },
+  sg_charge_1: { f0: 160, f1: 520, dur: 0.5, noise: 0.2, decay: 3, wave: 'saw', gain: 0.45 },
+  sg_charge_2: { f0: 220, f1: 1100, dur: 0.5, noise: 0.3, decay: 3, wave: 'saw', gain: 0.45 },
+  sg_charge_3: { f0: 300, f1: 1500, dur: 0.6, noise: 0.05, decay: 3, wave: 'bell', gain: 0.4, fm: 1.8 },
+  sg_tier: { f0: 600, f1: 1200, dur: 0.15, noise: 0, decay: 12, wave: 'bell', gain: 0.4 },
+  sg_release: { f0: 300, f1: 1400, dur: 0.18, noise: 0.6, decay: 10, wave: 'saw', gain: 0.5 },
+  sg_hit_1: { f0: 120, f1: 40, dur: 0.5, noise: 0.6, decay: 5, wave: 'saw', gain: 1.0 },
+  sg_hit_2: { f0: 200, f1: 60, dur: 0.45, noise: 0.5, decay: 5, wave: 'saw', gain: 1.0 },
+  sg_hit_3: { f0: 900, f1: 80, dur: 0.5, noise: 0.3, decay: 4, wave: 'sine', gain: 0.9 },
+  sg_pulse_1: { f0: 110, f1: 50, dur: 0.3, noise: 0.5, decay: 8, wave: 'sine', gain: 0.7 },
+  sg_pulse_2: { f0: 1000, f1: 200, dur: 0.25, noise: 0.5, decay: 10, wave: 'square', gain: 0.6 },
+  sg_pulse_3: { f0: 1400, f1: 60, dur: 0.6, noise: 0.3, decay: 4, wave: 'sine', gain: 0.9 },
+  sg_block: { f0: 220, f1: 110, dur: 0.2, noise: 0.5, decay: 16, wave: 'square', gain: 0.6 },
+  sg_miss: { f0: 600, f1: 200, dur: 0.15, noise: 0.5, decay: 12, wave: 'sine', gain: 0.25 },
+  od_1: { f0: 70, f1: 200, dur: 1.1, noise: 0.5, decay: 2, wave: 'saw', gain: 0.9 },
+  od_2: { f0: 60, f1: 300, dur: 1.1, noise: 0.6, decay: 2, wave: 'saw', gain: 1.0 },
+  od_3: { f0: 300, f1: 900, dur: 1.2, noise: 0.1, decay: 2.2, wave: 'bell', gain: 0.7, fm: 2 },
+  od_end: { f0: 600, f1: 120, dur: 0.6, noise: 0.3, decay: 4, wave: 'sine', gain: 0.5 },
+  fl_start: { f0: 200, f1: 800, dur: 0.35, noise: 0.5, decay: 7, wave: 'saw', gain: 0.5 },
+  fl_slam: { f0: 120, f1: 40, dur: 0.4, noise: 0.6, decay: 7, wave: 'sine', gain: 0.9 },
+  fl_soft: { f0: 400, f1: 200, dur: 0.15, noise: 0.3, decay: 12, wave: 'sine', gain: 0.3 },
+  fs_1: { f0: 400, f1: 1200, dur: 0.25, noise: 0.2, decay: 9, wave: 'saw', gain: 0.5 },
+  fs_2: { f0: 500, f1: 1500, dur: 0.25, noise: 0.3, decay: 9, wave: 'square', gain: 0.45 },
+  fs_3: { f0: 800, f1: 1800, dur: 0.3, noise: 0.05, decay: 7, wave: 'bell', gain: 0.45, fm: 1.5 },
 } satisfies Record<string, Recipe>);
 /** Kai combat event -> recipe. `n` is the event's packed payload (see KaiCombat.ts); kai_auto plays once per beat, not per target (the caller skips repeats), and chain strikes get only a short crackle. */
 export function kaiCombatSfx(kind: string, n = 0): string | null {
-  const form = (n >> 2) & 3, f3 = (n >> 3) & 3;
+  const form = (n >> 2) & 3,
+    f3 = (n >> 3) & 3;
   switch (kind) {
-    case 'kai_auto': return (n & 128) ? 'ka_chain' : `ka_${form}${(n & 32) ? 'f' : ''}`;
-    case 'sig_charge': return `sg_charge_${n || 1}`; case 'sig_tier': return 'sg_tier'; case 'sig_release': return 'sg_release';
-    case 'sig_hit': return `sg_hit_${f3 || 1}`; case 'sig_pulse': return `sg_pulse_${f3 || 1}`; case 'sig_block': return 'sg_block'; case 'sig_miss': return 'sg_miss';
-    case 'od_start': return `od_${n || 1}`; case 'od_end': return 'od_end';
-    case 'fly_start': return 'fl_start'; case 'fly_land': return (n & 1) ? 'fl_slam' : 'fl_soft'; case 'form_shift': return `fs_${n || 1}`;
-    default: return null;
+    case 'kai_auto':
+      return n & 128 ? 'ka_chain' : `ka_${form}${n & 32 ? 'f' : ''}`;
+    case 'sig_charge':
+      return `sg_charge_${n || 1}`;
+    case 'sig_tier':
+      return 'sg_tier';
+    case 'sig_release':
+      return 'sg_release';
+    case 'sig_hit':
+      return `sg_hit_${f3 || 1}`;
+    case 'sig_pulse':
+      return `sg_pulse_${f3 || 1}`;
+    case 'sig_block':
+      return 'sg_block';
+    case 'sig_miss':
+      return 'sg_miss';
+    case 'od_start':
+      return `od_${n || 1}`;
+    case 'od_end':
+      return 'od_end';
+    case 'fly_start':
+      return 'fl_start';
+    case 'fly_land':
+      return n & 1 ? 'fl_slam' : 'fl_soft';
+    case 'form_shift':
+      return `fs_${n || 1}`;
+    default:
+      return null;
   }
 }
 /** B26 Ren, Crimson Ascendant cues (original, runtime-synthesised): weighty low-mid strikes, a rising spin, grab and slam thuds, hammer-fist impacts, a held-fist charge bed with tier ticks and a fox roar. Not listened to yet. */
@@ -136,15 +188,50 @@ Object.assign(SFX, {
 /** Ren event -> recipe. `n` carries the beat / tier flags (see RenCombat.ts); one cue per beat or cast event, never per target. */
 export function renCombatSfx(kind: string, n = 0): string | null {
   switch (kind) {
-    case 'ren_auto': return ['rn_jab', 'rn_kick', 'rn_hook', 'rn_upper'][n & 3];
-    case 'ren_q_start': return 'rn_q_start'; case 'ren_q_tick': return 'rn_q_tick'; case 'ren_q_release': return 'rn_q_release';
-    case 'ren_e_start': return 'rn_e_start'; case 'ren_e_grab': return 'rn_e_grab'; case 'ren_e_slam': return 'rn_e_slam'; case 'ren_e_hit': return 'rn_e_hit';
-    case 'ren_r_mark': return 'rn_r_mark'; case 'ren_r_hit': return (n & 32) ? 'rn_r_final' : 'rn_r_hit';
-    case 'ren_v_charge': return 'rn_v_charge'; case 'ren_v_tier': return 'rn_v_tier'; case 'ren_v_release': return 'rn_v_release'; case 'ren_v_hit': return 'rn_v_hit';
-    case 'ren_v_pulse': return ((n >> 5) & 3) >= 3 && (n & 31) === 0 ? 'rn_v_pulse3' : 'rn_v_pulse'; case 'ren_v_block': return 'rn_v_block'; case 'ren_v_miss': return 'rn_v_miss';
-    case 'ren_od_start': return 'rn_od_start'; case 'ren_od_end': return 'rn_od_end';
-    case 'ren_fly_start': return 'rn_fly_start'; case 'ren_fly_land': return (n & 1) ? 'rn_fly_slam' : 'rn_fly_soft';
-    default: return null;
+    case 'ren_auto':
+      return ['rn_jab', 'rn_kick', 'rn_hook', 'rn_upper'][n & 3];
+    case 'ren_q_start':
+      return 'rn_q_start';
+    case 'ren_q_tick':
+      return 'rn_q_tick';
+    case 'ren_q_release':
+      return 'rn_q_release';
+    case 'ren_e_start':
+      return 'rn_e_start';
+    case 'ren_e_grab':
+      return 'rn_e_grab';
+    case 'ren_e_slam':
+      return 'rn_e_slam';
+    case 'ren_e_hit':
+      return 'rn_e_hit';
+    case 'ren_r_mark':
+      return 'rn_r_mark';
+    case 'ren_r_hit':
+      return n & 32 ? 'rn_r_final' : 'rn_r_hit';
+    case 'ren_v_charge':
+      return 'rn_v_charge';
+    case 'ren_v_tier':
+      return 'rn_v_tier';
+    case 'ren_v_release':
+      return 'rn_v_release';
+    case 'ren_v_hit':
+      return 'rn_v_hit';
+    case 'ren_v_pulse':
+      return ((n >> 5) & 3) >= 3 && (n & 31) === 0 ? 'rn_v_pulse3' : 'rn_v_pulse';
+    case 'ren_v_block':
+      return 'rn_v_block';
+    case 'ren_v_miss':
+      return 'rn_v_miss';
+    case 'ren_od_start':
+      return 'rn_od_start';
+    case 'ren_od_end':
+      return 'rn_od_end';
+    case 'ren_fly_start':
+      return 'rn_fly_start';
+    case 'ren_fly_land':
+      return n & 1 ? 'rn_fly_slam' : 'rn_fly_soft';
+    default:
+      return null;
   }
 }
 /** B27 Sora, Azure Sovereign cues (original, runtime-synthesised): glassy bell blades, a crystalline prison chime and shatter, bright spear strikes, a falling-in singularity and a held two-hand charge with tier ticks. Not listened to yet. */
@@ -178,46 +265,148 @@ Object.assign(SFX, {
 /** Sora event -> recipe. The n field carries the beat / tier flags (see SoraCombat.ts); one cue per beat, cast or landing, never per target. */
 export function soraCombatSfx(kind: string, n = 0): string | null {
   switch (kind) {
-    case 'sora_auto': return ['sr_auto_a', 'sr_auto_b', 'sr_auto_c', 'sr_auto_d'][n & 3];
-    case 'sora_q_cast': return 'sr_q_cast'; case 'sora_q_tick': return 'sr_q_tick'; case 'sora_q_shatter': return 'sr_q_shatter';
-    case 'sora_e_start': return 'sr_e_start'; case 'sora_e_land': return 'sr_e_land'; case 'sora_e_end': return 'sr_e_end';
-    case 'sora_r_cast': return 'sr_r_cast'; case 'sora_r_burst': return 'sr_r_burst';
-    case 'sora_v_charge': return 'sr_v_charge'; case 'sora_v_tier': return 'sr_v_tier'; case 'sora_v_release': return 'sr_v_release'; case 'sora_v_hit': return 'sr_v_hit';
-    case 'sora_v_pulse': return ((n >> 5) & 3) >= 3 && (n & 31) === 0 ? 'sr_v_pulse3' : 'sr_v_pulse'; case 'sora_v_block': return 'sr_v_block'; case 'sora_v_fizzle': return 'sr_v_fizzle';
-    case 'sora_od_start': return 'sr_od_start'; case 'sora_od_end': return 'sr_od_end';
-    case 'sora_fly_start': return 'sr_fly_start'; case 'sora_fly_land': return (n & 1) ? 'sr_fly_slam' : 'sr_fly_soft';
-    default: return null;
+    case 'sora_auto':
+      return ['sr_auto_a', 'sr_auto_b', 'sr_auto_c', 'sr_auto_d'][n & 3];
+    case 'sora_q_cast':
+      return 'sr_q_cast';
+    case 'sora_q_tick':
+      return 'sr_q_tick';
+    case 'sora_q_shatter':
+      return 'sr_q_shatter';
+    case 'sora_e_start':
+      return 'sr_e_start';
+    case 'sora_e_land':
+      return 'sr_e_land';
+    case 'sora_e_end':
+      return 'sr_e_end';
+    case 'sora_r_cast':
+      return 'sr_r_cast';
+    case 'sora_r_burst':
+      return 'sr_r_burst';
+    case 'sora_v_charge':
+      return 'sr_v_charge';
+    case 'sora_v_tier':
+      return 'sr_v_tier';
+    case 'sora_v_release':
+      return 'sr_v_release';
+    case 'sora_v_hit':
+      return 'sr_v_hit';
+    case 'sora_v_pulse':
+      return ((n >> 5) & 3) >= 3 && (n & 31) === 0 ? 'sr_v_pulse3' : 'sr_v_pulse';
+    case 'sora_v_block':
+      return 'sr_v_block';
+    case 'sora_v_fizzle':
+      return 'sr_v_fizzle';
+    case 'sora_od_start':
+      return 'sr_od_start';
+    case 'sora_od_end':
+      return 'sr_od_end';
+    case 'sora_fly_start':
+      return 'sr_fly_start';
+    case 'sora_fly_land':
+      return n & 1 ? 'sr_fly_slam' : 'sr_fly_soft';
+    default:
+      return null;
   }
 }
 /** B28 Vex, Riftbound and Voidheart Exile cues (original, runtime-synthesised): hard violet blade slices, a glassy mirror guard, a portal whoosh, ground-breaking seals, and for Voidheart quiet low spatial tones, dry cuts and a deep implosion. Not listened to yet. */
 Object.assign(SFX, {
-  vx_cut_a: { f0: 900, f1: 240, dur: 0.12, noise: 0.45, decay: 20, wave: 'saw', gain: 0.45 }, vx_cut_b: { f0: 1100, f1: 260, dur: 0.12, noise: 0.45, decay: 20, wave: 'saw', gain: 0.45 }, vx_cut_c: { f0: 800, f1: 180, dur: 0.18, noise: 0.5, decay: 14, wave: 'saw', gain: 0.55 }, vx_cut_d: { f0: 600, f1: 120, dur: 0.28, noise: 0.5, decay: 9, wave: 'saw', gain: 0.65 },
-  vx_judg: { f0: 1600, f1: 700, dur: 0.1, noise: 0.15, decay: 24, wave: 'bell', gain: 0.3, fm: 2.6 }, vx_judg_big: { f0: 1200, f1: 400, dur: 0.22, noise: 0.2, decay: 12, wave: 'bell', gain: 0.45, fm: 3 },
-  vx_guard: { f0: 500, f1: 380, dur: 0.14, noise: 0.35, decay: 16, wave: 'square', gain: 0.4 }, vx_guard_perfect: { f0: 1500, f1: 800, dur: 0.5, noise: 0.15, decay: 6, wave: 'bell', gain: 0.9, fm: 2.4 }, vx_echo: { f0: 1000, f1: 300, dur: 0.2, noise: 0.4, decay: 13, wave: 'saw', gain: 0.5 },
-  vx_legion: { f0: 160, f1: 520, dur: 0.5, noise: 0.15, decay: 3.5, wave: 'sine', gain: 0.5, fm: 1.5 }, vx_clone: { f0: 1100, f1: 500, dur: 0.1, noise: 0.15, decay: 22, wave: 'bell', gain: 0.2, fm: 2.2 },
-  vx_portal: { f0: 300, f1: 1300, dur: 0.22, noise: 0.5, decay: 9, wave: 'saw', gain: 0.5 }, vx_arrive: { f0: 1300, f1: 260, dur: 0.2, noise: 0.45, decay: 11, wave: 'saw', gain: 0.55 }, vx_exec_cut: { f0: 700, f1: 90, dur: 0.3, noise: 0.5, decay: 9, wave: 'saw', gain: 0.8 },
-  vx_warn: { f0: 220, f1: 330, dur: 0.45, noise: 0.05, decay: 4, wave: 'sine', gain: 0.35 }, vx_sever: { f0: 1800, f1: 120, dur: 0.4, noise: 0.35, decay: 8, wave: 'bell', gain: 0.85, fm: 3.2 }, vx_reconnect: { f0: 300, f1: 60, dur: 0.45, noise: 0.5, decay: 7, wave: 'sine', gain: 0.8 },
-  vx_seal: { f0: 140, f1: 70, dur: 0.22, noise: 0.5, decay: 12, wave: 'sine', gain: 0.55 }, vx_seal_final: { f0: 90, f1: 38, dur: 0.5, noise: 0.55, decay: 7, wave: 'sine', gain: 0.95 }, vx_cast: { f0: 200, f1: 520, dur: 0.4, noise: 0.2, decay: 5, wave: 'saw', gain: 0.4 },
-  vx_domain: { f0: 70, f1: 45, dur: 1.2, noise: 0.25, decay: 2, wave: 'sine', gain: 0.55 }, vx_domain_tick: { f0: 900, f1: 300, dur: 0.1, noise: 0.3, decay: 20, wave: 'bell', gain: 0.3, fm: 2.4 },
-  vx_v_charge: { f0: 120, f1: 520, dur: 0.7, noise: 0.15, decay: 2.6, wave: 'sine', gain: 0.45, fm: 1.4 }, vx_v_tier: { f0: 700, f1: 1500, dur: 0.16, noise: 0, decay: 12, wave: 'bell', gain: 0.4, fm: 2 }, vx_v_release: { f0: 400, f1: 1500, dur: 0.26, noise: 0.35, decay: 8, wave: 'saw', gain: 0.6 },
-  vx_v_hit: { f0: 500, f1: 60, dur: 0.6, noise: 0.5, decay: 5, wave: 'saw', gain: 1.0 }, vx_v_pulse: { f0: 300, f1: 70, dur: 0.4, noise: 0.35, decay: 7, wave: 'bell', gain: 0.7, fm: 2.4 }, vx_horizon: { f0: 90, f1: 30, dur: 0.8, noise: 0.45, decay: 4, wave: 'sine', gain: 1.0 },
-  vx_v_block: { f0: 300, f1: 180, dur: 0.14, noise: 0.45, decay: 16, wave: 'square', gain: 0.45 }, vx_v_fizzle: { f0: 800, f1: 260, dur: 0.22, noise: 0.35, decay: 11, wave: 'bell', gain: 0.35, fm: 1.8 },
-  vx_od_start: { f0: 60, f1: 380, dur: 1.2, noise: 0.4, decay: 1.8, wave: 'saw', gain: 0.95, fm: 1.4 }, vx_od_start2: { f0: 50, f1: 900, dur: 1.3, noise: 0.15, decay: 1.6, wave: 'bell', gain: 0.8, fm: 2 }, vx_od_end: { f0: 600, f1: 90, dur: 0.6, noise: 0.25, decay: 4, wave: 'saw', gain: 0.45 },
-  vx_fly_start: { f0: 220, f1: 800, dur: 0.38, noise: 0.45, decay: 7, wave: 'saw', gain: 0.5 }, vx_fly_slam: { f0: 120, f1: 36, dur: 0.5, noise: 0.55, decay: 6, wave: 'sine', gain: 0.9 }, vx_fly_soft: { f0: 700, f1: 300, dur: 0.15, noise: 0.3, decay: 13, wave: 'bell', gain: 0.25, fm: 1.6 },
+  vx_cut_a: { f0: 900, f1: 240, dur: 0.12, noise: 0.45, decay: 20, wave: 'saw', gain: 0.45 },
+  vx_cut_b: { f0: 1100, f1: 260, dur: 0.12, noise: 0.45, decay: 20, wave: 'saw', gain: 0.45 },
+  vx_cut_c: { f0: 800, f1: 180, dur: 0.18, noise: 0.5, decay: 14, wave: 'saw', gain: 0.55 },
+  vx_cut_d: { f0: 600, f1: 120, dur: 0.28, noise: 0.5, decay: 9, wave: 'saw', gain: 0.65 },
+  vx_judg: { f0: 1600, f1: 700, dur: 0.1, noise: 0.15, decay: 24, wave: 'bell', gain: 0.3, fm: 2.6 },
+  vx_judg_big: { f0: 1200, f1: 400, dur: 0.22, noise: 0.2, decay: 12, wave: 'bell', gain: 0.45, fm: 3 },
+  vx_guard: { f0: 500, f1: 380, dur: 0.14, noise: 0.35, decay: 16, wave: 'square', gain: 0.4 },
+  vx_guard_perfect: { f0: 1500, f1: 800, dur: 0.5, noise: 0.15, decay: 6, wave: 'bell', gain: 0.9, fm: 2.4 },
+  vx_echo: { f0: 1000, f1: 300, dur: 0.2, noise: 0.4, decay: 13, wave: 'saw', gain: 0.5 },
+  vx_legion: { f0: 160, f1: 520, dur: 0.5, noise: 0.15, decay: 3.5, wave: 'sine', gain: 0.5, fm: 1.5 },
+  vx_clone: { f0: 1100, f1: 500, dur: 0.1, noise: 0.15, decay: 22, wave: 'bell', gain: 0.2, fm: 2.2 },
+  vx_portal: { f0: 300, f1: 1300, dur: 0.22, noise: 0.5, decay: 9, wave: 'saw', gain: 0.5 },
+  vx_arrive: { f0: 1300, f1: 260, dur: 0.2, noise: 0.45, decay: 11, wave: 'saw', gain: 0.55 },
+  vx_exec_cut: { f0: 700, f1: 90, dur: 0.3, noise: 0.5, decay: 9, wave: 'saw', gain: 0.8 },
+  vx_warn: { f0: 220, f1: 330, dur: 0.45, noise: 0.05, decay: 4, wave: 'sine', gain: 0.35 },
+  vx_sever: { f0: 1800, f1: 120, dur: 0.4, noise: 0.35, decay: 8, wave: 'bell', gain: 0.85, fm: 3.2 },
+  vx_reconnect: { f0: 300, f1: 60, dur: 0.45, noise: 0.5, decay: 7, wave: 'sine', gain: 0.8 },
+  vx_seal: { f0: 140, f1: 70, dur: 0.22, noise: 0.5, decay: 12, wave: 'sine', gain: 0.55 },
+  vx_seal_final: { f0: 90, f1: 38, dur: 0.5, noise: 0.55, decay: 7, wave: 'sine', gain: 0.95 },
+  vx_cast: { f0: 200, f1: 520, dur: 0.4, noise: 0.2, decay: 5, wave: 'saw', gain: 0.4 },
+  vx_domain: { f0: 70, f1: 45, dur: 1.2, noise: 0.25, decay: 2, wave: 'sine', gain: 0.55 },
+  vx_domain_tick: { f0: 900, f1: 300, dur: 0.1, noise: 0.3, decay: 20, wave: 'bell', gain: 0.3, fm: 2.4 },
+  vx_v_charge: { f0: 120, f1: 520, dur: 0.7, noise: 0.15, decay: 2.6, wave: 'sine', gain: 0.45, fm: 1.4 },
+  vx_v_tier: { f0: 700, f1: 1500, dur: 0.16, noise: 0, decay: 12, wave: 'bell', gain: 0.4, fm: 2 },
+  vx_v_release: { f0: 400, f1: 1500, dur: 0.26, noise: 0.35, decay: 8, wave: 'saw', gain: 0.6 },
+  vx_v_hit: { f0: 500, f1: 60, dur: 0.6, noise: 0.5, decay: 5, wave: 'saw', gain: 1.0 },
+  vx_v_pulse: { f0: 300, f1: 70, dur: 0.4, noise: 0.35, decay: 7, wave: 'bell', gain: 0.7, fm: 2.4 },
+  vx_horizon: { f0: 90, f1: 30, dur: 0.8, noise: 0.45, decay: 4, wave: 'sine', gain: 1.0 },
+  vx_v_block: { f0: 300, f1: 180, dur: 0.14, noise: 0.45, decay: 16, wave: 'square', gain: 0.45 },
+  vx_v_fizzle: { f0: 800, f1: 260, dur: 0.22, noise: 0.35, decay: 11, wave: 'bell', gain: 0.35, fm: 1.8 },
+  vx_od_start: { f0: 60, f1: 380, dur: 1.2, noise: 0.4, decay: 1.8, wave: 'saw', gain: 0.95, fm: 1.4 },
+  vx_od_start2: { f0: 50, f1: 900, dur: 1.3, noise: 0.15, decay: 1.6, wave: 'bell', gain: 0.8, fm: 2 },
+  vx_od_end: { f0: 600, f1: 90, dur: 0.6, noise: 0.25, decay: 4, wave: 'saw', gain: 0.45 },
+  vx_fly_start: { f0: 220, f1: 800, dur: 0.38, noise: 0.45, decay: 7, wave: 'saw', gain: 0.5 },
+  vx_fly_slam: { f0: 120, f1: 36, dur: 0.5, noise: 0.55, decay: 6, wave: 'sine', gain: 0.9 },
+  vx_fly_soft: { f0: 700, f1: 300, dur: 0.15, noise: 0.3, decay: 13, wave: 'bell', gain: 0.25, fm: 1.6 },
   vx_shift: { f0: 400, f1: 1200, dur: 0.3, noise: 0.25, decay: 8, wave: 'bell', gain: 0.6, fm: 2.2 },
 } satisfies Record<string, Recipe>);
 /** Vex event -> recipe. The n field carries the beat / tier flags (see VexCombat.ts); one cue per beat, cast or landing, never per target. */
 export function vexCombatSfx(kind: string, n = 0): string | null {
   switch (kind) {
-    case 'vex_auto': return ((n >> 2) & 3) === 2 ? ((n & 3) >= 2 ? 'vx_judg_big' : 'vx_judg') : ['vx_cut_a', 'vx_cut_b', 'vx_cut_c', 'vx_cut_d'][n & 3];
-    case 'vex_q_guard': return (n & 3) === 1 ? 'vx_guard_perfect' : 'vx_guard'; case 'vex_q_echo': return 'vx_echo'; case 'vex_q_legion': return (n & 1023) > 0 ? 'vx_legion' : null; case 'vex_q_clone_cut': return 'vx_clone';
-    case 'vex_e_open': return 'vx_portal'; case 'vex_e_arrive': return 'vx_arrive'; case 'vex_e_cut': return (n & 4) ? 'vx_sever' : 'vx_exec_cut'; case 'vex_e_warn': return 'vx_warn'; case 'vex_e_shock': return 'vx_reconnect';
-    case 'vex_r_cast': return 'vx_cast'; case 'vex_r_erupt': return (n & 32) ? 'vx_seal_final' : 'vx_seal'; case 'vex_r_tick': return 'vx_domain_tick'; case 'vex_r_end': return null;
-    case 'vex_v_charge': return 'vx_v_charge'; case 'vex_v_tier': return 'vx_v_tier'; case 'vex_v_release': return 'vx_v_release'; case 'vex_v_hit': return 'vx_v_hit';
-    case 'vex_v_pulse': return ((n >> 20) & 3) === 2 ? 'vx_horizon' : 'vx_v_pulse'; case 'vex_v_block': return 'vx_v_block'; case 'vex_v_fizzle': case 'vex_v_miss': return 'vx_v_fizzle';
-    case 'vex_od_start': return n === 2 ? 'vx_od_start2' : 'vx_od_start'; case 'vex_od_end': return 'vx_od_end';
-    case 'vex_fly_start': return 'vx_fly_start'; case 'vex_fly_land': return (n & 1) ? 'vx_fly_slam' : 'vx_fly_soft'; case 'vex_shift': return 'vx_shift';
-    default: return null;
+    case 'vex_auto':
+      return ((n >> 2) & 3) === 2 ? ((n & 3) >= 2 ? 'vx_judg_big' : 'vx_judg') : ['vx_cut_a', 'vx_cut_b', 'vx_cut_c', 'vx_cut_d'][n & 3];
+    case 'vex_q_guard':
+      return (n & 3) === 1 ? 'vx_guard_perfect' : 'vx_guard';
+    case 'vex_q_echo':
+      return 'vx_echo';
+    case 'vex_q_legion':
+      return (n & 1023) > 0 ? 'vx_legion' : null;
+    case 'vex_q_clone_cut':
+      return 'vx_clone';
+    case 'vex_e_open':
+      return 'vx_portal';
+    case 'vex_e_arrive':
+      return 'vx_arrive';
+    case 'vex_e_cut':
+      return n & 4 ? 'vx_sever' : 'vx_exec_cut';
+    case 'vex_e_warn':
+      return 'vx_warn';
+    case 'vex_e_shock':
+      return 'vx_reconnect';
+    case 'vex_r_cast':
+      return 'vx_cast';
+    case 'vex_r_erupt':
+      return n & 32 ? 'vx_seal_final' : 'vx_seal';
+    case 'vex_r_tick':
+      return 'vx_domain_tick';
+    case 'vex_r_end':
+      return null;
+    case 'vex_v_charge':
+      return 'vx_v_charge';
+    case 'vex_v_tier':
+      return 'vx_v_tier';
+    case 'vex_v_release':
+      return 'vx_v_release';
+    case 'vex_v_hit':
+      return 'vx_v_hit';
+    case 'vex_v_pulse':
+      return ((n >> 20) & 3) === 2 ? 'vx_horizon' : 'vx_v_pulse';
+    case 'vex_v_block':
+      return 'vx_v_block';
+    case 'vex_v_fizzle':
+    case 'vex_v_miss':
+      return 'vx_v_fizzle';
+    case 'vex_od_start':
+      return n === 2 ? 'vx_od_start2' : 'vx_od_start';
+    case 'vex_od_end':
+      return 'vx_od_end';
+    case 'vex_fly_start':
+      return 'vx_fly_start';
+    case 'vex_fly_land':
+      return n & 1 ? 'vx_fly_slam' : 'vx_fly_soft';
+    case 'vex_shift':
+      return 'vx_shift';
+    default:
+      return null;
   }
 }
 /** Which sim event plays which recipe (event kind -> recipe name). */
@@ -250,7 +439,16 @@ export const EVENT_SFX: Record<string, string> = {
   clone_target: 'kk_echo_lock',
 };
 /** Rival encounter beats by nemesis tag ([cue, gain]); `phase` is voiced by its enemy_phase twin. */
-export const RIVAL_SFX: Record<string, [string, number]> = { clash: ['parry_perfect', 0.9], counter: ['parry_guard', 0.8], guard: ['parry_guard', 0.6], interrupt: ['boss_break', 0.8], fusion: ['boss_phase', 0.9], intro_end: ['boss_open', 0.7], fusion_end: ['seal_mark', 0.7], reform: ['seal_mark', 0.7] };
+export const RIVAL_SFX: Record<string, [string, number]> = {
+  clash: ['parry_perfect', 0.9],
+  counter: ['parry_guard', 0.8],
+  guard: ['parry_guard', 0.6],
+  interrupt: ['boss_break', 0.8],
+  fusion: ['boss_phase', 0.9],
+  intro_end: ['boss_open', 0.7],
+  fusion_end: ['seal_mark', 0.7],
+  reform: ['seal_mark', 0.7],
+};
 export const B22_EVENT_SFX: Record<string, string> = {
   trans_start: 'trans_start',
   trans_strike: 'trans_strike',
@@ -286,39 +484,115 @@ export const B22_EVENT_SFX: Record<string, string> = {
   seal_blast: 'seal_detonate',
 };
 /** B23: every signature entry (branch, legendary, relic, pair, ultimate) gets its OWN recipe, derived deterministically from the id and its shape family, so no two entries share a sound. Existing hand-tuned recipes keep priority. */
-const hash = (id: string) => { let h = 2166136261; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
-const FAMILY: Partial<Record<Shape, Partial<Recipe> & { base: number }>> = {
-  quake: { base: 90, wave: 'sine', noise: 0.5, decay: 7, dur: 0.4 }, cone: { base: 300, wave: 'saw', noise: 0.6, decay: 10, dur: 0.3 }, prism: { base: 1500, wave: 'bell', noise: 0, decay: 12, dur: 0.25, fm: 2.5 }, flames: { base: 260, wave: 'saw', noise: 0.5, decay: 6, dur: 0.5 },
-  star: { base: 800, wave: 'bell', noise: 0.02, decay: 5, dur: 0.6, fm: 2 }, twin: { base: 200, wave: 'sine', noise: 0.2, decay: 5, dur: 0.6 }, chain: { base: 700, wave: 'square', noise: 0.2, decay: 14, dur: 0.2 }, shatter: { base: 500, wave: 'square', noise: 0.7, decay: 9, dur: 0.35 },
-  relay: { base: 900, wave: 'saw', noise: 0.15, decay: 13, dur: 0.22 }, burst: { base: 180, wave: 'saw', noise: 0.55, decay: 8, dur: 0.4 }, rain: { base: 1100, wave: 'saw', noise: 0.5, decay: 9, dur: 0.45 }, crater: { base: 100, wave: 'sine', noise: 0.6, decay: 4, dur: 0.7 },
-  spiral: { base: 600, wave: 'sine', noise: 0.1, decay: 6, dur: 0.5, fm: 1.5 }, lanes: { base: 1200, wave: 'saw', noise: 0.3, decay: 11, dur: 0.3 }, meridian: { base: 1700, wave: 'saw', noise: 0.2, decay: 9, dur: 0.4 }, dots: { base: 1300, wave: 'bell', noise: 0, decay: 15, dur: 0.3, fm: 3 },
-  implode: { base: 900, wave: 'sine', noise: 0.3, decay: 4, dur: 0.6 }, shield: { base: 350, wave: 'square', noise: 0.3, decay: 10, dur: 0.3 }, mirror: { base: 1400, wave: 'bell', noise: 0.05, decay: 9, dur: 0.35, fm: 3.4 }, slash: { base: 800, wave: 'saw', noise: 0.4, decay: 16, dur: 0.18 },
-  eclipse: { base: 120, wave: 'sine', noise: 0.15, decay: 3.5, dur: 0.8 }, marks: { base: 1000, wave: 'bell', noise: 0, decay: 12, dur: 0.25, fm: 2.2 }, judgment: { base: 600, wave: 'bell', noise: 0.15, decay: 5, dur: 0.6, fm: 2.8 }, sigil: { base: 500, wave: 'bell', noise: 0.05, decay: 8, dur: 0.3 },
-  dawn: { base: 300, wave: 'sine', noise: 0.1, decay: 4, dur: 0.6 }, hourglass: { base: 500, wave: 'sine', noise: 0.05, decay: 3.5, dur: 0.7 }, rift: { base: 250, wave: 'saw', noise: 0.4, decay: 8, dur: 0.35 }, compass: { base: 760, wave: 'bell', noise: 0, decay: 15, dur: 0.14 },
-  lens: { base: 880, wave: 'bell', noise: 0, decay: 8, dur: 0.3, fm: 1.6 }, feather: { base: 1300, wave: 'saw', noise: 0.25, decay: 12, dur: 0.22 }, dragon: { base: 220, wave: 'saw', noise: 0.45, decay: 4, dur: 0.8 },
+const hash = (id: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return (h >>> 0) / 4294967296;
 };
-export const idRecipe = (id: string, shape: Shape): Recipe => { const f = FAMILY[shape] ?? { base: 400 }, j = hash(id), base = f.base * (0.8 + 0.5 * j), up = hash(id + 'u') > 0.5; return { f0: up ? base : base * 1.8, f1: up ? base * 1.9 : base * 0.6, dur: f.dur ?? 0.3, noise: f.noise ?? 0.2, decay: f.decay ?? 8, wave: f.wave ?? 'saw', gain: 0.55 + 0.25 * hash(id + 'g'), fm: f.fm }; };
-for (const [id, sg] of Object.entries(SIGNATURES)) { const key = `sig_${id}`; if (!SFX[key]) SFX[key] = idRecipe(id, sg.shape); }
+const FAMILY: Partial<Record<Shape, Partial<Recipe> & { base: number }>> = {
+  quake: { base: 90, wave: 'sine', noise: 0.5, decay: 7, dur: 0.4 },
+  cone: { base: 300, wave: 'saw', noise: 0.6, decay: 10, dur: 0.3 },
+  prism: { base: 1500, wave: 'bell', noise: 0, decay: 12, dur: 0.25, fm: 2.5 },
+  flames: { base: 260, wave: 'saw', noise: 0.5, decay: 6, dur: 0.5 },
+  star: { base: 800, wave: 'bell', noise: 0.02, decay: 5, dur: 0.6, fm: 2 },
+  twin: { base: 200, wave: 'sine', noise: 0.2, decay: 5, dur: 0.6 },
+  chain: { base: 700, wave: 'square', noise: 0.2, decay: 14, dur: 0.2 },
+  shatter: { base: 500, wave: 'square', noise: 0.7, decay: 9, dur: 0.35 },
+  relay: { base: 900, wave: 'saw', noise: 0.15, decay: 13, dur: 0.22 },
+  burst: { base: 180, wave: 'saw', noise: 0.55, decay: 8, dur: 0.4 },
+  rain: { base: 1100, wave: 'saw', noise: 0.5, decay: 9, dur: 0.45 },
+  crater: { base: 100, wave: 'sine', noise: 0.6, decay: 4, dur: 0.7 },
+  spiral: { base: 600, wave: 'sine', noise: 0.1, decay: 6, dur: 0.5, fm: 1.5 },
+  lanes: { base: 1200, wave: 'saw', noise: 0.3, decay: 11, dur: 0.3 },
+  meridian: { base: 1700, wave: 'saw', noise: 0.2, decay: 9, dur: 0.4 },
+  dots: { base: 1300, wave: 'bell', noise: 0, decay: 15, dur: 0.3, fm: 3 },
+  implode: { base: 900, wave: 'sine', noise: 0.3, decay: 4, dur: 0.6 },
+  shield: { base: 350, wave: 'square', noise: 0.3, decay: 10, dur: 0.3 },
+  mirror: { base: 1400, wave: 'bell', noise: 0.05, decay: 9, dur: 0.35, fm: 3.4 },
+  slash: { base: 800, wave: 'saw', noise: 0.4, decay: 16, dur: 0.18 },
+  eclipse: { base: 120, wave: 'sine', noise: 0.15, decay: 3.5, dur: 0.8 },
+  marks: { base: 1000, wave: 'bell', noise: 0, decay: 12, dur: 0.25, fm: 2.2 },
+  judgment: { base: 600, wave: 'bell', noise: 0.15, decay: 5, dur: 0.6, fm: 2.8 },
+  sigil: { base: 500, wave: 'bell', noise: 0.05, decay: 8, dur: 0.3 },
+  dawn: { base: 300, wave: 'sine', noise: 0.1, decay: 4, dur: 0.6 },
+  hourglass: { base: 500, wave: 'sine', noise: 0.05, decay: 3.5, dur: 0.7 },
+  rift: { base: 250, wave: 'saw', noise: 0.4, decay: 8, dur: 0.35 },
+  compass: { base: 760, wave: 'bell', noise: 0, decay: 15, dur: 0.14 },
+  lens: { base: 880, wave: 'bell', noise: 0, decay: 8, dur: 0.3, fm: 1.6 },
+  feather: { base: 1300, wave: 'saw', noise: 0.25, decay: 12, dur: 0.22 },
+  dragon: { base: 220, wave: 'saw', noise: 0.45, decay: 4, dur: 0.8 },
+};
+export const idRecipe = (id: string, shape: Shape): Recipe => {
+  const f = FAMILY[shape] ?? { base: 400 },
+    j = hash(id),
+    base = f.base * (0.8 + 0.5 * j),
+    up = hash(id + 'u') > 0.5;
+  return {
+    f0: up ? base : base * 1.8,
+    f1: up ? base * 1.9 : base * 0.6,
+    dur: f.dur ?? 0.3,
+    noise: f.noise ?? 0.2,
+    decay: f.decay ?? 8,
+    wave: f.wave ?? 'saw',
+    gain: 0.55 + 0.25 * hash(id + 'g'),
+    fm: f.fm,
+  };
+};
+for (const [id, sg] of Object.entries(SIGNATURES)) {
+  const key = `sig_${id}`;
+  if (!SFX[key]) SFX[key] = idRecipe(id, sg.shape);
+}
 // Stillfire's reveal is deliberately near-silent (a soft, slow breath), not a roar
 if (SFX.sig_reveal_still) Object.assign(SFX.sig_reveal_still, { gain: 0.3, noise: 0.02, wave: 'sine', decay: 2.2, dur: 1.1 });
 export const signatureSfx = (id: string): string | null => (SIGNATURES[id] ? `sig_${id}` : null);
 export function synth(r: Recipe, sr: number): Float32Array {
-  const n = Math.max(1, Math.floor(r.dur * sr)), out = new Float32Array(n); let ph = 0, seed = 1337;
+  const n = Math.max(1, Math.floor(r.dur * sr)),
+    out = new Float32Array(n);
+  let ph = 0,
+    seed = 1337;
   for (let i = 0; i < n; i++) {
-    const t = i / sr, u = i / n, f = r.f0 * Math.pow(r.f1 / r.f0, u); ph += (2 * Math.PI * f) / sr;
-    let w = r.wave === 'sine' ? Math.sin(ph) : r.wave === 'saw' ? ((ph / Math.PI) % 2) - 1 : r.wave === 'square' ? (Math.sin(ph) > 0 ? 0.6 : -0.6) : Math.sin(ph + (r.fm ?? 2) * Math.sin(ph * 2.76) * Math.exp(-t * 4));
-    seed = (seed * 1664525 + 1013904223) | 0; const nz = ((seed >>> 8) / 8388608 - 1) * r.noise;
+    const t = i / sr,
+      u = i / n,
+      f = r.f0 * Math.pow(r.f1 / r.f0, u);
+    ph += (2 * Math.PI * f) / sr;
+    let w =
+      r.wave === 'sine'
+        ? Math.sin(ph)
+        : r.wave === 'saw'
+          ? ((ph / Math.PI) % 2) - 1
+          : r.wave === 'square'
+            ? Math.sin(ph) > 0
+              ? 0.6
+              : -0.6
+            : Math.sin(ph + (r.fm ?? 2) * Math.sin(ph * 2.76) * Math.exp(-t * 4));
+    seed = (seed * 1664525 + 1013904223) | 0;
+    const nz = ((seed >>> 8) / 8388608 - 1) * r.noise;
     out[i] = (w * (1 - r.noise * 0.5) + nz) * Math.exp(-t * r.decay) * Math.min(1, i / (0.004 * sr)) * r.gain * 0.5;
   }
   return out;
 }
 export class B22Sfx {
   private readonly cache = new Map<string, AudioBuffer>();
-  buffer(ctx: AudioContext, name: string): AudioBuffer | null { const r = SFX[name]; if (!r) return null; let b = this.cache.get(name); if (!b) { const d = synth(r, ctx.sampleRate); b = ctx.createBuffer(1, d.length, ctx.sampleRate); b.getChannelData(0).set(d); this.cache.set(name, b); } return b; }
+  buffer(ctx: AudioContext, name: string): AudioBuffer | null {
+    const r = SFX[name];
+    if (!r) return null;
+    let b = this.cache.get(name);
+    if (!b) {
+      const d = synth(r, ctx.sampleRate);
+      b = ctx.createBuffer(1, d.length, ctx.sampleRate);
+      b.getChannelData(0).set(d);
+      this.cache.set(name, b);
+    }
+    return b;
+  }
 }
 /** B32: events whose recipe depends on what the simulation reported (beat index, hit or whiff, killed or expired), so a miss, a final strike and an expiry never share a sound. */
 export function b32Sfx(kind: string, n = 0, b?: number): string | null {
-  if (kind === 'meteor_beat') { const last = n >= 100, hit = (last ? n - 100 : n) > 0; return !hit ? 'kk_meteor_miss' : last ? 'kk_meteor_fin' : (b ?? 0) >= 1 ? 'kk_meteor_1' : 'kk_meteor'; }
+  if (kind === 'meteor_beat') {
+    const last = n >= 100,
+      hit = (last ? n - 100 : n) > 0;
+    return !hit ? 'kk_meteor_miss' : last ? 'kk_meteor_fin' : (b ?? 0) >= 1 ? 'kk_meteor_1' : 'kk_meteor';
+  }
   if (kind === 'clone_end') return n === 1 ? 'kk_echo_shatter' : 'kk_echo_fade';
   return null;
 }
@@ -359,15 +633,59 @@ Object.assign(SFX, {
 export function ashSfx(kind: string, n = 0): string | null {
   const hits = (n >> 8) & 63;
   switch (kind) {
-    case 'ash_auto': { if (hits <= 0) return null; const b = n & 3; return (n & 32) !== 0 ? 'ash_crush' : b === 0 ? 'ash_hook' : b === 1 ? 'ash_kick' : 'ash_claw'; }
-    case 'ash_brand': return 'ash_brand'; case 'ash_eruption': return 'ash_erupt';
-    case 'ash_q_start': return 'ash_q_start'; case 'ash_q_hit': return hits <= 0 ? ((n & 32) ? 'ash_q_miss' : null) : (n & 16) ? 'ash_q_fin' : 'ash_q_hit';
-    case 'ash_e_coil': return 'ash_e_coil'; case 'ash_e_dive': return 'ash_e_dive'; case 'ash_e_rupture': return 'ash_e_rupture';
-    case 'ash_r_core': return 'ash_r_core'; case 'ash_r_strike': return 'ash_r_strike'; case 'ash_r_rupture': return 'ash_r_rupture';
-    case 'ash_v_charge': return 'ash_v_charge'; case 'ash_v_tier': return 'ash_v_tier'; case 'ash_v_release': return 'ash_v_release'; case 'ash_v_hit': return 'ash_v_hit';
-    case 'ash_v_pulse': return ((n >> 5) & 7) >= 3 && (n & 31) < 2 ? 'ash_v_jaw' : 'ash_v_pulse'; case 'ash_v_miss': return 'ash_v_miss'; case 'ash_v_block': return 'ash_v_block'; case 'ash_v_cancel': return 'ash_v_cancel';
-    case 'ash_start': return 'ash_reveal_start'; case 'ash_break': return 'ash_reveal_break'; case 'ash_commit': return 'ash_reveal_commit'; case 'ash_shift': return 'ash_shift'; case 'ash_end': return 'ash_end';
-    default: return null;
+    case 'ash_auto': {
+      if (hits <= 0) return null;
+      const b = n & 3;
+      return (n & 32) !== 0 ? 'ash_crush' : b === 0 ? 'ash_hook' : b === 1 ? 'ash_kick' : 'ash_claw';
+    }
+    case 'ash_brand':
+      return 'ash_brand';
+    case 'ash_eruption':
+      return 'ash_erupt';
+    case 'ash_q_start':
+      return 'ash_q_start';
+    case 'ash_q_hit':
+      return hits <= 0 ? (n & 32 ? 'ash_q_miss' : null) : n & 16 ? 'ash_q_fin' : 'ash_q_hit';
+    case 'ash_e_coil':
+      return 'ash_e_coil';
+    case 'ash_e_dive':
+      return 'ash_e_dive';
+    case 'ash_e_rupture':
+      return 'ash_e_rupture';
+    case 'ash_r_core':
+      return 'ash_r_core';
+    case 'ash_r_strike':
+      return 'ash_r_strike';
+    case 'ash_r_rupture':
+      return 'ash_r_rupture';
+    case 'ash_v_charge':
+      return 'ash_v_charge';
+    case 'ash_v_tier':
+      return 'ash_v_tier';
+    case 'ash_v_release':
+      return 'ash_v_release';
+    case 'ash_v_hit':
+      return 'ash_v_hit';
+    case 'ash_v_pulse':
+      return ((n >> 5) & 7) >= 3 && (n & 31) < 2 ? 'ash_v_jaw' : 'ash_v_pulse';
+    case 'ash_v_miss':
+      return 'ash_v_miss';
+    case 'ash_v_block':
+      return 'ash_v_block';
+    case 'ash_v_cancel':
+      return 'ash_v_cancel';
+    case 'ash_start':
+      return 'ash_reveal_start';
+    case 'ash_break':
+      return 'ash_reveal_break';
+    case 'ash_commit':
+      return 'ash_reveal_commit';
+    case 'ash_shift':
+      return 'ash_shift';
+    case 'ash_end':
+      return 'ash_end';
+    default:
+      return null;
   }
 }
 
@@ -406,23 +724,71 @@ Object.assign(SFX, {
 export function seraSfx(kind: string, n = 0): string | null {
   const hits = (n >> 8) & 63;
   switch (kind) {
-    case 'sera_auto': return (n & 3) === 3 ? 'sera_lance' : 'sera_feather';
-    case 'sera_trace': return 'sera_trace'; case 'sera_burst': return 'sera_burst';
-    case 'sera_q_cast': return 'sera_q_cast'; case 'sera_q_lance': return ((n >> 4) & 31) > 0 ? 'sera_q_hit' : 'sera_q_lance';
-    case 'sera_e_node': return 'sera_e_node'; case 'sera_e_strike': return 'sera_e_strike'; case 'sera_e_conv': return 'sera_e_conv';
-    case 'sera_r_cast': return 'sera_r_cast'; case 'sera_r_node': return 'sera_r_node'; case 'sera_r_link': return 'sera_r_link'; case 'sera_r_sweep': return 'sera_r_sweep'; case 'sera_r_nova': return 'sera_r_nova';
-    case 'sera_v_charge': return 'sera_v_charge'; case 'sera_v_tier': return 'sera_v_tier'; case 'sera_v_release': return 'sera_v_release'; case 'sera_v_hit': return 'sera_v_hit';
-    case 'sera_v_pulse': return ((n >> 5) & 7) >= 3 && (n & 31) === 2 ? 'sera_v_phoenix' : hits > 0 || (n & 31) === 0 ? 'sera_v_pulse' : null;
-    case 'sera_v_miss': return 'sera_v_miss'; case 'sera_v_block': return 'sera_v_block'; case 'sera_v_cancel': return 'sera_v_cancel';
-    case 'sera_start': return 'sera_reveal_start'; case 'sera_break': return 'sera_reveal_break'; case 'sera_commit': return 'sera_reveal_commit'; case 'sera_shift': return 'sera_shift'; case 'sera_end': return 'sera_end';
-    default: return null;
+    case 'sera_auto':
+      return (n & 3) === 3 ? 'sera_lance' : 'sera_feather';
+    case 'sera_trace':
+      return 'sera_trace';
+    case 'sera_burst':
+      return 'sera_burst';
+    case 'sera_q_cast':
+      return 'sera_q_cast';
+    case 'sera_q_lance':
+      return ((n >> 4) & 31) > 0 ? 'sera_q_hit' : 'sera_q_lance';
+    case 'sera_e_node':
+      return 'sera_e_node';
+    case 'sera_e_strike':
+      return 'sera_e_strike';
+    case 'sera_e_conv':
+      return 'sera_e_conv';
+    case 'sera_r_cast':
+      return 'sera_r_cast';
+    case 'sera_r_node':
+      return 'sera_r_node';
+    case 'sera_r_link':
+      return 'sera_r_link';
+    case 'sera_r_sweep':
+      return 'sera_r_sweep';
+    case 'sera_r_nova':
+      return 'sera_r_nova';
+    case 'sera_v_charge':
+      return 'sera_v_charge';
+    case 'sera_v_tier':
+      return 'sera_v_tier';
+    case 'sera_v_release':
+      return 'sera_v_release';
+    case 'sera_v_hit':
+      return 'sera_v_hit';
+    case 'sera_v_pulse':
+      return ((n >> 5) & 7) >= 3 && (n & 31) === 2 ? 'sera_v_phoenix' : hits > 0 || (n & 31) === 0 ? 'sera_v_pulse' : null;
+    case 'sera_v_miss':
+      return 'sera_v_miss';
+    case 'sera_v_block':
+      return 'sera_v_block';
+    case 'sera_v_cancel':
+      return 'sera_v_cancel';
+    case 'sera_start':
+      return 'sera_reveal_start';
+    case 'sera_break':
+      return 'sera_reveal_break';
+    case 'sera_commit':
+      return 'sera_reveal_commit';
+    case 'sera_shift':
+      return 'sera_shift';
+    case 'sera_end':
+      return 'sera_end';
+    default:
+      return null;
   }
 }
 
 /** Celestial Familiars: quiet, short cues so a companion never competes with the hero's own sounds (runtime-synthesised). */
 Object.assign(SFX, {
-  fam_spawn: { f0: 500, f1: 1100, dur: 0.5, noise: 0.1, decay: 4, wave: 'bell', gain: 0.28, fm: 2 }, fam_attack: { f0: 700, f1: 380, dur: 0.12, noise: 0.3, decay: 18, wave: 'saw', gain: 0.18 },
-  fam_hit: { f0: 520, f1: 200, dur: 0.1, noise: 0.35, decay: 22, wave: 'square', gain: 0.16 }, fam_merge: { f0: 300, f1: 1400, dur: 0.7, noise: 0.15, decay: 3, wave: 'bell', gain: 0.4, fm: 2.4 },
+  fam_spawn: { f0: 500, f1: 1100, dur: 0.5, noise: 0.1, decay: 4, wave: 'bell', gain: 0.28, fm: 2 },
+  fam_attack: { f0: 700, f1: 380, dur: 0.12, noise: 0.3, decay: 18, wave: 'saw', gain: 0.18 },
+  fam_hit: { f0: 520, f1: 200, dur: 0.1, noise: 0.35, decay: 22, wave: 'square', gain: 0.16 },
+  fam_merge: { f0: 300, f1: 1400, dur: 0.7, noise: 0.15, decay: 3, wave: 'bell', gain: 0.4, fm: 2.4 },
   fam_return: { f0: 1200, f1: 420, dur: 0.6, noise: 0.12, decay: 3.5, wave: 'bell', gain: 0.32, fm: 2 },
 });
-export function famSfx(kind: string): string | null { return kind === 'fam_spawn' || kind === 'fam_attack' || kind === 'fam_hit' || kind === 'fam_merge' || kind === 'fam_return' ? kind : null; }
+export function famSfx(kind: string): string | null {
+  return kind === 'fam_spawn' || kind === 'fam_attack' || kind === 'fam_hit' || kind === 'fam_merge' || kind === 'fam_return' ? kind : null;
+}

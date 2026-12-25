@@ -27,19 +27,68 @@ import { formReveal, warmForms } from '../../ui/revealStore';
 import { FOE_SOUND, MOMENT, REVEAL_SOUND, odSound, voiceFor } from './sound';
 import { heroMove } from './stage';
 import { ARENA_LOOK, foeLayout } from './layout';
-import { CLIPS_USED, EnemyView, HERO_ART, HeroView, SH, SW, clipSheet, enemyKey, foeSheet, heroSheetKey, heroUrl, parseClips, PX, PY, RES, type ClipSet } from './views';
+import {
+  CLIPS_USED,
+  EnemyView,
+  HERO_ART,
+  HeroView,
+  SH,
+  SW,
+  clipSheet,
+  enemyKey,
+  foeSheet,
+  heroSheetKey,
+  heroUrl,
+  parseClips,
+  PX,
+  PY,
+  RES,
+  type ClipSet,
+} from './views';
 
 const ENEMY_FX = ['aimline', 'bolt-hit', 'bolt', 'chevron', 'circle-slam', 'circle-warn', 'death-burst', 'hit-spark'];
 /** Heroes front to back. A lone hero stands centre stage; a party stays above the HUD cards. */
-const SLOTS = { h1: [{ x: 330, y: 506 }], h2: [{ x: 384, y: 498 }, { x: 214, y: 440 }], h3: [{ x: 376, y: 500 }, { x: 232, y: 430 }, { x: 118, y: 490 }] };
+const SLOTS = {
+  h1: [{ x: 330, y: 506 }],
+  h2: [
+    { x: 384, y: 498 },
+    { x: 214, y: 440 },
+  ],
+  h3: [
+    { x: 376, y: 500 },
+    { x: 232, y: 430 },
+    { x: 118, y: 490 },
+  ],
+};
 /** a blow whose result is still open: its hits wait here until the press is known */
-interface Gate { open: boolean; asked: boolean; queue: (() => void)[]; rest: BattleEvent[]; done: Promise<void>; pass: (fn: () => void) => void }
-interface Overhead { name: Phaser.GameObjects.Text; act: Phaser.GameObjects.Text; dmg: Phaser.GameObjects.Text; tag: Phaser.GameObjects.Text; note: Phaser.GameObjects.Text; icon: Phaser.GameObjects.Image; marks: { im: Phaser.GameObjects.Image; n: Phaser.GameObjects.Text }[] }
+interface Gate {
+  open: boolean;
+  asked: boolean;
+  queue: (() => void)[];
+  rest: BattleEvent[];
+  done: Promise<void>;
+  pass: (fn: () => void) => void;
+}
+interface Overhead {
+  name: Phaser.GameObjects.Text;
+  act: Phaser.GameObjects.Text;
+  dmg: Phaser.GameObjects.Text;
+  tag: Phaser.GameObjects.Text;
+  note: Phaser.GameObjects.Text;
+  icon: Phaser.GameObjects.Image;
+  marks: { im: Phaser.GameObjects.Image; n: Phaser.GameObjects.Text }[];
+}
 /** the companion sheet family a recruit wears: its Tactics familiar rule, else the active registry's companion */
 const famArt = (id: string) => FAMILIARS[id]?.art ?? companionBody(id, 0, 'tactics').manifest;
-const GOLD = 0xffd98a, RED = 0xff5a4a, MAX_FX = 220;
+const GOLD = 0xffd98a,
+  RED = 0xff5a4a,
+  MAX_FX = 220;
 /** an echo strike wears its own hero's cut (each is in that hero's stage set, so it is loaded whoever else is in the party) */
-const ECHO_LOOK: Record<string, { tint: number; cut: string }> = { kai: { tint: 0xdfe8ff, cut: 'b32/ks_cut' }, vex: { tint: 0xa070ff, cut: 'vg/r_slash' }, astra: { tint: 0xf0d890, cut: 'ax/orbit_blade' } };
+const ECHO_LOOK: Record<string, { tint: number; cut: string }> = {
+  kai: { tint: 0xdfe8ff, cut: 'b32/ks_cut' },
+  vex: { tint: 0xa070ff, cut: 'vg/r_slash' },
+  astra: { tint: 0xf0d890, cut: 'ax/orbit_blade' },
+};
 const FONT = UI_FONT;
 const END_OF_GROUP = new Set(['turn_start', 'action', 'reaction_prompt', 'end', 'battle_start', 'intent']);
 /** hits that follow an action (shown after its own strikes) */
@@ -67,7 +116,10 @@ export class BattleScene extends Phaser.Scene {
   /** foes lifted above a finisher's dimmed stage */ readonly spot = new Set<string>();
   private readonly reticles = new Map<string, Phaser.GameObjects.Sprite>();
   private overhead = new Map<string, Overhead>();
-  /** what each transformed hero wears, and the mark burnt into the floor under them */ private readonly worn = new Map<string, { gear: FormRegalia; mark: Phaser.GameObjects.Image; px: number; show: number }>();
+  /** what each transformed hero wears, and the mark burnt into the floor under them */ private readonly worn = new Map<
+    string,
+    { gear: FormRegalia; mark: Phaser.GameObjects.Image; px: number; show: number }
+  >();
   /** scene time: frozen by pause, slowed by a hit-stop, hurried by a skip */ private stageT = 0;
   /** first contacts seen, for contactTimes.ts */ readonly contacts: Record<string, number> = {};
   private readonly hopping = new Set<string>();
@@ -135,7 +187,8 @@ export class BattleScene extends Phaser.Scene {
           L.image(famFxKey(famArt(a.defId), f, kind), `${B}${companionFxPath(a.defId, f, kind, 'tactics')}`);
       });
     for (const a of this.party())
-      for (const kind of ['wrap', 'crest', 'flare'] as const) L.image(famFuseKey(famArt(a.defId), kind), `${B}${fusionArtPath(a.defId, kind, 'tactics')}`);
+      for (const kind of ['wrap', 'crest', 'flare'] as const)
+        L.image(famFuseKey(famArt(a.defId), kind), `${B}${fusionArtPath(a.defId, kind, 'tactics')}`);
     for (const k of this.fxKeys()) for (const [key, path] of fxFiles(k)) L.image(key, `${B}${path}`);
     for (const n of ENEMY_FX) L.image(`ef-${n}`, `${B}art/enemies/fx/${n}.png`);
     const foeAbilities = this.foeRoster().flatMap(id => ENEMIES[id].abilities);
@@ -143,11 +196,18 @@ export class BattleScene extends Phaser.Scene {
     for (const id of piecesOf(forms)) L.spritesheet(pieceKey(id), pieceUrl(id), { frameWidth: PIECES[id].w, frameHeight: PIECES[id].h });
     for (const id of forms) L.image(`fm-${id}`, formArtUrl(id, 'mark'));
     for (const a of this.party()) warmForms(a.defId, true);
-    for (const n of new Set([...[...this.kitIds(), ...foeAbilities, ...ITEM_ABILITIES.map(a => a.id)].map(id => ABILITIES[id].icon), ...Object.values(STATUSES).map(s => s.icon)]))
+    for (const n of new Set([
+      ...[...this.kitIds(), ...foeAbilities, ...ITEM_ABILITIES.map(a => a.id)].map(id => ABILITIES[id].icon),
+      ...Object.values(STATUSES).map(s => s.icon),
+    ]))
       L.image(`ic-${n}`, `${B}ui/icons/${n}.png`);
     for (const a of this.party()) HERO_ART[a.defId].forEach((f, i) => L.json(`tx-m-${a.defId}${i}`, `${B}art/${f}/east/manifest.json`));
     for (const art of new Set(this.foeRoster().map(id => ENEMIES[id].art)))
-      L.spritesheet(enemyKey(art), `${B}${foeSheet(art)}`, { frameWidth: FOE_ART[art].fw, frameHeight: FOE_ART[art].fh, endFrame: FOE_ART[art].count - 1 });
+      L.spritesheet(enemyKey(art), `${B}${foeSheet(art)}`, {
+        frameWidth: FOE_ART[art].fw,
+        frameHeight: FOE_ART[art].fh,
+        endFrame: FOE_ART[art].count - 1,
+      });
     const cues: string[] = [...Object.values(MOMENT)];
     for (const a of this.party()) {
       for (const f of HEROES[a.defId].forms) for (const id of f.abilities) cues.push(...Object.values(voiceFor(id, a.defId, f.id)));
@@ -183,7 +243,8 @@ export class BattleScene extends Phaser.Scene {
       HEROES[a.defId].forms.forEach((_, f) => {
         const art = famArt(a.defId),
           g = growthSheet(art, this.looks[art] ?? 1, f);
-        if (g) this.load.spritesheet(famKey(art, f, g.stage), `${ASSET_BASE}${g.path}`, { frameWidth: g.fw, frameHeight: g.fh, endFrame: 11 });
+        if (g)
+          this.load.spritesheet(famKey(art, f, g.stage), `${ASSET_BASE}${g.path}`, { frameWidth: g.fw, frameHeight: g.fh, endFrame: 11 });
         else this.load.spritesheet(famKey(art, f), famUrl(art, f), { frameWidth: fam[art].fw, frameHeight: fam[art].fh });
       });
     this.load.once(Phaser.Loader.Events.COMPLETE, () => this.build());
@@ -266,7 +327,13 @@ export class BattleScene extends Phaser.Scene {
     this.ctl.staged = true;
     this.ctl.onAnswer = (a, targets) => this.fb.pressed(a, targets);
     this.marker = this.img('tf/fx_cue_target', 0, 0, { w: 160, depth: 3, keep: true }).setVisible(false);
-    for (const a of heroes) this.worn.set(a.id, { gear: new FormRegalia(this), mark: this.add.image(0, 0, 'tx-glow').setDepth(2.2).setVisible(false), px: 0, show: 0 });
+    for (const a of heroes)
+      this.worn.set(a.id, {
+        gear: new FormRegalia(this),
+        mark: this.add.image(0, 0, 'tx-glow').setDepth(2.2).setVisible(false),
+        px: 0,
+        show: 0,
+      });
     this.ambientMotes();
     this.ready = true;
     for (const a of heroes) if (a.odLeft > 0) this.raiseMantle(this.hero(a.id), true);
@@ -370,7 +437,17 @@ export class BattleScene extends Phaser.Scene {
     key: string,
     x: number,
     y: number,
-    o: { w?: number; a?: number; tint?: number; rot?: number; ox?: number; oy?: number; depth?: number; add?: boolean; keep?: boolean } = {},
+    o: {
+      w?: number;
+      a?: number;
+      tint?: number;
+      rot?: number;
+      ox?: number;
+      oy?: number;
+      depth?: number;
+      add?: boolean;
+      keep?: boolean;
+    } = {},
   ): Phaser.GameObjects.Sprite {
     const seq = isSequence(key),
       tex = seq ? `${key}#0` : key,
@@ -405,7 +482,13 @@ export class BattleScene extends Phaser.Scene {
     );
   }
   /** a short flash sprite that fades out and removes itself */
-  blip(key: string, x: number, y: number, o: { w?: number; a?: number; tint?: number; rot?: number; ox?: number; oy?: number; depth?: number } = {}, ms = 260) {
+  blip(
+    key: string,
+    x: number,
+    y: number,
+    o: { w?: number; a?: number; tint?: number; rot?: number; ox?: number; oy?: number; depth?: number } = {},
+    ms = 260,
+  ) {
     const im = this.img(key, x, y, o);
     this.tweens.add({ targets: im, alpha: 0, duration: this.T(ms), onComplete: () => im.destroy() });
     return im;
@@ -442,7 +525,11 @@ export class BattleScene extends Phaser.Scene {
     ms: number,
     o: { w?: number; tint?: number; arc?: number; rotate?: boolean } = {},
   ) {
-    const im = this.img(key, from.x, from.y, { w: o.w ?? 40, tint: o.tint, rot: o.rotate === false ? 0 : Math.atan2(to.y - from.y, to.x - from.x) });
+    const im = this.img(key, from.x, from.y, {
+      w: o.w ?? 40,
+      tint: o.tint,
+      rot: o.rotate === false ? 0 : Math.atan2(to.y - from.y, to.x - from.x),
+    });
     const arc = o.arc ?? 0,
       p = { t: 0 };
     await new Promise<void>(res => {
@@ -462,14 +549,31 @@ export class BattleScene extends Phaser.Scene {
     im.destroy();
   }
   /** a generated energy streak laid from a to b; the caller owns it */
-  beam(a: { x: number; y: number }, b: { x: number; y: number }, o: { h: number; tint?: number; a?: number; depth?: number }): Phaser.GameObjects.Sprite {
-    const im = this.img('tf/fx_streak', a.x, a.y, { ox: 0.07, a: o.a ?? 1, tint: o.tint, depth: o.depth ?? 36, rot: Math.atan2(b.y - a.y, b.x - a.x) });
+  beam(
+    a: { x: number; y: number },
+    b: { x: number; y: number },
+    o: { h: number; tint?: number; a?: number; depth?: number },
+  ): Phaser.GameObjects.Sprite {
+    const im = this.img('tf/fx_streak', a.x, a.y, {
+      ox: 0.07,
+      a: o.a ?? 1,
+      tint: o.tint,
+      depth: o.depth ?? 36,
+      rot: Math.atan2(b.y - a.y, b.x - a.x),
+    });
     im.setDisplaySize(Math.hypot(b.x - a.x, b.y - a.y) * 1.16 + 20, o.h);
     return im;
   }
   streak(a: { x: number; y: number }, b: { x: number; y: number }, o: { w: number; tint?: number; ms: number; depth?: number }) {
     const im = this.beam(a, b, { h: o.w, tint: o.tint, depth: o.depth });
-    this.tweens.add({ targets: im, alpha: 0, scaleY: im.scaleY * 0.25, duration: this.T(o.ms), ease: 'Quad.easeIn', onComplete: () => im.destroy() });
+    this.tweens.add({
+      targets: im,
+      alpha: 0,
+      scaleY: im.scaleY * 0.25,
+      duration: this.T(o.ms),
+      ease: 'Quad.easeIn',
+      onComplete: () => im.destroy(),
+    });
   }
   /** motes drawn into a point, or thrown up out of it */
   motes(at: { x: number; y: number }, tint: number, n: number, way: 'in' | 'out', ms: number) {
@@ -483,7 +587,12 @@ export class BattleScene extends Phaser.Scene {
         const from = way === 'in' ? far : at,
           to = way === 'in' ? at : far,
           m = this.img('ab/flash', from.x, from.y, { w: 10 + ((i * 13) % 18), tint, depth: i % 2 ? 37 : 24, a: way === 'in' ? 0 : 0.95 });
-        void this.tw(m, { x: to.x, y: to.y, alpha: way === 'in' ? 0.95 : 0 }, ms * 0.6, way === 'in' ? 'Cubic.easeIn' : 'Sine.easeOut').then(() => m.destroy());
+        void this.tw(
+          m,
+          { x: to.x, y: to.y, alpha: way === 'in' ? 0.95 : 0 },
+          ms * 0.6,
+          way === 'in' ? 'Cubic.easeIn' : 'Sine.easeOut',
+        ).then(() => m.destroy());
       });
     }
   }
@@ -685,7 +794,14 @@ export class BattleScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setDepth(60);
-    this.tweens.add({ targets: t, y: y - 52, alpha: { from: 1, to: 0 }, duration: this.T(o.ms ?? 900), ease: 'Cubic.easeOut', onComplete: () => t.destroy() });
+    this.tweens.add({
+      targets: t,
+      y: y - 52,
+      alpha: { from: 1, to: 0 },
+      duration: this.T(o.ms ?? 900),
+      ease: 'Cubic.easeOut',
+      onComplete: () => t.destroy(),
+    });
     return t;
   }
   banner(text: string, color = '#ffd98a', sub = '', size = 46) {
@@ -708,7 +824,14 @@ export class BattleScene extends Phaser.Scene {
     if (t.width > room) t.setFontSize(Math.floor((size * room) / t.width));
     const u = sub
       ? this.add
-          .text(PX(SW / 2), PY(238), sub, { fontFamily: FONT, resolution: RES, fontSize: '20px', color: '#cfe7ee', stroke: '#0a0f14', strokeThickness: 5 })
+          .text(PX(SW / 2), PY(238), sub, {
+            fontFamily: FONT,
+            resolution: RES,
+            fontSize: '20px',
+            color: '#cfe7ee',
+            stroke: '#0a0f14',
+            strokeThickness: 5,
+          })
           .setOrigin(0.5)
           .setDepth(70)
           .setScrollFactor(0)
@@ -732,7 +855,15 @@ export class BattleScene extends Phaser.Scene {
   private makeOverhead(id: string, name: string) {
     const text = (size: number, color: string, ox: number) =>
       this.add
-        .text(0, 0, '', { fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: `${size}px`, color, stroke: '#0a0f14', strokeThickness: 4 })
+        .text(0, 0, '', {
+          fontFamily: FONT,
+          resolution: RES,
+          fontStyle: '700',
+          fontSize: `${size}px`,
+          color,
+          stroke: '#0a0f14',
+          strokeThickness: 4,
+        })
         .setOrigin(ox, 0.5)
         .setDepth(43);
     this.overhead.set(id, {
@@ -752,7 +883,15 @@ export class BattleScene extends Phaser.Scene {
         q = (o.marks[i] ??= {
           im: this.add.image(0, 0, 'ic-tx_claw').setDepth(42),
           n: this.add
-            .text(0, 0, '', { fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: '12px', color: '#ffffff', stroke: '#0a0f14', strokeThickness: 4 })
+            .text(0, 0, '', {
+              fontFamily: FONT,
+              resolution: RES,
+              fontStyle: '700',
+              fontSize: '12px',
+              color: '#ffffff',
+              stroke: '#0a0f14',
+              strokeThickness: 4,
+            })
             .setOrigin(0.5)
             .setDepth(43),
         });
@@ -760,7 +899,10 @@ export class BattleScene extends Phaser.Scene {
       this.uiG.fillStyle(0x060a10, 0.8).fillCircle(px, y, 12);
       this.uiG.lineStyle(1.5, d.kind === 'buff' ? 0xffc46a : d.kind === 'mark' ? 0xc08aff : 0x6ad8ff, 0.95).strokeCircle(px, y, 12);
       q.im.setTexture(`ic-${d.icon}`).setPosition(px, y).setDisplaySize(19, 19).setVisible(true);
-      q.n.setText(`${d.kind === 'mark' ? s.stacks : s.turns}`).setPosition(px + 9, y + 8).setVisible(true);
+      q.n
+        .setText(`${d.kind === 'mark' ? s.stacks : s.turns}`)
+        .setPosition(px + 9, y + 8)
+        .setVisible(true);
     });
     for (let i = list.length; i < o.marks.length; i++) {
       o.marks[i].im.setVisible(false);
@@ -776,7 +918,9 @@ export class BattleScene extends Phaser.Scene {
     for (let i = 0; i < n; i++) {
       const t = (i + run) / n,
         u = 1 - t;
-      this.uiG.fillStyle(color, alpha * (0.35 + 0.65 * t)).fillCircle(u * u * from.x + 2 * u * t * mx + t * t * to.x, u * u * from.y + 2 * u * t * my + t * t * to.y, 1.5 + t);
+      this.uiG
+        .fillStyle(color, alpha * (0.35 + 0.65 * t))
+        .fillCircle(u * u * from.x + 2 * u * t * mx + t * t * to.x, u * u * from.y + 2 * u * t * my + t * t * to.y, 1.5 + t);
     }
     this.uiG.lineStyle(1.5, color, alpha).strokeCircle(to.x, to.y, 5);
   }
@@ -818,19 +962,45 @@ export class BattleScene extends Phaser.Scene {
       if (a.brk) {
         const exp = a.brk.exposed;
         g.fillStyle(0x04070b, 0.82).fillRect(x0 - 1, y + h + 3, w + 2, 5);
-        g.fillStyle(exp ? 0xffffff : 0x5fe0ff, exp ? 0.6 + 0.4 * Math.sin(tt * 18) : 1).fillRect(x0, y + h + 4, w * (exp ? 1 : Math.max(0, Math.min(1, v.shownBrk))), 3);
+        g.fillStyle(exp ? 0xffffff : 0x5fe0ff, exp ? 0.6 + 0.4 * Math.sin(tt * 18) : 1).fillRect(
+          x0,
+          y + h + 4,
+          w * (exp ? 1 : Math.max(0, Math.min(1, v.shownBrk))),
+          3,
+        );
       }
       const through = guardFactor(this.ctl.state, this.ctl.state.actors.find(q => q.id === id)!),
-        note = a.brk?.exposed ? 'BROKEN' : through <= 0 ? 'SHIELDED' : through < 1 ? (this.ctl.state.actors.some(q => q.partOf === id && !q.ko) ? 'SHIELDED' : 'ARMOURED') : '';
+        note = a.brk?.exposed
+          ? 'BROKEN'
+          : through <= 0
+            ? 'SHIELDED'
+            : through < 1
+              ? this.ctl.state.actors.some(q => q.partOf === id && !q.ko)
+                ? 'SHIELDED'
+                : 'ARMOURED'
+              : '';
       const under = y + h + (a.brk ? 10 : 5);
       this.drawMarks(o, a.statuses, x0 + 11, under + 12);
-      if (note) o.note.setText(note).setPosition(x, under + (a.statuses.length ? 34 : 9)).setVisible(true);
+      if (note)
+        o.note
+          .setText(note)
+          .setPosition(x, under + (a.statuses.length ? 34 : 9))
+          .setVisible(true);
       const named = on || v.boss;
       if (named) o.name.setPosition(x, y - 12).setVisible(true);
       if (aim) {
-        o.dmg.setText(aim.shield <= 0 ? '0' : `${aim.total}`).setColor(aim.lethal || aim.execute ? '#ffd35a' : '#ffffff').setPosition(x0 + w + 8, y + h / 2).setVisible(true);
+        o.dmg
+          .setText(aim.shield <= 0 ? '0' : `${aim.total}`)
+          .setColor(aim.lethal || aim.execute ? '#ffd35a' : '#ffffff')
+          .setPosition(x0 + w + 8, y + h / 2)
+          .setVisible(true);
         const tag = aim.lethal || aim.execute ? 'KO' : aim.weak > 1 ? 'WEAK' : aim.weak < 1 ? 'RESIST' : '';
-        if (tag) o.tag.setText(tag).setColor(tag === 'KO' ? '#ffd35a' : tag === 'WEAK' ? '#7ff0ff' : '#a9b6bd').setPosition(x0 + w + 9, y + h / 2 + 20).setVisible(true);
+        if (tag)
+          o.tag
+            .setText(tag)
+            .setColor(tag === 'KO' ? '#ffd35a' : tag === 'WEAK' ? '#7ff0ff' : '#a9b6bd')
+            .setPosition(x0 + w + 9, y + h / 2 + 20)
+            .setVisible(true);
       }
       const it = a.intent,
         ab = it ? ABILITIES[it.ability] : null;
@@ -842,8 +1012,16 @@ export class BattleScene extends Phaser.Scene {
       g.fillStyle(0x070b11, 0.9).fillCircle(x, iy, r);
       if (heavy && !calm) g.lineStyle(3, RED, 0.25 + 0.25 * Math.sin(tt * 6)).strokeCircle(x, iy, r + 4);
       g.lineStyle(2, c, 1).strokeCircle(x, iy, r);
-      o.icon.setTexture(`ic-${ab.icon}`).setPosition(x, iy).setDisplaySize(r * 1.55, r * 1.55).setVisible(true);
-      if (on) o.act.setText(ab.name).setPosition(x + r + 7, iy).setVisible(true);
+      o.icon
+        .setTexture(`ic-${ab.icon}`)
+        .setPosition(x, iy)
+        .setDisplaySize(r * 1.55, r * 1.55)
+        .setVisible(true);
+      if (on)
+        o.act
+          .setText(ab.name)
+          .setPosition(x + r + 7, iy)
+          .setVisible(true);
       if (picking)
         for (const t of it.targets) {
           const hv = this.heroes.get(t);
@@ -963,7 +1141,8 @@ export class BattleScene extends Phaser.Scene {
               .setPosition(h.x + off[0], h.y + off[1] + Math.sin(t * 3 + i) * 3)
               .setAlpha((k === 'legion' ? 0.34 : 0.42) + 0.08 * Math.sin(t * 5 + i))
               .setDepth(9 + (h.y + off[1]) / 1000);
-          } else s.setPosition(h.x + (d.at === 'body' ? 40 : 0), d.at === 'ground' ? h.y + 2 : h.y - 74).setAlpha(0.42 + 0.16 * Math.sin(t * 4));
+          } else
+            s.setPosition(h.x + (d.at === 'body' ? 40 : 0), d.at === 'ground' ? h.y + 2 : h.y - 74).setAlpha(0.42 + 0.16 * Math.sin(t * 4));
         });
     }
     for (const [id, m] of this.foeProps) {
@@ -979,7 +1158,10 @@ export class BattleScene extends Phaser.Scene {
         if (d.at === 'head') {
           o.setPosition(v.x + (head - (marks.length - 1) / 2) * 44, v.y - v.cfg.hpTop * 0.72 + Math.sin(t * 3 + head) * 4).setAlpha(0.85);
           head++;
-        } else o.setPosition(v.x, d.at === 'ground' ? v.y + 4 : v.y - v.cfg.hpTop * 0.42).setAlpha(d.at === 'body' ? 0.5 + 0.12 * Math.sin(t * 4) : 0.7);
+        } else
+          o.setPosition(v.x, d.at === 'ground' ? v.y + 4 : v.y - v.cfg.hpTop * 0.42).setAlpha(
+            d.at === 'body' ? 0.5 + 0.12 * Math.sin(t * 4) : 0.7,
+          );
       }
     }
   }
@@ -1343,7 +1525,12 @@ export class BattleScene extends Phaser.Scene {
       lead = 640 * p.scale;
     this.hopping.clear();
     const at = this.viewPos(p.targets[0]);
-    void this.focus((foe.x + at.x * 2) / 3, at.y - 10, this.ctl.settings.reduced ? 1.03 : p.targets.length > 1 ? 1.07 : 1.15, lead / this.sp);
+    void this.focus(
+      (foe.x + at.x * 2) / 3,
+      at.y - 10,
+      this.ctl.settings.reduced ? 1.03 : p.targets.length > 1 ? 1.07 : 1.15,
+      lead / this.sp,
+    );
     this.windowIn(Math.max(est, lead), lead, 0.75);
     if (lead > est) await this.wait((lead - est) / this.sp);
     const gate = this.gate('reaction', key, 0, (e, real) => {
@@ -1466,7 +1653,17 @@ export class BattleScene extends Phaser.Scene {
     }
     const foe = this.foes.get(h.target),
       hero = this.heroes.get(h.target);
-    const color = h.dot ? '#ffa24a' : hero ? '#ff8f80' : h.crit ? '#ffd24a' : h.consume || h.det ? '#ffd0f4' : h.echo || h.pulse ? '#cfd8ff' : '#ffffff',
+    const color = h.dot
+        ? '#ffa24a'
+        : hero
+          ? '#ff8f80'
+          : h.crit
+            ? '#ffd24a'
+            : h.consume || h.det
+              ? '#ffd0f4'
+              : h.echo || h.pulse
+                ? '#cfd8ff'
+                : '#ffffff',
       size = h.crit ? 42 : h.dmg >= 60 ? 34 : 26;
     this.float(tp.x + Phaser.Math.Between(-14, 14), tp.y - 30, h.immune ? 'SHIELDED' : `${h.dmg}${h.crit ? '!' : ''}`, {
       color: h.immune ? '#a8e8ff' : color,
@@ -1695,7 +1892,10 @@ export class BattleScene extends Phaser.Scene {
             this.wait(2600),
             Promise.all(
               up.map(h =>
-                h.play(h.has('Victory') ? 'Victory' : h.has('Uppercut') ? 'Uppercut' : 'Idle', h.has('Victory') ? { fps: 12 } : { stopAt: 11, fps: 20 }),
+                h.play(
+                  h.has('Victory') ? 'Victory' : h.has('Uppercut') ? 'Uppercut' : 'Idle',
+                  h.has('Victory') ? { fps: 12 } : { stopAt: 11, fps: 20 },
+                ),
               ),
             ),
           ]);
@@ -1923,7 +2123,13 @@ export class BattleScene extends Phaser.Scene {
         for (let k = 0; k < 4; k++)
           this.time.delayedCall(
             this.T(k * 110),
-            () => void this.pulse('tf/fx_perfect', c.x + ((k * 53) % 120) - 60, c.y + ((k * 37) % 100) - 60, { w0: 30, w1: 110, ms: 300, tint: tone }),
+            () =>
+              void this.pulse('tf/fx_perfect', c.x + ((k * 53) % 120) - 60, c.y + ((k * 37) % 100) - 60, {
+                w0: 30,
+                w1: 110,
+                ms: 300,
+                tint: tone,
+              }),
           );
       void this.pulse('ef-death-burst', c.x + (i - 1) * 50, c.y + 20, { w0: 80, w1: 240, ms: 420 });
       if (!calm) this.motes(c, tone, 10 + i * 6, 'out', 520);

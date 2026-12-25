@@ -7,11 +7,37 @@ import { STAGE1_GEOMETRY, growthSheet, viewerLook } from '../../bonds/cosmetic';
 import { ECHO_LINKS } from '../content/echoes';
 import { activeRegistry, companionBody } from '../../characters/resolve';
 
-export interface Mentor { companion: string; stage: number; name: string; note: string; url: string; cols: number; rows: number; fw: number; fh: number }
+export interface Mentor {
+  companion: string;
+  stage: number;
+  name: string;
+  note: string;
+  url: string;
+  cols: number;
+  rows: number;
+  fw: number;
+  fh: number;
+}
 export function mentorOfTrial(trialId: string): Mentor | null {
-  const link = ECHO_LINKS.find(l => l.trial === trialId), hero = link && activeRegistry().published.find(c => c.companion.id === link.companion); if (!link || !hero) return null;
+  const link = ECHO_LINKS.find(l => l.trial === trialId),
+    hero = link && activeRegistry().published.find(c => c.companion.id === link.companion);
+  if (!link || !hero) return null;
   /* a companion without growth content still watches, in its Stage I body under its registry name */
-  const def = bondOfCompanion(link.companion), stage = viewerLook(link.companion), g = def ? growthSheet(link.companion, stage, 0) : null, title = def ? def.stages[(g ? g.stage : 1) - 1].title : hero.companion.name;
-  const body = companionBody(hero.id, 0), geo = STAGE1_GEOMETRY[body.manifest];
-  return { companion: link.companion, stage: g ? g.stage : 1, name: title, note: 'Your companion watches its echo', url: g ? `${ASSET_BASE}${g.path}` : `${ASSET_BASE}${body.url}`, cols: 4, rows: g ? g.rows : 3, fw: g ? g.fw : geo?.fw ?? 256, fh: g ? g.fh : geo?.fh ?? 256 };
+  const def = bondOfCompanion(link.companion),
+    stage = viewerLook(link.companion),
+    g = def ? growthSheet(link.companion, stage, 0) : null,
+    title = def ? def.stages[(g ? g.stage : 1) - 1].title : hero.companion.name;
+  const body = companionBody(hero.id, 0),
+    geo = STAGE1_GEOMETRY[body.manifest];
+  return {
+    companion: link.companion,
+    stage: g ? g.stage : 1,
+    name: title,
+    note: 'Your companion watches its echo',
+    url: g ? `${ASSET_BASE}${g.path}` : `${ASSET_BASE}${body.url}`,
+    cols: 4,
+    rows: g ? g.rows : 3,
+    fw: g ? g.fw : (geo?.fw ?? 256),
+    fh: g ? g.fh : (geo?.fh ?? 256),
+  };
 }

@@ -8,11 +8,16 @@ import { xpFor } from '../progression/levels';
 import { blankProfile, rest, type Profile } from '../progression/profile';
 import type { TacticsSave } from './save';
 
-const UNLOCKED_SHARDS = 99999, UNLOCKED_MATERIALS = 99;
+const UNLOCKED_SHARDS = 99999,
+  UNLOCKED_MATERIALS = 99;
 /** Every hero at the level cap and healed, every awakening and Ultimate, one of every piece of gear, full pockets. Wins, equipment worn and tempering are kept. */
 function unlockedProfile(p: Profile): Profile {
-  const next = rest(p), bosses = CONTRACTS.map(c => c.id).filter(id => ENCOUNTERS[id].boss);
-  for (const h of HERO_IDS) { next.heroes[h].xp = xpFor(20); next.bossWins[h] = [...bosses]; }
+  const next = rest(p),
+    bosses = CONTRACTS.map(c => c.id).filter(id => ENCOUNTERS[id].boss);
+  for (const h of HERO_IDS) {
+    next.heroes[h].xp = xpFor(20);
+    next.bossWins[h] = [...bosses];
+  }
   for (const item of Object.keys(ITEMS)) if (!next.inventory.some(o => o.item === item)) next.inventory.push({ uid: next.nextUid++, item });
   next.milestones = MILESTONES.map(m => m.id);
   next.shards = Math.max(next.shards, UNLOCKED_SHARDS);
@@ -22,8 +27,14 @@ function unlockedProfile(p: Profile): Profile {
 }
 /** The finished story: every realm open, every scene in the codex, every fight ready for a rematch. */
 export function openStory(save: TacticsSave): TacticsSave {
-  const profile = unlockedProfile(save.profile); for (const c of CONTRACTS) profile.cleared[c.id] ||= 1;
-  const campaign: CampaignState = mark({ ...newCampaign(), step: STEPS.length - 1, tutorials: false }, ALL_HEROES, 'credits', ...TRIALS.flatMap(t => [`scene:${t.before}`, `scene:${t.won}`]));
+  const profile = unlockedProfile(save.profile);
+  for (const c of CONTRACTS) profile.cleared[c.id] ||= 1;
+  const campaign: CampaignState = mark(
+    { ...newCampaign(), step: STEPS.length - 1, tutorials: false },
+    ALL_HEROES,
+    'credits',
+    ...TRIALS.flatMap(t => [`scene:${t.before}`, `scene:${t.won}`]),
+  );
   return { ...save, profile, campaign, session: null };
 }
 /** Applied to the unlock-all store on every load: a store without a story opens finished, a replay in progress keeps its place. */

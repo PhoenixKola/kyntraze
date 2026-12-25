@@ -16,7 +16,8 @@ import { punchOrigin } from '../../sim/AbilitySystem';
 export const KK_FX = ['glyph'] as const;
 export const kkKey = (n: string) => `kk-${n}`;
 export const kkUrl = (n: string) => `/art/kaikit/${n}.png`;
-const SILVER = 0xcfd8ff, LAV = 0xb9a8ff;
+const SILVER = 0xcfd8ff,
+  LAV = 0xb9a8ff;
 
 /** Presentation of the reworked Kai kit. Reads only sim state (hx.kk, abilityEvents, cast, the chain); never changes it. Sprites are the ImageGen sheets under art/kaikit; Graphics is used only for cheap telegraph strokes and bars. */
 export class KaiKitFx {
@@ -84,7 +85,17 @@ export class KaiKitFx {
       L = Math.hypot(ev.x - sx, ev.y - sy) + 24,
       mid = -30,
       b = ev.b ?? 0;
-    this.fx(KX.streak, sx, sy + mid, { life: 0.22, tint: st.mid, rot: a, ox: 0, s0: L / 64, s1: L / 64, sy: last ? 4 : 2.6, a0: 0.9, a1: 0 });
+    this.fx(KX.streak, sx, sy + mid, {
+      life: 0.22,
+      tint: st.mid,
+      rot: a,
+      ox: 0,
+      s0: L / 64,
+      s1: L / 64,
+      sy: last ? 4 : 2.6,
+      a0: 0.9,
+      a1: 0,
+    });
     this.fx(KX.streak, sx, sy + mid, { life: 0.16, tint: st.core, rot: a, ox: 0, s0: L / 64, s1: L / 64, sy: 1, a0: 1, a1: 0 });
     if (hit) {
       this.fx(KX.glow, ev.x, ev.y + mid, { life: 0.16, tint: st.core, s0: 0.4, s1: last ? 1.5 : 0.95, a0: 1, a1: 0, depth: 11.6 });
@@ -118,7 +129,17 @@ export class KaiKitFx {
     if (last) {
       const R = METEOR.finalReach;
       this.fx(KX.shock, ev.x, ev.y, { life: 0.45, tint: st.hot, s0: 0.2, s1: R / 124, a0: 1, a1: 0.1, depth: 3.8, delay: 0.05 });
-      this.fx(KX.fracture, ev.x, ev.y, { life: 1.3, tint: st.shadow, blend: 'normal', s0: R / 128, s1: R / 128, a0: 0.55, a1: 0, depth: 3.3, rot: ev.id });
+      this.fx(KX.fracture, ev.x, ev.y, {
+        life: 1.3,
+        tint: st.shadow,
+        blend: 'normal',
+        s0: R / 128,
+        s1: R / 128,
+        a0: 0.55,
+        a1: 0,
+        depth: 3.3,
+        rot: ev.id,
+      });
       this.fx(KX.fracture, ev.x, ev.y, { life: 0.6, tint: st.mid, s0: R / 128, s1: R / 128, a0: 0.8, a1: 0, depth: 3.32, rot: ev.id });
       this.fx(KX.glow, ev.x, ev.y - 10, { life: 0.3, tint: st.hot, s0: 0.6, s1: 1.8, a0: 0.8, a1: 0, delay: 0.05 });
     }
@@ -139,13 +160,52 @@ export class KaiKitFx {
       a1: 0,
       rot: n * 1.7,
     });
-    this.fx(KX.fracture, x, y, { depth: 3.32, life: 0.8, tint: st.mid, s0: (r * 1.2) / 128, s1: (r * 1.25) / 128, a0: 0.8, a1: 0, rot: n * 1.7 });
+    this.fx(KX.fracture, x, y, {
+      depth: 3.32,
+      life: 0.8,
+      tint: st.mid,
+      s0: (r * 1.2) / 128,
+      s1: (r * 1.25) / 128,
+      a0: 0.8,
+      a1: 0,
+      rot: n * 1.7,
+    });
     this.fx(KX.shock, x, y, { depth: 3.5, life: 0.3, tint: st.hot, s0: 0.2, s1: r / 124, a0: 0.9, a1: 0 });
     this.fx(KX.glow, x, y - 10, { depth: 10.7, life: 0.3, tint: st.core, s0: 0.6 * f, s1: 1.4 * f, a0: 0.9, a1: 0 });
     // the column: three nested flames (dark-red body, orange core, cream heart), wide at the root
-    this.fx(KX.flame, x, y + 8, { depth: 10.75, life: 0.55, tint: st.deep, oy: 0.97, s0: 1.5 * f, s1: 1.9 * f, sy: 1.05 * h, a0: 0.9, a1: 0 });
-    this.fx(KX.flame, x, y + 6, { depth: 10.8, life: 0.45, tint: st.mid, oy: 0.97, s0: 1.15 * f, s1: 1.45 * f, sy: 1.15 * h, a0: 1, a1: 0 });
-    this.fx(KX.flame, x, y + 4, { depth: 10.85, life: 0.34, tint: st.core, oy: 0.97, s0: 0.55 * f, s1: 0.7 * f, sy: 1.35 * h, a0: 1, a1: 0 });
+    this.fx(KX.flame, x, y + 8, {
+      depth: 10.75,
+      life: 0.55,
+      tint: st.deep,
+      oy: 0.97,
+      s0: 1.5 * f,
+      s1: 1.9 * f,
+      sy: 1.05 * h,
+      a0: 0.9,
+      a1: 0,
+    });
+    this.fx(KX.flame, x, y + 6, {
+      depth: 10.8,
+      life: 0.45,
+      tint: st.mid,
+      oy: 0.97,
+      s0: 1.15 * f,
+      s1: 1.45 * f,
+      sy: 1.15 * h,
+      a0: 1,
+      a1: 0,
+    });
+    this.fx(KX.flame, x, y + 4, {
+      depth: 10.85,
+      life: 0.34,
+      tint: st.core,
+      oy: 0.97,
+      s0: 0.55 * f,
+      s1: 0.7 * f,
+      sy: 1.35 * h,
+      a0: 1,
+      a1: 0,
+    });
     // tongues that peel off and rise, twisting, instead of a static fan
     for (let i = 0; i < (reduced ? 3 : 9); i++) {
       const side = i % 2 ? 1 : -1,
@@ -213,7 +273,18 @@ export class KaiKitFx {
             c = s.cast,
             ang = c ? Math.atan2(c.dirY, c.dirX) : 0;
           this.fx(KX.glow, ev.x, ev.y, { depth: 11.3, life: 0.1, tint: st.hot, s0: 0.15, s1: 0.32, a0: 1, a1: 0 });
-          this.fx(KX.petal, ev.x, ev.y, { depth: 11.3, life: 0.1, tint: st.core, rot: ang, ox: 0.1, s0: 0.25, s1: 0.5, sy: 0.7, a0: 1, a1: 0 });
+          this.fx(KX.petal, ev.x, ev.y, {
+            depth: 11.3,
+            life: 0.1,
+            tint: st.core,
+            rot: ang,
+            ox: 0.1,
+            s0: 0.25,
+            s1: 0.5,
+            sy: 0.7,
+            a0: 1,
+            a1: 0,
+          });
           break;
         } // alternating hand blasts
         case 'scatter_blast': {
@@ -251,21 +322,65 @@ export class KaiKitFx {
           if (z) {
             const st = kaiStyle(1);
             this.fx(KX.shock, z.x, z.y, { depth: 3.6, life: 0.42, tint: st.hot, s0: 0.15, s1: z.r / 124, a0: 0.95, a1: 0.1 });
-            this.fx(KX.glow, z.x, z.y, { depth: 3.55, life: 0.4, tint: st.mid, s0: (z.r * 0.4) / 64, s1: (z.r * 1.1) / 64, a0: 0.5, a1: 0 });
+            this.fx(KX.glow, z.x, z.y, {
+              depth: 3.55,
+              life: 0.4,
+              tint: st.mid,
+              s0: (z.r * 0.4) / 64,
+              s1: (z.r * 1.1) / 64,
+              a0: 0.5,
+              a1: 0,
+            });
             this.lastPulse = this.clock;
           }
           if (!reduced) this.scene.cameras.main.shake(50, 0.0011);
           break;
         }
         case 'crucible_final': {
-          const z = this.zone ?? { x: ev.x, y: ev.y, r: CRUCIBLE.radius, finalR: CRUCIBLE.radius * CRUCIBLE.finalRadiusMul, life: CRUCIBLE.life },
+          const z = this.zone ?? {
+              x: ev.x,
+              y: ev.y,
+              r: CRUCIBLE.radius,
+              finalR: CRUCIBLE.radius * CRUCIBLE.finalRadiusMul,
+              life: CRUCIBLE.life,
+            },
             st = kaiStyle(1),
             F = z.finalR,
             f = F / 155;
           this.fx(KX.glow, z.x, z.y - 20, { depth: 10.9, life: 0.25, tint: st.core, s0: 1.0 * f, s1: 2.6 * f, a0: 1, a1: 0 });
-          this.fx(KX.flame, z.x, z.y + 10, { depth: 10.8, life: 0.9, tint: st.deep, oy: 0.97, s0: 2.0 * f, s1: 2.6 * f, sy: 1.5, a0: 0.9, a1: 0 });
-          this.fx(KX.flame, z.x, z.y + 8, { depth: 10.85, life: 0.75, tint: st.mid, oy: 0.97, s0: 1.5 * f, s1: 2.0 * f, sy: 1.75, a0: 1, a1: 0 });
-          this.fx(KX.flame, z.x, z.y + 6, { depth: 10.9, life: 0.55, tint: st.core, oy: 0.97, s0: 0.6 * f, s1: 0.8 * f, sy: 2.1, a0: 1, a1: 0 });
+          this.fx(KX.flame, z.x, z.y + 10, {
+            depth: 10.8,
+            life: 0.9,
+            tint: st.deep,
+            oy: 0.97,
+            s0: 2.0 * f,
+            s1: 2.6 * f,
+            sy: 1.5,
+            a0: 0.9,
+            a1: 0,
+          });
+          this.fx(KX.flame, z.x, z.y + 8, {
+            depth: 10.85,
+            life: 0.75,
+            tint: st.mid,
+            oy: 0.97,
+            s0: 1.5 * f,
+            s1: 2.0 * f,
+            sy: 1.75,
+            a0: 1,
+            a1: 0,
+          });
+          this.fx(KX.flame, z.x, z.y + 6, {
+            depth: 10.9,
+            life: 0.55,
+            tint: st.core,
+            oy: 0.97,
+            s0: 0.6 * f,
+            s1: 0.8 * f,
+            sy: 2.1,
+            a0: 1,
+            a1: 0,
+          });
           for (let i = 0; i < (reduced ? 4 : 10); i++) {
             const a = (i / 10) * 6.283,
               px = z.x + Math.cos(a) * F * 0.62,
@@ -517,13 +632,18 @@ export class KaiKitFx {
     // silver rift follow-up beams
     // Silver Rift chain beams and the Reversal reach are drawn by ApexFx (one owner per Apex event)
   }
-  private frameOf(face: string, clip: string, t: number): { key: string; frame: number; ox: number; oy: number; w: number; h: number } | null {
+  private frameOf(
+    face: string,
+    clip: string,
+    t: number,
+  ): { key: string; frame: number; ox: number; oy: number; w: number; h: number } | null {
     const m = this.f3?.[face as 'south'];
     const a = m?.animations?.[clip as 'Idle'];
     if (!m || !a) return null;
     const key = kaiTextureKey(face as 'south', clip as 'Idle', 'f3');
     if (!this.scene.textures.exists(key)) return null;
-    const frame = clip === 'BasicPunch' ? Math.min(a.frames - 1, Math.floor(((t % 0.3) / 0.3) * a.frames)) : Math.floor(t * a.fps) % a.frames,
+    const frame =
+        clip === 'BasicPunch' ? Math.min(a.frames - 1, Math.floor(((t % 0.3) / 0.3) * a.frames)) : Math.floor(t * a.fps) % a.frames,
       fr = clipFrame(m, clip as 'Idle');
     return { key, frame, ox: fr.ox, oy: fr.oy, w: fr.w, h: fr.h };
   }

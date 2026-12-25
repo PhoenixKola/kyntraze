@@ -14,31 +14,172 @@ import { Bar, Coin, CreatureImg, evoSceneUrl, nameOf, paintingUrl } from './kit'
 import { Act, affVar, pic } from './Page';
 
 type Tone = 'win' | 'lose' | 'flee' | 'draw';
-export function End({ tone, word, lead, onClose, say, actions, children }: { tone: Tone; word: string; lead: string; onClose: () => void; say: ReactNode; actions: ReactNode; children?: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null), art = paintingUrl(lead); useLayer(ref, onClose);
+export function End({
+  tone,
+  word,
+  lead,
+  onClose,
+  say,
+  actions,
+  children,
+}: {
+  tone: Tone;
+  word: string;
+  lead: string;
+  onClose: () => void;
+  say: ReactNode;
+  actions: ReactNode;
+  children?: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null),
+    art = paintingUrl(lead);
+  useLayer(ref, onClose);
   return createPortal(
     <div className="kz-layer bs-layer bm-over" role="dialog" aria-modal="true" aria-label={word} data-pad-root="" ref={ref} {...sealed}>
       <div className={`bm bm-end is-${tone}`} style={affVar(lead)}>
-        <div className="bm-bg" style={pic(art ?? evoSceneUrl(SPECIES_BY_ID[lead].aff))} aria-hidden="true"/>
-        {!art && <CreatureImg id={lead} className="bm-last"/>}
-        <section><h2>{word}</h2><p className="say">{say}</p>{children}<div className="acts">{actions}</div></section>
+        <div className="bm-bg" style={pic(art ?? evoSceneUrl(SPECIES_BY_ID[lead].aff))} aria-hidden="true" />
+        {!art && <CreatureImg id={lead} className="bm-last" />}
+        <section>
+          <h2>{word}</h2>
+          <p className="say">{say}</p>
+          {children}
+          <div className="acts">{actions}</div>
+        </section>
       </div>
-    </div>, document.body);
+    </div>,
+    document.body,
+  );
 }
 const at = (i: number) => ({ '--i': i }) as CSSProperties;
-export function BattleResult({ outcome: o, title, lead, journal, onClose }: { outcome: Outcome; title: string; lead: string; journal: Journal; onClose: () => void }) {
-  const tone: Tone = o.fled ? 'flee' : o.won ? 'win' : 'lose', stay = [...journal.team, ...journal.storage], learned = o.growth.flatMap(g => g.k === 'learn' ? [g] : []); let i = 0;
-  const say = o.blackout ? 'Your team was overwhelmed. You are carried back to the Haven sanctuary and healed.' : o.fled ? `You slipped away from ${title} without a scratch.` : !o.won ? `${title} proved too strong this time. Heal up and try again.` : o.bound ? <><b>{nameOf(o.bound)}</b> now walks with you.</> : <>You won against <b>{title}</b>.</>;
-  return <End tone={tone} word={o.blackout ? 'You blacked out' : o.fled ? 'You got away' : o.won ? 'Victory' : 'Defeat'} lead={o.bound?.species ?? lead} say={say} onClose={onClose} actions={<Act main big onClick={onClose} data-pad-default="" data-testid="result-continue">Continue</Act>}>
-    {o.blackout && o.coins < 0 && <div className="bm-paper bm-spoils"><p className="lost"><Coin n={-o.coins} from={0}/> coins lost in the scramble</p></div>}
-    {o.won && <div className="bm-paper bm-spoils">
-      <div className="sums"><p><b>+<Num value={o.xp} from={0}/></b> experience</p><p><b><Coin n={o.coins} from={0}/></b> coins</p></div>
-      <ul className="grew">{journal.team.map(c => { const up = o.levels[c.uid] ?? 0; return <li key={c.uid} className={up ? 'up' : ''} style={at(i++)}><CreatureImg id={c.species}/><b>{nameOf(c)}</b><span>{up > 0 && <><s>{c.level - up}</s> </>}Level {c.level}</span><Bar value={c.level < LEVEL_CAP ? c.xp : 1} max={c.level < LEVEL_CAP ? xpToNext(c.level) : 1} kind="xp"/></li>; })}</ul>
-      {(o.bound || learned.length > 0 || o.newMilestones.length > 0) && <ul className="news">
-        {o.bound && <li style={at(i++)}><CreatureImg id={o.bound.species}/><span><b>{nameOf(o.bound)}</b> {o.boundWhere === 'team' ? 'joined your team.' : o.boundWhere === 'storage' ? 'was sent to storage.' : 'could not be kept: everything is full.'}</span></li>}
-        {learned.map(g => { const c = stay.find(x => x.uid === g.uid); return <li key={g.uid + g.move} style={at(i++)}>{c && <CreatureImg id={c.species}/>}<span>{c ? nameOf(c) : 'A creature'} learned <b>{MOVE[g.move].name}</b>{g.equipped ? '.' : '. Choose it in the Party.'}</span></li>; })}
-        {o.newMilestones.map(id => <li key={id} className="wax" style={at(i++)}><i><img src={WAX[id]} alt="" draggable={false}/></i><span>Milestone: <b>{MILESTONES.find(m => m.id === id)?.name}</b></span></li>)}
-      </ul>}
-    </div>}
-  </End>;
+export function BattleResult({
+  outcome: o,
+  title,
+  lead,
+  journal,
+  onClose,
+}: {
+  outcome: Outcome;
+  title: string;
+  lead: string;
+  journal: Journal;
+  onClose: () => void;
+}) {
+  const tone: Tone = o.fled ? 'flee' : o.won ? 'win' : 'lose',
+    stay = [...journal.team, ...journal.storage],
+    learned = o.growth.flatMap(g => (g.k === 'learn' ? [g] : []));
+  let i = 0;
+  const say = o.blackout ? (
+    'Your team was overwhelmed. You are carried back to the Haven sanctuary and healed.'
+  ) : o.fled ? (
+    `You slipped away from ${title} without a scratch.`
+  ) : !o.won ? (
+    `${title} proved too strong this time. Heal up and try again.`
+  ) : o.bound ? (
+    <>
+      <b>{nameOf(o.bound)}</b> now walks with you.
+    </>
+  ) : (
+    <>
+      You won against <b>{title}</b>.
+    </>
+  );
+  return (
+    <End
+      tone={tone}
+      word={o.blackout ? 'You blacked out' : o.fled ? 'You got away' : o.won ? 'Victory' : 'Defeat'}
+      lead={o.bound?.species ?? lead}
+      say={say}
+      onClose={onClose}
+      actions={
+        <Act main big onClick={onClose} data-pad-default="" data-testid="result-continue">
+          Continue
+        </Act>
+      }
+    >
+      {o.blackout && o.coins < 0 && (
+        <div className="bm-paper bm-spoils">
+          <p className="lost">
+            <Coin n={-o.coins} from={0} /> coins lost in the scramble
+          </p>
+        </div>
+      )}
+      {o.won && (
+        <div className="bm-paper bm-spoils">
+          <div className="sums">
+            <p>
+              <b>
+                +<Num value={o.xp} from={0} />
+              </b>{' '}
+              experience
+            </p>
+            <p>
+              <b>
+                <Coin n={o.coins} from={0} />
+              </b>{' '}
+              coins
+            </p>
+          </div>
+          <ul className="grew">
+            {journal.team.map(c => {
+              const up = o.levels[c.uid] ?? 0;
+              return (
+                <li key={c.uid} className={up ? 'up' : ''} style={at(i++)}>
+                  <CreatureImg id={c.species} />
+                  <b>{nameOf(c)}</b>
+                  <span>
+                    {up > 0 && (
+                      <>
+                        <s>{c.level - up}</s>{' '}
+                      </>
+                    )}
+                    Level {c.level}
+                  </span>
+                  <Bar value={c.level < LEVEL_CAP ? c.xp : 1} max={c.level < LEVEL_CAP ? xpToNext(c.level) : 1} kind="xp" />
+                </li>
+              );
+            })}
+          </ul>
+          {(o.bound || learned.length > 0 || o.newMilestones.length > 0) && (
+            <ul className="news">
+              {o.bound && (
+                <li style={at(i++)}>
+                  <CreatureImg id={o.bound.species} />
+                  <span>
+                    <b>{nameOf(o.bound)}</b>{' '}
+                    {o.boundWhere === 'team'
+                      ? 'joined your team.'
+                      : o.boundWhere === 'storage'
+                        ? 'was sent to storage.'
+                        : 'could not be kept: everything is full.'}
+                  </span>
+                </li>
+              )}
+              {learned.map(g => {
+                const c = stay.find(x => x.uid === g.uid);
+                return (
+                  <li key={g.uid + g.move} style={at(i++)}>
+                    {c && <CreatureImg id={c.species} />}
+                    <span>
+                      {c ? nameOf(c) : 'A creature'} learned <b>{MOVE[g.move].name}</b>
+                      {g.equipped ? '.' : '. Choose it in the Party.'}
+                    </span>
+                  </li>
+                );
+              })}
+              {o.newMilestones.map(id => (
+                <li key={id} className="wax" style={at(i++)}>
+                  <i>
+                    <img src={WAX[id]} alt="" draggable={false} />
+                  </i>
+                  <span>
+                    Milestone: <b>{MILESTONES.find(m => m.id === id)?.name}</b>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </End>
+  );
 }

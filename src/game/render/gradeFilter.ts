@@ -1,7 +1,19 @@
 /** Rush world feel: a single camera filter pass for the shockwave ripples and the screen grade planned in presentation/rush/screenGrade.ts.
  *  The pass is switched off entirely while the grade is neutral and no ripple is live, so a calm screen costs nothing. WebGL only. */
 import Phaser from 'phaser';
-import { NEUTRAL, RIPPLE_CAP, addRipple, easeGrade, planGrade, rippleAt, tickRipples, type Grade, type GradeIn, type Ripple, type RippleKind } from '../../presentation/rush/screenGrade';
+import {
+  NEUTRAL,
+  RIPPLE_CAP,
+  addRipple,
+  easeGrade,
+  planGrade,
+  rippleAt,
+  tickRipples,
+  type Grade,
+  type GradeIn,
+  type Ripple,
+  type RippleKind,
+} from '../../presentation/rush/screenGrade';
 
 const FRAG = [
   '#pragma phaserTemplate(shaderName)',
@@ -32,50 +44,114 @@ const FRAG = [
   '}',
 ].join('\n');
 
-class GradeController extends (Phaser as unknown as { Filters: { Controller: new (camera: unknown, node: string) => Record<string, unknown> } }).Filters.Controller {
-  rings = new Float32Array(16); ringW = [1, 1, 1, 1]; g: Grade = NEUTRAL;
-  constructor(camera: unknown) { super(camera, 'FilterGrade'); }
+class GradeController extends (
+  Phaser as unknown as { Filters: { Controller: new (camera: unknown, node: string) => Record<string, unknown> } }
+).Filters.Controller {
+  rings = new Float32Array(16);
+  ringW = [1, 1, 1, 1];
+  g: Grade = NEUTRAL;
+  constructor(camera: unknown) {
+    super(camera, 'FilterGrade');
+  }
 }
 const registered = new WeakSet<Phaser.Game>();
 function registerGradeFilter(game: Phaser.Game): boolean {
-  if (registered.has(game)) return true; const r = game.renderer as unknown as { renderNodes?: { addNodeConstructor: (n: string, c: unknown) => void } }; if (!r.renderNodes) return false;
-  const P = Phaser as unknown as { Class: new (d: Record<string, unknown>) => unknown; Renderer: { WebGL: { RenderNodes: { BaseFilterShader: new (...a: unknown[]) => unknown } } } };
+  if (registered.has(game)) return true;
+  const r = game.renderer as unknown as { renderNodes?: { addNodeConstructor: (n: string, c: unknown) => void } };
+  if (!r.renderNodes) return false;
+  const P = Phaser as unknown as {
+    Class: new (d: Record<string, unknown>) => unknown;
+    Renderer: { WebGL: { RenderNodes: { BaseFilterShader: new (...a: unknown[]) => unknown } } };
+  };
   const Base = P.Renderer.WebGL.RenderNodes.BaseFilterShader as unknown as { call: (...a: unknown[]) => void };
   const Node = new P.Class({
     Extends: Base,
-    initialize: function FilterGrade(this: unknown, manager: unknown) { Base.call(this, 'FilterGrade', manager, null, FRAG); },
-    setupUniforms: function (this: { programManager: { setUniform: (n: string, v: unknown) => void } }, c: GradeController, dc: { width: number; height: number }) {
-      const pm = this.programManager, g = c.g; pm.setUniform('resolution', [dc.width, dc.height]); pm.setUniform('rings[0]', c.rings); pm.setUniform('ringW', c.ringW);
-      pm.setUniform('sat', g.sat); pm.setUniform('edgeSat', g.edgeSat); pm.setUniform('tint', g.tint); pm.setUniform('tintK', g.tintK); pm.setUniform('vig', g.vig); pm.setUniform('vigC', g.vigC); pm.setUniform('bright', g.bright);
+    initialize: function FilterGrade(this: unknown, manager: unknown) {
+      Base.call(this, 'FilterGrade', manager, null, FRAG);
+    },
+    setupUniforms: function (
+      this: { programManager: { setUniform: (n: string, v: unknown) => void } },
+      c: GradeController,
+      dc: { width: number; height: number },
+    ) {
+      const pm = this.programManager,
+        g = c.g;
+      pm.setUniform('resolution', [dc.width, dc.height]);
+      pm.setUniform('rings[0]', c.rings);
+      pm.setUniform('ringW', c.ringW);
+      pm.setUniform('sat', g.sat);
+      pm.setUniform('edgeSat', g.edgeSat);
+      pm.setUniform('tint', g.tint);
+      pm.setUniform('tintK', g.tintK);
+      pm.setUniform('vig', g.vig);
+      pm.setUniform('vigC', g.vigC);
+      pm.setUniform('bright', g.bright);
     },
   });
-  r.renderNodes.addNodeConstructor('FilterGrade', Node); registered.add(game); return true;
+  r.renderNodes.addNodeConstructor('FilterGrade', Node);
+  registered.add(game);
+  return true;
 }
 
-const isNeutral = (g: Grade) => Math.abs(g.sat - 1) < 0.004 && Math.abs(g.edgeSat - 1) < 0.004 && g.tintK < 0.003 && g.vig < 0.004 && Math.abs(g.bright - 1) < 0.004;
+const isNeutral = (g: Grade) =>
+  Math.abs(g.sat - 1) < 0.004 && Math.abs(g.edgeSat - 1) < 0.004 && g.tintK < 0.003 && g.vig < 0.004 && Math.abs(g.bright - 1) < 0.004;
 
 /** Owns the camera's grade pass: call `ripple` from game events and `update` once per frame. */
 export class ScreenGrade {
-  private ctl: GradeController | null = null; private list: { add: (c: unknown) => void; remove: (c: unknown, force?: boolean) => void } | null = null; private cur: Grade = { ...NEUTRAL }; readonly ripples: Ripple[] = []; private t = 0;
-  constructor(private readonly cam: Phaser.Cameras.Scene2D.Camera, game: Phaser.Game) {
+  private ctl: GradeController | null = null;
+  private list: { add: (c: unknown) => void; remove: (c: unknown, force?: boolean) => void } | null = null;
+  private cur: Grade = { ...NEUTRAL };
+  readonly ripples: Ripple[] = [];
+  private t = 0;
+  constructor(
+    private readonly cam: Phaser.Cameras.Scene2D.Camera,
+    game: Phaser.Game,
+  ) {
     if (game.renderer.type !== Phaser.WEBGL || !registerGradeFilter(game)) return;
-    const fl = (cam as unknown as { filters?: { external: { add: (c: unknown) => void; remove: (c: unknown, force?: boolean) => void } } }).filters; if (!fl) return;
-    this.ctl = new GradeController(cam); this.list = fl.external; fl.external.add(this.ctl); this.ctl.active = false;
+    const fl = (cam as unknown as { filters?: { external: { add: (c: unknown) => void; remove: (c: unknown, force?: boolean) => void } } })
+      .filters;
+    if (!fl) return;
+    this.ctl = new GradeController(cam);
+    this.list = fl.external;
+    fl.external.add(this.ctl);
+    this.ctl.active = false;
   }
-  ripple(kind: RippleKind, x: number, y: number, reduced: boolean) { addRipple(this.ripples, kind, x, y, reduced); }
+  ripple(kind: RippleKind, x: number, y: number, reduced: boolean) {
+    addRipple(this.ripples, kind, x, y, reduced);
+  }
   /** QA: the live grade and ripple count. */
-  debug() { return { grade: this.cur, ripples: this.ripples.length, active: !!this.ctl?.active }; }
+  debug() {
+    return { grade: this.cur, ripples: this.ripples.length, active: !!this.ctl?.active };
+  }
   update(i: Omit<GradeIn, 't'>, dt: number) {
-    this.t += dt; tickRipples(this.ripples, dt); this.cur = easeGrade(this.cur, planGrade({ ...i, t: this.t }), dt, i.dead ? 2.5 : 5);
-    const c = this.ctl; if (!c) return;
-    const wv = this.cam.worldView, z = this.cam.zoom, sx = this.cam.width / Math.max(1, wv.width), sy = this.cam.height / Math.max(1, wv.height);
+    this.t += dt;
+    tickRipples(this.ripples, dt);
+    this.cur = easeGrade(this.cur, planGrade({ ...i, t: this.t }), dt, i.dead ? 2.5 : 5);
+    const c = this.ctl;
+    if (!c) return;
+    const wv = this.cam.worldView,
+      z = this.cam.zoom,
+      sx = this.cam.width / Math.max(1, wv.width),
+      sy = this.cam.height / Math.max(1, wv.height);
     c.rings.fill(0);
     for (let k = 0; k < RIPPLE_CAP && k < this.ripples.length; k++) {
-      const r = this.ripples[k], a = rippleAt(r), o = k * 4;
+      const r = this.ripples[k],
+        a = rippleAt(r),
+        o = k * 4;
       // filter space is screen pixels with y up (framebuffer)
-      c.rings[o] = (r.x - wv.x) * sx; c.rings[o + 1] = this.cam.height - (r.y - wv.y) * sy; c.rings[o + 2] = a.rad * z; c.rings[o + 3] = a.amp * z; c.ringW[k] = r.width * z;
+      c.rings[o] = (r.x - wv.x) * sx;
+      c.rings[o + 1] = this.cam.height - (r.y - wv.y) * sy;
+      c.rings[o + 2] = a.rad * z;
+      c.rings[o + 3] = a.amp * z;
+      c.ringW[k] = r.width * z;
     }
-    c.g = this.cur; c.active = this.ripples.length > 0 || !isNeutral(this.cur);
+    c.g = this.cur;
+    c.active = this.ripples.length > 0 || !isNeutral(this.cur);
   }
-  destroy() { if (this.ctl) this.list?.remove(this.ctl, true); this.ctl = null; this.list = null; this.ripples.length = 0; }
+  destroy() {
+    if (this.ctl) this.list?.remove(this.ctl, true);
+    this.ctl = null;
+    this.list = null;
+    this.ripples.length = 0;
+  }
 }

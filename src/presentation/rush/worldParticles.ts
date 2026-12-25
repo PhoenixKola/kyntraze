@@ -17,5 +17,12 @@ export function burstCount(kind: BurstKind, reduced: boolean, spent: number): nu
 }
 
 /** Kill debris takes the dead enemy's own shell colour (the Fracture family is gunmetal with crimson seams; the casters lean violet). */
-const DEBRIS: Partial<Record<string, number>> = { pursuer: 0x6a5a78, flanker: 0x5a4a8a, bruiser: 0x7a6870, ranged: 0x8a52c8, aegis: 0x8a98b8, cantor: 0x9a5ad0 };
+const DEBRIS: Partial<Record<string, number>> = {
+  pursuer: 0x6a5a78,
+  flanker: 0x5a4a8a,
+  bruiser: 0x7a6870,
+  ranged: 0x8a52c8,
+  aegis: 0x8a98b8,
+  cantor: 0x9a5ad0,
+};
 export const debrisTint = (k: EnemyKind | string): number => DEBRIS[k] ?? 0x7a6a88;

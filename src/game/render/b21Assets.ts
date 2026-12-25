@@ -1,7 +1,7 @@
 /** B21 ImageGen art groups (public/art/fx/b21/<group>/): aura flipbooks, ability-evolution families and impact frames, enemy/boss damage overlays and floor decals. Each group ships a manifest.json (name -> width,height); the loader reads it so a missing group never breaks the game (the views check `has`). */
 
 export const B21_GROUPS = ['aura', 'evo', 'dmg'] as const;
-export type B21Group = typeof B21_GROUPS[number];
+export type B21Group = (typeof B21_GROUPS)[number];
 export const b21ManifestKey = (g: B21Group) => `b21-manifest-${g}`;
 export const b21ManifestUrl = (g: B21Group) => `/art/fx/b21/${g}/manifest.json`;
 export const b21Key = (g: B21Group, name: string) => `b21-${g}-${name}`;

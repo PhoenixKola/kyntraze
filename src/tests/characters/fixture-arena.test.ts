@@ -15,9 +15,26 @@ beforeAll(() => {
   installArenaFixture();
 });
 afterAll(() => undo());
-const cfg = (): MatchCfg => ({ mode: '1v1', seats: [{ team: 0, hero: 'fixture-hero' as never, name: 'Fix', human: true }, { team: 1, hero: 'kai', name: 'Foe', human: false }], seed: 7, duration: 300, overtime: 120, goalLimit: 0, cup: false, practice: false, arena: 'aetherfall' });
+const cfg = (): MatchCfg => ({
+  mode: '1v1',
+  seats: [
+    { team: 0, hero: 'fixture-hero' as never, name: 'Fix', human: true },
+    { team: 1, hero: 'kai', name: 'Foe', human: false },
+  ],
+  seed: 7,
+  duration: 300,
+  overtime: 120,
+  goalLimit: 0,
+  cup: false,
+  practice: false,
+  arena: 'aetherfall',
+});
 const idle = (m: Match): Input[] => m.players.map(() => NO_INPUT);
-const live = () => { const m = new Match(cfg()); while (m.phase !== 'live') m.step(idle(m)); return m; };
+const live = () => {
+  const m = new Match(cfg());
+  while (m.phase !== 'live') m.step(idle(m));
+  return m;
+};
 
 describe('B64.1 fixture athlete through the real Arena match', () => {
   it('registration is validated: a non-athlete, wrong form count or missing slot is refused', () => {
@@ -26,19 +43,66 @@ describe('B64.1 fixture athlete through the real Arena match', () => {
     expect(() => registerArenaHero({ ...HEROES.kai, id: 'fixture-hero' as never }, activeRegistry() as never)).toThrow(/already/);
   });
   it('the athlete spawns with its own kit and form table and the custom ability runs in the live sim (core drawn to the caster, energy spent, cooldown set)', () => {
-    const m = live(), me = m.players[0]; expect(me.hero).toBe('fixture-hero'); me.x = 300; me.y = FIELD.h / 2; m.core.x = 900; m.core.y = FIELD.h / 2; m.core.vx = 0; m.core.vy = 0; me.energy = 100;
-    const ins = idle(m); ins[0] = { ...NO_INPUT, press: PRESS.A }; m.step(ins);
-    expect(m.core.vx).toBeLessThan(-300); expect(me.energy).toBeLessThan(100); expect(me.abCd[0]).toBeCloseTo(6, 5);   // the shipped formula (cd / form cdRate x DT)
-     expect(me.stats.abilities).toBe(1);
-    for (let i = 0; i < 60; i++) m.step(idle(m)); expect(m.core.x).toBeLessThan(900);
+    const m = live(),
+      me = m.players[0];
+    expect(me.hero).toBe('fixture-hero');
+    me.x = 300;
+    me.y = FIELD.h / 2;
+    m.core.x = 900;
+    m.core.y = FIELD.h / 2;
+    m.core.vx = 0;
+    m.core.vy = 0;
+    me.energy = 100;
+    const ins = idle(m);
+    ins[0] = { ...NO_INPUT, press: PRESS.A };
+    m.step(ins);
+    expect(m.core.vx).toBeLessThan(-300);
+    expect(me.energy).toBeLessThan(100);
+    expect(me.abCd[0]).toBeCloseTo(6, 5); // the shipped formula (cd / form cdRate x DT)
+    expect(me.stats.abilities).toBe(1);
+    for (let i = 0; i < 60; i++) m.step(idle(m));
+    expect(m.core.x).toBeLessThan(900);
   });
   it('the cooldown-refund ability and the opponent-affecting signature both resolve; resonance advances the registered form table (no clamp to another hero)', () => {
-    const m = live(), me = m.players[0]; me.energy = 100; const ins = idle(m); ins[0] = { ...NO_INPUT, press: PRESS.B }; m.step(ins); expect(me.abCd[1]).toBeCloseTo(9 * 0.5, 5);   // fx_hold refunds half
-    const foe = m.players[1]; const v0 = foe.vx; const sig = idle(m); sig[0] = { ...NO_INPUT, press: PRESS.SIG }; me.sigCd = 0; me.energy = 100; m.step(sig); expect(foe.vx).toBeGreaterThan(v0 + 300);
+    const m = live(),
+      me = m.players[0];
+    me.energy = 100;
+    const ins = idle(m);
+    ins[0] = { ...NO_INPUT, press: PRESS.B };
+    m.step(ins);
+    expect(me.abCd[1]).toBeCloseTo(9 * 0.5, 5); // fx_hold refunds half
+    const foe = m.players[1];
+    const v0 = foe.vx;
+    const sig = idle(m);
+    sig[0] = { ...NO_INPUT, press: PRESS.SIG };
+    me.sigCd = 0;
+    me.energy = 100;
+    m.step(sig);
+    expect(foe.vx).toBeGreaterThan(v0 + 300);
     expect(HEROES['fixture-hero'].forms.map(f => f.threshold)).toEqual([0, 30, 60]);
   });
   it('a match with the fixture runs 60 simulated seconds deterministically with no NaN, and the core stays in the field', () => {
-    const run = () => { const m = live(); for (let t = 0; t < 3600; t++) m.step(m.players.map((_p, i) => ({ mx: Math.cos(t / 40 + i), my: Math.sin(t / 55 + i), ax: 1, ay: 0, held: 2, press: t % 200 === 10 ? PRESS.A : t % 300 === 20 ? PRESS.B : 0 }))); return m; };
-    const a = run(), b = run(); expect(JSON.stringify([a.core, a.score, a.players.map(p => [p.x, p.y, p.energy])])).toBe(JSON.stringify([b.core, b.score, b.players.map(p => [p.x, p.y, p.energy])])); expect(Number.isFinite(a.core.x + a.core.y)).toBe(true); expect(DT).toBeGreaterThan(0);
+    const run = () => {
+      const m = live();
+      for (let t = 0; t < 3600; t++)
+        m.step(
+          m.players.map((_p, i) => ({
+            mx: Math.cos(t / 40 + i),
+            my: Math.sin(t / 55 + i),
+            ax: 1,
+            ay: 0,
+            held: 2,
+            press: t % 200 === 10 ? PRESS.A : t % 300 === 20 ? PRESS.B : 0,
+          })),
+        );
+      return m;
+    };
+    const a = run(),
+      b = run();
+    expect(JSON.stringify([a.core, a.score, a.players.map(p => [p.x, p.y, p.energy])])).toBe(
+      JSON.stringify([b.core, b.score, b.players.map(p => [p.x, p.y, p.energy])]),
+    );
+    expect(Number.isFinite(a.core.x + a.core.y)).toBe(true);
+    expect(DT).toBeGreaterThan(0);
   });
 });

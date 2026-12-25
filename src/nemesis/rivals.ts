@@ -6,26 +6,62 @@ type L = Extract<Spawn, { k: 'lane' }>;
 type C = Extract<Spawn, { k: 'circle' }>;
 type S = Extract<Spawn, { k: 'shots' }>;
 const lane = (len: number, w: number, o: Partial<L> = {}): Spawn => ({ k: 'lane', len, w, ...o });
-const cone = (r: number, arcDeg: number, o: { off?: number; dm?: number; tag?: string } = {}): Spawn => ({ k: 'cone', r, arc: arcDeg * D, ...o });
+const cone = (r: number, arcDeg: number, o: { off?: number; dm?: number; tag?: string } = {}): Spawn => ({
+  k: 'cone',
+  r,
+  arc: arcDeg * D,
+  ...o,
+});
 const circ = (r: number, at: C['at'], o: Partial<C> = {}): Spawn => ({ k: 'circle', r, at, ...o });
-const shots = (n: number, spreadDeg: number, speed: number, radius: number, ttl: number, o: Partial<S> = {}): Spawn => ({ k: 'shots', n, spread: spreadDeg * D, speed, radius, ttl, ...o });
+const shots = (n: number, spreadDeg: number, speed: number, radius: number, ttl: number, o: Partial<S> = {}): Spawn => ({
+  k: 'shots',
+  n,
+  spread: spreadDeg * D,
+  speed,
+  radius,
+  ttl,
+  ...o,
+});
 const B = (at: number, delay: number, ...spawns: Spawn[]): Beat => ({ at, delay, spawns });
 /** n circles spaced evenly around the rival at distance d (a ring of slams with safe lanes between them) */
-const around = (n: number, d: number, r: number, off = 0): Spawn[] => Array.from({ length: n }, (_, i) => circ(r, 'self', { d, off: off + (i / n) * Math.PI * 2 }));
+const around = (n: number, d: number, r: number, off = 0): Spawn[] =>
+  Array.from({ length: n }, (_, i) => circ(r, 'self', { d, off: off + (i / n) * Math.PI * 2 }));
 
 /** windup / active are derived from the beats (and a stance), so the timeline can never disagree with the telegraphs */
 function derive(c: Omit<MoveCore, 'windup' | 'active'>): MoveCore {
-  const ts = c.beats.map(b => b.at + b.delay), st = c.stance ? c.stance.at + c.stance.dur : 0, first = ts.length ? Math.min(...ts) : c.stance?.at ?? 0.3;
+  const ts = c.beats.map(b => b.at + b.delay),
+    st = c.stance ? c.stance.at + c.stance.dur : 0,
+    first = ts.length ? Math.min(...ts) : (c.stance?.at ?? 0.3);
   const last = Math.max(ts.length ? Math.max(...ts) : 0, st, first);
   return { ...c, windup: Math.round(first * 100) / 100, active: Math.round(Math.max(0.05, last - first) * 100) / 100 };
 }
 const core = derive;
-const over = (base: MoveCore, p: Partial<Omit<MoveCore, 'windup' | 'active'>>): Partial<MoveCore> => { const n = derive({ ...base, ...p }); return { ...p, windup: n.windup, active: n.active }; };
-const mv = (id: string, role: MoveDef['role'], name: string, tip: string, from: MoveDef['from'], c: MoveCore, f1?: Partial<Omit<MoveCore, 'windup' | 'active'>>, f2?: Partial<Omit<MoveCore, 'windup' | 'active'>>, interrupt?: number): MoveDef => {
-  const o1 = f1 ? over(c, f1) : undefined, o2 = f2 ? over({ ...c, ...(f1 ?? {}) } as MoveCore, f2) : undefined;
+const over = (base: MoveCore, p: Partial<Omit<MoveCore, 'windup' | 'active'>>): Partial<MoveCore> => {
+  const n = derive({ ...base, ...p });
+  return { ...p, windup: n.windup, active: n.active };
+};
+const mv = (
+  id: string,
+  role: MoveDef['role'],
+  name: string,
+  tip: string,
+  from: MoveDef['from'],
+  c: MoveCore,
+  f1?: Partial<Omit<MoveCore, 'windup' | 'active'>>,
+  f2?: Partial<Omit<MoveCore, 'windup' | 'active'>>,
+  interrupt?: number,
+): MoveDef => {
+  const o1 = f1 ? over(c, f1) : undefined,
+    o2 = f2 ? over({ ...c, ...(f1 ?? {}) } as MoveCore, f2) : undefined;
   return { id, role, name, tip, from, core: c, ...(o1 ? { f1: o1 } : {}), ...(o2 ? { f2: o2 } : {}), ...(interrupt ? { interrupt } : {}) };
 };
-const TUNE = (band: readonly [number, number], habitGain: number, weight: Record<string, number>, speed: number, stageSpeed: AiTuning['stageSpeed']): AiTuning => ({ band, habitGain, weight, speed, stageSpeed });
+const TUNE = (
+  band: readonly [number, number],
+  habitGain: number,
+  weight: Record<string, number>,
+  speed: number,
+  stageSpeed: AiTuning['stageSpeed'],
+): AiTuning => ({ band, habitGain, weight, speed, stageSpeed });
 
 /* ---------------------------------------------------------------- Vaelor */
 const VAELOR: RivalDef = {
@@ -59,7 +95,13 @@ const VAELOR: RivalDef = {
     'Splits his blade: wider cuts and a blade lattice with real gaps.',
     'Floating blades. His recoveries are the openings.',
   ],
-  ai: TUNE([150, 300], 0.65, { edge_chain: 1, threefold: 1.1, crosscut: 0.9, lattice: 0.85, recall: 0.8, rebuke: 0.7 }, 150, [1, 1.12, 1.25]),
+  ai: TUNE(
+    [150, 300],
+    0.65,
+    { edge_chain: 1, threefold: 1.1, crosscut: 0.9, lattice: 0.85, recall: 0.8, rebuke: 0.7 },
+    150,
+    [1, 1.12, 1.25],
+  ),
   fusion: { build: 5, dur: 10, open: 2.6, moves: ['blade_wing', 'crown_cascade'] },
   moves: [
     mv(
@@ -79,7 +121,12 @@ const VAELOR: RivalDef = {
       }),
       { beats: [B(0, 0.45, cone(140, 75)), B(0.45, 0.42, cone(140, 75, { off: 0.2 })), B(0.9, 0.42, cone(160, 80, { off: -0.2 }))] },
       {
-        beats: [B(0, 0.4, cone(155, 80)), B(0.4, 0.38, cone(155, 80, { off: 0.22 })), B(0.8, 0.38, cone(175, 85, { off: -0.22 })), B(1.2, 0.5, lane(260, 40))],
+        beats: [
+          B(0, 0.4, cone(155, 80)),
+          B(0.4, 0.38, cone(155, 80, { off: 0.22 })),
+          B(0.8, 0.38, cone(175, 85, { off: -0.22 })),
+          B(1.2, 0.5, lane(260, 40)),
+        ],
         recover: 0.7,
       },
     ),
@@ -155,8 +202,12 @@ const VAELOR: RivalDef = {
         beats: [],
         counters: ['linear', 'melee'],
       }),
-      { stance: { at: 0.15, dur: 1.0, keep: 0.25, vs: 'melee', arc: 90 * D, once: true, counter: B(0, 0.4, cone(165, 130), lane(260, 40)) } },
-      { stance: { at: 0.15, dur: 1.0, keep: 0.25, vs: 'any', arc: 90 * D, once: true, counter: B(0, 0.38, cone(185, 140), lane(300, 48)) } },
+      {
+        stance: { at: 0.15, dur: 1.0, keep: 0.25, vs: 'melee', arc: 90 * D, once: true, counter: B(0, 0.4, cone(165, 130), lane(260, 40)) },
+      },
+      {
+        stance: { at: 0.15, dur: 1.0, keep: 0.25, vs: 'any', arc: 90 * D, once: true, counter: B(0, 0.38, cone(185, 140), lane(300, 48)) },
+      },
     ),
     mv(
       'lattice',
@@ -389,7 +440,11 @@ const ILYRA: RivalDef = {
       }),
       { beats: [B(0, 0.8, shots(7, 70, 250, 9, 2.4)), B(0.5, 0.75, shots(6, 66, 250, 9, 2.4, { off: 0.1 }))] },
       {
-        beats: [B(0, 0.75, shots(7, 74, 255, 9, 2.4)), B(0.45, 0.7, shots(6, 70, 255, 9, 2.4, { off: 0.1 })), B(0.9, 0.7, shots(7, 74, 255, 9, 2.4))],
+        beats: [
+          B(0, 0.75, shots(7, 74, 255, 9, 2.4)),
+          B(0.45, 0.7, shots(6, 70, 255, 9, 2.4, { off: 0.1 })),
+          B(0.9, 0.7, shots(7, 74, 255, 9, 2.4)),
+        ],
         recover: 0.9,
       },
     ),
@@ -412,7 +467,10 @@ const ILYRA: RivalDef = {
       }),
       {
         root: { kind: 'blink', at: 0.6, dur: 0.12, dist: 280, off: -1.3 },
-        beats: [B(0.15, 0.45, circ(34, 'dest', { dm: 0, tag: 'marker' })), B(0.75, 0.5, circ(125, 'dest', { tag: 'burst' }), cone(200, 40))],
+        beats: [
+          B(0.15, 0.45, circ(34, 'dest', { dm: 0, tag: 'marker' })),
+          B(0.75, 0.5, circ(125, 'dest', { tag: 'burst' }), cone(200, 40)),
+        ],
       },
     ),
     mv(
@@ -484,7 +542,17 @@ const ILYRA: RivalDef = {
       'Lumaeth projects a refracting wave. Wound Ilyra during the cue to break it.',
       0,
       core({ range: [0, 620], recover: 0.35, cd: 9, dmg: 14, cap: 1, beats: [B(0, 1.15, cone(320, 36, { tag: 'assist' }))] }),
-      { beats: [B(0, 1.15, cone(340, 36, { tag: 'assist' }), cone(340, 36, { off: 0.6, tag: 'assist' }), cone(340, 36, { off: -0.6, tag: 'assist' }))] },
+      {
+        beats: [
+          B(
+            0,
+            1.15,
+            cone(340, 36, { tag: 'assist' }),
+            cone(340, 36, { off: 0.6, tag: 'assist' }),
+            cone(340, 36, { off: -0.6, tag: 'assist' }),
+          ),
+        ],
+      },
       undefined,
       0.025,
     ),
@@ -529,7 +597,10 @@ const ILYRA: RivalDef = {
         dmg: 18,
         cap: 2,
         open: 0.8,
-        beats: [B(0, 1.0, lane(520, 56, { off: -0.5 }), lane(520, 56, { off: 0.5 })), B(1.05, 0.85, lane(540, 60), shots(5, 60, 250, 9, 2.2))],
+        beats: [
+          B(0, 1.0, lane(520, 56, { off: -0.5 }), lane(520, 56, { off: 0.5 })),
+          B(1.05, 0.85, lane(540, 60), shots(5, 60, 250, 9, 2.2)),
+        ],
       }),
     ),
     mv(
@@ -702,7 +773,17 @@ const DRAEVEN: RivalDef = {
         beats: [],
         counters: ['melee', 'linear'],
       }),
-      { stance: { at: 0.15, dur: 1.1, keep: 0.18, vs: 'any', arc: 75 * D, once: true, counter: B(0, 0.45, cone(190, 110), circ(110, 'self')) } },
+      {
+        stance: {
+          at: 0.15,
+          dur: 1.1,
+          keep: 0.18,
+          vs: 'any',
+          arc: 75 * D,
+          once: true,
+          counter: B(0, 0.45, cone(190, 110), circ(110, 'self')),
+        },
+      },
     ),
     mv(
       'ruin_anchor',
@@ -722,7 +803,11 @@ const DRAEVEN: RivalDef = {
       }),
       { beats: [B(0, 0.9, circ(200, 'self', { pull: 150, tag: 'pull' })), B(1.3, 0.65, circ(120, 'self'), cone(220, 90))] },
       {
-        beats: [B(0, 0.85, circ(215, 'self', { pull: 160, tag: 'pull' })), B(1.3, 0.6, circ(140, 'self'), cone(240, 100)), B(1.9, 0.6, circ(100, 'target'))],
+        beats: [
+          B(0, 0.85, circ(215, 'self', { pull: 160, tag: 'pull' })),
+          B(1.3, 0.6, circ(140, 'self'), cone(240, 100)),
+          B(1.9, 0.6, circ(100, 'target')),
+        ],
         recover: 1.1,
       },
     ),
@@ -732,8 +817,20 @@ const DRAEVEN: RivalDef = {
       'Tharok Charge',
       'Tharok rams down a visible lane. Wound Draeven during the cue to break it.',
       0,
-      core({ range: [0, 620], recover: 0.35, cd: 9, dmg: 16, cap: 1, beats: [B(0, 1.2, lane(540, 76, { off: Math.PI / 2, tag: 'assist' }))] }),
-      { beats: [B(0, 1.2, lane(560, 80, { off: Math.PI / 2, tag: 'assist' })), B(0.4, 1.2, lane(560, 80, { off: -Math.PI / 2, tag: 'assist' }))] },
+      core({
+        range: [0, 620],
+        recover: 0.35,
+        cd: 9,
+        dmg: 16,
+        cap: 1,
+        beats: [B(0, 1.2, lane(540, 76, { off: Math.PI / 2, tag: 'assist' }))],
+      }),
+      {
+        beats: [
+          B(0, 1.2, lane(560, 80, { off: Math.PI / 2, tag: 'assist' })),
+          B(0.4, 1.2, lane(560, 80, { off: -Math.PI / 2, tag: 'assist' })),
+        ],
+      },
       undefined,
       0.025,
     ),
@@ -787,7 +884,15 @@ const DRAEVEN: RivalDef = {
       'Ruin Quake',
       'Armour breaks open: expanding slams with spaced lanes.',
       2,
-      core({ range: [0, 560], recover: 1.3, cd: 5, dmg: 22, cap: 2, open: 1.2, beats: [B(0, 1.1, circ(150, 'self')), B(1.4, 1.0, ...around(7, 240, 90))] }),
+      core({
+        range: [0, 560],
+        recover: 1.3,
+        cd: 5,
+        dmg: 22,
+        cap: 2,
+        open: 1.2,
+        beats: [B(0, 1.1, circ(150, 'self')), B(1.4, 1.0, ...around(7, 240, 90))],
+      }),
     ),
   ],
 };

@@ -126,9 +126,19 @@ export interface UiSnapshot {
   /** B55 Fracture Odyssey (null in every other mode) */ ody: OdyHud | null;
 }
 /** B69 Dojo: the lesson list with completion, the active lesson's goal and the resolved result */
-export interface DojoView { lesson: number; goal: string; result: string; done: Record<string, true>; saved: Record<string, true>; hero: string }
+export interface DojoView {
+  lesson: number;
+  goal: string;
+  result: string;
+  done: Record<string, true>;
+  saved: Record<string, true>;
+  hero: string;
+}
 /** The thin rail on the clock panel: how full it is and its markers, all 0..1; the last marker is the end of the run. */
-export interface RunTrack { fill: number; marks: { at: number; state: 'ahead' | 'live' | 'done' }[] }
+export interface RunTrack {
+  fill: number;
+  marks: { at: number; state: 'ahead' | 'live' | 'done' }[];
+}
 /** Run progress for the HUD, from the run's own plan. */
 export interface RunHud {
   track: RunTrack | null;
@@ -154,9 +164,21 @@ export interface OfferCard {
   before: string;
   after: string;
 }
-export interface OwnedUpgrade { id: UpgradeId; stacks: number }
+export interface OwnedUpgrade {
+  id: UpgradeId;
+  stacks: number;
+}
 /** Minimap feed. `foes` is a flat [x, y, kind, ...] list: kind 0 grunt, 1 caster, 2 elite, 3 boss. Hazards carry warning progress (0..1) or `live` once they have fired. */
-export interface MapHazard { shape: 'circle' | 'rect' | 'cone' | 'sigil' | 'lane'; x: number; y: number; r: number; w: number; h: number; warn: number; live: boolean }
+export interface MapHazard {
+  shape: 'circle' | 'rect' | 'cone' | 'sigil' | 'lane';
+  x: number;
+  y: number;
+  r: number;
+  w: number;
+  h: number;
+  warn: number;
+  live: boolean;
+}
 export interface MiniMap {
   /** B31B: event markers (k = kind, st = 0 idle / 1 active / 2 reward, h = vague hint of a hidden cache) */ lf?: {
     x: number;
@@ -179,8 +201,25 @@ export interface MiniMap {
   eliteNear: boolean;
   bossNear: boolean;
 }
-export const blankMap: MiniMap = { arena: 'gloam', px: 1100, py: 800, ax: 0, ay: 1, foes: [], hazards: [], near: 0, nearest: 9999, eliteNear: false, bossNear: false };
-export interface BossPartHud { role: string; hp: number; maxHp: number; id: number }
+export const blankMap: MiniMap = {
+  arena: 'gloam',
+  px: 1100,
+  py: 800,
+  ax: 0,
+  ay: 1,
+  foes: [],
+  hazards: [],
+  near: 0,
+  nearest: 9999,
+  eliteNear: false,
+  bossNear: false,
+};
+export interface BossPartHud {
+  role: string;
+  hp: number;
+  maxHp: number;
+  id: number;
+}
 export interface BossHud {
   id: string;
   name: string;

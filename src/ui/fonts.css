@@ -1,16 +1,166 @@
 /* Bundled fonts (OFL, licences in public/licences). Built by scripts/build-fonts.py: Latin subset, every digit the same width. Ascent and descent are normalised so swapping a title font never shifts a layout. */
-@font-face { font-family: 'Barlow'; src: url('./fonts/barlow-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; size-adjust: 100%; }
-@font-face { font-family: 'Barlow'; src: url('./fonts/barlow-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; size-adjust: 100%; }
-@font-face { font-family: 'Barlow'; src: url('./fonts/barlow-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; size-adjust: 100%; }
-@font-face { font-family: 'Barlow'; src: url('./fonts/barlow-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; size-adjust: 100%; }
-@font-face { font-family: 'Barlow'; src: url('./fonts/barlow-800.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; size-adjust: 100%; }
-@font-face { font-family: 'Barlow'; src: url('./fonts/barlow-900.woff2') format('woff2'); font-weight: 900; font-style: normal; font-display: swap; ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; size-adjust: 100%; }
-@font-face { font-family: 'Cinzel'; src: url('./fonts/cinzel-700.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; size-adjust: 100%; }
-@font-face { font-family: 'Chakra Petch'; src: url('./fonts/chakra-petch-700.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; size-adjust: 100%; }
-@font-face { font-family: 'Big Shoulders Display'; src: url('./fonts/big-shoulders-800.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; ascent-override: 88%; descent-override: 22%; line-gap-override: 0%; size-adjust: 112%; }
-@font-face { font-family: 'KZ Duel'; src: url('./fonts/kz-duel-700.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; ascent-override: 90%; descent-override: 26%; line-gap-override: 0%; size-adjust: 108%; }
-@font-face { font-family: 'Philosopher'; src: url('./fonts/philosopher-400.woff2') format('woff2'); font-weight: 100 500; font-style: normal; font-display: swap; ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; size-adjust: 100%; }
-@font-face { font-family: 'Philosopher'; src: url('./fonts/philosopher-700.woff2') format('woff2'); font-weight: 600 900; font-style: normal; font-display: swap; ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; size-adjust: 100%; }
-@font-face { font-family: 'Alegreya'; src: url('./fonts/alegreya-500.woff2') format('woff2'); font-weight: 100 600; font-style: normal; font-display: swap; ascent-override: 93%; descent-override: 27%; line-gap-override: 0%; size-adjust: 104%; }
-@font-face { font-family: 'Alegreya'; src: url('./fonts/alegreya-750.woff2') format('woff2'); font-weight: 700 900; font-style: normal; font-display: swap; ascent-override: 93%; descent-override: 27%; line-gap-override: 0%; size-adjust: 104%; }
-@font-face { font-family: 'Kanit'; src: url('./fonts/kanit-800i.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; ascent-override: 101%; descent-override: 27%; line-gap-override: 0%; size-adjust: 94%; }
+@font-face {
+  font-family: "Barlow";
+  src: url("./fonts/barlow-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("./fonts/barlow-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("./fonts/barlow-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("./fonts/barlow-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("./fonts/barlow-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("./fonts/barlow-900.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Cinzel";
+  src: url("./fonts/cinzel-700.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("./fonts/chakra-petch-700.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Big Shoulders Display";
+  src: url("./fonts/big-shoulders-800.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 88%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  size-adjust: 112%;
+}
+@font-face {
+  font-family: "KZ Duel";
+  src: url("./fonts/kz-duel-700.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 90%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: "Philosopher";
+  src: url("./fonts/philosopher-400.woff2") format("woff2");
+  font-weight: 100 500;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Philosopher";
+  src: url("./fonts/philosopher-700.woff2") format("woff2");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Alegreya";
+  src: url("./fonts/alegreya-500.woff2") format("woff2");
+  font-weight: 100 600;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 93%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+  size-adjust: 104%;
+}
+@font-face {
+  font-family: "Alegreya";
+  src: url("./fonts/alegreya-750.woff2") format("woff2");
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 93%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+  size-adjust: 104%;
+}
+@font-face {
+  font-family: "Kanit";
+  src: url("./fonts/kanit-800i.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 101%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+  size-adjust: 94%;
+}

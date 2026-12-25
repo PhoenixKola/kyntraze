@@ -1,56 +1,425 @@
 /* The painted transformation moment (FormReveal.tsx). Three sizes: the whole screen, a band for repeats, a slim band while play goes on. */
-.fr { --cut: polygon(0 0, 100% 0, 100% 100%, 0 100%); position: fixed; inset: 0; z-index: var(--fr-z, 11); overflow: hidden; pointer-events: none; user-select: none; contain: strict; }
-.fr-cut { position: absolute; inset: 0; overflow: hidden; background: var(--deep); clip-path: var(--cut); animation: fr-open .2s cubic-bezier(.2, .9, .2, 1) both; }
-.fr img { position: absolute; max-width: none; }
-.fr-back { left: 50%; top: 50%; width: max(100vw, 177.8vh); height: max(100vh, 56.25vw); object-fit: cover; translate: -50% -50%; animation: fr-back 2.2s cubic-bezier(.1, .8, .2, 1) both; }
-.fr-rays { position: absolute; left: 62%; top: 58%; width: 260vmax; height: 260vmax; translate: -50% -50%; mix-blend-mode: screen; opacity: .5; background: repeating-conic-gradient(from 3deg, transparent 0 5.6deg, color-mix(in srgb, var(--hot) 60%, transparent) 6deg 6.35deg, transparent 6.9deg 13deg, color-mix(in srgb, var(--c) 55%, transparent) 13.3deg 14.1deg, transparent 14.7deg 17deg); -webkit-mask: radial-gradient(closest-side, transparent 15%, #000 46%); mask: radial-gradient(closest-side, transparent 15%, #000 46%); animation: fr-rays 2.4s linear both; }
-.fr-hero { left: 63%; bottom: -1.5vh; height: 103vh; width: auto; translate: -50% 0; transform-origin: 50% 100%; filter: drop-shadow(0 0 3.4vh color-mix(in srgb, var(--c) 80%, transparent)) drop-shadow(-1.4vh 0 0 color-mix(in srgb, var(--deep) 60%, transparent)); animation: fr-hero 1.9s cubic-bezier(.08, .9, .2, 1) both; }
-.fr-shade { position: absolute; inset: 0; background: linear-gradient(74deg, color-mix(in srgb, var(--deep) 94%, #000) 4%, color-mix(in srgb, var(--deep) 62%, transparent) 26%, transparent 46%), linear-gradient(0deg, color-mix(in srgb, var(--deep) 80%, #000), transparent 22%), linear-gradient(180deg, rgba(0, 0, 0, .55), transparent 16%); }
-.fr-words { position: absolute; left: 5vw; bottom: 10vh; display: grid; justify-items: start; gap: 1.1vh; color: #fff; transform: skewX(-7deg); }
-.fr-words small { display: inline-flex; align-items: center; gap: .8em; font: 700 clamp(12px, 2.5vh, 30px)/1 var(--kz-font); letter-spacing: .22em; text-transform: uppercase; color: var(--hot); animation: fr-in .3s .12s cubic-bezier(.1, .9, .2, 1) both; }
-.fr-words small span { padding: .16em .5em .16em .62em; background: var(--c); color: var(--deep); letter-spacing: .14em; font-weight: 800; }
-.fr-words strong { display: grid; font: 700 clamp(30px, min(14.5vh, 64vw / var(--len)), 190px)/.92 'Chakra Petch', var(--kz-font-title), sans-serif; letter-spacing: -.01em; text-transform: uppercase; }
-.fr-words strong > span { display: block; overflow: hidden; padding: .04em .1em .04em 0; animation: fr-word .34s calc(.1s + var(--i) * 70ms) cubic-bezier(.1, .95, .2, 1) both; }
-.fr-words strong em { display: block; font-style: normal; background: linear-gradient(180deg, #fff 22%, var(--hot) 52%, var(--c) 92%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .5vh 0 var(--deep)); }
-.fr-words p { margin: 0; font: 600 clamp(12px, 2.7vh, 32px)/1.2 var(--kz-font); color: #fff; text-shadow: 0 0 1.4vh var(--deep), 0 .2vh 0 var(--deep); animation: fr-in .32s .3s cubic-bezier(.1, .9, .2, 1) both; }
-.fr-edge { display: none; }
-.fr-flash { position: absolute; inset: 0; background: radial-gradient(circle at 62% 50%, #fff, var(--hot) 40%, var(--c)); opacity: 0; animation: fr-flash .26s ease-out both; }
-.fr.t3 .fr-hero { height: 108vh; } .fr.t3 .fr-words strong { font-size: clamp(32px, min(15.5vh, 66vw / var(--len)), 204px); }
+.fr {
+  --cut: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  position: fixed;
+  inset: 0;
+  z-index: var(--fr-z, 11);
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: strict;
+}
+.fr-cut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--deep);
+  clip-path: var(--cut);
+  animation: fr-open 0.2s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+.fr img {
+  position: absolute;
+  max-width: none;
+}
+.fr-back {
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 177.8vh);
+  height: max(100vh, 56.25vw);
+  object-fit: cover;
+  translate: -50% -50%;
+  animation: fr-back 2.2s cubic-bezier(0.1, 0.8, 0.2, 1) both;
+}
+.fr-rays {
+  position: absolute;
+  left: 62%;
+  top: 58%;
+  width: 260vmax;
+  height: 260vmax;
+  translate: -50% -50%;
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  background: repeating-conic-gradient(
+    from 3deg,
+    transparent 0 5.6deg,
+    color-mix(in srgb, var(--hot) 60%, transparent) 6deg 6.35deg,
+    transparent 6.9deg 13deg,
+    color-mix(in srgb, var(--c) 55%, transparent) 13.3deg 14.1deg,
+    transparent 14.7deg 17deg
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent 15%, #000 46%);
+  mask: radial-gradient(closest-side, transparent 15%, #000 46%);
+  animation: fr-rays 2.4s linear both;
+}
+.fr-hero {
+  left: 63%;
+  bottom: -1.5vh;
+  height: 103vh;
+  width: auto;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 3.4vh color-mix(in srgb, var(--c) 80%, transparent))
+    drop-shadow(-1.4vh 0 0 color-mix(in srgb, var(--deep) 60%, transparent));
+  animation: fr-hero 1.9s cubic-bezier(0.08, 0.9, 0.2, 1) both;
+}
+.fr-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      74deg,
+      color-mix(in srgb, var(--deep) 94%, #000) 4%,
+      color-mix(in srgb, var(--deep) 62%, transparent) 26%,
+      transparent 46%
+    ),
+    linear-gradient(0deg, color-mix(in srgb, var(--deep) 80%, #000), transparent 22%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 16%);
+}
+.fr-words {
+  position: absolute;
+  left: 5vw;
+  bottom: 10vh;
+  display: grid;
+  justify-items: start;
+  gap: 1.1vh;
+  color: #fff;
+  transform: skewX(-7deg);
+}
+.fr-words small {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  font: 700 clamp(12px, 2.5vh, 30px) / 1 var(--kz-font);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--hot);
+  animation: fr-in 0.3s 0.12s cubic-bezier(0.1, 0.9, 0.2, 1) both;
+}
+.fr-words small span {
+  padding: 0.16em 0.5em 0.16em 0.62em;
+  background: var(--c);
+  color: var(--deep);
+  letter-spacing: 0.14em;
+  font-weight: 800;
+}
+.fr-words strong {
+  display: grid;
+  font:
+    700 clamp(30px, min(14.5vh, 64vw / var(--len)), 190px) / 0.92 "Chakra Petch",
+    var(--kz-font-title),
+    sans-serif;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.fr-words strong > span {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0.1em 0.04em 0;
+  animation: fr-word 0.34s calc(0.1s + var(--i) * 70ms) cubic-bezier(0.1, 0.95, 0.2, 1) both;
+}
+.fr-words strong em {
+  display: block;
+  font-style: normal;
+  background: linear-gradient(180deg, #fff 22%, var(--hot) 52%, var(--c) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.5vh 0 var(--deep));
+}
+.fr-words p {
+  margin: 0;
+  font: 600 clamp(12px, 2.7vh, 32px) / 1.2 var(--kz-font);
+  color: #fff;
+  text-shadow:
+    0 0 1.4vh var(--deep),
+    0 0.2vh 0 var(--deep);
+  animation: fr-in 0.32s 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) both;
+}
+.fr-edge {
+  display: none;
+}
+.fr-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 62% 50%, #fff, var(--hot) 40%, var(--c));
+  opacity: 0;
+  animation: fr-flash 0.26s ease-out both;
+}
+.fr.t3 .fr-hero {
+  height: 108vh;
+}
+.fr.t3 .fr-words strong {
+  font-size: clamp(32px, min(15.5vh, 66vw / var(--len)), 204px);
+}
 /* wide figures need room for both hands; a tall screen moves the figure up and the words under it */
-.fr.full .fr-hero:is(.sora2, .kai2, .vex1, .vex2) { left: 66%; } .fr.full .fr-hero.ren1 { left: 70%; }
-@media (max-aspect-ratio: 13/10) { .fr.full .fr-hero { left: 58%; height: auto; width: 112vw; bottom: 18vh; } .fr-words strong { font-size: clamp(30px, 12vw, 120px); } }
+.fr.full .fr-hero:is(.sora2, .kai2, .vex1, .vex2) {
+  left: 66%;
+}
+.fr.full .fr-hero.ren1 {
+  left: 70%;
+}
+@media (max-aspect-ratio: 13 / 10) {
+  .fr.full .fr-hero {
+    left: 58%;
+    height: auto;
+    width: 112vw;
+    bottom: 18vh;
+  }
+  .fr-words strong {
+    font-size: clamp(30px, 12vw, 120px);
+  }
+}
 
 /* bands: the same painting, cut to a slanted strip with a bright rule on both edges */
-.fr.band { --top: 27%; --bot: 73%; } .fr.slim { --top: 13%; --bot: 33%; translate: 0 var(--fr-lift, 0); }
-.fr:is(.band, .slim) .fr-cut { clip-path: polygon(0 calc(var(--top) + 5vh), 100% calc(var(--top) - 5vh), 100% calc(var(--bot) - 5vh), 0 calc(var(--bot) + 5vh)); animation-name: fr-band; }
+.fr.band {
+  --top: 27%;
+  --bot: 73%;
+}
+.fr.slim {
+  --top: 13%;
+  --bot: 33%;
+  translate: 0 var(--fr-lift, 0);
+}
+.fr:is(.band, .slim) .fr-cut {
+  clip-path: polygon(0 calc(var(--top) + 5vh), 100% calc(var(--top) - 5vh), 100% calc(var(--bot) - 5vh), 0 calc(var(--bot) + 5vh));
+  animation-name: fr-band;
+}
 /* the strip is centred on the eyes, wherever the pose put them */
-.fr:is(.band, .slim) .fr-hero { left: 72%; bottom: auto; height: var(--hh); top: calc(var(--eye) - var(--ey) * var(--hh)); translate: calc(var(--ex) * -100%) 0; transform-origin: calc(var(--ex) * 100%) calc(var(--ey) * 100%); } .fr.band { --hh: 104vh; --eye: 51.5vh; } .fr.slim { --hh: 58vh; --eye: 21.5vh; }
-.fr:is(.band, .slim) .fr-shade { background: linear-gradient(80deg, color-mix(in srgb, var(--deep) 94%, #000) 8%, color-mix(in srgb, var(--deep) 55%, transparent) 36%, transparent 58%); }
-.fr:is(.band, .slim) .fr-words { transform: translateY(-50%) skewX(-7deg); gap: .8vh; } .fr.band .fr-words { top: 51.5%; bottom: auto; } .fr.slim .fr-words { top: 24.5%; bottom: auto; }
-.fr.band .fr-words strong { font-size: clamp(28px, 12vh, 150px); display: flex; flex-wrap: wrap; gap: 0 .24em; max-width: 46vw; } .fr.slim .fr-words strong { font-size: clamp(20px, 7vh, 88px); display: flex; gap: .24em; }
-.fr:is(.band, .slim) .fr-words p { display: none; } .fr.slim .fr-words small { font-size: clamp(11px, 2vh, 22px); }
-.fr:is(.band, .slim) .fr-edge { display: block; position: absolute; left: -2vw; right: -2vw; height: max(3px, .7vh); background: linear-gradient(90deg, var(--c), var(--hot) 45%, #fff 70%, var(--c)); box-shadow: 0 0 2.6vh var(--c); rotate: calc(atan2(-10vh, 100vw)); animation: fr-edge .24s cubic-bezier(.1, .9, .2, 1) both; }
-.fr-edge.a { top: var(--top); } .fr-edge.b { top: var(--bot); animation-direction: normal; }
-.fr:is(.band, .slim) .fr-flash { display: none; }
+.fr:is(.band, .slim) .fr-hero {
+  left: 72%;
+  bottom: auto;
+  height: var(--hh);
+  top: calc(var(--eye) - var(--ey) * var(--hh));
+  translate: calc(var(--ex) * -100%) 0;
+  transform-origin: calc(var(--ex) * 100%) calc(var(--ey) * 100%);
+}
+.fr.band {
+  --hh: 104vh;
+  --eye: 51.5vh;
+}
+.fr.slim {
+  --hh: 58vh;
+  --eye: 21.5vh;
+}
+.fr:is(.band, .slim) .fr-shade {
+  background: linear-gradient(
+    80deg,
+    color-mix(in srgb, var(--deep) 94%, #000) 8%,
+    color-mix(in srgb, var(--deep) 55%, transparent) 36%,
+    transparent 58%
+  );
+}
+.fr:is(.band, .slim) .fr-words {
+  transform: translateY(-50%) skewX(-7deg);
+  gap: 0.8vh;
+}
+.fr.band .fr-words {
+  top: 51.5%;
+  bottom: auto;
+}
+.fr.slim .fr-words {
+  top: 24.5%;
+  bottom: auto;
+}
+.fr.band .fr-words strong {
+  font-size: clamp(28px, 12vh, 150px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.24em;
+  max-width: 46vw;
+}
+.fr.slim .fr-words strong {
+  font-size: clamp(20px, 7vh, 88px);
+  display: flex;
+  gap: 0.24em;
+}
+.fr:is(.band, .slim) .fr-words p {
+  display: none;
+}
+.fr.slim .fr-words small {
+  font-size: clamp(11px, 2vh, 22px);
+}
+.fr:is(.band, .slim) .fr-edge {
+  display: block;
+  position: absolute;
+  left: -2vw;
+  right: -2vw;
+  height: max(3px, 0.7vh);
+  background: linear-gradient(90deg, var(--c), var(--hot) 45%, #fff 70%, var(--c));
+  box-shadow: 0 0 2.6vh var(--c);
+  rotate: calc(atan2(-10vh, 100vw));
+  animation: fr-edge 0.24s cubic-bezier(0.1, 0.9, 0.2, 1) both;
+}
+.fr-edge.a {
+  top: var(--top);
+}
+.fr-edge.b {
+  top: var(--bot);
+  animation-direction: normal;
+}
+.fr:is(.band, .slim) .fr-flash {
+  display: none;
+}
 
-.fr.leaving .fr-cut { animation: fr-close .2s cubic-bezier(.6, 0, .9, .3) both; } .fr.leaving .fr-hero { animation: fr-lunge .2s ease-in both; } .fr.leaving .fr-flash { animation: fr-out .24s ease-out both; }
-.fr.leaving:is(.band, .slim) .fr-cut { animation-name: fr-bandout; } .fr.leaving .fr-edge { animation: fr-edgeout .16s ease-in both; } .fr.leaving .fr-words { opacity: 0; transition: opacity .08s; }
+.fr.leaving .fr-cut {
+  animation: fr-close 0.2s cubic-bezier(0.6, 0, 0.9, 0.3) both;
+}
+.fr.leaving .fr-hero {
+  animation: fr-lunge 0.2s ease-in both;
+}
+.fr.leaving .fr-flash {
+  animation: fr-out 0.24s ease-out both;
+}
+.fr.leaving:is(.band, .slim) .fr-cut {
+  animation-name: fr-bandout;
+}
+.fr.leaving .fr-edge {
+  animation: fr-edgeout 0.16s ease-in both;
+}
+.fr.leaving .fr-words {
+  opacity: 0;
+  transition: opacity 0.08s;
+}
 
-@keyframes fr-open { from { clip-path: polygon(58% 0, 66% 0, 60% 100%, 52% 100%); } }
-@keyframes fr-close { to { clip-path: polygon(61% 0, 62% 0, 57% 100%, 56% 100%); } }
-@keyframes fr-band { from { clip-path: polygon(0 calc((var(--top) + var(--bot)) / 2 + 5vh), 100% calc((var(--top) + var(--bot)) / 2 - 5vh), 100% calc((var(--top) + var(--bot)) / 2 - 5vh), 0 calc((var(--top) + var(--bot)) / 2 + 5vh)); } }
-@keyframes fr-bandout { to { clip-path: polygon(0 calc((var(--top) + var(--bot)) / 2 + 5vh), 100% calc((var(--top) + var(--bot)) / 2 - 5vh), 100% calc((var(--top) + var(--bot)) / 2 - 5vh), 0 calc((var(--top) + var(--bot)) / 2 + 5vh)); } }
-@keyframes fr-back { from { transform: scale(1.38) translate(4%, 2%); } 18% { transform: scale(1.14) translate(1%, .5%); } to { transform: scale(1.02); } }
-@keyframes fr-hero { from { transform: translate(26vw, 6vh) scale(1.35); } 14% { transform: translate(-1.2vw, 0) scale(1.03); } 22% { transform: translate(0, 0) scale(1); } to { transform: translate(-1.6vw, 0) scale(1.035); } }
-@keyframes fr-lunge { to { transform: scale(1.5); } }
-@keyframes fr-rays { from { rotate: -7deg; opacity: .85; } 25% { opacity: .5; } to { rotate: 7deg; opacity: .42; } }
-@keyframes fr-in { from { opacity: 0; transform: translateX(-4vw); } }
-@keyframes fr-word { from { transform: translateX(-34vw); opacity: 0; } }
-@keyframes fr-flash { from { opacity: 1; } to { opacity: 0; } }
-@keyframes fr-out { 0% { opacity: 0; } 45% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes fr-edge { from { scale: 0 1; } } @keyframes fr-edgeout { to { scale: 0 1; opacity: 0; } }
+@keyframes fr-open {
+  from {
+    clip-path: polygon(58% 0, 66% 0, 60% 100%, 52% 100%);
+  }
+}
+@keyframes fr-close {
+  to {
+    clip-path: polygon(61% 0, 62% 0, 57% 100%, 56% 100%);
+  }
+}
+@keyframes fr-band {
+  from {
+    clip-path: polygon(
+      0 calc((var(--top) + var(--bot)) / 2 + 5vh),
+      100% calc((var(--top) + var(--bot)) / 2 - 5vh),
+      100% calc((var(--top) + var(--bot)) / 2 - 5vh),
+      0 calc((var(--top) + var(--bot)) / 2 + 5vh)
+    );
+  }
+}
+@keyframes fr-bandout {
+  to {
+    clip-path: polygon(
+      0 calc((var(--top) + var(--bot)) / 2 + 5vh),
+      100% calc((var(--top) + var(--bot)) / 2 - 5vh),
+      100% calc((var(--top) + var(--bot)) / 2 - 5vh),
+      0 calc((var(--top) + var(--bot)) / 2 + 5vh)
+    );
+  }
+}
+@keyframes fr-back {
+  from {
+    transform: scale(1.38) translate(4%, 2%);
+  }
+  18% {
+    transform: scale(1.14) translate(1%, .5%);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+@keyframes fr-hero {
+  from {
+    transform: translate(26vw, 6vh) scale(1.35);
+  }
+  14% {
+    transform: translate(-1.2vw, 0) scale(1.03);
+  }
+  22% {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(-1.6vw, 0) scale(1.035);
+  }
+}
+@keyframes fr-lunge {
+  to {
+    transform: scale(1.5);
+  }
+}
+@keyframes fr-rays {
+  from {
+    rotate: -7deg;
+    opacity: 0.85;
+  }
+  25% {
+    opacity: 0.5;
+  }
+  to {
+    rotate: 7deg;
+    opacity: 0.42;
+  }
+}
+@keyframes fr-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4vw);
+  }
+}
+@keyframes fr-word {
+  from {
+    transform: translateX(-34vw);
+    opacity: 0;
+  }
+}
+@keyframes fr-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fr-out {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes fr-edge {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes fr-edgeout {
+  to {
+    scale: 0 1;
+    opacity: 0;
+  }
+}
 
 /* calm: the same picture, faded in and out, nothing moves and nothing flashes */
-.fr.calm :is(.fr-cut, .fr-back, .fr-rays, .fr-hero, .fr-words small, .fr-words p, .fr-words strong > span, .fr-edge) { animation: none; } .fr.calm .fr-flash { display: none; } .fr.calm { animation: fr-fade .22s ease-out both; } .fr.calm.leaving { animation: fr-gone .24s ease-in both; }
-.fr.calm.leaving .fr-words { opacity: 1; }
-@keyframes fr-fade { from { opacity: 0; } } @keyframes fr-gone { to { opacity: 0; } }
+.fr.calm :is(.fr-cut, .fr-back, .fr-rays, .fr-hero, .fr-words small, .fr-words p, .fr-words strong > span, .fr-edge) {
+  animation: none;
+}
+.fr.calm .fr-flash {
+  display: none;
+}
+.fr.calm {
+  animation: fr-fade 0.22s ease-out both;
+}
+.fr.calm.leaving {
+  animation: fr-gone 0.24s ease-in both;
+}
+.fr.calm.leaving .fr-words {
+  opacity: 1;
+}
+@keyframes fr-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fr-gone {
+  to {
+    opacity: 0;
+  }
+}

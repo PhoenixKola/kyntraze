@@ -2,12 +2,17 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SPECIES } from '../../beasts/content/species';
 import { motionOf } from '../../beasts/content/motion';
+import { flat } from '../sourceText';
 import { stageAction } from '../../beasts/ui/stageAction';
 
-const css = readFileSync('src/beasts/beasts.css', 'utf8').replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = readFileSync('src/beasts/beasts.css', 'utf8')
+  .replace(/\r\n/g, '\n')
+  .replace(/\/\*[\s\S]*?\*\//g, '');
 const FAMILIES = ['prowl', 'heavy', 'hover', 'serpent', 'skitter', 'graceful'] as const;
 const ACTIONS = ['attack', 'cast', 'hurt', 'down'] as const;
-const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].trim(), body: m[2] })).filter(r => !r.sel.startsWith('@') && !/^\d|^from|^to/.test(r.sel));
+const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .map(m => ({ sel: m[1].trim(), body: m[2] }))
+  .filter(r => !r.sel.startsWith('@') && !/^\d|^from|^to/.test(r.sel));
 const keyframes = new Set([...css.matchAll(/@keyframes ([\w-]+)/g)].map(m => m[1]));
 const top = css.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
 const topRules = [...top.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].trim(), body: m[2] }));
@@ -44,16 +49,19 @@ describe('Beasts stage action', () => {
   it('no old class-based animation rule is left to compete', () => {
     expect(css).not.toMatch(/\.anim-(attack|hurt|cast|faint)/);
     expect(css).not.toMatch(/\.bs-field\.down/);
-    for (const r of rules) if (/\.bs-stage\[data-motion[^\]]*\][^,]*\.bs-(fighter|shadow)/.test(r.sel) && /animation/.test(r.body)) expect(r.sel).toContain('data-action');
+    for (const r of rules)
+      if (/\.bs-stage\[data-motion[^\]]*\][^,]*\.bs-(fighter|shadow)/.test(r.sel) && /animation/.test(r.body))
+        expect(r.sel).toContain('data-action');
   });
 
   it('every motion family has its own resolved animation for every action, and every down holds its last frame', () => {
-    for (const f of FAMILIES) for (const a of ACTIONS) {
-      const anim = resolve(f, a);
-      expect(anim, `${f} ${a}`).toBeTruthy();
-      expect(keyframes.has(anim!.split(/\s+/)[0]), `${f} ${a} -> ${anim}`).toBe(true);
-      if (a === 'down') expect(anim, `${f} down`).toMatch(/forwards/);
-    }
+    for (const f of FAMILIES)
+      for (const a of ACTIONS) {
+        const anim = resolve(f, a);
+        expect(anim, `${f} ${a}`).toBeTruthy();
+        expect(keyframes.has(anim!.split(/\s+/)[0]), `${f} ${a} -> ${anim}`).toBe(true);
+        if (a === 'down') expect(anim, `${f} down`).toMatch(/forwards/);
+      }
   });
 
   it('every species maps to a family the stylesheet animates', () => {
@@ -63,11 +71,15 @@ describe('Beasts stage action', () => {
   it('reduced motion (OS and game option) replaces travel with light for every action and keeps down greyed', () => {
     for (const scope of ['@media (prefers-reduced-motion: reduce)', '.bs-root.rm']) {
       const block = scope.startsWith('@') ? css.slice(css.indexOf(scope), css.indexOf('\n}\n', css.indexOf(scope)) + 3) : css;
+      const text = flat(block);
       const pre = scope.startsWith('@') ? '' : '.bs-root.rm ';
       expect(block).toContain(`${pre}.bs-stage[data-action][data-motion] .bs-fighter`);
-      for (const a of ACTIONS) expect(block).toMatch(new RegExp(`${pre.replace(/\./g, '\\.')}\\.bs-stage\\[data-action="${a}"\\]\\[data-motion\\] \\.bs-fighter \\{ animation: bs-r-`));
+      for (const a of ACTIONS)
+        expect(text).toMatch(
+          new RegExp(`${pre.replace(/\./g, '\\.')}\\.bs-stage\\[data-action="${a}"\\]\\[data-motion\\] \\.bs-fighter \\{ animation: bs-r-`),
+        );
     }
-    expect(css).toMatch(/@keyframes bs-r-down \{ to \{ opacity: \.28; filter: grayscale\(1\); \} \}/);
-    expect(css).toMatch(/data-action="down"\]\[data-motion\] \.bs-fighter \{ animation: bs-r-down [^}]*forwards/);
+    expect(flat(css)).toMatch(/@keyframes bs-r-down \{ to \{ opacity: 0?\.28; filter: grayscale\(1\); \} \}/);
+    expect(flat(css)).toMatch(/data-action="down"\]\[data-motion\] \.bs-fighter \{ animation: bs-r-down [^}]*forwards/);
   });
 });

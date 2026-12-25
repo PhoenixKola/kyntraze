@@ -9,8 +9,22 @@ import type { Affinity, Creature, StatusId } from '../core/types';
 import { SPECIES_BY_ID } from '../content/species';
 
 export const bArt = (p: string) => `${ASSET_BASE}art/beasts/${p}`;
-export const AFF_COLOR: Record<Affinity, string> = { flame: '#e0602a', tide: '#2c9bb0', verdant: '#4f9a3c', stone: '#b0842f', storm: '#d9b92a', umbral: '#7a54b8' };
-export const AFF_NAME: Record<Affinity, string> = { flame: 'Flame', tide: 'Tide', verdant: 'Verdant', stone: 'Stone', storm: 'Storm', umbral: 'Umbral' };
+export const AFF_COLOR: Record<Affinity, string> = {
+  flame: '#e0602a',
+  tide: '#2c9bb0',
+  verdant: '#4f9a3c',
+  stone: '#b0842f',
+  storm: '#d9b92a',
+  umbral: '#7a54b8',
+};
+export const AFF_NAME: Record<Affinity, string> = {
+  flame: 'Flame',
+  tide: 'Tide',
+  verdant: 'Verdant',
+  stone: 'Stone',
+  storm: 'Storm',
+  umbral: 'Umbral',
+};
 const GLYPH: Record<Affinity, string> = {
   flame: 'M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z',
   tide: 'M12 2s6 7 6 12a6 6 0 0 1-12 0c0-5 6-12 6-12z',
@@ -20,21 +34,92 @@ const GLYPH: Record<Affinity, string> = {
   umbral: 'M16 3a9 9 0 1 0 5 15A8 8 0 0 1 16 3z',
 };
 export function AffIcon({ a, size = 18, title }: { a: Affinity | 'neutral'; size?: number; title?: string }) {
-  if (a === 'neutral') return <svg className="bs-aff" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={title ?? 'Neutral'}><circle cx="12" cy="12" r="8" fill="none" stroke="#8b7b62" strokeWidth="2"/><circle cx="12" cy="12" r="3" fill="#8b7b62"/></svg>;
-  return <svg className="bs-aff" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={title ?? AFF_NAME[a]}><path d={GLYPH[a]} fill={AFF_COLOR[a]} stroke="#2a1c10" strokeWidth="1.2" strokeLinejoin="round"/></svg>;
+  if (a === 'neutral')
+    return (
+      <svg className="bs-aff" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={title ?? 'Neutral'}>
+        <circle cx="12" cy="12" r="8" fill="none" stroke="#8b7b62" strokeWidth="2" />
+        <circle cx="12" cy="12" r="3" fill="#8b7b62" />
+      </svg>
+    );
+  return (
+    <svg className="bs-aff" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={title ?? AFF_NAME[a]}>
+      <path d={GLYPH[a]} fill={AFF_COLOR[a]} stroke="#2a1c10" strokeWidth="1.2" strokeLinejoin="round" />
+    </svg>
+  );
 }
-export const AffChip = ({ a }: { a: Affinity | 'neutral' }) => <span className="bs-chip" data-aff={a}><AffIcon a={a} size={14}/>{a === 'neutral' ? 'Neutral' : AFF_NAME[a]}</span>;
+export const AffChip = ({ a }: { a: Affinity | 'neutral' }) => (
+  <span className="bs-chip" data-aff={a}>
+    <AffIcon a={a} size={14} />
+    {a === 'neutral' ? 'Neutral' : AFF_NAME[a]}
+  </span>
+);
 export const STATUS_LABEL: Record<StatusId, { name: string; glyph: string; text: string }> = {
-  scorch: { name: 'Scorch', glyph: '🔥', text: 'Burns for 6% of max health each turn.' }, snare: { name: 'Snare', glyph: '🕸', text: 'Speed is cut by 30%.' },
-  daze: { name: 'Daze', glyph: '💫', text: 'Acts last this turn.' }, ward: { name: 'Ward', glyph: '🛡', text: 'Absorbs damage.' },
-  exposed: { name: 'Exposed', glyph: '🎯', text: 'Takes 25% more from the next hit.' }, mend: { name: 'Mend', glyph: '🌿', text: 'Heals 6% of max health each turn.' },
+  scorch: { name: 'Scorch', glyph: '🔥', text: 'Burns for 6% of max health each turn.' },
+  snare: { name: 'Snare', glyph: '🕸', text: 'Speed is cut by 30%.' },
+  daze: { name: 'Daze', glyph: '💫', text: 'Acts last this turn.' },
+  ward: { name: 'Ward', glyph: '🛡', text: 'Absorbs damage.' },
+  exposed: { name: 'Exposed', glyph: '🎯', text: 'Takes 25% more from the next hit.' },
+  mend: { name: 'Mend', glyph: '🌿', text: 'Heals 6% of max health each turn.' },
   silence: { name: 'Silence', glyph: '🔇', text: 'Signature techniques are blocked.' },
 };
 
-export function Btn({ v = 'secondary', children, className = '', why, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { v?: 'primary' | 'secondary' | 'quiet' | 'danger'; why?: string }) {
-  return <button type="button" {...p} className={`bs-btn ${v} ${className}`} aria-disabled={why ? true : undefined} aria-describedby={undefined} onClick={e => { if (why) { e.preventDefault(); return; } p.onClick?.(e); }}>{children}</button>;
+export function Btn({
+  v = 'secondary',
+  children,
+  className = '',
+  why,
+  ...p
+}: ButtonHTMLAttributes<HTMLButtonElement> & { v?: 'primary' | 'secondary' | 'quiet' | 'danger'; why?: string }) {
+  return (
+    <button
+      type="button"
+      {...p}
+      className={`bs-btn ${v} ${className}`}
+      aria-disabled={why ? true : undefined}
+      aria-describedby={undefined}
+      onClick={e => {
+        if (why) {
+          e.preventDefault();
+          return;
+        }
+        p.onClick?.(e);
+      }}
+    >
+      {children}
+    </button>
+  );
 }
-export type IconId = 'book' | 'compass' | 'swords' | 'map' | 'scroll' | 'cog' | 'back' | 'shield' | 'swap' | 'bag' | 'seal' | 'run' | 'party' | 'duel' | 'bolt' | 'sigil' | 'talk' | 'heart' | 'quill' | 'pin' | 'bang' | 'ask' | 'box' | 'star' | 'lock' | 'pen' | 'leaf' | 'trash' | 'plus' | 'potion';
+export type IconId =
+  | 'book'
+  | 'compass'
+  | 'swords'
+  | 'map'
+  | 'scroll'
+  | 'cog'
+  | 'back'
+  | 'shield'
+  | 'swap'
+  | 'bag'
+  | 'seal'
+  | 'run'
+  | 'party'
+  | 'duel'
+  | 'bolt'
+  | 'sigil'
+  | 'talk'
+  | 'heart'
+  | 'quill'
+  | 'pin'
+  | 'bang'
+  | 'ask'
+  | 'box'
+  | 'star'
+  | 'lock'
+  | 'pen'
+  | 'leaf'
+  | 'trash'
+  | 'plus'
+  | 'potion';
 const ICON: Record<IconId, string> = {
   book: 'M4 4.5C4 3.7 4.7 3 5.5 3H11v16H5.5C4.7 19 4 18.3 4 17.5v-13zM20 4.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5v-13zM6 21h12',
   compass: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm3.5 5.5L13.4 13.4 8.5 15.5l2.1-4.9 4.9-2.1z',
@@ -48,7 +133,8 @@ const ICON: Record<IconId, string> = {
   bag: 'M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 0 1 6 0v2M9 13h6',
   seal: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
   run: 'M13 4.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM9 20l2.5-5-2-2 1-4.5 3 1.5 2.5 2.5M15 21l-2-5M7 11l-2.5 1M13 9l3-1.5',
-  party: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 20c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M14 15c.6-.3 1.3-.5 2-.5 2.5 0 4.5 1.8 4.5 4.5',
+  party:
+    'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 20c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M14 15c.6-.3 1.3-.5 2-.5 2.5 0 4.5 1.8 4.5 4.5',
   duel: 'M12 3l2.4 5.4 5.6.6-4.2 3.8 1.3 5.7L12 15.6 6.9 18.5l1.3-5.7L4 9l5.6-.6L12 3z',
   bolt: 'M13 2L5 13h6l-1 9 9-12h-6z',
   sigil: 'M12 3l2.4 5.6 6 .5-4.6 4 1.4 5.900L12 15.800 6.800 19l1.400-5.900-4.600-4 6-.5L12 3z',
@@ -67,7 +153,22 @@ const ICON: Record<IconId, string> = {
   plus: 'M12 5v14M5 12h14',
   potion: 'M9.500 3h5M10.500 3v5L5.500 17a2.500 2.500 0 0 0 2.200 3.500h8.600a2.500 2.500 0 0 0 2.200-3.500L13.500 8V3M8 14h8',
 };
-export const Icon = ({ n, size = 22 }: { n: IconId; size?: number }) => <svg className="bs-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICON[n]}/></svg>;
+export const Icon = ({ n, size = 22 }: { n: IconId; size?: number }) => (
+  <svg
+    className="bs-icon"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <path d={ICON[n]} />
+  </svg>
+);
 /** Large ornate menu plate with a medallion icon, label, hint and a sheen on hover. */
 /** Square battle command tile: round icon on top, label beneath. */
 const ACT_TIP: Record<string, string> = {
@@ -77,7 +178,21 @@ const ACT_TIP: Record<string, string> = {
   Bind: 'Throw a seal to bind the wild creature to your team. Weaker, hurt or afflicted creatures bind more easily.',
   Flee: 'Run from the wild encounter. Your chance depends on the speed of both creatures.',
 };
-export function ActBtn({ icon, label, sub, tone = 'quiet', why, className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconId; label: string; sub?: string; tone?: 'quiet' | 'gold' | 'danger'; why?: string }) {
+export function ActBtn({
+  icon,
+  label,
+  sub,
+  tone = 'quiet',
+  why,
+  className = '',
+  ...p
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  icon: IconId;
+  label: string;
+  sub?: string;
+  tone?: 'quiet' | 'gold' | 'danger';
+  why?: string;
+}) {
   return (
     <button
       type="button"
@@ -105,41 +220,169 @@ export function ActBtn({ icon, label, sub, tone = 'quiet', why, className = '', 
     </button>
   );
 }
-export function Bar({ value, max, kind, label, children }: { value: number; max: number; kind: 'hp' | 'xp' | 'energy' | 'bond'; label?: string; children?: ReactNode }) {
-  const p = Math.max(0, Math.min(1, max ? value / max : 0)), tone = kind === 'hp' ? (p > 0.5 ? 'ok' : p > 0.2 ? 'mid' : 'low') : kind;
-  return <Meter className={`bs-bar ${tone}`} value={value} max={max} label={label ?? kind}>{children}</Meter>;
+export function Bar({
+  value,
+  max,
+  kind,
+  label,
+  children,
+}: {
+  value: number;
+  max: number;
+  kind: 'hp' | 'xp' | 'energy' | 'bond';
+  label?: string;
+  children?: ReactNode;
+}) {
+  const p = Math.max(0, Math.min(1, max ? value / max : 0)),
+    tone = kind === 'hp' ? (p > 0.5 ? 'ok' : p > 0.2 ? 'mid' : 'low') : kind;
+  return (
+    <Meter className={`bs-bar ${tone}`} value={value} max={max} label={label ?? kind}>
+      {children}
+    </Meter>
+  );
 }
-const GD = new Set(['moss_golem', 'briar_sentinel', 'ember_warden', 'cinder_colossus', 'brine_leviathan', 'tide_oracle', 'nimbus_hawk', 'tempest_roc', 'obsidian_titan', 'gloom_weaver', 'aegis_hound', 'fracture_avatar', 'fold_seraph']);
+const GD = new Set([
+  'moss_golem',
+  'briar_sentinel',
+  'ember_warden',
+  'cinder_colossus',
+  'brine_leviathan',
+  'tide_oracle',
+  'nimbus_hawk',
+  'tempest_roc',
+  'obsidian_titan',
+  'gloom_weaver',
+  'aegis_hound',
+  'fracture_avatar',
+  'fold_seraph',
+]);
 /** a species draws the frame art it declares (a registered species may reuse an existing body) */
-export const creatureUrl = (id: string) => { const art = SPECIES_BY_ID[id]?.art ?? id; return bArt(`${GD.has(art) ? 'gd' : 'sp'}/${art}.webp`); };
+export const creatureUrl = (id: string) => {
+  const art = SPECIES_BY_ID[id]?.art ?? id;
+  return bArt(`${GD.has(art) ? 'gd' : 'sp'}/${art}.webp`);
+};
 /** The creature illustration. `facing` flips the right-facing art; scale keeps small species smaller than evolved ones. */
-export function CreatureImg({ id, facing = 'right', className = '', scale, silhouette }: { id: string; facing?: 'left' | 'right'; className?: string; scale?: boolean; silhouette?: boolean }) {
-  const sp = SPECIES_BY_ID[id]; return <img className={`bs-creature ${className} ${silhouette ? 'sil' : ''}`} src={creatureUrl(id)} alt={silhouette ? 'Unknown creature' : sp?.name ?? id} draggable={false} style={{ transform: facing === 'left' ? 'scaleX(-1)' : undefined, ...(scale && sp ? { ['--sc' as string]: sp.scale } : {}) }}/>;
+export function CreatureImg({
+  id,
+  facing = 'right',
+  className = '',
+  scale,
+  silhouette,
+}: {
+  id: string;
+  facing?: 'left' | 'right';
+  className?: string;
+  scale?: boolean;
+  silhouette?: boolean;
+}) {
+  const sp = SPECIES_BY_ID[id];
+  return (
+    <img
+      className={`bs-creature ${className} ${silhouette ? 'sil' : ''}`}
+      src={creatureUrl(id)}
+      alt={silhouette ? 'Unknown creature' : (sp?.name ?? id)}
+      draggable={false}
+      style={{ transform: facing === 'left' ? 'scaleX(-1)' : undefined, ...(scale && sp ? { ['--sc' as string]: sp.scale } : {}) }}
+    />
+  );
 }
 /** Full-screen paintings (public/art/beasts/reveal): every evolved form, echo and guardian has one; first forms do not. */
-const PAINTED = new Set(['hearthmaw', 'solcrest', 'rillguard', 'tidemantle', 'briarhart', 'canopy_king', 'geodeback', 'basaltusk', 'stormsail', 'voltwing', 'veilray', 'thornweaver', 'pyreclaw', 'nullmantis', 'nocturne_bloom',
-  'solar_wyrmling_echo', 'ember_kit_echo', 'dawn_fledgling_echo', 'abyssal_warden_echo', 'orvath_echo', ...GD]);
-export const paintingUrl = (id: string) => { const art = SPECIES_BY_ID[id]?.art ?? id; return PAINTED.has(art) ? bArt(`reveal/${art}.webp`) : null; };
+const PAINTED = new Set([
+  'hearthmaw',
+  'solcrest',
+  'rillguard',
+  'tidemantle',
+  'briarhart',
+  'canopy_king',
+  'geodeback',
+  'basaltusk',
+  'stormsail',
+  'voltwing',
+  'veilray',
+  'thornweaver',
+  'pyreclaw',
+  'nullmantis',
+  'nocturne_bloom',
+  'solar_wyrmling_echo',
+  'ember_kit_echo',
+  'dawn_fledgling_echo',
+  'abyssal_warden_echo',
+  'orvath_echo',
+  ...GD,
+]);
+export const paintingUrl = (id: string) => {
+  const art = SPECIES_BY_ID[id]?.art ?? id;
+  return PAINTED.has(art) ? bArt(`reveal/${art}.webp`) : null;
+};
 export const evoSceneUrl = (a: Affinity) => bArt(`reveal/evo_${a}.webp`);
 const warmed = new Map<string, HTMLImageElement>();
 /** A creature's painting, or the creature standing in its element's painted place when it has no painting of its own. */
 export function Painting({ id, hidden }: { id: string; hidden?: boolean }) {
   const own = hidden ? null : paintingUrl(id);
-  return <div className={`bs-paint ${own ? '' : 'place'}`}><img src={own ?? evoSceneUrl(SPECIES_BY_ID[id].aff)} alt="" draggable={false}/>{!own && <CreatureImg id={id} silhouette={hidden}/>}</div>;
+  return (
+    <div className={`bs-paint ${own ? '' : 'place'}`}>
+      <img src={own ?? evoSceneUrl(SPECIES_BY_ID[id].aff)} alt="" draggable={false} />
+      {!own && <CreatureImg id={id} silhouette={hidden} />}
+    </div>
+  );
 }
 /** Loads and decodes paintings ahead of the moment that shows them. */
-export function warmArt(urls: (string | null)[]) { for (const u of urls) if (u && !warmed.has(u)) { const im = new Image(); im.src = u; warmed.set(u, im); im.decode?.().catch(() => undefined); } }
+export function warmArt(urls: (string | null)[]) {
+  for (const u of urls)
+    if (u && !warmed.has(u)) {
+      const im = new Image();
+      im.src = u;
+      warmed.set(u, im);
+      im.decode?.().catch(() => undefined);
+    }
+}
 export const nameOf = (c: Pick<Creature, 'nick' | 'species'>) => c.nick || SPECIES_BY_ID[c.species]?.name || c.species;
 /** A window. The end of a battle and the binding table have a stage of their own; everything else is the shared sheet. */
-export function Modal(p: { art?: ReactNode; title: string; children: ReactNode; onClose?: () => void; wide?: boolean; actions?: ReactNode; variant?: string; kicker?: string }) {
-  if (p.variant && /^(win|lose|flee|bind)$/.test(p.variant)) return <Stage {...p}/>;
-  return <Sheet title={p.title} kicker={p.kicker} onClose={p.onClose} size={p.wide ? 'l' : 'm'} actions={p.actions} art={p.art} className={`bs-win ${p.variant ? `v-${p.variant}` : ''}`} scrimClass="bs-layer">{p.children}</Sheet>;
+export function Modal(p: {
+  art?: ReactNode;
+  title: string;
+  children: ReactNode;
+  onClose?: () => void;
+  wide?: boolean;
+  actions?: ReactNode;
+  variant?: string;
+  kicker?: string;
+}) {
+  if (p.variant && /^(win|lose|flee|bind)$/.test(p.variant)) return <Stage {...p} />;
+  return (
+    <Sheet
+      title={p.title}
+      kicker={p.kicker}
+      onClose={p.onClose}
+      size={p.wide ? 'l' : 'm'}
+      actions={p.actions}
+      art={p.art}
+      className={`bs-win ${p.variant ? `v-${p.variant}` : ''}`}
+      scrimClass="bs-layer"
+    >
+      {p.children}
+    </Sheet>
+  );
 }
 function Stage({ title, children, onClose, wide, actions, variant, kicker, art }: Parameters<typeof Modal>[0]) {
-  const ref = useRef<HTMLDivElement>(null); useLayer(ref, onClose);
+  const ref = useRef<HTMLDivElement>(null);
+  useLayer(ref, onClose);
   return createPortal(
-    <div className="bs-scrim bs-layer" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose?.(); }}>
-      <div className={`bs-modal ${wide ? 'wide' : ''} v-${variant} ${art ? 'pictured' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref} data-pad-root>
+    <div
+      className="bs-scrim bs-layer"
+      role="presentation"
+      onMouseDown={e => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        className={`bs-modal ${wide ? 'wide' : ''} v-${variant} ${art ? 'pictured' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        ref={ref}
+        data-pad-root
+      >
         {art && <div className="bs-modal-art">{art}</div>}
         <header className="bs-modal-h">
           <span className="bs-modal-orn" aria-hidden />
@@ -155,4 +398,12 @@ function Stage({ title, children, onClose, wide, actions, variant, kicker, art }
     document.body,
   );
 }
-export const Coin = ({ n, from }: { n: number; from?: number }) => <span className="bs-coin" title="Coins"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="9" fill="#c79a3b" stroke="#2a1c10" strokeWidth="1.5"/><path d="M8 12h8M12 8v8" stroke="#2a1c10" strokeWidth="1.5"/></svg><Num value={n} from={from}/></span>;
+export const Coin = ({ n, from }: { n: number; from?: number }) => (
+  <span className="bs-coin" title="Coins">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden>
+      <circle cx="12" cy="12" r="9" fill="#c79a3b" stroke="#2a1c10" strokeWidth="1.5" />
+      <path d="M8 12h8M12 8v8" stroke="#2a1c10" strokeWidth="1.5" />
+    </svg>
+    <Num value={n} from={from} />
+  </span>
+);

@@ -70,7 +70,10 @@ export class GameBridge {
   private readonly peaks = [new CooldownPeaks(), new CooldownPeaks()];
   private b22Grant: B22Grant | null = null;
   /** `hero`: who runs, when the mode decides it; the player's own choice in the save is left alone. */
-  constructor(private readonly save: SaveV1, private readonly hero: HeroId = save.hero ?? 'kai') {
+  constructor(
+    private readonly save: SaveV1,
+    private readonly hero: HeroId = save.hero ?? 'kai',
+  ) {
     setOutfitSkin(save.b22?.equipped?.outfit?.[hero] ?? null);
     setEdgeDetails(save.b22?.equipped?.aura ?? {});
     setFinisherRewards(save.b22?.owned ?? []);
@@ -86,7 +89,10 @@ export class GameBridge {
     };
   }
   /** B22: deploy into a mode (Endless, Expedition, Boss Rush, Daily / Weekly, Vex Trial); frozen into the run config before the sim is built. */
-  setMode(plan: RunPlan, opts: { startRelic?: RelicId | null; challengeId?: string; hero?: HeroId; odyssey?: { entry: 'gloam' | 'ashen' } } = {}) {
+  setMode(
+    plan: RunPlan,
+    opts: { startRelic?: RelicId | null; challengeId?: string; hero?: HeroId; odyssey?: { entry: 'gloam' | 'ashen' } } = {},
+  ) {
     this.config = {
       ...this.config,
       plan,
@@ -182,7 +188,8 @@ export class GameBridge {
     const phaseChanged = this.lastPhase !== s.phase;
     // what a run unlocks is saved at once, for the player and for a partner on the same screen
     let earned = bankUnlocks(this.save, s);
-    if (s.party) for (const [i, slot] of s.party.slots.entries()) if (i !== s.party.cur) earned = bankUnlocks(this.save, slot.bag) || earned;
+    if (s.party)
+      for (const [i, slot] of s.party.slots.entries()) if (i !== s.party.cur) earned = bankUnlocks(this.save, slot.bag) || earned;
     if (earned) storeSave(this.save);
     if (s.phase !== 'dead') this.deathShown = false;
     if (s.phase !== 'victory') this.victoryShown = false;
@@ -242,7 +249,12 @@ export class GameBridge {
         };
       })(),
       party: s.party
-        ? { resonance: s.party.shared.resonance, resonanceT: s.party.shared.resonanceT, pair: s.party.shared.pair, chooser: s.party.chooser }
+        ? {
+            resonance: s.party.shared.resonance,
+            resonanceT: s.party.shared.resonanceT,
+            pair: s.party.shared.pair,
+            chooser: s.party.chooser,
+          }
         : null,
       asc: (() => {
         try {
@@ -298,7 +310,12 @@ export class GameBridge {
       reversalCooldown: p.reversalCooldown,
       evadeCooldown: p.evadeCooldown,
       riftCharge: s.cast?.kind === 'rift' && !s.cast.released ? Math.min(1, s.cast.t / RIFT.maxCharge) : 0,
-      selector: { open: !!s.selector?.open, pick: selectedForm(s) ?? 0, choices: formChoices(s), left: Math.max(0, SELECTOR_MAX - (s.selector?.held ?? 0)) },
+      selector: {
+        open: !!s.selector?.open,
+        pick: selectedForm(s) ?? 0,
+        choices: formChoices(s),
+        left: Math.max(0, SELECTOR_MAX - (s.selector?.held ?? 0)),
+      },
       cinema: !!s.cinema,
       formCooldown: p.formCooldown,
       offers: [...s.upgradeOffers],
@@ -306,7 +323,9 @@ export class GameBridge {
       deathShown: this.deathShown,
       boss: bossHud(s),
       cards: s.phase === 'upgrade' ? this.asChooserView(() => s.upgradeOffers.map(id => offerCard(s, id))) : [],
-      owned: this.asChooserView(() => UPGRADES.filter(u => (s.upgradeStacks[u.id] ?? 0) > 0).map(u => ({ id: u.id, stacks: s.upgradeStacks[u.id] }))),
+      owned: this.asChooserView(() =>
+        UPGRADES.filter(u => (s.upgradeStacks[u.id] ?? 0) > 0).map(u => ({ id: u.id, stacks: s.upgradeStacks[u.id] })),
+      ),
       map: withAlly(s, miniMap(s)),
       mastery: masteryHud(s),
       dojo: this.dojoView(s),
@@ -353,7 +372,8 @@ export class GameBridge {
       return;
     } // the Classic result was recorded at the victory; the Endless leg never repeats Classic rewards
     let maxCat = 0;
-    for (const c of ['core', 'beam', 'sphere', 'survival', 'mobility', 'pickup', 'drive'] as UpgradeCategory[]) maxCat = Math.max(maxCat, categoryStacks(s, c));
+    for (const c of ['core', 'beam', 'sphere', 'survival', 'mobility', 'pickup', 'drive'] as UpgradeCategory[])
+      maxCat = Math.max(maxCat, categoryStacks(s, c));
     const won = s.phase === 'victory',
       warden = s.bossesDefeated >= 1 || won;
     const classic = (s.plan?.mode ?? 'classic') === 'classic',
@@ -498,12 +518,21 @@ export class GameBridge {
         b22: this.save.b22 as { renF2?: boolean; soraF2?: boolean } | undefined,
         earned: this.save.earned,
       }).profile;
-      const r = ingestRun(prof, { runId: this.runId, eligible, won: s.phase === 'victory', seconds: s.time, odyssey: plan.mode === 'odyssey', slots });
+      const r = ingestRun(prof, {
+        runId: this.runId,
+        eligible,
+        won: s.phase === 'victory',
+        seconds: s.time,
+        odyssey: plan.mode === 'odyssey',
+        slots,
+      });
       prof = r.profile;
       saveBond(prof);
       this.bondNews = [
         ...r.awards.map(a => `${bondOfHero(a.hero)?.stages[0].title ?? a.companion}: ${TRIALS[a.trial].title}`),
-        ...r.ups.map(u => `${bondOfHero(u.hero)?.stages[u.stage - 1].title ?? u.companion} awakened: visit the Bond Shrine in the Celestial Sanctuary`),
+        ...r.ups.map(
+          u => `${bondOfHero(u.hero)?.stages[u.stage - 1].title ?? u.companion} awakened: visit the Bond Shrine in the Celestial Sanctuary`,
+        ),
       ];
     } catch {
       /* bond progress must never break a result screen */
@@ -694,7 +723,10 @@ import { INTRO_T, MODE } from '../nemesis/core';
 import type { RivalId } from '../nemesis/types';
 const COMP_NAMES = ['follow', 'windup', 'assist', 'recover', 'merge', 'gone', 'reform'] as const;
 function rivalHud(s: GameState, b: GameState['enemies'][number]): RivalHud | undefined {
-  const r = RIVALS[b.kind as RivalId], ns = b.ex, nr = s.nem; if (!r || !ns || !nr) return undefined;
+  const r = RIVALS[b.kind as RivalId],
+    ns = b.ex,
+    nr = s.nem;
+  if (!r || !ns || !nr) return undefined;
   const m = ns.mv >= 0 && ns.mode === MODE.telegraph ? r.moves[ns.mv] : null;
   return {
     title: r.title,
@@ -715,43 +747,133 @@ function rivalHud(s: GameState, b: GameState['enemies'][number]): RivalHud | und
   };
 }
 function bossHud(s: GameState): BossHud | null {
-  const b = s.enemies.find(e => isBoss(e.kind) && !e.part && e.hp > 0); if (!b || !b.ai) return null;
-  const def = BOSSES[b.kind as BossKind], parts = s.enemies.filter(p => p.part?.of === b.id && p.part.role !== 'decoy' && p.hp > 0).map(p => ({ role: p.part!.role, hp: p.hp, maxHp: p.maxHp, id: p.id }));
+  const b = s.enemies.find(e => isBoss(e.kind) && !e.part && e.hp > 0);
+  if (!b || !b.ai) return null;
+  const def = BOSSES[b.kind as BossKind],
+    parts = s.enemies
+      .filter(p => p.part?.of === b.id && p.part.role !== 'decoy' && p.hp > 0)
+      .map(p => ({ role: p.part!.role, hp: p.hp, maxHp: p.maxHp, id: p.id }));
   const rv = isRival(b.kind) ? rivalHud(s, b) : undefined;
-  return { id: def.id, name: def.name, hp: b.hp, maxHp: b.maxHp, phase: b.ai.phase, phases: rv ? 3 : def.phaseAt2 !== undefined || def.id === 'sovereign' ? 3 : 2, mode: b.mode, intro: b.mode === 'intro' ? (rv ? Math.max(0.01, INTRO_T - (b.ex?.mt ?? 0)) : b.modeT) : 0, invuln: b.ai.invuln, exposed: b.ai.exposed, parts, shielded: (b.ex?.shield ?? 0) > 0, rival: rv };
+  return {
+    id: def.id,
+    name: def.name,
+    hp: b.hp,
+    maxHp: b.maxHp,
+    phase: b.ai.phase,
+    phases: rv ? 3 : def.phaseAt2 !== undefined || def.id === 'sovereign' ? 3 : 2,
+    mode: b.mode,
+    intro: b.mode === 'intro' ? (rv ? Math.max(0.01, INTRO_T - (b.ex?.mt ?? 0)) : b.modeT) : 0,
+    invuln: b.ai.invuln,
+    exposed: b.ai.exposed,
+    parts,
+    shielded: (b.ex?.shield ?? 0) > 0,
+    rival: rv,
+  };
 }
 
 const CATEGORY_SLOT: Partial<Record<string, OfferCard['slot']>> = { core: 'auto', beam: 'e', sphere: 'r', drive: 'f' };
 const UPGRADE_SLOT: Partial<Record<UpgradeId, OfferCard['slot']>> = { pulse: 'q', dashcool: 'dash' };
 function offerCard(s: GameState, id: UpgradeId): OfferCard {
-  const u = UPGRADE_BY_ID[id], pv = previewUpgrade(s, id), ov = s.hero === 'kai' ? undefined : UPGRADE_OVERRIDES[s.hero]?.[id];
-  return { slot: UPGRADE_SLOT[id] ?? CATEGORY_SLOT[u.category], id, name: ov?.name ?? u.name, blurb: ov?.blurb ?? u.blurb, catName: s.hero === 'kai' ? undefined : HERO_KIT[s.hero].catNames[u.category], category: u.category, rarity: u.rarity, stack: s.upgradeStacks[id] ?? 0, max: u.maxStacks, label: pv.label, before: pv.before, after: pv.after };
+  const u = UPGRADE_BY_ID[id],
+    pv = previewUpgrade(s, id),
+    ov = s.hero === 'kai' ? undefined : UPGRADE_OVERRIDES[s.hero]?.[id];
+  return {
+    slot: UPGRADE_SLOT[id] ?? CATEGORY_SLOT[u.category],
+    id,
+    name: ov?.name ?? u.name,
+    blurb: ov?.blurb ?? u.blurb,
+    catName: s.hero === 'kai' ? undefined : HERO_KIT[s.hero].catNames[u.category],
+    category: u.category,
+    rarity: u.rarity,
+    stack: s.upgradeStacks[id] ?? 0,
+    max: u.maxStacks,
+    label: pv.label,
+    before: pv.before,
+    after: pv.after,
+  };
 }
 function withAlly(s: GameState, m: MiniMap): MiniMap {
-  const np = (s as unknown as { partner?: { player: { x: number; y: number; aimX: number; aimY: number }; down: { downed: boolean } } }).partner;
-  if (s.party) { const q = slotPlayer(s, 1); return { ...m, ally: { x: q.x, y: q.y, ax: q.aimX, ay: q.aimY, down: s.party.slots[1].down.downed || s.party.slots[1].down.out } }; }
+  const np = (s as unknown as { partner?: { player: { x: number; y: number; aimX: number; aimY: number }; down: { downed: boolean } } })
+    .partner;
+  if (s.party) {
+    const q = slotPlayer(s, 1);
+    return { ...m, ally: { x: q.x, y: q.y, ax: q.aimX, ay: q.aimY, down: s.party.slots[1].down.downed || s.party.slots[1].down.out } };
+  }
   if (np) return { ...m, ally: { x: np.player.x, y: np.player.y, ax: np.player.aimX, ay: np.player.aimY, down: np.down.downed } };
   return m;
 }
 function miniMap(s: GameState): MiniMap {
-  const p = s.player, foes: number[] = []; let near = 0, nearest = 9999, eliteNear = false, bossNear = false;
+  const p = s.player,
+    foes: number[] = [];
+  let near = 0,
+    nearest = 9999,
+    eliteNear = false,
+    bossNear = false;
   for (const e of s.enemies) {
     if (e.hp <= 0) continue;
-    const boss = isBoss(e.kind), def = boss ? null : ENEMIES[e.kind as keyof typeof ENEMIES], k = boss ? 3 : def!.elite ? 2 : def!.caster ? 1 : 0;
+    const boss = isBoss(e.kind),
+      def = boss ? null : ENEMIES[e.kind as keyof typeof ENEMIES],
+      k = boss ? 3 : def!.elite ? 2 : def!.caster ? 1 : 0;
     foes.push(Math.round(e.x), Math.round(e.y), k);
-    const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < nearest) nearest = d;
-    if (d < 380) { near++; if (k === 2) eliteNear = true; }
+    const d = Math.hypot(e.x - p.x, e.y - p.y);
+    if (d < nearest) nearest = d;
+    if (d < 380) {
+      near++;
+      if (k === 2) eliteNear = true;
+    }
     if (k === 3 && d < 700) bossNear = true;
   }
-  return { lf: s.lf ? lfMarks(s) : undefined, arena: s.arenaId, px: p.x, py: p.y, ax: p.aimX, ay: p.aimY, foes, near, nearest: Math.round(nearest), eliteNear, bossNear,
-    hazards: s.hazards.filter(h => h.shape !== 'sigil' && h.damage > 0).map(h => ({ shape: h.shape, x: h.x, y: h.y, r: h.r, w: h.w ?? 0, h: h.h ?? 0, warn: h.fired ? 1 : 1 - Math.max(0, h.delay) / Math.max(0.01, h.total), live: h.fired })) };
+  return {
+    lf: s.lf ? lfMarks(s) : undefined,
+    arena: s.arenaId,
+    px: p.x,
+    py: p.y,
+    ax: p.aimX,
+    ay: p.aimY,
+    foes,
+    near,
+    nearest: Math.round(nearest),
+    eliteNear,
+    bossNear,
+    hazards: s.hazards
+      .filter(h => h.shape !== 'sigil' && h.damage > 0)
+      .map(h => ({
+        shape: h.shape,
+        x: h.x,
+        y: h.y,
+        r: h.r,
+        w: h.w ?? 0,
+        h: h.h ?? 0,
+        warn: h.fired ? 1 : 1 - Math.max(0, h.delay) / Math.max(0.01, h.total),
+        live: h.fired,
+      })),
+  };
 }
 
 /** Online: the partner's fighter snapshot (player, hero, hx, cast, mods, ultimate) laid over the local state gives the same ability view as a local second fighter. */
 function onlineBar(s: GS, np: unknown, peaks: CooldownPeaks) {
   try {
-    const q = np as { player: GS['player']; hero: GS['hero']; hx?: GS['hx']; cast?: GS['cast']; mods?: GS['mods']; heroFormUnlocked?: boolean; b22?: { ult?: GS['b22']['ult']; vex?: GS['b22']['vex'] } };
-    const view = { ...s, player: q.player, hero: q.hero, hx: q.hx ?? s.hx, cast: q.cast ?? null, mods: q.mods ?? s.mods, heroFormUnlocked: q.heroFormUnlocked ?? s.heroFormUnlocked, b22: { ...s.b22, ult: q.b22?.ult ?? s.b22.ult, vex: q.b22?.vex ?? s.b22.vex } } as GS;
+    const q = np as {
+      player: GS['player'];
+      hero: GS['hero'];
+      hx?: GS['hx'];
+      cast?: GS['cast'];
+      mods?: GS['mods'];
+      heroFormUnlocked?: boolean;
+      b22?: { ult?: GS['b22']['ult']; vex?: GS['b22']['vex'] };
+    };
+    const view = {
+      ...s,
+      player: q.player,
+      hero: q.hero,
+      hx: q.hx ?? s.hx,
+      cast: q.cast ?? null,
+      mods: q.mods ?? s.mods,
+      heroFormUnlocked: q.heroFormUnlocked ?? s.heroFormUnlocked,
+      b22: { ...s.b22, ult: q.b22?.ult ?? s.b22.ult, vex: q.b22?.vex ?? s.b22.vex },
+    } as GS;
     return abilityView(view, peaks);
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }

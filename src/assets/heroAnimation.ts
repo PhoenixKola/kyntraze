@@ -2,7 +2,17 @@
  *  Clip meaning per hero is documented in art/characters/<hero>/ART-NOTES.md: BasicPunch = auto strike / Q beat (Ren) or needle / volley cast (Sora), Beam = Meteor Rush strike (Ren) or Celestial Lance (Sora), Sphere = Bloodstar Impact (Ren) or Zero Horizon (Sora). */
 import { outfitCovers, skinRoot } from './skin';
 import { animFolder } from '../characters/resolve';
-import { RUN_PHASES, SIM_DASH_SECONDS, facingFromInput, facingFromVector, type AnimPose, type Facing, type KaiClip, type KaiClipInfo, type KaiManifests } from './kaiAnimation';
+import {
+  RUN_PHASES,
+  SIM_DASH_SECONDS,
+  facingFromInput,
+  facingFromVector,
+  type AnimPose,
+  type Facing,
+  type KaiClip,
+  type KaiClipInfo,
+  type KaiManifests,
+} from './kaiAnimation';
 import type { HeroAct } from '../content/heroKits';
 import { REN, SORA, VEX } from '../content/heroKits';
 import { flightClip } from './flightClips';
@@ -10,7 +20,14 @@ import type { FlightView } from '../presentation/rush/flightPresentation';
 import { REN_E, REN_Q, REN_R } from '../content/renCombat';
 import { VEX1_E, VEX1_Q, VEX1_R, VEX2_E, VEX2_Q, VEX2_R } from '../content/vexCombat';
 /** B28 Vex casts: seconds until the act's release frame (and, for Mirror Guard, how long the guard holds) in the sim, so the authored poses land on the real timeline. */
-const VEX_CAST: Record<string, { tr: number; hold?: number }> = { mirror_guard: { tr: 0.2, hold: VEX1_Q.total }, phantom_legion: { tr: VEX2_Q.cast }, rift_execution: { tr: VEX1_E.windup + VEX1_E.arrive }, dim_severance: { tr: VEX2_E.windup }, oath_ruin: { tr: VEX1_R.windup }, domain_exile: { tr: VEX2_R.cast } };
+const VEX_CAST: Record<string, { tr: number; hold?: number }> = {
+  mirror_guard: { tr: 0.2, hold: VEX1_Q.total },
+  phantom_legion: { tr: VEX2_Q.cast },
+  rift_execution: { tr: VEX1_E.windup + VEX1_E.arrive },
+  dim_severance: { tr: VEX2_E.windup },
+  oath_ruin: { tr: VEX1_R.windup },
+  domain_exile: { tr: VEX2_R.cast },
+};
 const VEX_STRIKES = ['Strike1', 'Strike2', 'Strike3', 'Strike4'] as const;
 
 /** The heroes whose art is a hero sheet set (Kai has his own kaiAnimation pipeline). */
@@ -19,7 +36,11 @@ export type HeroArt = 'ren' | 'sora' | 'vex';
 export type HeroForm = 'base' | 'f1' | 'f2';
 export const isHeroArt = (h: string): h is HeroArt => h === 'ren' || h === 'sora' || h === 'vex';
 /** Which sheet sets exist (all four facings, every clip). A missing set draws the clearly-marked dev placeholder body instead of half a rig. */
-export const HERO_SHEETS: Record<HeroArt, { base: boolean; f1: boolean; f2: boolean; anchors: boolean }> = { ren: { base: true, f1: true, f2: true, anchors: true }, sora: { base: true, f1: true, f2: true, anchors: true }, vex: { base: true, f1: true, f2: true, anchors: true } };
+export const HERO_SHEETS: Record<HeroArt, { base: boolean; f1: boolean; f2: boolean; anchors: boolean }> = {
+  ren: { base: true, f1: true, f2: true, anchors: true },
+  sora: { base: true, f1: true, f2: true, anchors: true },
+  vex: { base: true, f1: true, f2: true, anchors: true },
+};
 export const heroForms = (h: HeroArt): HeroForm[] => (['base', 'f1', 'f2'] as const).filter(f => HERO_SHEETS[h][f]);
 /** Motion/FX rig family: Vex reuses Ren's state machine and effect logic (his art, textures and sounds are his own explicit keys). */
 export const rigOf = (h: HeroArt): 'ren' | 'sora' => (h === 'sora' ? 'sora' : 'ren');
@@ -27,31 +48,79 @@ export const HERO_REGISTRY_KEY = (hero: string, form: HeroForm) => `hero-${hero}
 export const HERO_ANCHORS_KEY = (hero: string) => `hero-${hero}-anchors`;
 const FORM_STAGE: Record<HeroForm, number> = { base: 0, f1: 1, f2: 2 };
 /** Outfits are Kai/Ren/Sora/Vex-specific (skinRoot checks the owner), and Vex's f2 set has no outfit variants. */
-export const heroRoot = (hero: string, form: HeroForm) => { const root = `/art/${animFolder(hero, FORM_STAGE[form], 'rush')}`; return outfitCovers(hero, FORM_STAGE[form]) ? skinRoot(root) : root; };
+export const heroRoot = (hero: string, form: HeroForm) => {
+  const root = `/art/${animFolder(hero, FORM_STAGE[form], 'rush')}`;
+  return outfitCovers(hero, FORM_STAGE[form]) ? skinRoot(root) : root;
+};
 export const heroManifestUrl = (hero: string, dir: Facing, form: HeroForm) => `${heroRoot(hero, form)}/${dir}/manifest.json`;
-export const heroSheetUrl = (hero: string, dir: Facing, clip: KaiClipInfo, form: HeroForm) => `${heroRoot(hero, form)}/${dir}/${clip.sheet}`;
+export const heroSheetUrl = (hero: string, dir: Facing, clip: KaiClipInfo, form: HeroForm) =>
+  `${heroRoot(hero, form)}/${dir}/${clip.sheet}`;
 export const heroAnchorsUrl = (hero: string) => `/art/${hero}-anchors.json`;
-export const heroTextureKey = (hero: string, dir: Facing, clip: KaiClip, form: HeroForm) => `${hero}${form === 'base' ? '' : form}-${dir}-${clip}`;
+export const heroTextureKey = (hero: string, dir: Facing, clip: KaiClip, form: HeroForm) =>
+  `${hero}${form === 'base' ? '' : form}-${dir}-${clip}`;
 
-export interface HeroActView { /** seconds since this act's successful counter (Vex), large when none */ riposte?: number; id: number; act: HeroAct; t: number; dur: number; face: Facing; released: boolean; moving: boolean; beats: number; hop: number; hops: number; hopT: number; charge: number }
+export interface HeroActView {
+  /** seconds since this act's successful counter (Vex), large when none */ riposte?: number;
+  id: number;
+  act: HeroAct;
+  t: number;
+  dur: number;
+  face: Facing;
+  released: boolean;
+  moving: boolean;
+  beats: number;
+  hop: number;
+  hops: number;
+  hopT: number;
+  charge: number;
+}
 export interface HeroAnimInput {
-  dt: number; alive: boolean; moving: boolean; inputX: number; inputY: number; runSpeed: number;
-  dashing: boolean; dashX: number; dashY: number; dashRemaining: number; hurt: boolean;
-  form: number; cinema: { t: number; dur: number; commitAt: number } | null; /** airborne (Skybreaker-style flight): a registered hero may supply a Fly clip */ flying?: boolean;
+  dt: number;
+  alive: boolean;
+  moving: boolean;
+  inputX: number;
+  inputY: number;
+  runSpeed: number;
+  dashing: boolean;
+  dashX: number;
+  dashY: number;
+  dashRemaining: number;
+  hurt: boolean;
+  form: number;
+  cinema: {
+    t: number;
+    dur: number;
+    commitAt: number;
+  } | null /** airborne (Skybreaker-style flight): a registered hero may supply a Fly clip */;
+  flying?: boolean;
   act: HeroActView | null;
   /** the sim's last automatic strike (time it happened, offset direction) */ strike: { t: number; x: number; y: number };
   /** P03: the shared flight presentation (see KaiAnimator) */ flight?: FlightView;
-  /** B26 Ren Crimson Fury: the last auto beat (0 jab, 1 kick, 2 hook, 3 uppercut) and seconds since it landed; null when none */ fury?: { beat: number; t: number } | null;
+  /** B26 Ren Crimson Fury: the last auto beat (0 jab, 1 kick, 2 hook, 3 uppercut) and seconds since it landed; null when none */ fury?: {
+    beat: number;
+    t: number;
+  } | null;
   /** B26 Ren Skybreaker: seconds airborne (0 on the ground) */ flyT?: number;
 }
-const FACING_DWELL = 0.12, DEATH_HOLD = 0.35, DASH_REC = 0.12;
-const frameAt = (a: KaiClipInfo, u: number, lo = 0, hi = a.frames - 1) => Math.max(lo, Math.min(hi, lo + Math.floor(Math.min(0.999999, Math.max(0, u)) * (hi - lo + 1))));
+const FACING_DWELL = 0.12,
+  DEATH_HOLD = 0.35,
+  DASH_REC = 0.12;
+const frameAt = (a: KaiClipInfo, u: number, lo = 0, hi = a.frames - 1) =>
+  Math.max(lo, Math.min(hi, lo + Math.floor(Math.min(0.999999, Math.max(0, u)) * (hi - lo + 1))));
 
 /** B20: pose progress (0..1 of the pre-release frames) over the pre-release time (0..1). Crouch runs at constant rate, the leap launches fast, hangs briefly at the apex and accelerates into the slam; ends exactly at the release frame. */
 export function leapCurve(u: number, rel: number, crouchShare: number): number {
-  const cs = Math.min(0.6, Math.max(0.1, crouchShare)), crouchFrames = 7 / rel;
+  const cs = Math.min(0.6, Math.max(0.1, crouchShare)),
+    crouchFrames = 7 / rel;
   if (u <= cs) return (u / cs) * crouchFrames;
-  const w = (u - cs) / (1 - cs), apex = 0.55, f = w < 0.45 ? apex * (1 - (1 - w / 0.45) ** 2) : w < 0.72 ? apex + 0.07 * ((w - 0.45) / 0.27) : apex + 0.07 + (1 - apex - 0.07) * ((w - 0.72) / 0.28) ** 1.8;
+  const w = (u - cs) / (1 - cs),
+    apex = 0.55,
+    f =
+      w < 0.45
+        ? apex * (1 - (1 - w / 0.45) ** 2)
+        : w < 0.72
+          ? apex + 0.07 * ((w - 0.45) / 0.27)
+          : apex + 0.07 + (1 - apex - 0.07) * ((w - 0.72) / 0.28) ** 1.8;
   return crouchFrames + (1 - crouchFrames) * Math.min(1, f);
 }
 export class HeroAnimator {
@@ -214,7 +283,8 @@ export class HeroAnimator {
     if (this.hurtT >= 0) {
       const h = this.info('Hurt');
       this.hurtT += i.dt;
-      if (this.hurtT >= h.frames / h.fps || (this.moveNow && this.hurtT >= (h.events.interruptible_from ?? h.frames) / h.fps)) this.hurtT = -1;
+      if (this.hurtT >= h.frames / h.fps || (this.moveNow && this.hurtT >= (h.events.interruptible_from ?? h.frames) / h.fps))
+        this.hurtT = -1;
     }
     const busy = this.hurtT >= 0 || i.dashing || this.dashRec >= 0,
       a = i.act && !busy ? i.act : null;
@@ -353,7 +423,13 @@ export class HeroAnimator {
       case 'ashen_cataclysm':
         return this.renForm() && this.has('Pound') ? 'Pound' : 'Sphere';
       case 'eclipse_fang':
-        return this.renForm() && this.has(a.released ? 'Lunge' : 'NovaCharge') ? (a.released ? 'Lunge' : 'NovaCharge') : a.released ? 'Dash' : 'BasicPunch';
+        return this.renForm() && this.has(a.released ? 'Lunge' : 'NovaCharge')
+          ? a.released
+            ? 'Lunge'
+            : 'NovaCharge'
+          : a.released
+            ? 'Dash'
+            : 'BasicPunch';
       case 'infernal_cyclone':
         return this.renForm() && this.has('Cyclone') ? 'Cyclone' : this.has('Slam') ? 'Slam' : 'Sphere'; // B26: Ren-authored clip in Crimson Ascendant, older mapping when a sheet set lacks it
       case 'scarlet_rampage':
@@ -361,7 +437,13 @@ export class HeroAnimator {
       case 'crimson_catastrophe':
         return this.renForm() && this.has('Pound') ? 'Pound' : 'Sphere';
       case 'nova_fist':
-        return this.renForm() && this.has(a.released ? 'Lunge' : 'NovaCharge') ? (a.released ? 'Lunge' : 'NovaCharge') : a.released ? 'Dash' : 'BasicPunch';
+        return this.renForm() && this.has(a.released ? 'Lunge' : 'NovaCharge')
+          ? a.released
+            ? 'Lunge'
+            : 'NovaCharge'
+          : a.released
+            ? 'Dash'
+            : 'BasicPunch';
       // B28: Vex's authored casts (each falls back to the older mapping when a sheet set lacks the clip)
       case 'mirror_guard':
         return this.vexForm() && this.has('CastQ') ? 'CastQ' : this.has('Guard') ? 'Guard' : 'BasicPunch';
@@ -375,7 +457,13 @@ export class HeroAnimator {
         return this.vexForm() && this.has('CastR') ? 'CastR' : 'Sphere';
       case 'abyssal_fang':
       case 'event_horizon':
-        return this.vexForm() && this.has(a.released ? 'VRelease' : 'VCharge') ? (a.released ? 'VRelease' : 'VCharge') : a.released ? 'Beam' : 'Sphere';
+        return this.vexForm() && this.has(a.released ? 'VRelease' : 'VCharge')
+          ? a.released
+            ? 'VRelease'
+            : 'VCharge'
+          : a.released
+            ? 'Beam'
+            : 'Sphere';
       case 'bloodstar':
       case 'zero_horizon':
         return 'Sphere';
@@ -420,7 +508,10 @@ export class HeroAnimator {
           v.hop >= v.hops
             ? Math.min(
                 a.frames - 1,
-                rec + Math.floor(Math.min(0.999, Math.max(0, v.t - v.hops * (REN.e.hopTime + REN.e.strikeTime)) / REN.e.recover) * (a.frames - rec)),
+                rec +
+                  Math.floor(
+                    Math.min(0.999, Math.max(0, v.t - v.hops * (REN.e.hopTime + REN.e.strikeTime)) / REN.e.recover) * (a.frames - rec),
+                  ),
               )
             : frameAt(a, v.hopT / REN.e.hopTime, 0, rec - 1);
       else
@@ -437,12 +528,16 @@ export class HeroAnimator {
           : Math.min(
               a.frames - 1,
               commit +
-                Math.floor(Math.min(0.999, (this.cinemaT - this.cinemaCommit) / Math.max(0.01, this.cinemaDur - this.cinemaCommit)) * (a.frames - commit)),
+                Math.floor(
+                  Math.min(0.999, (this.cinemaT - this.cinemaCommit) / Math.max(0.01, this.cinemaDur - this.cinemaCommit)) *
+                    (a.frames - commit),
+                ),
             );
     } else if (this.clip === 'BasicPunch' || this.clip === 'RunPunchUpper') {
       const base = this.clip === 'RunPunchUpper' ? Math.floor(a.frames / RUN_PHASES) : a.frames,
         imp =
-          (a.events.impact ?? (this.clip === 'RunPunchUpper' ? 3 * RUN_PHASES : Math.floor(a.frames / 2))) / (this.clip === 'RunPunchUpper' ? RUN_PHASES : 1);
+          (a.events.impact ?? (this.clip === 'RunPunchUpper' ? 3 * RUN_PHASES : Math.floor(a.frames / 2))) /
+          (this.clip === 'RunPunchUpper' ? RUN_PHASES : 1);
       const lo = Math.max(0, Math.floor(imp) - 3),
         hi = Math.min(base - 1, Math.floor(imp) + 2);
       let u = 0;
@@ -457,7 +552,8 @@ export class HeroAnimator {
       frame = this.clip === 'RunPunchUpper' ? step * RUN_PHASES + this.leg() : step;
     } else if ((this.clip === 'Guard' || this.clip === 'Riposte') && v) {
       if (this.clip === 'Guard') frame = Math.floor(v.t * a.fps) % a.frames;
-      else if (v.act === 'parry_halo') frame = Math.min(a.frames - 1, (a.events.anticipation_start ?? 1) + 2 + Math.floor((v.riposte ?? 0) * a.fps));
+      else if (v.act === 'parry_halo')
+        frame = Math.min(a.frames - 1, (a.events.anticipation_start ?? 1) + 2 + Math.floor((v.riposte ?? 0) * a.fps));
       else
         frame = Math.min(
           a.frames - 1,
@@ -481,7 +577,10 @@ export class HeroAnimator {
             ? Math.min(hs - 1, Math.floor((v.t / c.tr) * hs))
             : v.t < c.hold
               ? hs + (Math.floor((v.t - c.tr) * a.fps) % (he - hs + 1))
-              : Math.min(a.frames - 1, he + 1 + Math.floor(Math.min(0.999, (v.t - c.hold) / Math.max(0.05, v.dur - c.hold)) * (a.frames - he - 1)));
+              : Math.min(
+                  a.frames - 1,
+                  he + 1 + Math.floor(Math.min(0.999, (v.t - c.hold) / Math.max(0.05, v.dur - c.hold)) * (a.frames - he - 1)),
+                );
       } else
         frame =
           v.t < c.tr
@@ -493,9 +592,17 @@ export class HeroAnimator {
       frame = v.charge < 0.25 ? Math.min(hs - 1, Math.floor((v.charge / 0.25) * hs)) : hs + (Math.floor(v.charge * a.fps) % (he - hs + 1));
     } else if (this.clip === 'VRelease' && v) {
       frame = Math.min(a.frames - 1, Math.floor(Math.max(0, this.relT) * a.fps));
-    } else if (this.vexForm() && (this.clip === 'Strike1' || this.clip === 'Strike2' || this.clip === 'Strike3' || this.clip === 'Strike4') && this.furyView) {
+    } else if (
+      this.vexForm() &&
+      (this.clip === 'Strike1' || this.clip === 'Strike2' || this.clip === 'Strike3' || this.clip === 'Strike4') &&
+      this.furyView
+    ) {
       frame = Math.min(a.frames - 1, Math.max(0, (a.events.release ?? 3) - 2) + Math.floor(this.furyView.t * a.fps));
-    } else if (this.renForm() && (this.clip === 'Jab' || this.clip === 'Kick' || this.clip === 'Hook' || this.clip === 'Uppercut') && this.furyView) {
+    } else if (
+      this.renForm() &&
+      (this.clip === 'Jab' || this.clip === 'Kick' || this.clip === 'Hook' || this.clip === 'Uppercut') &&
+      this.furyView
+    ) {
       frame = Math.min(a.frames - 1, Math.max(0, (a.events.release ?? 3) - 2) + Math.floor(this.furyView.t * a.fps));
     } else if (this.clip === 'Cyclone' && v) {
       const ss = a.events.spin_start ?? 5,
@@ -529,7 +636,8 @@ export class HeroAnimator {
       let k = -1;
       for (let n = 0; n < 4; n++) if (v.t >= hit[n]) k = n;
       if (k < 0) frame = Math.min(rel - 1, Math.floor((v.t / w) * rel));
-      else if (k === 3) frame = Math.min(a.frames - 1, fin + Math.floor(Math.min(0.999999, (v.t - hit[3]) / REN_R.recover) * (a.frames - fin)));
+      else if (k === 3)
+        frame = Math.min(a.frames - 1, fin + Math.floor(Math.min(0.999999, (v.t - hit[3]) / REN_R.recover) * (a.frames - fin)));
       else {
         const base = [rel, sb, rel][k],
           since = v.t - hit[k],

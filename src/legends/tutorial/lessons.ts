@@ -5,17 +5,43 @@ import type { Action, View } from '../core/types';
 import { stage } from './fixtures';
 import type { Lesson, Quiz, Step } from './runner';
 
-const YOU = 0, FOE = 1;
+const YOU = 0,
+  FOE = 1;
 const inHand = (v: View, iid: number) => v.players[YOU].hand.find(c => c.iid === iid)?.card;
 const handIid = (v: View, card: string) => v.players[YOU].hand.find(c => c.card === card)!.iid;
 const play = (card: string) => (a: Action, v: View) => a.type === 'play' && inHand(v, a.card) === card;
-const slotFree = (v: View) => Math.max(0, v.players[YOU].units.findIndex(u => !u));
-const playDemo = (card: string, target?: (v: View) => string) => (v: View): Action => { const c = CARD[card], unit = c.kind === 'unit' || c.kind === 'familiar' || c.kind === 'champion'; return { type: 'play', side: YOU, card: handIid(v, card), targets: target ? [target(v)] : [], ...(unit ? { slot: slotFree(v) } : {}) }; };
+const slotFree = (v: View) =>
+  Math.max(
+    0,
+    v.players[YOU].units.findIndex(u => !u),
+  );
+const playDemo =
+  (card: string, target?: (v: View) => string) =>
+  (v: View): Action => {
+    const c = CARD[card],
+      unit = c.kind === 'unit' || c.kind === 'familiar' || c.kind === 'champion';
+    return { type: 'play', side: YOU, card: handIid(v, card), targets: target ? [target(v)] : [], ...(unit ? { slot: slotFree(v) } : {}) };
+  };
 const unitRef = (v: View, side: 0 | 1, card: string) => `u:${unitsOf(v, side).find(u => u.card === card)!.iid}`;
 const pass: Action = { type: 'pass', side: YOU };
-const passStep = (id: string, goal: string, say: string, until?: Step['until']): Step => ({ id, title: 'Pass', kind: 'do', say, goal, hint: 'Press PASS (or P).', accept: a => a.type === 'pass', refuse: 'Not now: this step is about passing.', demo: () => pass, focus: () => ['lg-pass'], ...(until ? { until } : {}) });
+const passStep = (id: string, goal: string, say: string, until?: Step['until']): Step => ({
+  id,
+  title: 'Pass',
+  kind: 'do',
+  say,
+  goal,
+  hint: 'Press PASS (or P).',
+  accept: a => a.type === 'pass',
+  refuse: 'Not now: this step is about passing.',
+  demo: () => pass,
+  focus: () => ['lg-pass'],
+  ...(until ? { until } : {}),
+});
 const read = (id: string, title: string, say: Step['say']): Step => ({ id, title, kind: 'read', say, goal: 'Read, then press Continue.' });
-const askOptions = (right: number, others: number[]): { options: string[]; correct: number } => { const all = [right, ...others].sort((a, b) => a - b); return { options: all.map(String), correct: all.indexOf(right) }; };
+const askOptions = (right: number, others: number[]): { options: string[]; correct: number } => {
+  const all = [right, ...others].sort((a, b) => a - b);
+  return { options: all.map(String), correct: all.indexOf(right) };
+};
 
 const L1: Lesson = {
   id: 'opening',
@@ -83,12 +109,15 @@ const L2: Lesson = {
   minutes: 2,
   art: 'lesson_2',
   teaches: ['Alternating actions', 'Passing', 'Two passes end the round', 'Reserve energy'],
-  stage: () => stage({ round: 3, token: 0, you: { hand: ['n_walker', 'kai_lancer', 'n_scribe'] }, foe: { hand: ['n_walker', 'ren_stalker'] } }),
+  stage: () =>
+    stage({ round: 3, token: 0, you: { hand: ['n_walker', 'kai_lancer', 'n_scribe'] }, foe: { hand: ['n_walker', 'ren_stalker'] } }),
   foe: v => {
     const p = v.players[FOE],
       c = p.hand.find(h => h.card === 'n_walker');
     const slot = p.units.findIndex(u => !u);
-    return c && slot >= 0 && v.phase === 'main' && p.units.every(u => !u) ? { type: 'play', side: FOE, card: c.iid, slot, targets: [] } : null;
+    return c && slot >= 0 && v.phase === 'main' && p.units.every(u => !u)
+      ? { type: 'play', side: FOE, card: c.iid, slot, targets: [] }
+      : null;
   },
   done: 'Turns alternate, two passes in a row end the round, and spare energy waits in the reserve for Techniques.',
   steps: [
@@ -180,8 +209,12 @@ const L4: Lesson = {
   minutes: 3,
   art: 'lesson_4',
   teaches: ['Assigning blockers', 'Reading damage forecasts', 'Breach'],
-  stage: () => stage({ round: 4, token: 1, you: { energy: 0, units: ['kai_bulwark', 'n_walker'] }, foe: { units: ['ren_hammer', 'ren_stalker'] } }),
-  foe: v => (v.phase === 'main' && v.priority === FOE && !v.tokenUsed ? { type: 'attack', side: FOE, attackers: unitsOf(v, FOE).map(u => u.iid) } : null),
+  stage: () =>
+    stage({ round: 4, token: 1, you: { energy: 0, units: ['kai_bulwark', 'n_walker'] }, foe: { units: ['ren_hammer', 'ren_stalker'] } }),
+  foe: v =>
+    v.phase === 'main' && v.priority === FOE && !v.tokenUsed
+      ? { type: 'attack', side: FOE, attackers: unitsOf(v, FOE).map(u => u.iid) }
+      : null,
   done: 'You read the forecast, chose which attacker to stop, and kept a point of Core you would have lost.',
   steps: [
     {
@@ -253,11 +286,18 @@ const L5: Lesson = {
   art: 'lesson_5',
   teaches: ['Reactive Techniques', 'The stack resolves newest first', 'Ward and fizzle'],
   stage: () =>
-    stage({ round: 4, token: 1, you: { energy: 3, hand: ['n_ward', 'kai_guard'], units: ['n_walker', 'kai_lancer'] }, foe: { hand: ['n_spark'], units: [] } }),
+    stage({
+      round: 4,
+      token: 1,
+      you: { energy: 3, hand: ['n_ward', 'kai_guard'], units: ['n_walker', 'kai_lancer'] },
+      foe: { hand: ['n_spark'], units: [] },
+    }),
   foe: v => {
     const c = v.players[FOE].hand.find(h => h.card === 'n_spark');
     const mine = unitsOf(v, YOU).find(u => u.card === 'n_walker');
-    return v.phase === 'main' && v.priority === FOE && c && mine ? { type: 'play', side: FOE, card: c.iid, targets: [`u:${mine.iid}`] } : null;
+    return v.phase === 'main' && v.priority === FOE && c && mine
+      ? { type: 'play', side: FOE, card: c.iid, targets: [`u:${mine.iid}`] }
+      : null;
   },
   done: 'You answered a Technique on the stack: the answer resolved first, and Ward made the spell fizzle.',
   steps: [
@@ -294,8 +334,11 @@ const L5: Lesson = {
       demo: playDemo('n_ward', v => unitRef(v, YOU, 'n_walker')),
       focus: () => ['lg-hand-n_ward', 'lg-confirm'],
     },
-    passStep('resolve', 'Let the stack resolve.', 'Pass to let the stack resolve, newest first: your Ward first, then Rift Spark.', (_v, seen) =>
-      seen.events.some(e => e.type === 'fizzle'),
+    passStep(
+      'resolve',
+      'Let the stack resolve.',
+      'Pass to let the stack resolve, newest first: your Ward first, then Rift Spark.',
+      (_v, seen) => seen.events.some(e => e.type === 'fizzle'),
     ),
     read(
       'fizzle',
@@ -313,7 +356,8 @@ const L6: Lesson = {
   minutes: 3,
   art: 'lesson_6',
   teaches: ['Relics equip one ally', 'A Field fills the field slot', 'Barrier absorbs the first hit'],
-  stage: () => stage({ round: 8, token: 0, you: { hand: ['kai_gauntlet', 'kai_circuit', 'n_aegis'], units: ['n_walker'] }, foe: { hand: [] } }),
+  stage: () =>
+    stage({ round: 8, token: 0, you: { hand: ['kai_gauntlet', 'kai_circuit', 'n_aegis'], units: ['n_walker'] }, foe: { hand: [] } }),
   done: 'You have used a Relic, a Field and a Barrier unit: the three kinds of lasting card.',
   steps: [
     {
@@ -377,7 +421,12 @@ const L7: Lesson = {
   art: 'lesson_7',
   teaches: ['Champion goals', 'Awakening is a main action', 'The form keeps damage'],
   stage: () =>
-    stage({ round: 6, token: 0, you: { hand: ['kai_lance'], units: [['kai_champion', { progress: { impact: ['seed'] } }]] }, foe: { units: ['ren_stalker'] } }),
+    stage({
+      round: 6,
+      token: 0,
+      you: { hand: ['kai_lance'], units: [['kai_champion', { progress: { impact: ['seed'] } }]] },
+      foe: { units: ['ren_stalker'] },
+    }),
   done: 'You earned the condition with a Technique, then awakened: your champion keeps its place and damage, with stronger stats and a new goal.',
   steps: [
     {
@@ -431,7 +480,11 @@ const L8: Lesson = {
   blurb: 'Fuse with your familiar for a short, powerful Overdrive, and see how it ends.',
   minutes: 3,
   art: 'lesson_8',
-  teaches: ['Fusion needs the top form and your familiar', 'Overdrive lasts until the end of the next round', 'The familiar returns Exhausted'],
+  teaches: [
+    'Fusion needs the top form and your familiar',
+    'Overdrive lasts until the end of the next round',
+    'The familiar returns Exhausted',
+  ],
   stage: () => stage({ round: 6, token: 0, you: { units: [['kai_champion', { form: 3 }], 'kai_beast'] }, foe: { units: ['ren_stalker'] } }),
   done: 'You fused, held the familiar’s slot, and watched Overdrive end with the familiar returning Exhausted.',
   steps: [
@@ -444,7 +497,12 @@ const L8: Lesson = {
       hint: 'Press FUSE (or F), then confirm.',
       accept: a => a.type === 'fuse',
       refuse: 'Fuse Kai with Solar Wyrmling.',
-      demo: v => ({ type: 'fuse', side: YOU, unit: championOf(v, YOU)!.iid, beast: unitsOf(v, YOU).find(u => u.card === 'kai_beast')!.iid }),
+      demo: v => ({
+        type: 'fuse',
+        side: YOU,
+        unit: championOf(v, YOU)!.iid,
+        beast: unitsOf(v, YOU).find(u => u.card === 'kai_beast')!.iid,
+      }),
       focus: () => ['lg-fuse', 'lg-confirm'],
     },
     read(

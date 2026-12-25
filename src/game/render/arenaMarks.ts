@@ -6,12 +6,23 @@ import { FxPool } from './fxPool';
 import { planMarks, markSpawns, decalKey } from './arenaMarkPlan';
 
 export class ArenaMarks {
-  private readonly pool: FxPool; private ability = 0; private enemy = 0;
-  constructor(private readonly scene: Phaser.Scene, private readonly arena: ArenaId) { this.pool = new FxPool(scene, 56); }
-  get count() { return this.pool.count; }
+  private readonly pool: FxPool;
+  private ability = 0;
+  private enemy = 0;
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly arena: ArenaId,
+  ) {
+    this.pool = new FxPool(scene, 56);
+  }
+  get count() {
+    return this.pool.count;
+  }
   /** dt = render seconds; marks neither spawn nor age while the run is not running. */
   update(s: GameState, dt: number, reduced: boolean) {
-    const r = planMarks(s, this.ability, this.enemy); this.ability = r.ability; this.enemy = r.enemy;
+    const r = planMarks(s, this.ability, this.enemy);
+    this.ability = r.ability;
+    this.enemy = r.enemy;
     if (s.phase === 'running')
       for (const m of r.plans) {
         if (m.strong && m.kind === 'crack' && m.hero !== 'hostile') this.scene.events.emit('b21-cue', 'floor_crack', 0.7);
@@ -24,5 +35,7 @@ export class ArenaMarks {
       }
     this.pool.update(s.phase === 'running' ? dt : 0);
   }
-  destroy() { this.pool.destroy(); }
+  destroy() {
+    this.pool.destroy();
+  }
 }

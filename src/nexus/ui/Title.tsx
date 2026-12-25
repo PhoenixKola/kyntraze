@@ -7,32 +7,125 @@ import { Emblem } from '../../ui/emblems';
 import './title.css';
 
 const art = (p: string) => `${ASSET_BASE}art/nexus/${p}`;
-export const isCompatRoute = () => { try { const q = new URLSearchParams(location.search); return q.get('qa') === '1' || q.has('seed') || q.has('arena') || q.has('hero') || q.has('ascend') || q.has('unlock') || q.get('legacy') === '1'; } catch { return false; } };
-interface Props { onEnter: () => void; onQuick: () => void; onSettings: () => void; onArchives: () => void; onLaunch: (g: GameId) => void; onHorizons: () => void; best: string; resume?: boolean }
+export const isCompatRoute = () => {
+  try {
+    const q = new URLSearchParams(location.search);
+    return (
+      q.get('qa') === '1' ||
+      q.has('seed') ||
+      q.has('arena') ||
+      q.has('hero') ||
+      q.has('ascend') ||
+      q.has('unlock') ||
+      q.get('legacy') === '1'
+    );
+  } catch {
+    return false;
+  }
+};
+interface Props {
+  onEnter: () => void;
+  onQuick: () => void;
+  onSettings: () => void;
+  onArchives: () => void;
+  onLaunch: (g: GameId) => void;
+  onHorizons: () => void;
+  best: string;
+  resume?: boolean;
+}
 let introSeen = false;
 const CREDITS: [string, string][] = [
-  ['Design & direction', 'The KYNTRAZE owner'], ['Production', 'Built with Claude Code'],
-  ['Artwork', 'Original, generated with ImageGen from original prompts, then cleaned and fitted by the project\'s own scripts'],
-  ['Music & sound', 'Original, synthesised in code and by the project\'s own scripts; no samples or third-party recordings'],
-  ['Software', 'Phaser, React, Vite (MIT) · TypeScript (Apache 2.0)'], ['Fonts', 'Barlow, Cinzel, Chakra Petch, Big Shoulders, Almendra, Philosopher, Alegreya and Kanit (SIL Open Font License 1.1)'],
+  ['Design & direction', 'The KYNTRAZE owner'],
+  ['Production', 'Built with Claude Code'],
+  ['Artwork', "Original, generated with ImageGen from original prompts, then cleaned and fitted by the project's own scripts"],
+  ['Music & sound', "Original, synthesised in code and by the project's own scripts; no samples or third-party recordings"],
+  ['Software', 'Phaser, React, Vite (MIT) · TypeScript (Apache 2.0)'],
+  ['Fonts', 'Barlow, Cinzel, Chakra Petch, Big Shoulders, Almendra, Philosopher, Alegreya and Kanit (SIL Open Font License 1.1)'],
 ];
 function Credits({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { const prev = document.activeElement; ref.current?.querySelector<HTMLElement>('button')?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }; window.addEventListener('keydown', k, true); return () => { window.removeEventListener('keydown', k, true); (prev as HTMLElement | null)?.focus?.(); }; }, [onClose]);
-  return <div className="nxq-scrim kt-scrim" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} data-pad-root><section ref={ref} className="kx-sheet kt-credits" role="dialog" aria-modal="true" aria-labelledby="kt-credits-h" data-testid="credits">
-    <button type="button" className="kx-close" onClick={onClose} aria-label="Close credits" data-pad-cancel data-testid="credits-close"><Glyph n="close" size={18}/></button>
-    <span className="kt-credits-glow" aria-hidden="true"/>
-    <header className="kt-credits-head"><img src={`${ASSET_BASE}ui/kit/logo-mark.webp`} alt="" draggable={false}/><p className="kx-eyebrow">Credits</p><h2 id="kt-credits-h">KYNTRAZE</h2><p className="kt-credits-line">Six games. One living world.</p></header>
-    <dl className="kt-credits-list">{CREDITS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    <footer className="kt-credits-foot"><b>Working title, not cleared for commercial release.</b><br/>Sources and licences: <code>LICENSE-NOTICES.md</code></footer></section></div>;
+  useEffect(() => {
+    const prev = document.activeElement;
+    ref.current?.querySelector<HTMLElement>('button')?.focus();
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', k, true);
+    return () => {
+      window.removeEventListener('keydown', k, true);
+      (prev as HTMLElement | null)?.focus?.();
+    };
+  }, [onClose]);
+  return (
+    <div
+      className="nxq-scrim kt-scrim"
+      onMouseDown={e => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      data-pad-root
+    >
+      <section
+        ref={ref}
+        className="kx-sheet kt-credits"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="kt-credits-h"
+        data-testid="credits"
+      >
+        <button type="button" className="kx-close" onClick={onClose} aria-label="Close credits" data-pad-cancel data-testid="credits-close">
+          <Glyph n="close" size={18} />
+        </button>
+        <span className="kt-credits-glow" aria-hidden="true" />
+        <header className="kt-credits-head">
+          <img src={`${ASSET_BASE}ui/kit/logo-mark.webp`} alt="" draggable={false} />
+          <p className="kx-eyebrow">Credits</p>
+          <h2 id="kt-credits-h">KYNTRAZE</h2>
+          <p className="kt-credits-line">Six games. One living world.</p>
+        </header>
+        <dl className="kt-credits-list">
+          {CREDITS.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <footer className="kt-credits-foot">
+          <b>Working title, not cleared for commercial release.</b>
+          <br />
+          Sources and licences: <code>LICENSE-NOTICES.md</code>
+        </footer>
+      </section>
+    </div>
+  );
 }
 /** "The Fracture Gate": the world art carries the right of the frame; brand, one dominant Enter, a quieter Quick Play and a utility rail sit in the calm left field. */
 export function UniversalTitle({ onEnter, onQuick, onSettings, onArchives, onLaunch, onHorizons, best, resume }: Props) {
-  const [credits, setCredits] = useState(false), compat = isCompatRoute(), root = useRef<HTMLElement>(null), [returning] = useState(() => introSeen);
-  useEffect(() => { introSeen = true; }, []);
-  const move = (e: React.PointerEvent) => { const el = root.current; if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return; const r = el.getBoundingClientRect(); el.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); el.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); };
+  const [credits, setCredits] = useState(false),
+    compat = isCompatRoute(),
+    root = useRef<HTMLElement>(null),
+    [returning] = useState(() => introSeen);
+  useEffect(() => {
+    introSeen = true;
+  }, []);
+  const move = (e: React.PointerEvent) => {
+    const el = root.current;
+    if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    el.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  };
   return (
-    <main ref={root} className={`nx63 nxt kt${returning ? ' nxt-return' : ''}`} data-testid="title-screen" aria-label="KYNTRAZE" onPointerMove={move}>
+    <main
+      ref={root}
+      className={`nx63 nxt kt${returning ? ' nxt-return' : ''}`}
+      data-testid="title-screen"
+      aria-label="KYNTRAZE"
+      onPointerMove={move}
+    >
       <div className="kt-world" aria-hidden="true">
         <img
           src={art('title-gate.webp')}

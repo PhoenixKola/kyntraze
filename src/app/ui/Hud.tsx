@@ -24,7 +24,14 @@ import type { AbilityTip } from '../../bridge/abilityTips';
 import { ABILITY_KEYS } from '../../bridge/abilityView';
 import { OD } from '../../content/kaiCombat';
 
-interface Props { s: UiSnapshot; pad: boolean; onPause: () => void; reduced?: boolean; onForm?: (f: number, confirm: boolean) => void; onKey?: (code: string) => void; }
+interface Props {
+  s: UiSnapshot;
+  pad: boolean;
+  onPause: () => void;
+  reduced?: boolean;
+  onForm?: (f: number, confirm: boolean) => void;
+  onKey?: (code: string) => void;
+}
 const SLOT_KEY: Record<string, string> = { sig: 'KeyV', od: 'KeyG', shift: 'ShiftLeft', q: 'KeyQ', e: 'KeyE', r: 'KeyR', f: 'KeyF' };
 
 const icon = (name: string) => `url(${ASSET_BASE}ui/icons/${name}.png)`;
@@ -52,13 +59,36 @@ interface SlotProps {
 /** One ability tile: silhouette icon, a clockwise dark sweep that shrinks as the cooldown ends (readable without reading the number), a seconds readout and the key / pad glyph. */
 type BarView = Pick<UiSnapshot, (typeof ABILITY_KEYS)[number]>;
 /** One fighter's ability row: dash, Q, E, R, F with real cooldown sweeps, charge / active state and tooltips. Used for the first player and (compact, no click) for the second co-op fighter. */
-const BEAST: Record<string, string> = { kai1: 'flare', kai2: 'comet', kai3: 'still', ren1: 'fox', ren2: 'ashfox', sora1: 'phoenix', sora2: 'eventide', vex1: 'guard1', vex2: 'guard2', astra1: 'orvath1', astra2: 'orvath2' };
+const BEAST: Record<string, string> = {
+  kai1: 'flare',
+  kai2: 'comet',
+  kai3: 'still',
+  ren1: 'fox',
+  ren2: 'ashfox',
+  sora1: 'phoenix',
+  sora2: 'eventide',
+  vex1: 'guard1',
+  vex2: 'guard2',
+  astra1: 'orvath1',
+  astra2: 'orvath2',
+};
 /** B30.1: the Overdrive mantle. One authored beast per transformed form, split into tail / body / head segments that move on their own clocks, drawn OUTSIDE the ability row and only while Overdrive is actually running (odT > 0). Leaves with a short fade. Pure decoration: no pointer events, no state of its own beyond in / out. */
 function Mantle({ k, on, compact }: { k: string; on: boolean; compact: boolean }) {
-  const [vis, setVis] = useState<'off' | 'in' | 'out'>('off'), last = useRef(k);
-  useEffect(() => { if (on) { last.current = k; setVis('in'); } else setVis(v => (v === 'in' ? 'out' : 'off')); }, [on, k]);
-  useEffect(() => { if (vis !== 'out') return; const t = window.setTimeout(() => setVis('off'), 520); return () => window.clearTimeout(t); }, [vis]);
-  const name = BEAST[last.current]; if (vis === 'off' || !name) return null;
+  const [vis, setVis] = useState<'off' | 'in' | 'out'>('off'),
+    last = useRef(k);
+  useEffect(() => {
+    if (on) {
+      last.current = k;
+      setVis('in');
+    } else setVis(v => (v === 'in' ? 'out' : 'off'));
+  }, [on, k]);
+  useEffect(() => {
+    if (vis !== 'out') return;
+    const t = window.setTimeout(() => setVis('off'), 520);
+    return () => window.clearTimeout(t);
+  }, [vis]);
+  const name = BEAST[last.current];
+  if (vis === 'off' || !name) return null;
   const src = `${ASSET_BASE}ui/hud/beast_${name}.webp`;
   return (
     <div className={`mantle ${vis} b-${name} ${compact ? 'compact' : ''}`} aria-hidden="true" data-testid="od-mantle" data-beast={name}>
@@ -76,29 +106,107 @@ function Mantle({ k, on, compact }: { k: string; on: boolean; compact: boolean }
 }
 const FORM_KEY = (hero: string, form: number) => `${hero}${form}`;
 /** a hero's HUD portrait / crest from the registry (form portraits by stage; the transformed crest is the base crest's -form sibling when one is authored) */
-const heroPortrait = (hero: string, form: number) => { const fs = activeRegistry().forms(hero); return portraitPath(hero, fs[Math.min(form, fs.length - 1)]?.stage ?? 0); };
-const heroCrest = (hero: string, formed: boolean) => { const c = crestPath(hero); return formed && c.includes('-crest-base') ? c.replace('-crest-base', '-crest-form') : c; };
+const heroPortrait = (hero: string, form: number) => {
+  const fs = activeRegistry().forms(hero);
+  return portraitPath(hero, fs[Math.min(form, fs.length - 1)]?.stage ?? 0);
+};
+const heroCrest = (hero: string, formed: boolean) => {
+  const c = crestPath(hero);
+  return formed && c.includes('-crest-base') ? c.replace('-crest-base', '-crest-form') : c;
+};
 /** the runner's portrait and crest for a form, as the HUD shows them (Kai keeps his original hand-cut portraits) */
 /** the registry accent of a hero's form (the HUD's material tint follows the form the runner is in or is about to enter) */
-const formAccent = (hero: string, form: number) => { const fs = activeRegistry().forms(hero); return fs[Math.max(0, Math.min(form, fs.length - 1))]?.accent ?? '#5fd6d0'; };
-export const runnerArt = (hero: string, form: number) => hero === 'kai'
-  ? { portrait: `ui/kai-portrait-${form >= 3 ? 'f3' : form === 2 ? 'f2' : form ? 'f1' : 'base'}.png`, crest: `ui/kit/crest-${form >= 3 ? 'f3' : form === 2 ? 'f2' : form ? 'f1' : 'base'}.webp` }
-  : { portrait: heroPortrait(hero, form), crest: heroCrest(hero, form > 0) };
+const formAccent = (hero: string, form: number) => {
+  const fs = activeRegistry().forms(hero);
+  return fs[Math.max(0, Math.min(form, fs.length - 1))]?.accent ?? '#5fd6d0';
+};
+export const runnerArt = (hero: string, form: number) =>
+  hero === 'kai'
+    ? {
+        portrait: `ui/kai-portrait-${form >= 3 ? 'f3' : form === 2 ? 'f2' : form ? 'f1' : 'base'}.png`,
+        crest: `ui/kit/crest-${form >= 3 ? 'f3' : form === 2 ? 'f2' : form ? 'f1' : 'base'}.webp`,
+      }
+    : { portrait: heroPortrait(hero, form), crest: heroCrest(hero, form > 0) };
 
 /** Pass D3: Stillfire Transcendence. Two feat pips while Apex lasts, the ready emblem (life on its frame only), the run's single use and the last refusal. */
 function TransBadge({ t, pad }: { t: import('../../bridge/ascView').TransView; pad: boolean }) {
   const key = pad ? 'B' : 'G';
-  if (t.active) return <div className="hud-trans active" data-testid="hud-trans" role="status"><img className="hud-trans-emblem" src={`${ASSET_BASE}art/fx/kai-trans/emblem.webp`} alt="" draggable={false}/><b>TRANSCENDENCE</b></div>;
-  if (t.spent) return <div className="hud-trans spent" data-testid="hud-trans" aria-label="Transcendence spent this run"><b>TRANSCENDED</b>{t.deny ? <em data-testid="trans-deny" role="alert">{t.deny}</em> : <small>once per run</small>}</div>;
-  return <div className={`hud-trans ${t.ready ? 'ready' : ''}`} data-testid="hud-trans" title={t.hint} aria-label={t.ready ? `Transcendence ready, press ${key}` : `Transcendence: ${(t.evade ? 1 : 0) + (t.contact ? 1 : 0)} of 2 feats`}>
-    {t.ready ? <><img className="hud-trans-emblem" src={`${ASSET_BASE}art/fx/kai-trans/emblem.webp`} alt="" draggable={false}/><b>TRANSCENDENCE · PRESS {key}</b></> : <><i className={t.evade ? 'on' : ''} data-testid="trans-evade" aria-hidden="true"/><span>PERFECT EVASION</span><i className={t.contact ? 'on' : ''} data-testid="trans-contact" aria-hidden="true"/><span>CHARGED STRIKE</span></>}
-    {t.deny && <em data-testid="trans-deny" role="alert">{t.deny}</em>}
-  </div>;
+  if (t.active)
+    return (
+      <div className="hud-trans active" data-testid="hud-trans" role="status">
+        <img className="hud-trans-emblem" src={`${ASSET_BASE}art/fx/kai-trans/emblem.webp`} alt="" draggable={false} />
+        <b>TRANSCENDENCE</b>
+      </div>
+    );
+  if (t.spent)
+    return (
+      <div className="hud-trans spent" data-testid="hud-trans" aria-label="Transcendence spent this run">
+        <b>TRANSCENDED</b>
+        {t.deny ? (
+          <em data-testid="trans-deny" role="alert">
+            {t.deny}
+          </em>
+        ) : (
+          <small>once per run</small>
+        )}
+      </div>
+    );
+  return (
+    <div
+      className={`hud-trans ${t.ready ? 'ready' : ''}`}
+      data-testid="hud-trans"
+      title={t.hint}
+      aria-label={t.ready ? `Transcendence ready, press ${key}` : `Transcendence: ${(t.evade ? 1 : 0) + (t.contact ? 1 : 0)} of 2 feats`}
+    >
+      {t.ready ? (
+        <>
+          <img className="hud-trans-emblem" src={`${ASSET_BASE}art/fx/kai-trans/emblem.webp`} alt="" draggable={false} />
+          <b>TRANSCENDENCE · PRESS {key}</b>
+        </>
+      ) : (
+        <>
+          <i className={t.evade ? 'on' : ''} data-testid="trans-evade" aria-hidden="true" />
+          <span>PERFECT EVASION</span>
+          <i className={t.contact ? 'on' : ''} data-testid="trans-contact" aria-hidden="true" />
+          <span>CHARGED STRIKE</span>
+        </>
+      )}
+      {t.deny && (
+        <em data-testid="trans-deny" role="alert">
+          {t.deny}
+        </em>
+      )}
+    </div>
+  );
 }
-function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = false }: { s: BarView; pad: boolean; onKey?: (code: string) => void; prefix?: string; compact?: boolean; reduced?: boolean }) {
-  const [xf, setXf] = useState<0 | 1 | 2>(0), prevForm = useRef<number | null>(null);
-  useEffect(() => { const p = prevForm.current; prevForm.current = s.form; if (p === null || p === s.form) return; setXf(s.form === 0 ? 2 : 1); const t = window.setTimeout(() => setXf(0), 850); return () => window.clearTimeout(t); }, [s.form]);
-  const KL = compact ? { shift: 'ENTER', q: ',', e: '.', r: '/', f: ';', sig: "'", od: '\\' } : { shift: 'SHIFT', q: 'Q', e: 'E', r: 'R', f: 'F', sig: 'V', od: 'G' };
+function AbilityBar({
+  s,
+  pad,
+  onKey,
+  prefix = '',
+  compact = false,
+  reduced = false,
+}: {
+  s: BarView;
+  pad: boolean;
+  onKey?: (code: string) => void;
+  prefix?: string;
+  compact?: boolean;
+  reduced?: boolean;
+}) {
+  const [xf, setXf] = useState<0 | 1 | 2>(0),
+    prevForm = useRef<number | null>(null);
+  useEffect(() => {
+    const p = prevForm.current;
+    prevForm.current = s.form;
+    if (p === null || p === s.form) return;
+    setXf(s.form === 0 ? 2 : 1);
+    const t = window.setTimeout(() => setXf(0), 850);
+    return () => window.clearTimeout(t);
+  }, [s.form]);
+  const KL = compact
+    ? { shift: 'ENTER', q: ',', e: '.', r: '/', f: ';', sig: "'", od: '\\' }
+    : { shift: 'SHIFT', q: 'Q', e: 'E', r: 'R', f: 'F', sig: 'V', od: 'G' };
   const T = s.tips,
     hk = s.hero !== 'kai' ? HERO_KIT[s.hero] : null,
     H = s.hero === 'vex' ? 'ren' : s.hero,
@@ -111,14 +219,24 @@ function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = fal
     SI = sa ? SERA_FORM_INFO : SORA_FORM_INFO,
     vx = s.hero === 'vex' && s.form >= 1,
     VF = vx ? VEX_FORM_INFO[s.form === 2 ? 2 : 1] : null,
-    vi = s.form === 2 ? 'vex_cf_2' : 'vex_cf_1';   // rf: Ren's Crimson Ascendant kit (B26)
+    vi = s.form === 2 ? 'vex_cf_2' : 'vex_cf_1'; // rf: Ren's Crimson Ascendant kit (B26)
   const canForm = hk ? s.heroReady : !s.form && s.drive >= RULES.formCharge && s.formCooldown <= 0;
-  const KQ = [{ name: 'Surge Step', ico: 'kai_surge' }, { name: 'Scatter Burst', ico: 'kai_scatter' }, { name: 'Meteor Drive', ico: 'kai_meteor' }, { name: 'Silver Echo', ico: 'kai_echo' }] as const;
-  const f2 = s.form === 2, f3 = s.form === 3, comet = s.cometReady && !s.cinema, apex = s.apexReady && !s.cinema;
+  const KQ = [
+    { name: 'Surge Step', ico: 'kai_surge' },
+    { name: 'Scatter Burst', ico: 'kai_scatter' },
+    { name: 'Meteor Drive', ico: 'kai_meteor' },
+    { name: 'Silver Echo', ico: 'kai_echo' },
+  ] as const;
+  const f2 = s.form === 2,
+    f3 = s.form === 3,
+    comet = s.cometReady && !s.cinema,
+    apex = s.apexReady && !s.cinema;
   const quiet = xf !== 0;
   const rh = hk?.hud;
-  if (rh) {   // a registered hero: the kit's own tiles, icons and cooldown maxima
-    const t = rh.forms[Math.min(2, s.form)], cdm = s.cdMax;
+  if (rh) {
+    // a registered hero: the kit's own tiles, icons and cooldown maxima
+    const t = rh.forms[Math.min(2, s.form)],
+      cdm = s.cdMax;
     return (
       <div
         className={`hud-slots ${compact ? 'compact' : ''} ${s.form ? 'tf' : ''} ${xf === 1 ? 'xform' : xf === 2 ? 'xexit' : ''} ${reduced ? 'fx-off' : ''}`}
@@ -202,7 +320,9 @@ function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = fal
           seconds={s.form ? 0 : s.formCooldown}
           max={cdm.form}
           state={s.form ? 'active' : s.heroReady ? 'ready' : s.formCooldown > 0 ? undefined : 'locked'}
-          text={s.form ? 'ON' : s.heroReady ? 'GO' : s.formCooldown > 0 ? undefined : !s.heroFormUnlocked ? 'SEALED' : `${Math.floor(s.drive)}%`}
+          text={
+            s.form ? 'ON' : s.heroReady ? 'GO' : s.formCooldown > 0 ? undefined : !s.heroFormUnlocked ? 'SEALED' : `${Math.floor(s.drive)}%`
+          }
         />
         <Slot
           quiet={quiet}
@@ -272,7 +392,9 @@ function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = fal
         id="q"
         tip={T?.q}
         onUse={onKey}
-        name={rf ? (af ? ASH_Q.name : REN_Q.name) : sf ? (sa ? SERA_Q.name : SORA_Q.name) : vx ? VF!.q.name : hk ? hk.act.q : KQ[s.form].name}
+        name={
+          rf ? (af ? ASH_Q.name : REN_Q.name) : sf ? (sa ? SERA_Q.name : SORA_Q.name) : vx ? VF!.q.name : hk ? hk.act.q : KQ[s.form].name
+        }
         ico={
           rf
             ? af
@@ -549,7 +671,9 @@ function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = fal
           seconds={s.form ? 0 : s.formCooldown}
           max={s.cdMax.form}
           state={s.form ? 'active' : s.heroReady ? 'ready' : s.formCooldown > 0 ? undefined : 'locked'}
-          text={s.form ? 'ON' : s.heroReady ? 'GO' : s.formCooldown > 0 ? undefined : !s.heroFormUnlocked ? 'SEALED' : `${Math.floor(s.drive)}%`}
+          text={
+            s.form ? 'ON' : s.heroReady ? 'GO' : s.formCooldown > 0 ? undefined : !s.heroFormUnlocked ? 'SEALED' : `${Math.floor(s.drive)}%`
+          }
         />
       ) : (
         <Slot
@@ -567,7 +691,19 @@ function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = fal
           pad={pad}
           seconds={s.form ? 0 : s.formCooldown}
           max={s.cdMax.form}
-          state={s.form >= 2 ? 'active' : comet || apex ? 'ready' : s.form ? 'active' : canForm ? 'ready' : s.formCooldown > 0 ? undefined : 'locked'}
+          state={
+            s.form >= 2
+              ? 'active'
+              : comet || apex
+                ? 'ready'
+                : s.form
+                  ? 'active'
+                  : canForm
+                    ? 'ready'
+                    : s.formCooldown > 0
+                      ? undefined
+                      : 'locked'
+          }
           text={s.form ? 'ON' : apex ? 'III' : comet ? 'II' : canForm ? 'GO' : s.formCooldown > 0 ? undefined : `${Math.floor(s.drive)}%`}
         />
       )}
@@ -658,22 +794,53 @@ function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = fal
   );
 }
 
-function Slot({ idp, id, name, ico, keyLabel, padLabel, pad, seconds, max, state, tone, text, charge, tip, onUse, quiet = false, accent }: SlotProps) {
-  const cooling = seconds > 0 && state !== 'active', left = seconds > 0 && max > 0 ? Math.min(1, seconds / max) : 0;
+function Slot({
+  idp,
+  id,
+  name,
+  ico,
+  keyLabel,
+  padLabel,
+  pad,
+  seconds,
+  max,
+  state,
+  tone,
+  text,
+  charge,
+  tip,
+  onUse,
+  quiet = false,
+  accent,
+}: SlotProps) {
+  const cooling = seconds > 0 && state !== 'active',
+    left = seconds > 0 && max > 0 ? Math.min(1, seconds / max) : 0;
   const cls = state === 'active' ? 'active' : state === 'locked' ? 'locked' : cooling ? 'cooling' : 'ready';
   const style = { '--ico': icon(ico), '--p': `${left * 360}deg`, '--r': left, ...(accent ? { '--sa': accent } : {}) } as CSSProperties;
-  const live = !!onUse, code = SLOT_KEY[id];
-  const prev = useRef<{ cooling: boolean; seconds: number } | null>(null), timer = useRef(0), [fx, setFx] = useState('');
-  const flash = (k: string, ms: number) => { setFx(k); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setFx(''), ms); };
+  const live = !!onUse,
+    code = SLOT_KEY[id];
+  const prev = useRef<{ cooling: boolean; seconds: number } | null>(null),
+    timer = useRef(0),
+    [fx, setFx] = useState('');
+  const flash = (k: string, ms: number) => {
+    setFx(k);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setFx(''), ms);
+  };
   useEffect(() => () => window.clearTimeout(timer.current), []);
   // Cosmetic edges only: unavailable -> ready, and a cooldown that just started (an accepted cast). Nothing fires on first mount or while a form shift is settling.
   useEffect(() => {
-    const p = prev.current; prev.current = { cooling, seconds };
+    const p = prev.current;
+    prev.current = { cooling, seconds };
     if (!p || quiet) return;
     if (p.cooling && !cooling && state !== 'locked') flash('ready', 320);
     else if (!p.cooling && cooling && seconds > 0.4 && p.seconds <= 0.05) flash('cast', 230);
   }, [cooling, seconds, state, quiet]);
-  const use = () => { if (!live || !code) return; if (cls === 'cooling' || cls === 'locked') flash('deny', 210); onUse?.(code); };
+  const use = () => {
+    if (!live || !code) return;
+    if (cls === 'cooling' || cls === 'locked') flash('deny', 210);
+    onUse?.(code);
+  };
   return (
     <div
       className={`slot ${cls} ${tone ?? ''} ${ico.startsWith('ren_cf_') || ico.startsWith('ren2_') || ico.startsWith('sora2_') || ico.startsWith('sora_cf_') || ico.startsWith('vex_cf_') || /^astra[12]?_/.test(ico) || /^kai[123]_/.test(ico) ? 'art' : ''} ${fx ? `fx-${fx}` : ''} ${live ? '' : 'passive'}`}
@@ -730,52 +897,162 @@ function Slot({ idp, id, name, ico, keyLabel, padLabel, pad, seconds, max, state
 }
 
 const CLASSIC_BOSS = new Set(['warden', 'seraph']);
-const bossArt = (n: string) => `${ASSET_BASE}art/bosses/fx/${n.startsWith('emblem-') && !CLASSIC_BOSS.has(n.slice(7)) ? 'emblem-warden' : n}.png`;
+const bossArt = (n: string) =>
+  `${ASSET_BASE}art/bosses/fx/${n.startsWith('emblem-') && !CLASSIC_BOSS.has(n.slice(7)) ? 'emblem-warden' : n}.png`;
 /** Boss nameplate + health bar, top-centre under the clock (never over Kai, the ability tiles or the floor warnings). Phase tick sits at the phase-change threshold. */
 function RivalPlate({ b, r }: { b: BossHud; r: NonNullable<BossHud['rival']> }) {
-  const frac = b.hp / b.maxHp, intro = b.intro > 0, st = ['BASE', 'FORM I', 'FORM II'][Math.min(2, r.stage)];
-  const state = r.fused ? 'FUSED' : r.compState === 'windup' ? 'ASSIST' : r.compState === 'assist' ? 'ASSIST' : r.compState === 'gone' || r.compState === 'merge' ? 'MERGED' : '';
-  const style = { '--rv-p': r.palette.primary, '--rv-s': r.palette.secondary, '--rv-a': r.palette.accent, '--rv-g': r.palette.glow } as React.CSSProperties;
-  return <>
-    {intro && <div className="boss-warning rival-warning" data-testid="boss-warning" role="alert" style={style}><b>RIVAL</b><span>{b.name}</span><em>{r.title}</em></div>}
-    <div className={`rival-plate ${b.id} s${r.stage} ${b.exposed ? 'open' : ''} ${b.invuln ? 'prot' : ''} ${r.fused ? 'fused' : ''} ${r.clash ? 'clash' : ''}`} style={style} data-testid="rival-plate" role="progressbar" aria-label={`${b.name} health`} aria-valuenow={Math.ceil(b.hp)} aria-valuemax={b.maxHp}>
-      <div className="rv-crest" aria-hidden="true"><img src={`${ASSET_BASE}art/rivals/${b.id}/crest.webp`} alt="" draggable={false}/></div>
-      <div className="rv-main">
-        <div className="rv-name"><b>{b.name.toUpperCase()}</b><span>{r.title}</span><em className={`tier ${r.tier}`}>{r.training ? 'TRAINING' : r.tier.toUpperCase()}</em></div>
-        <div className="rv-track"><i className="trail" style={{ width: pct(frac * 100) }}/><i className="fill" style={{ width: pct(frac * 100) }}/>{r.phaseAt.map((f, i) => <span key={i} className={`tick ${r.stage > i ? 'done' : ''}`} style={{ left: pct(f * 100) }}/>)}</div>
-        <div className="rv-foot"><span className="pips" aria-label={`Form ${r.stage}`}>{[0, 1, 2].map(i => <u key={i} className={r.stage >= i ? 'on' : ''}/>)}</span><em className="stage">{st}</em>{state && <em className="comp">{r.companion.toUpperCase()} {state}</em>}{b.exposed && !b.invuln && <em className="open-tag">OPEN</em>}{b.invuln && !intro && <em className="prot-tag">REVEAL</em>}</div>
+  const frac = b.hp / b.maxHp,
+    intro = b.intro > 0,
+    st = ['BASE', 'FORM I', 'FORM II'][Math.min(2, r.stage)];
+  const state = r.fused
+    ? 'FUSED'
+    : r.compState === 'windup'
+      ? 'ASSIST'
+      : r.compState === 'assist'
+        ? 'ASSIST'
+        : r.compState === 'gone' || r.compState === 'merge'
+          ? 'MERGED'
+          : '';
+  const style = {
+    '--rv-p': r.palette.primary,
+    '--rv-s': r.palette.secondary,
+    '--rv-a': r.palette.accent,
+    '--rv-g': r.palette.glow,
+  } as React.CSSProperties;
+  return (
+    <>
+      {intro && (
+        <div className="boss-warning rival-warning" data-testid="boss-warning" role="alert" style={style}>
+          <b>RIVAL</b>
+          <span>{b.name}</span>
+          <em>{r.title}</em>
+        </div>
+      )}
+      <div
+        className={`rival-plate ${b.id} s${r.stage} ${b.exposed ? 'open' : ''} ${b.invuln ? 'prot' : ''} ${r.fused ? 'fused' : ''} ${r.clash ? 'clash' : ''}`}
+        style={style}
+        data-testid="rival-plate"
+        role="progressbar"
+        aria-label={`${b.name} health`}
+        aria-valuenow={Math.ceil(b.hp)}
+        aria-valuemax={b.maxHp}
+      >
+        <div className="rv-crest" aria-hidden="true">
+          <img src={`${ASSET_BASE}art/rivals/${b.id}/crest.webp`} alt="" draggable={false} />
+        </div>
+        <div className="rv-main">
+          <div className="rv-name">
+            <b>{b.name.toUpperCase()}</b>
+            <span>{r.title}</span>
+            <em className={`tier ${r.tier}`}>{r.training ? 'TRAINING' : r.tier.toUpperCase()}</em>
+          </div>
+          <div className="rv-track">
+            <i className="trail" style={{ width: pct(frac * 100) }} />
+            <i className="fill" style={{ width: pct(frac * 100) }} />
+            {r.phaseAt.map((f, i) => (
+              <span key={i} className={`tick ${r.stage > i ? 'done' : ''}`} style={{ left: pct(f * 100) }} />
+            ))}
+          </div>
+          <div className="rv-foot">
+            <span className="pips" aria-label={`Form ${r.stage}`}>
+              {[0, 1, 2].map(i => (
+                <u key={i} className={r.stage >= i ? 'on' : ''} />
+              ))}
+            </span>
+            <em className="stage">{st}</em>
+            {state && (
+              <em className="comp">
+                {r.companion.toUpperCase()} {state}
+              </em>
+            )}
+            {b.exposed && !b.invuln && <em className="open-tag">OPEN</em>}
+            {b.invuln && !intro && <em className="prot-tag">REVEAL</em>}
+          </div>
+        </div>
       </div>
-    </div>
-    {r.cue && <div className="rv-cue" data-testid="rival-cue" role="status" style={style}>{r.cue}</div>}
-    {r.caption && <div className="rv-caption" key={r.caption.n} data-testid="rival-caption" role="status" style={style}><b>{r.caption.who}</b>{r.caption.text}</div>}
-  </>;
+      {r.cue && (
+        <div className="rv-cue" data-testid="rival-cue" role="status" style={style}>
+          {r.cue}
+        </div>
+      )}
+      {r.caption && (
+        <div className="rv-caption" key={r.caption.n} data-testid="rival-caption" role="status" style={style}>
+          <b>{r.caption.who}</b>
+          {r.caption.text}
+        </div>
+      )}
+    </>
+  );
 }
 function BossBar({ b }: { b: BossHud }) {
-  if (b.rival) return <RivalPlate b={b} r={b.rival}/>;
-  const frac = b.hp / b.maxHp, intro = b.intro > 0;
-  return <>
-    {intro && <div className="boss-warning" data-testid="boss-warning" role="alert"><img src={bossArt('warning-glyph')} alt="" draggable={false}/><b>WARNING</b><span>{b.name}</span></div>}
-    <div className={`boss-bar ${b.id} ${b.phase === 2 ? 'p2' : ''} ${b.exposed ? 'exposed' : ''} ${b.invuln ? 'shielded' : ''}`} data-testid="boss-bar" role="progressbar" aria-label={`${b.name} health`} aria-valuenow={Math.ceil(b.hp)} aria-valuemax={b.maxHp}>
-      <div className="boss-name"><b>{b.name.toUpperCase()}</b><em>{b.phase === 2 ? 'PHASE II' : 'PHASE I'}</em><u>{b.invuln ? (intro ? '' : 'SHIELDED') : b.exposed ? 'EXPOSED' : ''}</u></div>
-      <div className="boss-plate">
-        <img className="boss-emblem" src={bossArt(`emblem-${b.id}`)} alt="" draggable={false}/>
-        <div className="boss-track"><i className="trail" style={{ width: pct(frac * 100) }}/><i className="fill" style={{ width: pct(frac * 100) }}/><span className="tick" style={{ left: '50%' }}/></div>
+  if (b.rival) return <RivalPlate b={b} r={b.rival} />;
+  const frac = b.hp / b.maxHp,
+    intro = b.intro > 0;
+  return (
+    <>
+      {intro && (
+        <div className="boss-warning" data-testid="boss-warning" role="alert">
+          <img src={bossArt('warning-glyph')} alt="" draggable={false} />
+          <b>WARNING</b>
+          <span>{b.name}</span>
+        </div>
+      )}
+      <div
+        className={`boss-bar ${b.id} ${b.phase === 2 ? 'p2' : ''} ${b.exposed ? 'exposed' : ''} ${b.invuln ? 'shielded' : ''}`}
+        data-testid="boss-bar"
+        role="progressbar"
+        aria-label={`${b.name} health`}
+        aria-valuenow={Math.ceil(b.hp)}
+        aria-valuemax={b.maxHp}
+      >
+        <div className="boss-name">
+          <b>{b.name.toUpperCase()}</b>
+          <em>{b.phase === 2 ? 'PHASE II' : 'PHASE I'}</em>
+          <u>{b.invuln ? (intro ? '' : 'SHIELDED') : b.exposed ? 'EXPOSED' : ''}</u>
+        </div>
+        <div className="boss-plate">
+          <img className="boss-emblem" src={bossArt(`emblem-${b.id}`)} alt="" draggable={false} />
+          <div className="boss-track">
+            <i className="trail" style={{ width: pct(frac * 100) }} />
+            <i className="fill" style={{ width: pct(frac * 100) }} />
+            <span className="tick" style={{ left: '50%' }} />
+          </div>
+        </div>
+        {b.parts.length > 0 && (
+          <div className="boss-parts" data-testid="boss-parts">
+            {b.parts.map(p => (
+              <span key={p.id} className={`bp bp-${p.role}`} title={p.role}>
+                <em>{p.role.toUpperCase()}</em>
+                <i style={{ width: pct((p.hp / p.maxHp) * 100) }} />
+              </span>
+            ))}
+            {b.shielded && <u>CORE SHIELDED</u>}
+          </div>
+        )}
       </div>
-      {b.parts.length > 0 && <div className="boss-parts" data-testid="boss-parts">{b.parts.map(p => <span key={p.id} className={`bp bp-${p.role}`} title={p.role}><em>{p.role.toUpperCase()}</em><i style={{ width: pct(p.hp / p.maxHp * 100) }}/></span>)}{b.shielded && <u>CORE SHIELDED</u>}</div>}
-    </div>
-  </>;
+    </>
+  );
 }
 
 function RunTrackBar({ r }: { r: RunTrack }) {
-  return <div className="run-track" data-testid="run-track" aria-hidden="true"><i style={{ width: pct(r.fill * 100) }}/>{r.marks.map((m, i) => <u key={i} className={`${i === r.marks.length - 1 ? 'end' : ''} ${m.state}`} style={{ left: pct(m.at * 100) }}/>)}</div>;
+  return (
+    <div className="run-track" data-testid="run-track" aria-hidden="true">
+      <i style={{ width: pct(r.fill * 100) }} />
+      {r.marks.map((m, i) => (
+        <u key={i} className={`${i === r.marks.length - 1 ? 'end' : ''} ${m.state}`} style={{ left: pct(m.at * 100) }} />
+      ))}
+    </div>
+  );
 }
 const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 /** Brief red screen-edge flash on a REAL hp loss (not on i-frames, regen, revive or a full-tank refill). Keyed so each new hit restarts it; Reduced Effects gets a short static edge instead of the pulse. */
 function useHitVignette(s: UiSnapshot) {
-  const prev = useRef(s.hp), [hit, setHit] = useState({ n: 0, k: 0 });
+  const prev = useRef(s.hp),
+    [hit, setHit] = useState({ n: 0, k: 0 });
   useEffect(() => {
-    const loss = prev.current - s.hp; prev.current = s.hp;
+    const loss = prev.current - s.hp;
+    prev.current = s.hp;
     if (loss > 0.5 && s.phase !== 'victory') setHit(h => ({ n: h.n + 1, k: Math.min(1, 0.4 + (loss / Math.max(1, s.maxHp)) * 2.2) }));
   }, [s.hp, s.maxHp, s.phase]);
   return hit;
@@ -783,9 +1060,13 @@ function useHitVignette(s: UiSnapshot) {
 
 export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
   const hit = useHitVignette(s);
-  useEffect(() => { prefetchGallery(s.hero, ASSET_BASE); }, [s.hero]);
-  const hpFrac = s.hp / s.maxHp, low = hpFrac <= 0.3;
-  const hk = s.hero !== 'kai' ? HERO_KIT[s.hero] : null, U = s.hero;   // U = whose UI art to show
+  useEffect(() => {
+    prefetchGallery(s.hero, ASSET_BASE);
+  }, [s.hero]);
+  const hpFrac = s.hp / s.maxHp,
+    low = hpFrac <= 0.3;
+  const hk = s.hero !== 'kai' ? HERO_KIT[s.hero] : null,
+    U = s.hero; // U = whose UI art to show
   const canForm = hk ? s.heroReady : !s.form && s.drive >= RULES.formCharge && s.formCooldown <= 0;
   const f2 = s.form === 2,
     f3 = s.form === 3,
@@ -824,7 +1105,18 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
         />
       )}
       {s.sinceRevive < 1 && <div className="revive-flash" aria-hidden="true" />}
-      {s.form > 0 && s.phase === 'running' && <div key={`${s.hero}${s.form}`} className={`form-edge t${FORMS[formIdOf(s.hero, s.form)!]?.tier ?? 1} ${s.drive < BURN_AT ? 'burn' : ''}`} data-testid="form-edge" style={{ '--hf': formAccent(s.hero, s.form) } as CSSProperties} aria-hidden="true"><i /><i /></div>}
+      {s.form > 0 && s.phase === 'running' && (
+        <div
+          key={`${s.hero}${s.form}`}
+          className={`form-edge t${FORMS[formIdOf(s.hero, s.form)!]?.tier ?? 1} ${s.drive < BURN_AT ? 'burn' : ''}`}
+          data-testid="form-edge"
+          style={{ '--hf': formAccent(s.hero, s.form) } as CSSProperties}
+          aria-hidden="true"
+        >
+          <i />
+          <i />
+        </div>
+      )}
       <div
         className={`hud-panel hud-health ${s.partner ? '' : 'solo'} ${s.form > 0 && s.drive < BURN_AT ? 'burn' : ''}`}
         data-hero={s.hero}
@@ -836,10 +1128,19 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
           <img src={`${ASSET_BASE}${runnerArt(U, s.form).portrait}`} alt="" draggable={false} />
           <img className="crest" src={`${ASSET_BASE}${runnerArt(U, s.form).crest}`} alt="" draggable={false} />
           {!s.partner && s.odT > 0 && BEAST[`${s.hero}${s.form}`] && (
-            <i className="od-sigil" aria-hidden="true" style={{ backgroundImage: `url(${ASSET_BASE}ui/hud/beast_${BEAST[`${s.hero}${s.form}`]}.webp)` }} />
+            <i
+              className="od-sigil"
+              aria-hidden="true"
+              style={{ backgroundImage: `url(${ASSET_BASE}ui/hud/beast_${BEAST[`${s.hero}${s.form}`]}.webp)` }}
+            />
           )}
           {s.revives > 0 && (
-            <span className="revive-badge" style={{ '--ico': icon('heart') } as CSSProperties} title="Second Wind ready" aria-label="Second Wind ready" />
+            <span
+              className="revive-badge"
+              style={{ '--ico': icon('heart') } as CSSProperties}
+              title="Second Wind ready"
+              aria-label="Second Wind ready"
+            />
           )}
         </div>
         <div className="vitals">
@@ -924,7 +1225,13 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
             </span>
           </div>
           <div className="pp-mini">
-            <div className="pp-xp" role="progressbar" aria-label="Partner experience" aria-valuenow={Math.floor(s.partner.xp)} aria-valuemax={s.partner.nextXp}>
+            <div
+              className="pp-xp"
+              role="progressbar"
+              aria-label="Partner experience"
+              aria-valuenow={Math.floor(s.partner.xp)}
+              aria-valuemax={s.partner.nextXp}
+            >
               <i style={{ width: pct((s.partner.xp / Math.max(1, s.partner.nextXp)) * 100) }} />
               <span>XP</span>
             </div>

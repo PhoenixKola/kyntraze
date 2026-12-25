@@ -2,9 +2,51 @@
  * effect's real position/radius (BranchSystem.updateFx / zoneFx); the renderer looks the id up here and draws that entry's shape. The two branches of
  * one skill differ in SHAPE and rhythm, not just colour. Pure drawing on a Graphics-like surface (no Phaser import) so it is unit-testable. Decorative
  * only: collision geometry is drawn elsewhere. */
-export type Shape = 'quake' | 'cone' | 'prism' | 'flames' | 'star' | 'twin' | 'chain' | 'shatter' | 'relay' | 'burst' | 'rain' | 'crater' | 'spiral' | 'lanes' | 'meridian' | 'dots' | 'implode' | 'shield' | 'mirror' | 'slash' | 'eclipse' | 'marks' | 'judgment' | 'sigil' | 'dawn' | 'hourglass' | 'rift' | 'compass' | 'lens' | 'feather' | 'dragon' | 'ring';
-export interface Signature { shape: Shape; color: number; hot: number; n: number; dur: number }
-const KAI = [0xffb347, 0xfff0b0], REN = [0xff4a3a, 0xffc060], SORA = [0x59b8ff, 0xe6fbff], VEX = [0xa070ff, 0xf0dcff], ASTRA = [0xe0b24a, 0xfff2c8];
+export type Shape =
+  | 'quake'
+  | 'cone'
+  | 'prism'
+  | 'flames'
+  | 'star'
+  | 'twin'
+  | 'chain'
+  | 'shatter'
+  | 'relay'
+  | 'burst'
+  | 'rain'
+  | 'crater'
+  | 'spiral'
+  | 'lanes'
+  | 'meridian'
+  | 'dots'
+  | 'implode'
+  | 'shield'
+  | 'mirror'
+  | 'slash'
+  | 'eclipse'
+  | 'marks'
+  | 'judgment'
+  | 'sigil'
+  | 'dawn'
+  | 'hourglass'
+  | 'rift'
+  | 'compass'
+  | 'lens'
+  | 'feather'
+  | 'dragon'
+  | 'ring';
+export interface Signature {
+  shape: Shape;
+  color: number;
+  hot: number;
+  n: number;
+  dur: number;
+}
+const KAI = [0xffb347, 0xfff0b0],
+  REN = [0xff4a3a, 0xffc060],
+  SORA = [0x59b8ff, 0xe6fbff],
+  VEX = [0xa070ff, 0xf0dcff],
+  ASTRA = [0xe0b24a, 0xfff2c8];
 const S = (shape: Shape, c: number[], n = 6, dur = 0.5): Signature => ({ shape, color: c[0], hot: c[1], n, dur });
 export const SIGNATURES: Record<string, Signature> = {
   seismic_impact: S('quake', KAI, 2, 0.55),
@@ -116,50 +158,300 @@ export interface Pen {
   fillTriangle(a: number, b: number, c: number, d: number, e: number, f: number): unknown;
 }
 const TAU = Math.PI * 2;
-const line = (g: Pen, x0: number, y0: number, x1: number, y1: number) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.strokePath(); };
-const rays = (g: Pen, x: number, y: number, r0: number, r1: number, n: number, rot: number) => { for (let i = 0; i < n; i++) { const a = rot + (i / n) * TAU; line(g, x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1); } };
+const line = (g: Pen, x0: number, y0: number, x1: number, y1: number) => {
+  g.beginPath();
+  g.moveTo(x0, y0);
+  g.lineTo(x1, y1);
+  g.strokePath();
+};
+const rays = (g: Pen, x: number, y: number, r0: number, r1: number, n: number, rot: number) => {
+  for (let i = 0; i < n; i++) {
+    const a = rot + (i / n) * TAU;
+    line(g, x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1);
+  }
+};
 /** Draws one signature at (x, y). `r` is the effect's real radius, `u` the 0..1 progress, `ang` a facing for directional shapes, (x2, y2) the far end of a line/relay when the event has one. */
-export function drawSignature(g: Pen, sig: Signature, x: number, y: number, r: number, u: number, o: { reduced?: boolean; ang?: number; x2?: number; y2?: number; seed?: number } = {}) {
-  const a = 1 - u, e = 1 - (1 - u) ** 2, R = r * (0.25 + 0.75 * e), ang = o.ang ?? 0, k = sig.n, rot = (o.seed ?? 0) * 0.37, c = sig.color, h = sig.hot;
-  const thin = (w = 2) => g.lineStyle(w * a + 1, c, a), hot = (w = 2) => g.lineStyle(w * a + 1, h, a);
+export function drawSignature(
+  g: Pen,
+  sig: Signature,
+  x: number,
+  y: number,
+  r: number,
+  u: number,
+  o: { reduced?: boolean; ang?: number; x2?: number; y2?: number; seed?: number } = {},
+) {
+  const a = 1 - u,
+    e = 1 - (1 - u) ** 2,
+    R = r * (0.25 + 0.75 * e),
+    ang = o.ang ?? 0,
+    k = sig.n,
+    rot = (o.seed ?? 0) * 0.37,
+    c = sig.color,
+    h = sig.hot;
+  const thin = (w = 2) => g.lineStyle(w * a + 1, c, a),
+    hot = (w = 2) => g.lineStyle(w * a + 1, h, a);
   switch (sig.shape) {
-    case 'quake': thin(5); g.strokeEllipse(x, y, R * 2, R * 1.1); hot(2); g.strokeEllipse(x, y, R * 1.4, R * 0.75); break;
-    case 'cone': thin(4); for (let i = -2; i <= 2; i++) { const t = ang + i * 0.22; line(g, x + Math.cos(t) * R * 0.3, y + Math.sin(t) * R * 0.3, x + Math.cos(t) * R, y + Math.sin(t) * R); } break;
-    case 'prism': { thin(3); const s = R * 0.6; line(g, x, y - s, x - s * 0.87, y + s * 0.5); line(g, x - s * 0.87, y + s * 0.5, x + s * 0.87, y + s * 0.5); line(g, x + s * 0.87, y + s * 0.5, x, y - s); hot(1); rays(g, x, y, R * 0.5, R * 0.9, k, rot); break; }
-    case 'flames': thin(3); for (let i = 0; i < k; i++) { const fx = x + (i / Math.max(1, k - 1) - 0.5) * R * 1.6, fh = R * (0.35 + 0.35 * ((i * 7) % 3) / 2) * e; line(g, fx, y, fx + Math.sin(i + u * 6) * 5, y - fh); } break;
-    case 'star': thin(2); rays(g, x, y, R * 0.15, R, k, rot + u); hot(2); g.strokeCircle(x, y, R * 0.3); break;
-    case 'twin': thin(4); g.strokeCircle(x - R * 0.28, y, R * 0.7); hot(3); g.strokeCircle(x + R * 0.28, y, R * 0.7 * (0.6 + 0.4 * u)); break;
-    case 'chain': thin(3); for (let i = 0; i < k; i++) { const t = rot + i * 1.1, px = x + Math.cos(t) * R * 0.55, py = y + Math.sin(t) * R * 0.4; g.strokeCircle(px, py, 5); if (i) line(g, px, py, x + Math.cos(t - 1.1) * R * 0.55, y + Math.sin(t - 1.1) * R * 0.4); } break;
-    case 'shatter': thin(3); rays(g, x, y, R * 0.2, R, k, rot); hot(1); rays(g, x, y, R * 0.55, R * 1.05, k, rot + 0.2); break;
-    case 'relay': thin(3); if (o.x2 !== undefined) { line(g, x, y, o.x2, o.y2 ?? y); g.strokeCircle(o.x2, o.y2 ?? y, 8 + 10 * u); } g.strokeCircle(x, y, 8 + 14 * u); hot(1); g.strokeCircle(x, y, 4); break;
-    case 'burst': thin(5); g.strokeCircle(x, y, R); hot(2); rays(g, x, y, R * 0.4, R * 1.1, k, rot); break;
-    case 'rain': thin(3); for (let i = 0; i < k; i++) { const px = x + (i - k / 2) * R * 0.25, py = y - R * 0.9 * (1 - e) + (i % 2) * 6; line(g, px - 8, py - 22, px, py); } hot(2); g.strokeEllipse(x, y + 4, R * e, R * 0.5 * e); break;
-    case 'crater': thin(6); g.strokeEllipse(x, y, R * 2, R * 1.2); hot(2); for (let i = 0; i < k; i++) { const t = rot + (i / k) * TAU; line(g, x + Math.cos(t) * R, y + Math.sin(t) * R * 0.6, x + Math.cos(t) * R * 1.2, y + Math.sin(t) * R * 0.72); } break;
-    case 'spiral': { thin(3); g.beginPath(); for (let i = 0; i <= 28; i++) { const t = (i / 28) * TAU * 1.6 + u * 5 + rot, rr = R * (i / 28), px = x + Math.cos(t) * rr, py = y + Math.sin(t) * rr * 0.8; if (i) g.lineTo(px, py); else g.moveTo(px, py); } g.strokePath(); break; }
-    case 'lanes': thin(2); for (let i = -1; i <= 1; i++) line(g, x - Math.sin(ang) * i * 14 - Math.cos(ang) * R * 0.4, y + Math.cos(ang) * i * 14 - Math.sin(ang) * R * 0.4, x - Math.sin(ang) * i * 14 + Math.cos(ang) * R, y + Math.cos(ang) * i * 14 + Math.sin(ang) * R); break;
-    case 'meridian': thin(3); if (o.x2 !== undefined) line(g, x, y, o.x2, o.y2 ?? y); else line(g, x - R, y, x + R, y); hot(1); g.strokeCircle(x, y, 6 + 10 * u); break;
-    case 'dots': g.fillStyle(c, a); for (let i = 0; i < k; i++) { const t = rot + i * 2.4, rr = R * (0.2 + 0.8 * ((i * 5) % k) / k); g.fillCircle(x + Math.cos(t) * rr, y + Math.sin(t) * rr * 0.8, 2.5 * a + 1); } break;
-    case 'implode': thin(4); g.strokeCircle(x, y, r * (1 - 0.8 * e)); hot(2); g.strokeCircle(x, y, r * (0.7 - 0.6 * e)); break;
-    case 'shield': thin(5); for (let i = -3; i <= 3; i++) { const t = ang + i * 0.2; line(g, x + Math.cos(t) * R * 0.8, y + Math.sin(t) * R * 0.8, x + Math.cos(t + 0.2) * R * 0.8, y + Math.sin(t + 0.2) * R * 0.8); } break;
-    case 'mirror': thin(3); line(g, x - R * 0.5, y - R * 0.5, x + R * 0.5, y + R * 0.5); hot(2); line(g, x + R * 0.5, y - R * 0.5, x - R * 0.5, y + R * 0.5); break;
-    case 'slash': thin(5); line(g, x - R * 0.6, y + R * 0.3, x + R * 0.6, y - R * 0.3); hot(2); line(g, x - R * 0.4, y + R * 0.4, x + R * 0.4, y - R * 0.1); break;
-    case 'eclipse': g.fillStyle(0x05060a, 0.55 * a); g.fillCircle(x, y, R * 0.5); thin(4); g.strokeCircle(x, y, R * 0.6); hot(2); g.strokeCircle(x, y, R * 0.75); break;
-    case 'marks': thin(3); for (let i = 0; i < k; i++) { const t = rot + (i / k) * TAU, px = x + Math.cos(t) * R * 0.6, py = y + Math.sin(t) * R * 0.45; line(g, px - 6, py - 6, px + 6, py + 6); line(g, px + 6, py - 6, px - 6, py + 6); } break;
-    case 'judgment': thin(4); line(g, x, y - R * 1.4 * e, x, y + 4); hot(2); g.strokeEllipse(x, y + 4, R * 1.2, R * 0.6); break;
-    case 'sigil': thin(2); g.strokeCircle(x, y, R * 0.5); rays(g, x, y, R * 0.5, R * 0.7, k, rot + u * 2); break;
-    case 'dawn': thin(5); g.strokeEllipse(x, y + 6, R * 2, R * 1.1); hot(2); g.strokeEllipse(x, y + 6, R * 1.3, R * 0.7); break;
-    case 'hourglass': { thin(3); const s = R * 0.35; line(g, x - s, y - s, x + s, y - s); line(g, x + s, y - s, x - s, y + s); line(g, x - s, y + s, x + s, y + s); line(g, x - s, y - s, x + s, y + s); hot(1); g.strokeCircle(x, y, R * 0.7); break; }
-    case 'rift': thin(3); line(g, x - R * 0.5, y - R * 0.2, x, y + R * 0.1); line(g, x, y + R * 0.1, x + R * 0.5, y - R * 0.3); hot(1); line(g, x - R * 0.3, y + R * 0.2, x + R * 0.3, y + R * 0.3); break;
-    case 'compass': thin(3); line(g, x, y - R * 0.6, x, y + R * 0.6); line(g, x - R * 0.6, y, x + R * 0.6, y); hot(1); g.fillStyle(h, a); g.fillTriangle(x, y - R * 0.75, x - 5, y - R * 0.5, x + 5, y - R * 0.5); break;
-    case 'lens': thin(3); g.strokeEllipse(x, y, R * 1.2, R * 0.6); hot(2); g.strokeCircle(x, y, R * 0.18); break;
-    case 'feather': thin(3); line(g, x - R * 0.5, y + R * 0.3, x + R * 0.6, y - R * 0.5); hot(1); for (let i = 1; i < 4; i++) line(g, x - R * 0.5 + i * R * 0.27, y + R * 0.3 - i * R * 0.2, x - R * 0.5 + i * R * 0.27 - 8, y + R * 0.3 - i * R * 0.2 - 10); break;
-    case 'dragon': { thin(5); g.beginPath(); for (let i = 0; i <= 20; i++) { const t = i / 20, px = x - R + t * R * 2, py = y + Math.sin(t * 9 + u * 8) * R * 0.18 * (1 - t * 0.5); if (i) g.lineTo(px, py); else g.moveTo(px, py); } g.strokePath(); hot(2); rays(g, x + R, y, 4, R * 0.3, k, ang); break; }
-    default: thin(4); g.strokeCircle(x, y, R);
+    case 'quake':
+      thin(5);
+      g.strokeEllipse(x, y, R * 2, R * 1.1);
+      hot(2);
+      g.strokeEllipse(x, y, R * 1.4, R * 0.75);
+      break;
+    case 'cone':
+      thin(4);
+      for (let i = -2; i <= 2; i++) {
+        const t = ang + i * 0.22;
+        line(g, x + Math.cos(t) * R * 0.3, y + Math.sin(t) * R * 0.3, x + Math.cos(t) * R, y + Math.sin(t) * R);
+      }
+      break;
+    case 'prism': {
+      thin(3);
+      const s = R * 0.6;
+      line(g, x, y - s, x - s * 0.87, y + s * 0.5);
+      line(g, x - s * 0.87, y + s * 0.5, x + s * 0.87, y + s * 0.5);
+      line(g, x + s * 0.87, y + s * 0.5, x, y - s);
+      hot(1);
+      rays(g, x, y, R * 0.5, R * 0.9, k, rot);
+      break;
+    }
+    case 'flames':
+      thin(3);
+      for (let i = 0; i < k; i++) {
+        const fx = x + (i / Math.max(1, k - 1) - 0.5) * R * 1.6,
+          fh = R * (0.35 + (0.35 * ((i * 7) % 3)) / 2) * e;
+        line(g, fx, y, fx + Math.sin(i + u * 6) * 5, y - fh);
+      }
+      break;
+    case 'star':
+      thin(2);
+      rays(g, x, y, R * 0.15, R, k, rot + u);
+      hot(2);
+      g.strokeCircle(x, y, R * 0.3);
+      break;
+    case 'twin':
+      thin(4);
+      g.strokeCircle(x - R * 0.28, y, R * 0.7);
+      hot(3);
+      g.strokeCircle(x + R * 0.28, y, R * 0.7 * (0.6 + 0.4 * u));
+      break;
+    case 'chain':
+      thin(3);
+      for (let i = 0; i < k; i++) {
+        const t = rot + i * 1.1,
+          px = x + Math.cos(t) * R * 0.55,
+          py = y + Math.sin(t) * R * 0.4;
+        g.strokeCircle(px, py, 5);
+        if (i) line(g, px, py, x + Math.cos(t - 1.1) * R * 0.55, y + Math.sin(t - 1.1) * R * 0.4);
+      }
+      break;
+    case 'shatter':
+      thin(3);
+      rays(g, x, y, R * 0.2, R, k, rot);
+      hot(1);
+      rays(g, x, y, R * 0.55, R * 1.05, k, rot + 0.2);
+      break;
+    case 'relay':
+      thin(3);
+      if (o.x2 !== undefined) {
+        line(g, x, y, o.x2, o.y2 ?? y);
+        g.strokeCircle(o.x2, o.y2 ?? y, 8 + 10 * u);
+      }
+      g.strokeCircle(x, y, 8 + 14 * u);
+      hot(1);
+      g.strokeCircle(x, y, 4);
+      break;
+    case 'burst':
+      thin(5);
+      g.strokeCircle(x, y, R);
+      hot(2);
+      rays(g, x, y, R * 0.4, R * 1.1, k, rot);
+      break;
+    case 'rain':
+      thin(3);
+      for (let i = 0; i < k; i++) {
+        const px = x + (i - k / 2) * R * 0.25,
+          py = y - R * 0.9 * (1 - e) + (i % 2) * 6;
+        line(g, px - 8, py - 22, px, py);
+      }
+      hot(2);
+      g.strokeEllipse(x, y + 4, R * e, R * 0.5 * e);
+      break;
+    case 'crater':
+      thin(6);
+      g.strokeEllipse(x, y, R * 2, R * 1.2);
+      hot(2);
+      for (let i = 0; i < k; i++) {
+        const t = rot + (i / k) * TAU;
+        line(g, x + Math.cos(t) * R, y + Math.sin(t) * R * 0.6, x + Math.cos(t) * R * 1.2, y + Math.sin(t) * R * 0.72);
+      }
+      break;
+    case 'spiral': {
+      thin(3);
+      g.beginPath();
+      for (let i = 0; i <= 28; i++) {
+        const t = (i / 28) * TAU * 1.6 + u * 5 + rot,
+          rr = R * (i / 28),
+          px = x + Math.cos(t) * rr,
+          py = y + Math.sin(t) * rr * 0.8;
+        if (i) g.lineTo(px, py);
+        else g.moveTo(px, py);
+      }
+      g.strokePath();
+      break;
+    }
+    case 'lanes':
+      thin(2);
+      for (let i = -1; i <= 1; i++)
+        line(
+          g,
+          x - Math.sin(ang) * i * 14 - Math.cos(ang) * R * 0.4,
+          y + Math.cos(ang) * i * 14 - Math.sin(ang) * R * 0.4,
+          x - Math.sin(ang) * i * 14 + Math.cos(ang) * R,
+          y + Math.cos(ang) * i * 14 + Math.sin(ang) * R,
+        );
+      break;
+    case 'meridian':
+      thin(3);
+      if (o.x2 !== undefined) line(g, x, y, o.x2, o.y2 ?? y);
+      else line(g, x - R, y, x + R, y);
+      hot(1);
+      g.strokeCircle(x, y, 6 + 10 * u);
+      break;
+    case 'dots':
+      g.fillStyle(c, a);
+      for (let i = 0; i < k; i++) {
+        const t = rot + i * 2.4,
+          rr = R * (0.2 + (0.8 * ((i * 5) % k)) / k);
+        g.fillCircle(x + Math.cos(t) * rr, y + Math.sin(t) * rr * 0.8, 2.5 * a + 1);
+      }
+      break;
+    case 'implode':
+      thin(4);
+      g.strokeCircle(x, y, r * (1 - 0.8 * e));
+      hot(2);
+      g.strokeCircle(x, y, r * (0.7 - 0.6 * e));
+      break;
+    case 'shield':
+      thin(5);
+      for (let i = -3; i <= 3; i++) {
+        const t = ang + i * 0.2;
+        line(g, x + Math.cos(t) * R * 0.8, y + Math.sin(t) * R * 0.8, x + Math.cos(t + 0.2) * R * 0.8, y + Math.sin(t + 0.2) * R * 0.8);
+      }
+      break;
+    case 'mirror':
+      thin(3);
+      line(g, x - R * 0.5, y - R * 0.5, x + R * 0.5, y + R * 0.5);
+      hot(2);
+      line(g, x + R * 0.5, y - R * 0.5, x - R * 0.5, y + R * 0.5);
+      break;
+    case 'slash':
+      thin(5);
+      line(g, x - R * 0.6, y + R * 0.3, x + R * 0.6, y - R * 0.3);
+      hot(2);
+      line(g, x - R * 0.4, y + R * 0.4, x + R * 0.4, y - R * 0.1);
+      break;
+    case 'eclipse':
+      g.fillStyle(0x05060a, 0.55 * a);
+      g.fillCircle(x, y, R * 0.5);
+      thin(4);
+      g.strokeCircle(x, y, R * 0.6);
+      hot(2);
+      g.strokeCircle(x, y, R * 0.75);
+      break;
+    case 'marks':
+      thin(3);
+      for (let i = 0; i < k; i++) {
+        const t = rot + (i / k) * TAU,
+          px = x + Math.cos(t) * R * 0.6,
+          py = y + Math.sin(t) * R * 0.45;
+        line(g, px - 6, py - 6, px + 6, py + 6);
+        line(g, px + 6, py - 6, px - 6, py + 6);
+      }
+      break;
+    case 'judgment':
+      thin(4);
+      line(g, x, y - R * 1.4 * e, x, y + 4);
+      hot(2);
+      g.strokeEllipse(x, y + 4, R * 1.2, R * 0.6);
+      break;
+    case 'sigil':
+      thin(2);
+      g.strokeCircle(x, y, R * 0.5);
+      rays(g, x, y, R * 0.5, R * 0.7, k, rot + u * 2);
+      break;
+    case 'dawn':
+      thin(5);
+      g.strokeEllipse(x, y + 6, R * 2, R * 1.1);
+      hot(2);
+      g.strokeEllipse(x, y + 6, R * 1.3, R * 0.7);
+      break;
+    case 'hourglass': {
+      thin(3);
+      const s = R * 0.35;
+      line(g, x - s, y - s, x + s, y - s);
+      line(g, x + s, y - s, x - s, y + s);
+      line(g, x - s, y + s, x + s, y + s);
+      line(g, x - s, y - s, x + s, y + s);
+      hot(1);
+      g.strokeCircle(x, y, R * 0.7);
+      break;
+    }
+    case 'rift':
+      thin(3);
+      line(g, x - R * 0.5, y - R * 0.2, x, y + R * 0.1);
+      line(g, x, y + R * 0.1, x + R * 0.5, y - R * 0.3);
+      hot(1);
+      line(g, x - R * 0.3, y + R * 0.2, x + R * 0.3, y + R * 0.3);
+      break;
+    case 'compass':
+      thin(3);
+      line(g, x, y - R * 0.6, x, y + R * 0.6);
+      line(g, x - R * 0.6, y, x + R * 0.6, y);
+      hot(1);
+      g.fillStyle(h, a);
+      g.fillTriangle(x, y - R * 0.75, x - 5, y - R * 0.5, x + 5, y - R * 0.5);
+      break;
+    case 'lens':
+      thin(3);
+      g.strokeEllipse(x, y, R * 1.2, R * 0.6);
+      hot(2);
+      g.strokeCircle(x, y, R * 0.18);
+      break;
+    case 'feather':
+      thin(3);
+      line(g, x - R * 0.5, y + R * 0.3, x + R * 0.6, y - R * 0.5);
+      hot(1);
+      for (let i = 1; i < 4; i++)
+        line(g, x - R * 0.5 + i * R * 0.27, y + R * 0.3 - i * R * 0.2, x - R * 0.5 + i * R * 0.27 - 8, y + R * 0.3 - i * R * 0.2 - 10);
+      break;
+    case 'dragon': {
+      thin(5);
+      g.beginPath();
+      for (let i = 0; i <= 20; i++) {
+        const t = i / 20,
+          px = x - R + t * R * 2,
+          py = y + Math.sin(t * 9 + u * 8) * R * 0.18 * (1 - t * 0.5);
+        if (i) g.lineTo(px, py);
+        else g.moveTo(px, py);
+      }
+      g.strokePath();
+      hot(2);
+      rays(g, x + R, y, 4, R * 0.3, k, ang);
+      break;
+    }
+    default:
+      thin(4);
+      g.strokeCircle(x, y, R);
   }
 }
 
 /** B23 reveal accents at the commit: one local floor light (radius px, alpha) and one small camera accent per form. Stillfire gets a light and NO shake (its reveal is deliberately quiet); nothing here lengthens or freezes anything. Reduced Effects skips the camera part. */
-export interface RevealAccent { light: { r: number; a: number; life: number }; shake: number; shakeMs: number; flash?: { rgb: [number, number, number]; ms: number } }
+export interface RevealAccent {
+  light: { r: number; a: number; life: number };
+  shake: number;
+  shakeMs: number;
+  flash?: { rgb: [number, number, number]; ms: number };
+}
 export const REVEAL_ACCENT: Record<string, RevealAccent> = {
   reveal_flare: { light: { r: 260, a: 0.5, life: 0.8 }, shake: 0.0022, shakeMs: 110 },
   reveal_comet: { light: { r: 300, a: 0.6, life: 0.7 }, shake: 0.0045, shakeMs: 170 },

@@ -10,10 +10,19 @@ describe('B47 showpieces', () => {
     for (const id of Object.keys(SHOWPIECES)) expect(CARD[id]?.kind, id).toBe('technique');
     expect(CARDS.filter(c => c.boost?.with).every(c => SHOWPIECES[c.id])).toBe(true);
     const bossArt = ['warden', 'seraph', 'castellan', 'regent', 'oathkeeper', 'mirror_tyrant', 'chronophage', 'hollow_choir', 'sovereign'];
-    expect(CARDS.filter(c => c.actor?.kind === 'foe' && bossArt.includes(c.actor.art)).map(c => c.id).sort()).toEqual(Object.keys(BOSSES).sort());
-    for (const key of [...Object.values(BOSSES).flatMap(b => [b.fx, b.ground]), ...Object.values(FAMILY_FX)]) { expect(fxFiles(key).length, key).toBeGreaterThan(0); for (const [, path] of fxFiles(key)) expect(existsSync(`public/${path}`), path).toBe(true); }
+    expect(
+      CARDS.filter(c => c.actor?.kind === 'foe' && bossArt.includes(c.actor.art))
+        .map(c => c.id)
+        .sort(),
+    ).toEqual(Object.keys(BOSSES).sort());
+    for (const key of [...Object.values(BOSSES).flatMap(b => [b.fx, b.ground]), ...Object.values(FAMILY_FX)]) {
+      expect(fxFiles(key).length, key).toBeGreaterThan(0);
+      for (const [, path] of fxFiles(key)) expect(existsSync(`public/${path}`), path).toBe(true);
+    }
   });
   it('keeps the effect volume in the save and repairs a bad one', () => {
-    expect(blankSave().settings.volume).toBe('full'); expect(validate({ ...blankSave(), settings: { volume: 'half' } })!.settings.volume).toBe('half'); expect(validate({ ...blankSave(), settings: { volume: 11 } })!.settings.volume).toBe('full');
+    expect(blankSave().settings.volume).toBe('full');
+    expect(validate({ ...blankSave(), settings: { volume: 'half' } })!.settings.volume).toBe('half');
+    expect(validate({ ...blankSave(), settings: { volume: 11 } })!.settings.volume).toBe('full');
   });
 });

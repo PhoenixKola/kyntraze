@@ -2,71 +2,443 @@
    never on the icon, keycap, number or tag. Ready and active tiles carry a light running round the whole border; cooling and locked tiles stay still. */
 
 /* stagger the frames so the bar never pulses in unison; each form and hero keeps its own tempo */
-.hud-slots .slot:nth-child(1) { --lv-d: -0.3s; } .hud-slots .slot:nth-child(2) { --lv-d: -1.1s; } .hud-slots .slot:nth-child(3) { --lv-d: -1.9s; } .hud-slots .slot:nth-child(4) { --lv-d: -2.6s; }
-.hud-slots .slot:nth-child(5) { --lv-d: -0.7s; } .hud-slots .slot:nth-child(6) { --lv-d: -1.5s; } .hud-slots .slot:nth-child(7) { --lv-d: -3.1s; } .hud-slots .slot:nth-child(8) { --lv-d: -2.2s; }
-.hud-slots[data-form='kai1'] { --lv-e: 4s; } .hud-slots[data-form='kai2'] { --lv-e: 3s; } .hud-slots[data-form='kai3'] { --lv-e: 4.4s; }
-.hud-slots[data-hero='ren'] { --lv-e: 3.4s; } .hud-slots[data-hero='sora'] { --lv-e: 4.2s; } .hud-slots[data-hero='vex'] { --lv-e: 3.8s; } .hud-slots[data-hero='astra'] { --lv-e: 4.5s; }
+.hud-slots .slot:nth-child(1) {
+  --lv-d: -0.3s;
+}
+.hud-slots .slot:nth-child(2) {
+  --lv-d: -1.1s;
+}
+.hud-slots .slot:nth-child(3) {
+  --lv-d: -1.9s;
+}
+.hud-slots .slot:nth-child(4) {
+  --lv-d: -2.6s;
+}
+.hud-slots .slot:nth-child(5) {
+  --lv-d: -0.7s;
+}
+.hud-slots .slot:nth-child(6) {
+  --lv-d: -1.5s;
+}
+.hud-slots .slot:nth-child(7) {
+  --lv-d: -3.1s;
+}
+.hud-slots .slot:nth-child(8) {
+  --lv-d: -2.2s;
+}
+.hud-slots[data-form="kai1"] {
+  --lv-e: 4s;
+}
+.hud-slots[data-form="kai2"] {
+  --lv-e: 3s;
+}
+.hud-slots[data-form="kai3"] {
+  --lv-e: 4.4s;
+}
+.hud-slots[data-hero="ren"] {
+  --lv-e: 3.4s;
+}
+.hud-slots[data-hero="sora"] {
+  --lv-e: 4.2s;
+}
+.hud-slots[data-hero="vex"] {
+  --lv-e: 3.8s;
+}
+.hud-slots[data-hero="astra"] {
+  --lv-e: 4.5s;
+}
 
 /* readiness: one 300 ms edge bloom. Deny: a restrained dim pulse in place (the keycap never moves). */
-.slot.fx-ready .slot-ring { animation: lv-ready .3s ease-out !important; }
-@keyframes lv-ready { 0% { opacity: .9; scale: .94; } 100% { opacity: 0; scale: 1.18; } }
-.slot.fx-cast { animation: none; }
-.slot.fx-deny { animation: none; } .slot.fx-deny::after { animation: lv-deny .2s ease-out; }
-@keyframes lv-deny { 0% { background-color: #8a3a44; } 100% { background-color: var(--edge); } }
+.slot.fx-ready .slot-ring {
+  animation: lv-ready 0.3s ease-out !important;
+}
+@keyframes lv-ready {
+  0% {
+    opacity: 0.9;
+    scale: 0.94;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.18;
+  }
+}
+.slot.fx-cast {
+  animation: none;
+}
+.slot.fx-deny {
+  animation: none;
+}
+.slot.fx-deny::after {
+  animation: lv-deny 0.2s ease-out;
+}
+@keyframes lv-deny {
+  0% {
+    background-color: #8a3a44;
+  }
+  100% {
+    background-color: var(--edge);
+  }
+}
 
 /* form arrival: one sweep across the bar, then the frame edges breathe low and slow while transformed */
-.hud-slots.xform::before { content: ''; position: absolute; inset: -4px -6px; z-index: 5; pointer-events: none;
-  background: linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--hf) 55%, transparent) 50%, transparent 60%) 0 0 / 300% 100% no-repeat; animation: lv-sweep .45s ease-out both; }
-@keyframes lv-sweep { from { background-position: 100% 0; opacity: 1; } to { background-position: 0 0; opacity: 0; } }
+.hud-slots.xform::before {
+  content: "";
+  position: absolute;
+  inset: -4px -6px;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--hf) 55%, transparent) 50%, transparent 60%) 0 0 / 300% 100% no-repeat;
+  animation: lv-sweep 0.45s ease-out both;
+}
+@keyframes lv-sweep {
+  from {
+    background-position: 100% 0;
+    opacity: 1;
+  }
+  to {
+    background-position: 0 0;
+    opacity: 0;
+  }
+}
 /* the whole tile border is alive: a light runs around the full perimeter (two counter-placed comets on transformed bars) and the frame breathes */
-@property --lv-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.hud-slots .slot.ready::after, .hud-slots .slot.active::after {
-  background: conic-gradient(from var(--lv-a), var(--edge) 0 62%, color-mix(in srgb, var(--sa, var(--hf)) 70%, #fff) 76%, #fff 80%, color-mix(in srgb, var(--sa, var(--hf)) 70%, #fff) 84%, var(--edge) 96%);
-  animation: lv-orbit var(--lv-o, 5.5s) linear infinite, lv-edge var(--lv-e, 4s) ease-in-out infinite alternate; animation-delay: var(--lv-d, 0s); }
-.hud-slots.tf .slot.ready::after, .hud-slots.tf .slot.active::after { --lv-o: 3.2s;
-  background: conic-gradient(from var(--lv-a), var(--edge) 0 30%, color-mix(in srgb, var(--sa, var(--hf)) 70%, #fff) 40%, #fff 44%, var(--edge) 56% 80%, color-mix(in srgb, var(--sa, var(--hf)) 70%, #fff) 90%, #fff 94%, var(--edge) 100%); }
-.hud-slots .slot.ready, .hud-slots .slot.active { filter: drop-shadow(0 0 0 transparent); animation: lv-halo var(--lv-e, 4s) ease-in-out infinite alternate; animation-delay: var(--lv-d, 0s); }
-.hud-slots .slot.fx-deny::after { background: var(--edge); animation: lv-deny .2s ease-out; }
-.hud-slots .slot.ready::before, .hud-slots .slot.active::before { inset: max(2.5px, calc(2.5 * var(--hu))); }
-@keyframes lv-orbit { to { --lv-a: 360deg; } }
-@keyframes lv-edge { from { filter: brightness(1); } to { filter: brightness(1.35); } }
-@keyframes lv-halo { from { filter: drop-shadow(0 0 1px color-mix(in srgb, var(--sa, var(--hf)) 25%, transparent)); } to { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--sa, var(--hf)) 65%, transparent)); } }
-.hud-health[data-form$='1'] .vitals, .hud-health[data-form$='2'] .vitals, .hud-health[data-form$='3'] .vitals { animation: lv-rail 4.2s ease-in-out infinite alternate; }
-@keyframes lv-rail { from { filter: brightness(1); } to { filter: brightness(1.12); } }
-.hud-health[data-form$='0'] .vitals { animation: none; }
+@property --lv-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.hud-slots .slot.ready::after,
+.hud-slots .slot.active::after {
+  background: conic-gradient(
+    from var(--lv-a),
+    var(--edge) 0 62%,
+    color-mix(in srgb, var(--sa, var(--hf)) 70%, #fff) 76%,
+    #fff 80%,
+    color-mix(in srgb, var(--sa, var(--hf)) 70%, #fff) 84%,
+    var(--edge) 96%
+  );
+  animation:
+    lv-orbit var(--lv-o, 5.5s) linear infinite,
+    lv-edge var(--lv-e, 4s) ease-in-out infinite alternate;
+  animation-delay: var(--lv-d, 0s);
+}
+.hud-slots.tf .slot.ready::after,
+.hud-slots.tf .slot.active::after {
+  --lv-o: 3.2s;
+  background: conic-gradient(
+    from var(--lv-a),
+    var(--edge) 0 30%,
+    color-mix(in srgb, var(--sa, var(--hf)) 70%, #fff) 40%,
+    #fff 44%,
+    var(--edge) 56% 80%,
+    color-mix(in srgb, var(--sa, var(--hf)) 70%, #fff) 90%,
+    #fff 94%,
+    var(--edge) 100%
+  );
+}
+.hud-slots .slot.ready,
+.hud-slots .slot.active {
+  filter: drop-shadow(0 0 0 transparent);
+  animation: lv-halo var(--lv-e, 4s) ease-in-out infinite alternate;
+  animation-delay: var(--lv-d, 0s);
+}
+.hud-slots .slot.fx-deny::after {
+  background: var(--edge);
+  animation: lv-deny 0.2s ease-out;
+}
+.hud-slots .slot.ready::before,
+.hud-slots .slot.active::before {
+  inset: max(2.5px, calc(2.5 * var(--hu)));
+}
+@keyframes lv-orbit {
+  to {
+    --lv-a: 360deg;
+  }
+}
+@keyframes lv-edge {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.35);
+  }
+}
+@keyframes lv-halo {
+  from {
+    filter: drop-shadow(0 0 1px color-mix(in srgb, var(--sa, var(--hf)) 25%, transparent));
+  }
+  to {
+    filter: drop-shadow(0 0 7px color-mix(in srgb, var(--sa, var(--hf)) 65%, transparent));
+  }
+}
+.hud-health[data-form$="1"] .vitals,
+.hud-health[data-form$="2"] .vitals,
+.hud-health[data-form$="3"] .vitals {
+  animation: lv-rail 4.2s ease-in-out infinite alternate;
+}
+@keyframes lv-rail {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.12);
+  }
+}
+.hud-health[data-form$="0"] .vitals {
+  animation: none;
+}
 
-.hud-slots.fx-off .slot-ring, .hud-slots.fx-off .slot::after, .hud-slots.fx-off .slot, .hud-slots.fx-off::before, .hud.fx-off .vitals { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .hud-slots .slot-ring, .hud-slots .slot::after, .hud-slots .slot, .hud-slots::before, .hud .vitals { animation: none !important; } }
+.hud-slots.fx-off .slot-ring,
+.hud-slots.fx-off .slot::after,
+.hud-slots.fx-off .slot,
+.hud-slots.fx-off::before,
+.hud.fx-off .vitals {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-slots .slot-ring,
+  .hud-slots .slot::after,
+  .hud-slots .slot,
+  .hud-slots::before,
+  .hud .vitals {
+    animation: none !important;
+  }
+}
 
 /* Pass D3: Stillfire Transcendence badge, under the ultimate gauge. Feat pips while Apex lasts; the ready emblem's life is its frame (a silver light running round the border), never its text. */
-.hud-trans { position: absolute; bottom: calc(69 * var(--u)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: calc(5 * var(--u)); padding: calc(3 * var(--u)) calc(9 * var(--u)); font-size: max(10px, calc(8 * var(--u))); letter-spacing: .14em; color: #aebfca; white-space: nowrap; background: linear-gradient(180deg, rgba(14, 20, 30, .86), rgba(6, 9, 14, .9)); border: 1px solid #3c4a58; border-radius: 3px; pointer-events: none; z-index: 3; }
-.hud-trans i { width: calc(7 * var(--u)); height: calc(7 * var(--u)); min-width: 6px; min-height: 6px; transform: rotate(45deg); border: 1px solid #6d7f8e; background: #0b1218; }
-.hud-trans i.on { background: #e8f4ff; border-color: #fff; box-shadow: 0 0 6px #bfe2ff; }
-.hud-trans i + span { margin-right: calc(4 * var(--u)); }
-.hud-trans b { font-weight: 700; color: #e8f4ff; }
-.hud-trans em { margin-left: calc(4 * var(--u)); font-style: normal; font-size: .95em; letter-spacing: .06em; color: #ffcf9e; background: rgba(8, 10, 16, .88); padding: 1px 7px; border-radius: 2px; animation: trans-deny .2s ease-out both; }
-.hud-trans.ready { --edge: #5c7286; border: 2px solid transparent; background: linear-gradient(180deg, rgba(18, 26, 40, .94), rgba(6, 9, 14, .96)) padding-box, conic-gradient(from var(--lv-a), var(--edge) 0 60%, #cfe6ff 74%, #fff 78%, #cfe6ff 82%, var(--edge) 96%) border-box; animation: lv-orbit 2.4s linear infinite, trans-glow 1.8s ease-in-out infinite; }
-.hud-trans.active { border-color: #e8f4ff; box-shadow: 0 0 10px rgba(200, 230, 255, .55); }
-.hud-trans.spent { opacity: .55; } .hud-trans.spent small { font-size: .85em; color: #7f8e9a; letter-spacing: .08em; }
-@keyframes trans-glow { 50% { box-shadow: 0 0 12px rgba(190, 225, 255, .45); } }
-@keyframes trans-deny { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hud-trans.ready { animation: none; } }
-.reduced .hud-trans.ready { animation: none; }
-.hud-trans-emblem { width: calc(16 * var(--u)); height: calc(16 * var(--u)); min-width: 11px; min-height: 11px; object-fit: contain; margin: calc(-5 * var(--u)) 0; }
+.hud-trans {
+  position: absolute;
+  bottom: calc(69 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  padding: calc(3 * var(--u)) calc(9 * var(--u));
+  font-size: max(10px, calc(8 * var(--u)));
+  letter-spacing: 0.14em;
+  color: #aebfca;
+  white-space: nowrap;
+  background: linear-gradient(180deg, rgba(14, 20, 30, 0.86), rgba(6, 9, 14, 0.9));
+  border: 1px solid #3c4a58;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 3;
+}
+.hud-trans i {
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  min-width: 6px;
+  min-height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid #6d7f8e;
+  background: #0b1218;
+}
+.hud-trans i.on {
+  background: #e8f4ff;
+  border-color: #fff;
+  box-shadow: 0 0 6px #bfe2ff;
+}
+.hud-trans i + span {
+  margin-right: calc(4 * var(--u));
+}
+.hud-trans b {
+  font-weight: 700;
+  color: #e8f4ff;
+}
+.hud-trans em {
+  margin-left: calc(4 * var(--u));
+  font-style: normal;
+  font-size: 0.95em;
+  letter-spacing: 0.06em;
+  color: #ffcf9e;
+  background: rgba(8, 10, 16, 0.88);
+  padding: 1px 7px;
+  border-radius: 2px;
+  animation: trans-deny 0.2s ease-out both;
+}
+.hud-trans.ready {
+  --edge: #5c7286;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(18, 26, 40, 0.94), rgba(6, 9, 14, 0.96)) padding-box,
+    conic-gradient(from var(--lv-a), var(--edge) 0 60%, #cfe6ff 74%, #fff 78%, #cfe6ff 82%, var(--edge) 96%) border-box;
+  animation:
+    lv-orbit 2.4s linear infinite,
+    trans-glow 1.8s ease-in-out infinite;
+}
+.hud-trans.active {
+  border-color: #e8f4ff;
+  box-shadow: 0 0 10px rgba(200, 230, 255, 0.55);
+}
+.hud-trans.spent {
+  opacity: 0.55;
+}
+.hud-trans.spent small {
+  font-size: 0.85em;
+  color: #7f8e9a;
+  letter-spacing: 0.08em;
+}
+@keyframes trans-glow {
+  50% {
+    box-shadow: 0 0 12px rgba(190, 225, 255, 0.45);
+  }
+}
+@keyframes trans-deny {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-trans.ready {
+    animation: none;
+  }
+}
+.reduced .hud-trans.ready {
+  animation: none;
+}
+.hud-trans-emblem {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  min-width: 11px;
+  min-height: 11px;
+  object-fit: contain;
+  margin: calc(-5 * var(--u)) 0;
+}
 
 /* a form on the screen itself: its light along the edges and a burning frame around the portrait; both gutter out when Drive runs low */
-.form-edge { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --fe: .55; animation: fe-in .5s ease-out both; }
-.form-edge.t2 { --fe: .72; } .form-edge.t3 { --fe: .9; }
-.form-edge i { position: absolute; inset: 0; opacity: var(--fe); box-shadow: inset 0 0 9vh -2vh color-mix(in srgb, var(--hf) 70%, transparent), inset 0 0 0 max(1px, .22vh) color-mix(in srgb, var(--hf) 62%, transparent); animation: fe-breathe 2.6s ease-in-out infinite alternate; }
-.form-edge i + i { box-shadow: none; padding: max(2px, .5vh); background: conic-gradient(from var(--lv-a), transparent 0 34%, var(--hf) 44%, #fff 47%, transparent 52% 84%, var(--hf) 94%, #fff 97%, transparent); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: lv-orbit 7s linear infinite; }
-.form-edge.burn i { animation: fe-gutter .5s steps(4) infinite; } .form-edge.burn i + i { opacity: 0; transition: opacity .4s; }
-@keyframes fe-in { from { opacity: 0; } } @keyframes fe-breathe { to { opacity: calc(var(--fe) * .62); } }
-@keyframes fe-gutter { 0% { opacity: .75; } 30% { opacity: .2; } 55% { opacity: .6; } 80% { opacity: .1; } 100% { opacity: .5; } }
-.hud-health .portrait .form-frame { position: absolute; inset: calc(-5 * var(--hu)); z-index: 0; clip-path: var(--oct); background: conic-gradient(from var(--lv-a), color-mix(in srgb, var(--hf) 45%, #0a1016) 0 22%, var(--hf) 36%, #fff 42%, var(--hf) 48%, color-mix(in srgb, var(--hf) 45%, #0a1016) 64% 74%, var(--hf) 88%, #fff 93%, color-mix(in srgb, var(--hf) 45%, #0a1016)); animation: lv-orbit 2.8s linear infinite, ff-in .4s cubic-bezier(.2, 1.6, .4, 1) both; }
-.hud-health .portrait.is-form { filter: drop-shadow(0 0 calc(9 * var(--hu)) color-mix(in srgb, var(--hf) 75%, transparent)); }
-.hud-health .portrait .form-frame ~ img:not(.crest) { --pb: 0px; }
-@keyframes ff-in { from { scale: 1.5; opacity: 0; } }
-.hud-health.burn .portrait .form-frame { animation: fe-gutter .5s steps(4) infinite; } .hud-health.burn .bar-form { animation: bf-burn .42s steps(3) infinite; box-shadow: inset 0 0 0 1px #ff5b3a; } .hud-health.burn .bar-form span { color: #ffd9cc; }
-@keyframes bf-burn { 50% { filter: brightness(1.7); } }
-.hud.fx-off :is(.form-edge, .form-edge i, .form-frame), .hud.fx-off .hud-health.burn .bar-form { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .hud :is(.form-edge, .form-edge i, .form-frame), .hud .hud-health.burn .bar-form { animation: none !important; } }
+.form-edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  --fe: 0.55;
+  animation: fe-in 0.5s ease-out both;
+}
+.form-edge.t2 {
+  --fe: 0.72;
+}
+.form-edge.t3 {
+  --fe: 0.9;
+}
+.form-edge i {
+  position: absolute;
+  inset: 0;
+  opacity: var(--fe);
+  box-shadow:
+    inset 0 0 9vh -2vh color-mix(in srgb, var(--hf) 70%, transparent),
+    inset 0 0 0 max(1px, 0.22vh) color-mix(in srgb, var(--hf) 62%, transparent);
+  animation: fe-breathe 2.6s ease-in-out infinite alternate;
+}
+.form-edge i + i {
+  box-shadow: none;
+  padding: max(2px, 0.5vh);
+  background: conic-gradient(
+    from var(--lv-a),
+    transparent 0 34%,
+    var(--hf) 44%,
+    #fff 47%,
+    transparent 52% 84%,
+    var(--hf) 94%,
+    #fff 97%,
+    transparent
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: lv-orbit 7s linear infinite;
+}
+.form-edge.burn i {
+  animation: fe-gutter 0.5s steps(4) infinite;
+}
+.form-edge.burn i + i {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+@keyframes fe-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fe-breathe {
+  to {
+    opacity: calc(var(--fe) * 0.62);
+  }
+}
+@keyframes fe-gutter {
+  0% {
+    opacity: 0.75;
+  }
+  30% {
+    opacity: 0.2;
+  }
+  55% {
+    opacity: 0.6;
+  }
+  80% {
+    opacity: 0.1;
+  }
+  100% {
+    opacity: 0.5;
+  }
+}
+.hud-health .portrait .form-frame {
+  position: absolute;
+  inset: calc(-5 * var(--hu));
+  z-index: 0;
+  clip-path: var(--oct);
+  background: conic-gradient(
+    from var(--lv-a),
+    color-mix(in srgb, var(--hf) 45%, #0a1016) 0 22%,
+    var(--hf) 36%,
+    #fff 42%,
+    var(--hf) 48%,
+    color-mix(in srgb, var(--hf) 45%, #0a1016) 64% 74%,
+    var(--hf) 88%,
+    #fff 93%,
+    color-mix(in srgb, var(--hf) 45%, #0a1016)
+  );
+  animation:
+    lv-orbit 2.8s linear infinite,
+    ff-in 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.hud-health .portrait.is-form {
+  filter: drop-shadow(0 0 calc(9 * var(--hu)) color-mix(in srgb, var(--hf) 75%, transparent));
+}
+.hud-health .portrait .form-frame ~ img:not(.crest) {
+  --pb: 0px;
+}
+@keyframes ff-in {
+  from {
+    scale: 1.5;
+    opacity: 0;
+  }
+}
+.hud-health.burn .portrait .form-frame {
+  animation: fe-gutter 0.5s steps(4) infinite;
+}
+.hud-health.burn .bar-form {
+  animation: bf-burn 0.42s steps(3) infinite;
+  box-shadow: inset 0 0 0 1px #ff5b3a;
+}
+.hud-health.burn .bar-form span {
+  color: #ffd9cc;
+}
+@keyframes bf-burn {
+  50% {
+    filter: brightness(1.7);
+  }
+}
+.hud.fx-off :is(.form-edge, .form-edge i, .form-frame),
+.hud.fx-off .hud-health.burn .bar-form {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud :is(.form-edge, .form-edge i, .form-frame),
+  .hud .hud-health.burn .bar-form {
+    animation: none !important;
+  }
+}

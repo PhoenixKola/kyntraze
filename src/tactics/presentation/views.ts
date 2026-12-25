@@ -7,14 +7,26 @@ import { CLIPS_USED, HERO_ART } from './heroArt';
 import { portraitPath } from '../../characters/resolve';
 
 export { CLIPS_USED, HERO_ART };
-export const SW = 1280, SH = 720;
+export const SW = 1280,
+  SH = 720;
 /** Internal render scale: the battle draws at SW*RES x SH*RES so a large window shows it 1:1 instead of upscaled and blurred. Logic and layout stay in SW x SH units; the camera carries the scale. */
 export let RES = 1;
-export const setRes = (r: number) => { RES = r; };
+export const setRes = (r: number) => {
+  RES = r;
+};
 /** Objects with a scroll factor other than 1 sit this far off under the base zoom (the camera pivots on its own centre). */
-export const PX = (x: number, sf = 0) => x + (1 - sf) * SW * (RES - 1) / 2;
-export const PY = (y: number, sf = 0) => y + (1 - sf) * SH * (RES - 1) / 2;
-export interface ClipInfo { frames: number; fps: number; loop: boolean; fw: number; fh: number; ox: number; oy: number; events: Record<string, number> }
+export const PX = (x: number, sf = 0) => x + ((1 - sf) * SW * (RES - 1)) / 2;
+export const PY = (y: number, sf = 0) => y + ((1 - sf) * SH * (RES - 1)) / 2;
+export interface ClipInfo {
+  frames: number;
+  fps: number;
+  loop: boolean;
+  fw: number;
+  fh: number;
+  ox: number;
+  oy: number;
+  events: Record<string, number>;
+}
 export type ClipSet = Record<string, ClipInfo>;
 export const heroSheetKey = (hero: string, form: number, clip: string) => `tx-h-${hero}${form}-${clip}`;
 export const heroUrl = (hero: string, form: number, p: string) => `${ASSET_BASE}art/${HERO_ART[hero][form]}/east/${p}`;
@@ -46,16 +58,48 @@ const ALIAS: [string, string[]][] = [
   ['Strike4', ['Strike']],
 ];
 export function parseClips(raw: unknown): ClipSet {
-  const m = raw as { frame_width: number; frame_height: number; origin_px: [number, number]; animations: Record<string, { sheet: string; frames: number; fps: number; loop: boolean; events?: Record<string, number>; frame_width?: number; frame_height?: number; origin_px?: [number, number] }> };
+  const m = raw as {
+    frame_width: number;
+    frame_height: number;
+    origin_px: [number, number];
+    animations: Record<
+      string,
+      {
+        sheet: string;
+        frames: number;
+        fps: number;
+        loop: boolean;
+        events?: Record<string, number>;
+        frame_width?: number;
+        frame_height?: number;
+        origin_px?: [number, number];
+      }
+    >;
+  };
   const out: ClipSet = {};
-  for (const [k, a] of Object.entries(m.animations)) { const fw = a.frame_width ?? m.frame_width, fh = a.frame_height ?? m.frame_height, o = a.origin_px ?? m.origin_px; out[k] = { frames: a.frames, fps: a.fps, loop: a.loop, fw, fh, ox: o[0] / fw, oy: o[1] / fh, events: a.events ?? {} }; (out[k] as ClipInfo & { sheet?: string }).sheet = a.sheet; }
+  for (const [k, a] of Object.entries(m.animations)) {
+    const fw = a.frame_width ?? m.frame_width,
+      fh = a.frame_height ?? m.frame_height,
+      o = a.origin_px ?? m.origin_px;
+    out[k] = { frames: a.frames, fps: a.fps, loop: a.loop, fw, fh, ox: o[0] / fw, oy: o[1] / fh, events: a.events ?? {} };
+    (out[k] as ClipInfo & { sheet?: string }).sheet = a.sheet;
+  }
   /* heroes authored after the Kai rigs name their clips for Rush: the shared acts ask for the Kai names and take these */
-  for (const [want, from] of ALIAS) if (!out[want]) { const src = from.map(n => out[n]).find(Boolean); if (src) out[want] = src; }
+  for (const [want, from] of ALIAS)
+    if (!out[want]) {
+      const src = from.map(n => out[n]).find(Boolean);
+      if (src) out[want] = src;
+    }
   return out;
 }
 export const clipSheet = (c: ClipInfo): string => (c as ClipInfo & { sheet: string }).sheet;
 
-export interface PlayOpts { fps?: number; stopAt?: number; events?: Record<number, () => void>; loop?: boolean }
+export interface PlayOpts {
+  fps?: number;
+  stopAt?: number;
+  events?: Record<number, () => void>;
+  loop?: boolean;
+}
 export class HeroView {
   readonly spr: Phaser.GameObjects.Sprite;
   readonly shadow: Phaser.GameObjects.Ellipse;
@@ -112,7 +156,8 @@ export class HeroView {
   updateEdge(dt: number, reduced: boolean) {
     const c = this.edge;
     if (!c) return;
-    const key = (this.igniting !== null ? formKey(this.hero, this.igniting) : formKey(this.hero, this.form)) ?? (this.surging ? 'surge' : null),
+    const key =
+        (this.igniting !== null ? formKey(this.hero, this.igniting) : formKey(this.hero, this.form)) ?? (this.surging ? 'surge' : null),
       on = !!key && !this.ko;
     this.boost = Math.max(0, this.boost - dt / 900);
     const breathe = 0.94 + 0.12 * Math.sin(this.edgeTime * 2.3),
@@ -243,56 +288,169 @@ export const foeSheet = (art: string) => `art/tactics/foe/${art}.webp`;
 export type FoeState = 'idle' | 'walk' | 'windup' | 'strike' | 'hurt' | 'death';
 /** A foe is still until something happens: it breathes (or hovers) at rest, and shows its own wind-up, strike, hurt and death frames. The walk cycle plays only while it travels. */
 export class EnemyView {
-  readonly spr: Phaser.GameObjects.Sprite; readonly shadow: Phaser.GameObjects.Ellipse; shownHp: number; shownBrk = 1; baseScale: number; ko = false; state: FoeState = 'idle'; readonly cfg: FoeArt;
-  /** a broken foe slumps in its hurt frame until it recovers */ exposed = false; private hurtLeft = 0; private breath: number; private readonly ox: number;
+  readonly spr: Phaser.GameObjects.Sprite;
+  readonly shadow: Phaser.GameObjects.Ellipse;
+  shownHp: number;
+  shownBrk = 1;
+  baseScale: number;
+  ko = false;
+  state: FoeState = 'idle';
+  readonly cfg: FoeArt;
+  /** a broken foe slumps in its hurt frame until it recovers */ exposed = false;
+  private hurtLeft = 0;
+  private breath: number;
+  private readonly ox: number;
   /** drawn faint (an illusion, or a foe that has phased out) */ ghostly = 1;
   /** contact response: a spring knock-back carried by the origin (so travel and tilt tweens stay free), and an additive glow that keeps the body's detail. `tint` is the foe's own standing tint, restored after a glow. */
-  private jx = 0; private jv = 0; private glow = 0; private glowC = 0xffffff; private glowing = false; tint: number | null = null;
-  constructor(scene: Phaser.Scene, readonly id: string, readonly art: string, readonly boss: boolean, public bx: number, public by: number, hp: number, readonly speed: () => number, scale = 1) {
-    const base = FOE_ART[art]; this.cfg = { ...base, w: Math.min(260, Math.round(base.w * 1.2 * scale)), hpTop: Math.round(base.hpTop * scale) };
-    this.shownHp = hp; this.baseScale = base.scale * scale; this.breath = (bx % 97) / 15; this.ox = 1 - base.ox;   // the art faces right: mirrored, the pivot mirrors with it
+  private jx = 0;
+  private jv = 0;
+  private glow = 0;
+  private glowC = 0xffffff;
+  private glowing = false;
+  tint: number | null = null;
+  constructor(
+    scene: Phaser.Scene,
+    readonly id: string,
+    readonly art: string,
+    readonly boss: boolean,
+    public bx: number,
+    public by: number,
+    hp: number,
+    readonly speed: () => number,
+    scale = 1,
+  ) {
+    const base = FOE_ART[art];
+    this.cfg = { ...base, w: Math.min(260, Math.round(base.w * 1.2 * scale)), hpTop: Math.round(base.hpTop * scale) };
+    this.shownHp = hp;
+    this.baseScale = base.scale * scale;
+    this.breath = (bx % 97) / 15;
+    this.ox = 1 - base.ox; // the art faces right: mirrored, the pivot mirrors with it
     this.shadow = scene.add.ellipse(bx, by + 4, this.cfg.w * 1.5, 28, 0x000000, base.hover ? 0.28 : 0.4).setDepth(2);
-    this.spr = scene.add.sprite(bx, by, enemyKey(art), base.frames.idle).setOrigin(this.ox, base.oy).setScale(this.baseScale).setFlipX(true).setDepth(10 + by / 1000);
-    const ak = `${enemyKey(art)}-walk`; if (!scene.anims.exists(ak)) scene.anims.create({ key: ak, frames: base.frames.walk.map(frame => ({ key: enemyKey(art), frame })), frameRate: 9, repeat: -1 });
+    this.spr = scene.add
+      .sprite(bx, by, enemyKey(art), base.frames.idle)
+      .setOrigin(this.ox, base.oy)
+      .setScale(this.baseScale)
+      .setFlipX(true)
+      .setDepth(10 + by / 1000);
+    const ak = `${enemyKey(art)}-walk`;
+    if (!scene.anims.exists(ak))
+      scene.anims.create({ key: ak, frames: base.frames.walk.map(frame => ({ key: enemyKey(art), frame })), frameRate: 9, repeat: -1 });
   }
-  get x() { return this.spr.x; } get y() { return this.spr.y; }
-  get center() { return { x: this.spr.x, y: this.spr.y - this.cfg.hpTop * 0.5 }; }
-  place(x: number, y: number) { this.spr.setPosition(x, y).setDepth(10 + y / 1000); this.shadow.setPosition(x, y + 4); }
-  private show(frame: number, state: FoeState) { this.spr.anims.stop(); this.spr.setFrame(frame); this.state = state; if (state !== 'idle') this.spr.setScale(this.baseScale).setOrigin(this.ox, this.cfg.oy); }
-  rest() { if (this.ko) return; this.hurtLeft = 0; this.show(this.exposed ? this.cfg.frames.hurt : this.cfg.frames.idle, 'idle'); }
-  walk() { if (this.ko) return; this.show(this.cfg.frames.idle, 'walk'); this.spr.play(`${enemyKey(this.art)}-walk`, true); }
+  get x() {
+    return this.spr.x;
+  }
+  get y() {
+    return this.spr.y;
+  }
+  get center() {
+    return { x: this.spr.x, y: this.spr.y - this.cfg.hpTop * 0.5 };
+  }
+  place(x: number, y: number) {
+    this.spr.setPosition(x, y).setDepth(10 + y / 1000);
+    this.shadow.setPosition(x, y + 4);
+  }
+  private show(frame: number, state: FoeState) {
+    this.spr.anims.stop();
+    this.spr.setFrame(frame);
+    this.state = state;
+    if (state !== 'idle') this.spr.setScale(this.baseScale).setOrigin(this.ox, this.cfg.oy);
+  }
+  rest() {
+    if (this.ko) return;
+    this.hurtLeft = 0;
+    this.show(this.exposed ? this.cfg.frames.hurt : this.cfg.frames.idle, 'idle');
+  }
+  walk() {
+    if (this.ko) return;
+    this.show(this.cfg.frames.idle, 'walk');
+    this.spr.play(`${enemyKey(this.art)}-walk`, true);
+  }
   /** `variant` picks the pose of a boss's second or third attack where its sheet has one */
-  windup(variant = 1) { const f = this.cfg.frames; this.show((variant === 3 ? f.windup3 : variant === 2 ? f.windup2 : f.windup) ?? f.windup, 'windup'); }
-  strike(variant = 1) { const f = this.cfg.frames; this.show((variant === 3 ? f.strike3 : variant === 2 ? f.strike2 : f.strike) ?? f.strike, 'strike'); }
-  recover() { this.show(this.cfg.frames.recover ?? this.cfg.frames.idle, 'strike'); }
-  roar() { this.show(this.cfg.frames.roar ?? this.cfg.frames.windup, 'windup'); }
+  windup(variant = 1) {
+    const f = this.cfg.frames;
+    this.show((variant === 3 ? f.windup3 : variant === 2 ? f.windup2 : f.windup) ?? f.windup, 'windup');
+  }
+  strike(variant = 1) {
+    const f = this.cfg.frames;
+    this.show((variant === 3 ? f.strike3 : variant === 2 ? f.strike2 : f.strike) ?? f.strike, 'strike');
+  }
+  recover() {
+    this.show(this.cfg.frames.recover ?? this.cfg.frames.idle, 'strike');
+  }
+  roar() {
+    this.show(this.cfg.frames.roar ?? this.cfg.frames.windup, 'windup');
+  }
   /** a flinch; an attack pose is only broken by `force` (a perfect parry) */
-  hurt(ms = 300, force = false) { if (this.ko || (!force && (this.state === 'windup' || this.state === 'strike'))) return; this.show(this.cfg.frames.hurt, 'hurt'); this.hurtLeft = ms; }
-  deathFrame(i: number) { const d = this.cfg.frames.death; this.show(d[Math.min(i, d.length - 1)], 'death'); }
+  hurt(ms = 300, force = false) {
+    if (this.ko || (!force && (this.state === 'windup' || this.state === 'strike'))) return;
+    this.show(this.cfg.frames.hurt, 'hurt');
+    this.hurtLeft = ms;
+  }
+  deathFrame(i: number) {
+    const d = this.cfg.frames.death;
+    this.show(d[Math.min(i, d.length - 1)], 'death');
+  }
   /** A blow lands: `k` 0..1.6 is its weight (0 = absorbed), `dir` +1 pushes away from the party. Heavy bodies give less; an attack pose holds its frame but still rocks. */
   react(k: number, dir = 1, glow = 0xffffff) {
-    if (this.ko && k <= 0) return; const give = this.boss ? 0.45 : this.cfg.w > 120 ? 0.7 : 1;
-    this.jv += dir * 1100 * k * give; this.glow = Math.min(1, Math.max(this.glow, 0.45 + 0.4 * Math.min(1, k))); this.glowC = glow;
+    if (this.ko && k <= 0) return;
+    const give = this.boss ? 0.45 : this.cfg.w > 120 ? 0.7 : 1;
+    this.jv += dir * 1100 * k * give;
+    this.glow = Math.min(1, Math.max(this.glow, 0.45 + 0.4 * Math.min(1, k)));
+    this.glowC = glow;
     if (k > 0.2) this.hurt(150 + 110 * Math.min(1.4, k));
   }
-  restTint() { this.glow = 0; this.glowing = false; this.spr.tintMode = Phaser.TintModes.MULTIPLY; if (this.tint !== null) this.spr.setTint(this.tint); else this.spr.clearTint(); }
+  restTint() {
+    this.glow = 0;
+    this.glowing = false;
+    this.spr.tintMode = Phaser.TintModes.MULTIPLY;
+    if (this.tint !== null) this.spr.setTint(this.tint);
+    else this.spr.clearTint();
+  }
   /** a glow without a knock (a death, a shield ping) */
-  shine(level: number, glow = 0xffffff) { this.glow = Math.max(this.glow, level); this.glowC = glow; }
+  shine(level: number, glow = 0xffffff) {
+    this.glow = Math.max(this.glow, level);
+    this.glowC = glow;
+  }
   private contact(dt: number) {
-    const s = dt / 1000; this.jv += (-260 * this.jx - 26 * this.jv) * s; this.jx += this.jv * s; if (Math.abs(this.jx) < 0.05 && Math.abs(this.jv) < 1) { this.jx = 0; this.jv = 0; }
+    const s = dt / 1000;
+    this.jv += (-260 * this.jx - 26 * this.jv) * s;
+    this.jx += this.jv * s;
+    if (Math.abs(this.jx) < 0.05 && Math.abs(this.jv) < 1) {
+      this.jx = 0;
+      this.jv = 0;
+    }
     this.glow = Math.max(0, this.glow - dt / 130);
-    if (this.glow > 0) { const k = this.glow * 0.4, c = this.glowC, ch = (v: number) => Math.round(v * k); this.spr.tintMode = Phaser.TintModes.ADD; this.spr.setTint((ch(c >> 16 & 255) << 16) | (ch(c >> 8 & 255) << 8) | ch(c & 255)); this.glowing = true; }
-    else if (this.glowing) { this.glowing = false; this.spr.tintMode = Phaser.TintModes.MULTIPLY; if (this.tint !== null) this.spr.setTint(this.tint); else this.spr.clearTint(); }
+    if (this.glow > 0) {
+      const k = this.glow * 0.4,
+        c = this.glowC,
+        ch = (v: number) => Math.round(v * k);
+      this.spr.tintMode = Phaser.TintModes.ADD;
+      this.spr.setTint((ch((c >> 16) & 255) << 16) | (ch((c >> 8) & 255) << 8) | ch(c & 255));
+      this.glowing = true;
+    } else if (this.glowing) {
+      this.glowing = false;
+      this.spr.tintMode = Phaser.TintModes.MULTIPLY;
+      if (this.tint !== null) this.spr.setTint(this.tint);
+      else this.spr.clearTint();
+    }
   }
   update(dt: number, still: boolean) {
     this.spr.setAlpha(this.ko ? this.spr.alpha : this.ghostly);
     if (!still) this.contact(dt);
     const lift = this.cfg.hover && this.state === 'idle' && !this.ko ? (this.boss ? 0.016 : 0.03) * (1 + Math.sin(this.breath)) : 0;
     this.spr.setOrigin(this.ox - this.jx / (this.cfg.fw * this.spr.scaleX), this.cfg.oy + lift);
-    if (this.state === 'hurt') { this.hurtLeft -= dt; if (this.hurtLeft <= 0) this.rest(); return; }
+    if (this.state === 'hurt') {
+      this.hurtLeft -= dt;
+      if (this.hurtLeft <= 0) this.rest();
+      return;
+    }
     if (this.state !== 'idle' || this.ko || still) return;
-    this.breath += dt / (this.cfg.hover ? 520 : this.boss ? 900 : 640); const w = Math.sin(this.breath);
+    this.breath += dt / (this.cfg.hover ? 520 : this.boss ? 900 : 640);
+    const w = Math.sin(this.breath);
     if (!this.cfg.hover) this.spr.setScale(this.baseScale * (1 - 0.006 * w), this.baseScale * (1 + (this.boss ? 0.012 : 0.022) * w));
   }
-  destroy() { this.spr.destroy(); this.shadow.destroy(); }
+  destroy() {
+    this.spr.destroy();
+    this.shadow.destroy();
+  }
 }

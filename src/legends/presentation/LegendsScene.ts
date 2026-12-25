@@ -19,11 +19,21 @@ import { HAND, MID, SH, SW, TEAM, cardAt, coreAt, coreHit, feetAt, fieldAt } fro
 
 const FONT = UI_FONT;
 type Point = { x: number; y: number };
-const MARK_TINT = { brand: 0xff4b2e, trace: 0x8fd8ff, oath: 0xb48cff, weight: 0xe0b24a } as const, MARK_NAME = { brand: 'ASH BRAND', trace: 'STAR TRACE', oath: 'OATH MARK', weight: 'GRAVITY WEIGHT' } as const;
+const MARK_TINT = { brand: 0xff4b2e, trace: 0x8fd8ff, oath: 0xb48cff, weight: 0xe0b24a } as const,
+  MARK_NAME = { brand: 'ASH BRAND', trace: 'STAR TRACE', oath: 'OATH MARK', weight: 'GRAVITY WEIGHT' } as const;
 /** the effect art a state draws: its blow and its arrival */
-const stateFx = (def: string): string[] => { const c = CARD[def]; if (BOSSES[def]) return [BOSSES[def].fx, BOSSES[def].ground]; if (!c.hero || c.actor?.kind !== 'hero') return []; const r = revealOf(c.hero, c.stage ?? 0); return [...(KITS[def] ? [KITS[def].fx] : []), r.burst, r.ground, ...accentFx(def)]; };
+const stateFx = (def: string): string[] => {
+  const c = CARD[def];
+  if (BOSSES[def]) return [BOSSES[def].fx, BOSSES[def].ground];
+  if (!c.hero || c.actor?.kind !== 'hero') return [];
+  const r = revealOf(c.hero, c.stage ?? 0);
+  return [...(KITS[def] ? [KITS[def].fx] : []), r.burst, r.ground, ...accentFx(def)];
+};
 /** the hero's own Phase 03 elements for the beats a champion state plays (contact, heavy blow, cast, gathering, ground, finish) */
-const accentFx = (def: string): string[] => { const c = CARD[def]; return c?.hero ? beatKeys(c.hero, [c.stage ?? 0]) : []; };
+const accentFx = (def: string): string[] => {
+  const c = CARD[def];
+  return c?.hero ? beatKeys(c.hero, [c.stage ?? 0]) : [];
+};
 
 export class LegendsScene extends Phaser.Scene implements Stage {
   readonly actors = new Map<number, LivingCard>();
@@ -42,7 +52,9 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   /** figures that have stepped out of their cards */ private readonly quads = new Set<CardQuad>();
   private point: Point | null = null;
   private readonly painted = new Set<string>();
-  /** told whenever a side's champion stands awakened, so the table can take its colours */ onTable: ((up: [string | null, string | null]) => void) | null = null;
+  /** told whenever a side's champion stands awakened, so the table can take its colours */ onTable:
+    | ((up: [string | null, string | null]) => void)
+    | null = null;
   /** canvas pixels per stage unit */ res = 1;
   constructor(
     private readonly ctl: DuelController,
@@ -116,7 +128,10 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     this.heart.setDisplaySize(420 * a0.scale, 150 * a0.scale);
     const track = (e: PointerEvent) => {
       const r = this.game.canvas?.getBoundingClientRect();
-      this.point = r?.width && e.pointerType !== 'touch' ? { x: ((e.clientX - r.left) / r.width) * SW, y: ((e.clientY - r.top) / r.height) * SH } : null;
+      this.point =
+        r?.width && e.pointerType !== 'touch'
+          ? { x: ((e.clientX - r.left) / r.width) * SW, y: ((e.clientY - r.top) / r.height) * SH }
+          : null;
     };
     window.addEventListener('pointermove', track, { passive: true });
     const gone = () => {
@@ -389,7 +404,15 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   number(at: Point, text: string, color: string, size = 34) {
     if (this.skipping) return;
     const t = this.add
-      .text(at.x, at.y, text, { fontFamily: FONT, fontSize: `${size}px`, fontStyle: 'bold', color, stroke: '#130a05', strokeThickness: 6, resolution: this.res })
+      .text(at.x, at.y, text, {
+        fontFamily: FONT,
+        fontSize: `${size}px`,
+        fontStyle: 'bold',
+        color,
+        stroke: '#130a05',
+        strokeThickness: 6,
+        resolution: this.res,
+      })
       .setOrigin(0.5)
       .setDepth(90)
       .setScale(1.5);
@@ -407,7 +430,11 @@ export class LegendsScene extends Phaser.Scene implements Stage {
           .setBlendMode(Phaser.BlendModes.ADD)
           .setDepth(85)
           .setScale(0.5 + (i % 3) * 0.2);
-      this.fade(p, { x: at.x + Math.cos(a) * spread * (0.6 + (i % 4) / 6), y: at.y + Math.sin(a) * spread * 0.7, alpha: 0, scale: 0.1 }, 420 + (i % 3) * 90);
+      this.fade(
+        p,
+        { x: at.x + Math.cos(a) * spread * (0.6 + (i % 4) / 6), y: at.y + Math.sin(a) * spread * 0.7, alpha: 0, scale: 0.1 },
+        420 + (i % 3) * 90,
+      );
     }
   }
   ring(at: Point, tint: number, w = 90, h = 110) {
@@ -503,7 +530,18 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       loop: true,
       callback: () => {
         if (!q.active || this.skipping || this.reduced || this.quads.size > 9) return;
-        const e = this.spirit(a, { x: q.x, y: q.y, size: q.size, angle: q.angle, yaw: q.yaw, pitch: q.pitch, pop: q.pop, frame: 0, flat: [...c, 0.72], alpha: 0.5 });
+        const e = this.spirit(a, {
+          x: q.x,
+          y: q.y,
+          size: q.size,
+          angle: q.angle,
+          yaw: q.yaw,
+          pitch: q.pitch,
+          pop: q.pop,
+          frame: 0,
+          flat: [...c, 0.72],
+          alpha: 0.5,
+        });
         e.depth(80);
         void this.tw(e, { alpha: 0, size: e.size * 0.94 }, 240, 'Quad.easeOut').then(() => this.dismiss(e));
       },
@@ -518,7 +556,14 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       [tint, 1, 0.9],
       [0xffffff, 0.34, 0.9],
     ] as const) {
-      const s = this.add.image(to.x, to.y, 'lg-streak').setOrigin(0.96, 0.5).setRotation(turn).setTint(c).setBlendMode(Phaser.BlendModes.ADD).setDepth(79).setAlpha(al);
+      const s = this.add
+        .image(to.x, to.y, 'lg-streak')
+        .setOrigin(0.96, 0.5)
+        .setRotation(turn)
+        .setTint(c)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setDepth(79)
+        .setAlpha(al);
       s.setDisplaySize(d + 30, w * k);
       this.fade(s, { alpha: 0, scaleY: s.scaleY * 0.2 }, ms);
     }
@@ -532,7 +577,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       [tint, 230, 0.95],
     ] as const) {
       for (let i = 0; i < 2; i++) {
-        const s = this.add.image(at.x, at.y, 'lg-orb').setTint(c).setBlendMode(Phaser.BlendModes.ADD).setDepth(89).setRotation(r + (i * Math.PI) / 2);
+        const s = this.add
+          .image(at.x, at.y, 'lg-orb')
+          .setTint(c)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setDepth(89)
+          .setRotation(r + (i * Math.PI) / 2);
         s.setDisplaySize(w * power, 12 * power);
         this.fade(s, { scaleX: s.scaleX * 1.7, scaleY: 0, alpha: 0 }, 260);
       }
@@ -542,9 +592,19 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     for (let i = 0; i < n; i++) {
       const turn = base + (((i * 0.618) % 1) - 0.5) * (i % 4 ? 1.9 : 6.2),
         far = (70 + ((i * 47) % 90)) * power,
-        s = this.add.image(at.x, at.y, 'lg-streak').setOrigin(0.9, 0.5).setRotation(turn).setTint(i % 3 ? tint : 0xfff4d8).setBlendMode(Phaser.BlendModes.ADD).setDepth(88);
+        s = this.add
+          .image(at.x, at.y, 'lg-streak')
+          .setOrigin(0.9, 0.5)
+          .setRotation(turn)
+          .setTint(i % 3 ? tint : 0xfff4d8)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setDepth(88);
       s.setDisplaySize(30 + ((i * 13) % 34), 7 + (i % 3) * 3);
-      this.fade(s, { x: at.x + Math.cos(turn) * far, y: at.y + Math.sin(turn) * far + 14, alpha: 0, scaleX: s.scaleX * 0.4 }, 300 + ((i * 29) % 240));
+      this.fade(
+        s,
+        { x: at.x + Math.cos(turn) * far, y: at.y + Math.sin(turn) * far + 14, alpha: 0, scaleX: s.scaleX * 0.4 },
+        300 + ((i * 29) % 240),
+      );
     }
     this.ring(at, tint, 120 * power, 120 * power);
   }
@@ -554,14 +614,26 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     const at = { x: a.home.x, y: a.home.y + 58 * a.home.scale },
       s = a.home.scale * power;
     for (let i = 0; i < 2; i++) {
-      const r = this.add.ellipse(at.x, at.y - 20 * s, 130 * s, 60 * s).setStrokeStyle(i ? 2 : 5, i ? 0xffffff : tint, 0.95).setDepth(11).setBlendMode(Phaser.BlendModes.ADD);
+      const r = this.add
+        .ellipse(at.x, at.y - 20 * s, 130 * s, 60 * s)
+        .setStrokeStyle(i ? 2 : 5, i ? 0xffffff : tint, 0.95)
+        .setDepth(11)
+        .setBlendMode(Phaser.BlendModes.ADD);
       this.fade(r, { scaleX: 1.9 + i * 0.4, scaleY: 1.9 + i * 0.4, alpha: 0 }, 460 + i * 90);
     }
     for (let i = 0; i < (this.reduced ? 4 : 14); i++) {
       const way = i % 2 ? 1 : -1,
-        d = this.add.image(at.x + way * (30 + ((i * 17) % 34)) * s, at.y - ((i * 11) % 26), 'lg-glow').setTint(i % 3 ? 0xcfc0ae : tint).setDepth(11.5).setAlpha(0.34);
+        d = this.add
+          .image(at.x + way * (30 + ((i * 17) % 34)) * s, at.y - ((i * 11) % 26), 'lg-glow')
+          .setTint(i % 3 ? 0xcfc0ae : tint)
+          .setDepth(11.5)
+          .setAlpha(0.34);
       d.setDisplaySize(44 * s, 30 * s);
-      this.fade(d, { x: d.x + way * (44 + ((i * 29) % 60)) * s, y: d.y - 10 - ((i * 7) % 20), scaleX: d.scaleX * 2, scaleY: d.scaleY * 2, alpha: 0 }, 520 + ((i * 37) % 260));
+      this.fade(
+        d,
+        { x: d.x + way * (44 + ((i * 29) % 60)) * s, y: d.y - 10 - ((i * 7) % 20), scaleX: d.scaleX * 2, scaleY: d.scaleY * 2, alpha: 0 },
+        520 + ((i * 37) % 260),
+      );
     }
     this.bloom({ x: a.home.x, y: a.home.y + 20 }, tint, 250 * s, 360, 0.45);
   }
@@ -574,13 +646,29 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     const v = dir ?? { x: who.side === 0 ? -0.3 : 0.3, y: who.side === 0 ? 1 : -1 },
       d = (12 + 22 * k) * who.home.scale;
     who.busy = true;
-    void this.tw(who, { x: who.home.x + v.x * d, y: who.home.y + v.y * d, yaw: v.x * (0.4 + 0.4 * k), pitch: -v.y * (0.3 + 0.3 * k), angle: v.x * (4 + 7 * k) }, 70, 'Quad.easeOut').then(() => this.rest(who, 300, 'Back.easeOut'));
+    void this.tw(
+      who,
+      {
+        x: who.home.x + v.x * d,
+        y: who.home.y + v.y * d,
+        yaw: v.x * (0.4 + 0.4 * k),
+        pitch: -v.y * (0.3 + 0.3 * k),
+        angle: v.x * (4 + 7 * k),
+      },
+      70,
+      'Quad.easeOut',
+    ).then(() => this.rest(who, 300, 'Back.easeOut'));
   }
   /** glides a card home, whatever it was doing */
   private async rest(a: LivingCard, ms = 320, ease = 'Cubic.easeInOut') {
     if (!a.active || a.dead) return;
     const f = this.stance(a, this.fieldSnap);
-    await this.tw(a, { x: a.home.x, y: a.home.y + f.y, size: f.size, lift: f.lift, yaw: 0, pitch: 0, angle: 0, pop: 1, popX: 0, popY: 0 }, ms, ease);
+    await this.tw(
+      a,
+      { x: a.home.x, y: a.home.y + f.y, size: f.size, lift: f.lift, yaw: 0, pitch: 0, angle: 0, pop: 1, popX: 0, popY: 0 },
+      ms,
+      ease,
+    );
     if (!a.active || a.dead) return;
     a.figure = a.frame = 1;
     a.busy = f.lift > 0;
@@ -596,7 +684,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     a.busy = true;
     a.raise(true);
     a.hit(0.35, KITS[a.card]?.tint ?? TINT[CARD[a.card].allegiance]);
-    await this.tw(a, { size: 1.14, lift: 0.8, pop: 1.2, popY: 8, y: a.home.y + (a.side === 0 ? -14 : 14), pitch: 0.12 }, ms, 'Back.easeOut');
+    await this.tw(
+      a,
+      { size: 1.14, lift: 0.8, pop: 1.2, popY: 8, y: a.home.y + (a.side === 0 ? -14 : 14), pitch: 0.12 },
+      ms,
+      'Back.easeOut',
+    );
   }
   cheer(a: LivingCard) {
     if (this.reduced) return;
@@ -652,7 +745,15 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       .setScale(1.35)
       .setAlpha(0);
     const b = this.add
-      .text(SW / 2, 362, small, { fontFamily: FONT, fontSize: '18px', fontStyle: 'bold', color: '#ffe9b8', stroke: '#0a0614', strokeThickness: 5, resolution: this.res })
+      .text(SW / 2, 362, small, {
+        fontFamily: FONT,
+        fontSize: '18px',
+        fontStyle: 'bold',
+        color: '#ffe9b8',
+        stroke: '#0a0614',
+        strokeThickness: 5,
+        resolution: this.res,
+      })
       .setOrigin(0.5)
       .setDepth(95)
       .setAlpha(0);
@@ -688,7 +789,15 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       Object.assign(a, { alpha: 0 });
       await this.tw(a, { alpha: 1 }, 260);
     } else {
-      Object.assign(a, { x: from.x, y: from.y, size: 0.8, alpha: 1, lift: 1, yaw: a.side === 0 ? 0.5 : Math.PI, angle: a.side === 0 ? -8 : 10 });
+      Object.assign(a, {
+        x: from.x,
+        y: from.y,
+        size: 0.8,
+        alpha: 1,
+        lift: 1,
+        yaw: a.side === 0 ? 0.5 : Math.PI,
+        angle: a.side === 0 ? -8 : 10,
+      });
       const hover = { x: a.home.x, y: a.home.y - (a.side === 0 ? 34 : -6) };
       await this.tw(a, { x: hover.x, y: hover.y, size: big ? 1.75 : 1.45, yaw: 0, angle: 0, pitch: 0.2 }, big ? 460 : 340, 'Cubic.easeOut');
       if (big) {
@@ -722,7 +831,9 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   private async fuseArt(hero: string, at: Point, scale: number, stage = 0) {
     const sp = ({ kai: 'dragon', ren: 'fox', sora: 'phoenix', vex: 'guardian' } as Record<string, string>)[hero];
     if (!sp || this.skipping || this.dead) return;
-    const keys = (['wrap', 'crest', 'flare'] as const).map(k => [k, `lg-fuse-${sp}-${k}`, `${ASSET_BASE}art/fam/fuse_${sp}_${k}.webp`] as const),
+    const keys = (['wrap', 'crest', 'flare'] as const).map(
+        k => [k, `lg-fuse-${sp}-${k}`, `${ASSET_BASE}art/fam/fuse_${sp}_${k}.webp`] as const,
+      ),
       miss = keys.filter(([, k]) => !this.textures.exists(k));
     if (miss.length)
       await new Promise<void>(res => {
@@ -796,7 +907,11 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     const close = this.awakeStage({ x: mid.x, y: mid.y + 70, scale: 1 }, tint);
     lgCue('charge');
     for (let i = 0; i < 3; i++) this.time.delayedCall(i * 170 * this.pace, () => this.ring(mid, tint, 420 - i * 70, 420 - i * 70));
-    const glow = this.time.addEvent({ delay: 60, loop: true, callback: () => old.active && old.hit(Math.min(0.85, Math.abs(old.yaw) / 11), tint) });
+    const glow = this.time.addEvent({
+      delay: 60,
+      loop: true,
+      callback: () => old.active && old.hit(Math.min(0.85, Math.abs(old.yaw) / 11), tint),
+    });
     await this.tw(old, { yaw: Math.PI * 3, size: 1.6 / old.home.scale }, 760, 'Cubic.easeIn');
     glow.remove();
     this.bloom(mid, 0xffffff, 900, 420, 0.9);
@@ -847,14 +962,21 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   private wave(at: Point, tint: number) {
     if (this.skipping || this.reduced) return;
     for (let i = 0; i < 3; i++) {
-      const r = this.add.ellipse(at.x, at.y, 200, 110).setStrokeStyle(9 - i * 3, i === 2 ? 0xffffff : tint, 0.9).setDepth(10).setBlendMode(Phaser.BlendModes.ADD).setScale(0.3);
+      const r = this.add
+        .ellipse(at.x, at.y, 200, 110)
+        .setStrokeStyle(9 - i * 3, i === 2 ? 0xffffff : tint, 0.9)
+        .setDepth(10)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setScale(0.3);
       this.fade(r, { scale: 8 - i, alpha: 0 }, 900 + i * 120);
     }
   }
   /** reports which side's champion stands awakened; the page melts the table into that hero's awakened painting */
   private lift(snap: Snap) {
     const up = snap.players.map(p => {
-      const c = p.units.filter((x): x is SnapUnit => !!x && (CARD[x.def].stage ?? 0) > 0 && !!CARD[x.def].hero).sort((x, y) => (CARD[y.def].stage ?? 0) - (CARD[x.def].stage ?? 0))[0];
+      const c = p.units
+        .filter((x): x is SnapUnit => !!x && (CARD[x.def].stage ?? 0) > 0 && !!CARD[x.def].hero)
+        .sort((x, y) => (CARD[y.def].stage ?? 0) - (CARD[x.def].stage ?? 0))[0];
       return c ? CARD[c.def].hero! : null;
     }) as [string | null, string | null];
     this.onTable?.(up);
@@ -894,10 +1016,19 @@ export class LegendsScene extends Phaser.Scene implements Stage {
           .setRotation((i * Math.PI) / 6)
           .setScale(0.9, 0.25),
       );
-      void this.tw(ray, { alpha: i % 2 ? 0.3 : 0.5, scaleY: (640 * home.scale + 220) / 256, rotation: ray.rotation + (i % 2 ? 0.5 : -0.5) }, 1200, 'Quad.easeOut');
+      void this.tw(
+        ray,
+        { alpha: i % 2 ? 0.3 : 0.5, scaleY: (640 * home.scale + 220) / 256, rotation: ray.rotation + (i % 2 ? 0.5 : -0.5) },
+        1200,
+        'Quad.easeOut',
+      );
     }
     return async () => {
-      await Promise.all([this.tw(top, { y: -70 }, 280), this.tw(bot, { y: SH + 70 }, 280), ...parts.slice(2).map(r => this.tw(r, { alpha: 0 }, 320))]);
+      await Promise.all([
+        this.tw(top, { y: -70 }, 280),
+        this.tw(bot, { y: SH + 70 }, 280),
+        ...parts.slice(2).map(r => this.tw(r, { alpha: 0 }, 320)),
+      ]);
       for (const r of parts) {
         this.props.delete(r);
         r.destroy();
@@ -925,7 +1056,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
             k = o.t,
             turn = k * Math.PI * 3.4,
             r = (1 - k) * 90;
-          Object.assign(beast, { x: from.x + (c.x - from.x) * k + Math.cos(turn) * r, y: from.y + (c.y - from.y) * k + Math.sin(turn) * r * 0.55, size: 1.1 * (1 - 0.75 * k), alpha: 1 - k * k * 0.8 });
+          Object.assign(beast, {
+            x: from.x + (c.x - from.x) * k + Math.cos(turn) * r,
+            y: from.y + (c.y - from.y) * k + Math.sin(turn) * r * 0.55,
+            size: 1.1 * (1 - 0.75 * k),
+            alpha: 1 - k * k * 0.8,
+          });
           if (Math.floor(k * 30) % 3 === 0) this.burst({ x: beast.x, y: beast.y }, tint, 3, 18);
         },
       },
@@ -962,7 +1098,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
         onUpdate: () => {
           if (!a.active) return;
           const k = o.t;
-          Object.assign(a, { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k - Math.sin(k * Math.PI) * 70, size: 0.2 + 0.9 * k, alpha: 0.3 + 0.7 * k });
+          Object.assign(a, {
+            x: from.x + (to.x - from.x) * k,
+            y: from.y + (to.y - from.y) * k - Math.sin(k * Math.PI) * 70,
+            size: 0.2 + 0.9 * k,
+            alpha: 0.3 + 0.7 * k,
+          });
         },
       },
       640,
@@ -988,7 +1129,10 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     const unit = (id: number) => before.players.flatMap(p => p.units).find(u => u?.iid === id) ?? null;
     const hit = () => {
       this.impact(aim, way, tint, boss ? 1.6 : a.hero ? 1.35 : target ? 1 : 1.2);
-      if (kit) this.art(kit.fx, target ? target.chest : coreHit(foeSide), kit.size * (target ? target.home.scale : 1), 460, { flip: a.side === 1 });
+      if (kit)
+        this.art(kit.fx, target ? target.chest : coreHit(foeSide), kit.size * (target ? target.home.scale : 1), 460, {
+          flip: a.side === 1,
+        });
       if (a.hero) {
         const at = target ? target.chest : coreHit(foeSide),
           big = def.kind === 'overdrive' || (def.stage ?? 0) >= 2;
@@ -1075,7 +1219,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       hit();
       await this.wait(360);
     } else if (a.hero) {
-      await this.tw(a, { size: 1.12, lift: 0.8, pop: 1.18, popY: 6, x: a.home.x - way.x * 16, y: a.home.y - way.y * 16, angle: -way.x * 5 }, 250, 'Back.easeOut');
+      await this.tw(
+        a,
+        { size: 1.12, lift: 0.8, pop: 1.18, popY: 6, x: a.home.x - way.x * 16, y: a.home.y - way.y * 16, angle: -way.x * 5 },
+        250,
+        'Back.easeOut',
+      );
       this.accent(a.card, 'gather', a.chest, 115 * a.home.scale);
       await this.wait(90);
       lgCue('swing');
@@ -1084,7 +1233,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
         from = { x: a.x, y: a.y };
       a.figure = 0;
       a.hit(0.7, tint);
-      await this.tw(q, { x: aim.x - way.x * 46, y: aim.y - way.y * 46 + 10, size: (def.kind === 'overdrive' ? 1.75 : 1.5) * a.size, angle: way.x * 16 }, 190, 'Cubic.easeIn');
+      await this.tw(
+        q,
+        { x: aim.x - way.x * 46, y: aim.y - way.y * 46 + 10, size: (def.kind === 'overdrive' ? 1.75 : 1.5) * a.size, angle: way.x * 16 },
+        190,
+        'Cubic.easeIn',
+      );
       trail.remove();
       this.streak(from, { x: q.x, y: q.y }, tint, 120);
       hit();
@@ -1094,12 +1248,30 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       a.figure = 1;
       a.hit(0.8, tint);
     } else {
-      await this.tw(a, { size: 1.18, lift: 1, x: a.home.x - way.x * 30, y: a.home.y - way.y * 30, yaw: -way.x * 0.5, pitch: way.y * 0.35, angle: -way.x * 7 }, boss ? 420 : 230, 'Back.easeOut');
+      await this.tw(
+        a,
+        {
+          size: 1.18,
+          lift: 1,
+          x: a.home.x - way.x * 30,
+          y: a.home.y - way.y * 30,
+          yaw: -way.x * 0.5,
+          pitch: way.y * 0.35,
+          angle: -way.x * 7,
+        },
+        boss ? 420 : 230,
+        'Back.easeOut',
+      );
       if (boss) this.ring(a.chest, boss.tint, 160, 160);
       lgCue('swing');
       const trail = this.echoes(a, a, tint, 30),
         from = { x: a.x, y: a.y };
-      await this.tw(a, { x: aim.x - way.x * 62, y: aim.y - way.y * 62, size: 1.12, yaw: way.x * 0.4, pitch: -way.y * 0.4, angle: way.x * 9 }, 150, 'Cubic.easeIn');
+      await this.tw(
+        a,
+        { x: aim.x - way.x * 62, y: aim.y - way.y * 62, size: 1.12, yaw: way.x * 0.4, pitch: -way.y * 0.4, angle: way.x * 9 },
+        150,
+        'Cubic.easeIn',
+      );
       trail.remove();
       this.streak(from, { x: a.x, y: a.y }, tint, 110);
       hit();
@@ -1117,7 +1289,11 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     a.dead = a.busy = true;
     a.hit(1, 0xff8a40);
     if (!this.reduced) for (const v of [-5, 4, -3, 2]) await this.tw(a, { angle: v, x: a.home.x + v }, 38);
-    const embers = this.time.addEvent({ delay: 90, repeat: 5, callback: () => a.active && this.rising({ x: a.x, y: a.y + (60 - 130 * a.gone) * a.home.scale }, a.gone < 0.5 ? 0xff9a4a : tint, 5) });
+    const embers = this.time.addEvent({
+      delay: 90,
+      repeat: 5,
+      callback: () => a.active && this.rising({ x: a.x, y: a.y + (60 - 130 * a.gone) * a.home.scale }, a.gone < 0.5 ? 0xff9a4a : tint, 5),
+    });
     await this.tw(a, { gone: 1, size: 0.94, angle: 0 }, 720, 'Sine.easeIn');
     embers.remove();
     // a table rebuilt mid-fall (state reload, reconnect) has already torn this actor down
@@ -1126,7 +1302,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   }
   /** where a side's spell comes from: its matching champion if standing, otherwise its Core */
   private caster(side: Side, allegiance: string): { actor: LivingCard | null; at: Point } {
-    const champ = [...this.actors.values()].find(a => a.side === side && a.hero && !a.dead && CARD[a.card].allegiance === allegiance) ?? null;
+    const champ =
+      [...this.actors.values()].find(a => a.side === side && a.hero && !a.dead && CARD[a.card].allegiance === allegiance) ?? null;
     return { actor: champ, at: champ ? champ.chest : { x: coreAt(side).x + 50, y: coreAt(side).y } };
   }
   private async technique(card: string, side: Side, targets: string[], before: Snap, boosted: boolean) {
@@ -1223,7 +1400,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
           if (harmful && a.side !== side) {
             this.burst(a.chest, tint, 18, 70);
             this.shake(0.004, 140);
-            if (from.actor) this.accent(from.actor.card, piece ? 'heavy' : 'contact', a.chest, (piece ? 190 : 150) * a.home.scale, { flip: side === 1 });
+            if (from.actor)
+              this.accent(from.actor.card, piece ? 'heavy' : 'contact', a.chest, (piece ? 190 : 150) * a.home.scale, { flip: side === 1 });
           } else {
             this.ring(a.chest, tint);
             this.rising(a.foot, tint, 10);
@@ -1397,7 +1575,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
             this.ring(a.home, TEAM[a.side], 150 * a.home.scale, 180 * a.home.scale);
             a.busy = true;
             a.hit(0.3, TEAM[a.side]);
-            await this.tw(a, { x: a.home.x, y: a.home.y + (a.side === 0 ? -14 : 14), size: 1.05, lift: 0.3, yaw: 0, pitch: 0 }, 220, 'Back.easeOut');
+            await this.tw(
+              a,
+              { x: a.home.x, y: a.home.y + (a.side === 0 ? -14 : 14), size: 1.05, lift: 0.3, yaw: 0, pitch: 0 },
+              220,
+              'Back.easeOut',
+            );
           }),
         );
         await this.wait(220);
@@ -1548,7 +1731,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
         a.raise(true);
         a.hit(0.6, 0xb59bff);
         await this.tw(a, { size: 1.15, lift: 0.8 }, 160, 'Back.easeOut');
-        await this.tw(a, { x: a.side === 0 ? HAND.x : SW / 2, y: a.side === 0 ? 640 : 10, size: 0.5, yaw: Math.PI, alpha: 0.2 }, 360, 'Cubic.easeIn');
+        await this.tw(
+          a,
+          { x: a.side === 0 ? HAND.x : SW / 2, y: a.side === 0 ? 640 : 10, size: 0.5, yaw: Math.PI, alpha: 0.2 },
+          360,
+          'Cubic.easeIn',
+        );
         this.actors.delete(a.iid);
         a.destroy();
         break;

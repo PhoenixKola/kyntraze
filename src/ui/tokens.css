@@ -1,11 +1,16 @@
 /* KYNTRAZE neutral design tokens: the Nexus / shell voice. Scoped to the app root (and the portal layers that render outside it), never :root, so a mode can override any token inside its own root without touching behaviour. */
-.app, .ts-list, .kb-fault, .kz-layer, .kz-scrim { --kz-fs: clamp(12px, calc(.48vw + 1vh), 32px);
+.app,
+.ts-list,
+.kb-fault,
+.kz-layer,
+.kz-scrim {
+  --kz-fs: clamp(12px, calc(0.48vw + 1vh), 32px);
   /* surfaces */
   --kz-ink: #080b18;
-  --kz-surface: rgba(12, 18, 34, .94);
-  --kz-surface-2: rgba(22, 30, 54, .96);
-  --kz-surface-glass: linear-gradient(180deg, rgba(26, 34, 70, .96), rgba(9, 12, 28, .97));
-  --kz-scrim: rgba(3, 5, 12, .72);
+  --kz-surface: rgba(12, 18, 34, 0.94);
+  --kz-surface-2: rgba(22, 30, 54, 0.96);
+  --kz-surface-glass: linear-gradient(180deg, rgba(26, 34, 70, 0.96), rgba(9, 12, 28, 0.97));
+  --kz-scrim: rgba(3, 5, 12, 0.72);
   /* text */
   --kz-text: #eef3ff;
   --kz-text-dim: #a9b8d8;
@@ -29,33 +34,72 @@
   --kz-gold-hi: #e7cf9c;
   --kz-cyan: #70d8e8;
   --kz-danger: #e46d62;
-  --kz-ease-out: cubic-bezier(.2, .8, .2, 1);
+  --kz-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* meaning: the same event has the same colour in every game */
-  --kz-damage: #ff5d55; --kz-heal: #6fe08c; --kz-shield: #8fc7ff; --kz-energy: #58d6ff; --kz-crit: #ffd34d;
-  --kz-rar-1: #aab6c6; --kz-rar-2: #5fd08a; --kz-rar-3: #5aa9ff; --kz-rar-4: #b57bff; --kz-rar-5: #ffc24a;
-  --kz-tier-bronze: #c98552; --kz-tier-silver: #cfd9e6; --kz-tier-gold: #ffcf5c; --kz-tier-prismatic: #a8f3ff;
+  --kz-damage: #ff5d55;
+  --kz-heal: #6fe08c;
+  --kz-shield: #8fc7ff;
+  --kz-energy: #58d6ff;
+  --kz-crit: #ffd34d;
+  --kz-rar-1: #aab6c6;
+  --kz-rar-2: #5fd08a;
+  --kz-rar-3: #5aa9ff;
+  --kz-rar-4: #b57bff;
+  --kz-rar-5: #ffc24a;
+  --kz-tier-bronze: #c98552;
+  --kz-tier-silver: #cfd9e6;
+  --kz-tier-gold: #ffcf5c;
+  --kz-tier-prismatic: #a8f3ff;
   /* edges and focus */
-  --kz-border: rgba(255, 255, 255, .14);
-  --kz-border-accent: rgba(233, 196, 106, .34);
+  --kz-border: rgba(255, 255, 255, 0.14);
+  --kz-border-accent: rgba(233, 196, 106, 0.34);
   --kz-focus: #6fe0d6;
   --kz-focus-ring: 0 0 0 2px var(--kz-ink), 0 0 0 4px var(--kz-focus);
   /* space (4 px grid) and shape */
-  --kz-s1: 4px; --kz-s2: 8px; --kz-s3: 12px; --kz-s4: 16px; --kz-s5: 24px; --kz-s6: 32px;
-  --kz-r-sm: 6px; --kz-r-md: 10px; --kz-r-lg: 14px; --kz-r-pill: 999px;
+  --kz-s1: 4px;
+  --kz-s2: 8px;
+  --kz-s3: 12px;
+  --kz-s4: 16px;
+  --kz-s5: 24px;
+  --kz-s6: 32px;
+  --kz-r-sm: 6px;
+  --kz-r-md: 10px;
+  --kz-r-lg: 14px;
+  --kz-r-pill: 999px;
   --kz-hit: 42px;
   /* type: the fonts themselves are set per game in themes.css; body never below 14 px */
-  --kz-fs-meta: 12px; --kz-fs-small: 14px; --kz-fs-body: 15px; --kz-fs-lead: 17px; --kz-fs-h2: 22px; --kz-fs-h1: clamp(22px, 3vw, 30px);
-  --kz-track-label: .18em;
+  --kz-fs-meta: 12px;
+  --kz-fs-small: 14px;
+  --kz-fs-body: 15px;
+  --kz-fs-lead: 17px;
+  --kz-fs-h2: 22px;
+  --kz-fs-h1: clamp(22px, 3vw, 30px);
+  --kz-track-label: 0.18em;
   /* depth */
-  --kz-shadow-1: 0 6px 18px rgba(0, 0, 0, .35);
-  --kz-shadow-2: 0 24px 60px rgba(0, 0, 0, .5);
+  --kz-shadow-1: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --kz-shadow-2: 0 24px 60px rgba(0, 0, 0, 0.5);
   /* timing (press / hover-focus / modal / route) */
-  --kz-t-press: 90ms; --kz-t-hover: 140ms; --kz-t-modal: 220ms; --kz-t-route: 260ms;
-  --kz-spring: cubic-bezier(.3, 1.7, .5, 1);
-  --kz-ease: cubic-bezier(.2, .9, .2, 1);
+  --kz-t-press: 90ms;
+  --kz-t-hover: 140ms;
+  --kz-t-modal: 220ms;
+  --kz-t-route: 260ms;
+  --kz-spring: cubic-bezier(0.3, 1.7, 0.5, 1);
+  --kz-ease: cubic-bezier(0.2, 0.9, 0.2, 1);
   /* stacking */
-  --kz-z-overlay: 40; --kz-z-fault: 50; --kz-z-menu: 2000; --kz-z-toast: 2100;
+  --kz-z-overlay: 40;
+  --kz-z-fault: 50;
+  --kz-z-menu: 2000;
+  --kz-z-toast: 2100;
 }
 @media (prefers-reduced-motion: reduce) {
-  .app, .ts-list, .kb-fault, .kz-layer, .kz-scrim { --kz-t-press: 0ms; --kz-t-hover: 0ms; --kz-t-modal: 0ms; --kz-t-route: 0ms; }
+  .app,
+  .ts-list,
+  .kb-fault,
+  .kz-layer,
+  .kz-scrim {
+    --kz-t-press: 0ms;
+    --kz-t-hover: 0ms;
+    --kz-t-modal: 0ms;
+    --kz-t-route: 0ms;
+  }
 }

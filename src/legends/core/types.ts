@@ -2,7 +2,23 @@
 export type Side = 0 | 1;
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
 
-export const RULES = { version: 4, call: 8, deck: 30, copies: 2, hand: 4, handMax: 8, core: 25, slots: 5, energyMax: 10, reserveMax: 3, rounds: 30, surge: 10, stack: 6, triggers: 64, fusion: 2 } as const;
+export const RULES = {
+  version: 4,
+  call: 8,
+  deck: 30,
+  copies: 2,
+  hand: 4,
+  handMax: 8,
+  core: 25,
+  slots: 5,
+  energyMax: 10,
+  reserveMax: 3,
+  rounds: 30,
+  surge: 10,
+  stack: 6,
+  triggers: 64,
+  fusion: 2,
+} as const;
 
 import { idsFor, type ModeCharacterId } from '../../characters/catalog';
 export type HeroId = ModeCharacterId<'legends'>;
@@ -19,10 +35,26 @@ export type Timing = 'deliberate' | 'reactive';
 export type Duration = 'round' | 'permanent';
 
 /** One choice a card asks for. A card's specs are filled in order: each takes one target, the last may take up to `max`. */
-export interface TargetSpec { side: 'ally' | 'enemy' | 'any' | 'enemy-technique'; label: string; max?: number; /** only units attacking or blocking right now */ combatant?: boolean; /** only damaged or marked-with-brand units */ weakened?: boolean; /** only units carrying this mark */ marked?: Mark; maxHealth?: number; /** never the unit that is asking */ other?: boolean }
-export type Who = 'target' | 'targets' | 'second' | 'self' | 'allies' | 'enemies' | 'units' | 'struck' | 'champion' | 'weakest' | 'strongest';
+export interface TargetSpec {
+  side: 'ally' | 'enemy' | 'any' | 'enemy-technique';
+  label: string;
+  max?: number /** only units attacking or blocking right now */;
+  combatant?: boolean /** only damaged or marked-with-brand units */;
+  weakened?: boolean /** only units carrying this mark */;
+  marked?: Mark;
+  maxHealth?: number /** never the unit that is asking */;
+  other?: boolean;
+}
+export type Who =
+  'target' | 'targets' | 'second' | 'self' | 'allies' | 'enemies' | 'units' | 'struck' | 'champion' | 'weakest' | 'strongest';
 export type Effect =
-  | { op: 'damage'; who: Who; amount: number | 'power'; /** Core damage if this effect defeats the unit */ finish?: number; /** extra damage to a unit carrying a mark */ plus?: { mark: Mark; amount: number } }
+  | {
+      op: 'damage';
+      who: Who;
+      amount: number | 'power' /** Core damage if this effect defeats the unit */;
+      finish?: number /** extra damage to a unit carrying a mark */;
+      plus?: { mark: Mark; amount: number };
+    }
   | { op: 'core'; amount: number }
   | { op: 'heal'; who: Who; amount: number }
   | { op: 'buff'; who: Who; atk?: number; hp?: number; until: Duration }
@@ -39,68 +71,255 @@ export type Effect =
   | { op: 'reserve'; amount: number }
   | { op: 'counter' }
   | { op: 'mimic' };
-export type When = 'summon' | 'attack' | 'strike' | 'strikeCore' | 'defeated' | 'technique' | 'resolved' | 'enemyDefeated' | 'fuse' | 'roundStart' | 'roundEnd';
+export type When =
+  | 'summon'
+  | 'attack'
+  | 'strike'
+  | 'strikeCore'
+  | 'defeated'
+  | 'technique'
+  | 'resolved'
+  | 'enemyDefeated'
+  | 'fuse'
+  | 'roundStart'
+  | 'roundEnd';
 /** `resolved`: damagedEnemy, hitEnemy, reactive, both. `enemyDefeated`: branded. */
 export type Condition = 'damagedEnemy' | 'hitEnemy' | 'reactive' | 'both' | 'branded';
-export interface Trigger { when: When; effects: Effect[]; target?: TargetSpec; perRound?: number; /** only your nth Technique of the round */ nth?: number; cond?: Condition }
-export interface Aura { scope: 'allies' | 'others'; atk?: number; hp?: number; attacking?: boolean }
+export interface Trigger {
+  when: When;
+  effects: Effect[];
+  target?: TargetSpec;
+  perRound?: number /** only your nth Technique of the round */;
+  nth?: number;
+  cond?: Condition;
+}
+export interface Aura {
+  scope: 'allies' | 'others';
+  atk?: number;
+  hp?: number;
+  attacking?: boolean;
+}
 /** The typed owner events a champion's stage counts. */
-export type GoalOn = 'impact' | 'strikeDamage' | 'offensive' | 'offensiveDamage' | 'combat' | 'signature' | 'harvest' | 'affect' | 'distinct' | 'allyAimed' | 'foeAimed' | 'prevent' | 'reaction' | 'weather';
-export interface Goal { on: GoalOn; need: number; label: string }
-
-export interface CardDef {
-  id: string; name: string; allegiance: Allegiance; kind: Kind; cost: number; text: string; rarity: 'common' | 'rare' | 'epic' | 'champion';
-  atk?: number; hp?: number; keywords?: Keyword[]; timing?: Timing; targets?: TargetSpec[]; effects?: Effect[]; triggers?: Trigger[]; aura?: Aura;
-  /** your first Technique each round costs this much less */ discount?: number;
-  /** relics: stats given to the wearer */ grant?: { atk?: number; hp?: number };
-  /** champions, forms, Overdrive states and familiars */ hero?: HeroId; stage?: number;
-  /** what this stage must do before the next awakening */ goals?: Goal[];
-  /** keywords the state always has and never loses */ innate?: Keyword[];
-  /** extra effects while your champion of this allegiance has reached the stage; with `with`, a pair effect needing that champion too */ boost?: { at: number; with?: HeroId; text: string; effects: Effect[] };
-  signature?: boolean;
-  /** an adventure upgrade variant: the standard card it was made from (never deckable in a standard duel) */ base?: string;
-  /** the hologram that rises from a unit card */ actor?: { kind: 'hero'; hero: HeroId } | { kind: 'foe'; art: string; ranged?: boolean; big?: boolean; /** a unit authored after B64 ships its own render under public/art/legends/foe */ own?: boolean } | { kind: 'familiar'; art: 'dragon' | 'fox' | 'phoenix' | 'guardian' | 'orvath'; ranged?: boolean };
+export type GoalOn =
+  | 'impact'
+  | 'strikeDamage'
+  | 'offensive'
+  | 'offensiveDamage'
+  | 'combat'
+  | 'signature'
+  | 'harvest'
+  | 'affect'
+  | 'distinct'
+  | 'allyAimed'
+  | 'foeAimed'
+  | 'prevent'
+  | 'reaction'
+  | 'weather';
+export interface Goal {
+  on: GoalOn;
+  need: number;
+  label: string;
 }
 
-export interface CardInst { iid: number; card: string }
+export interface CardDef {
+  id: string;
+  name: string;
+  allegiance: Allegiance;
+  kind: Kind;
+  cost: number;
+  text: string;
+  rarity: 'common' | 'rare' | 'epic' | 'champion';
+  atk?: number;
+  hp?: number;
+  keywords?: Keyword[];
+  timing?: Timing;
+  targets?: TargetSpec[];
+  effects?: Effect[];
+  triggers?: Trigger[];
+  aura?: Aura;
+  /** your first Technique each round costs this much less */ discount?: number;
+  /** relics: stats given to the wearer */ grant?: { atk?: number; hp?: number };
+  /** champions, forms, Overdrive states and familiars */ hero?: HeroId;
+  stage?: number;
+  /** what this stage must do before the next awakening */ goals?: Goal[];
+  /** keywords the state always has and never loses */ innate?: Keyword[];
+  /** extra effects while your champion of this allegiance has reached the stage; with `with`, a pair effect needing that champion too */ boost?: {
+    at: number;
+    with?: HeroId;
+    text: string;
+    effects: Effect[];
+  };
+  signature?: boolean;
+  /** an adventure upgrade variant: the standard card it was made from (never deckable in a standard duel) */ base?: string;
+  /** the hologram that rises from a unit card */ actor?:
+    | { kind: 'hero'; hero: HeroId }
+    | {
+        kind: 'foe';
+        art: string;
+        ranged?: boolean;
+        big?: boolean /** a unit authored after B64 ships its own render under public/art/legends/foe */;
+        own?: boolean;
+      }
+    | { kind: 'familiar'; art: 'dragon' | 'fox' | 'phoenix' | 'guardian' | 'orvath'; ranged?: boolean };
+}
+
+export interface CardInst {
+  iid: number;
+  card: string;
+}
 export interface Unit {
-  iid: number; card: string; owner: Side; slot: number; damage: number; atk: number; hp: number; roundAtk: number; roundHp: number; keywords: Partial<Record<Keyword, Duration>>; exhausted: boolean; relic: CardInst | null;
-  marks: Partial<Record<Mark, number>>; guard: number;
-  /** champions: awakened stage (0 is base), fused state and progress in the current stage (unique event keys per goal) */ form: number; overdrive: boolean; progress: Partial<Record<GoalOn, string[]>>;
+  iid: number;
+  card: string;
+  owner: Side;
+  slot: number;
+  damage: number;
+  atk: number;
+  hp: number;
+  roundAtk: number;
+  roundHp: number;
+  keywords: Partial<Record<Keyword, Duration>>;
+  exhausted: boolean;
+  relic: CardInst | null;
+  marks: Partial<Record<Mark, number>>;
+  guard: number;
+  /** champions: awakened stage (0 is base), fused state and progress in the current stage (unique event keys per goal) */ form: number;
+  overdrive: boolean;
+  progress: Partial<Record<GoalOn, string[]>>;
   /** champions that have damaged this unit since they entered their current stage */ hurtBy: number[];
   /** per-round trigger uses */ uses: Record<string, number>;
 }
-export interface Lane { attacker: number; blocker: number | null; blocked: boolean }
-export interface Attack { side: Side; lanes: Lane[] }
-export interface StackItem { id: number; side: Side; inst: CardInst; targets: string[] }
-export interface Outcome { winner: Side | null; reason: 'core' | 'deckout' | 'concede' | 'rounds' }
+export interface Lane {
+  attacker: number;
+  blocker: number | null;
+  blocked: boolean;
+}
+export interface Attack {
+  side: Side;
+  lanes: Lane[];
+}
+export interface StackItem {
+  id: number;
+  side: Side;
+  inst: CardInst;
+  targets: string[];
+}
+export interface Outcome {
+  winner: Side | null;
+  reason: 'core' | 'deckout' | 'concede' | 'rounds';
+}
 export type Phase = 'mulligan' | 'main' | 'block' | 'window' | 'over';
 /** A familiar inside its champion: off the board, its slot held until the Overdrive ends. */
-export interface Fused { champion: number; beast: Unit; slot: number; until: number }
+export interface Fused {
+  champion: number;
+  beast: Unit;
+  slot: number;
+  until: number;
+}
 
 /** What both a full state and a player's view share: everything legality needs. */
 export interface BoardPlayer {
-  core: number; energy: number; maxEnergy: number; reserve: number; units: (Unit | null)[]; field: CardInst | null; hand: CardInst[]; discard: CardInst[]; techUsed: boolean; techCount: number; aimed: { ally: boolean; foe: boolean }; mulliganed: boolean;
-  fused: Fused | null; /** champions that have fused this match */ fusedOnce: string[]; /** the unlock-all showcase duel: awakening conditions are waived */ showcase: boolean;
+  core: number;
+  energy: number;
+  maxEnergy: number;
+  reserve: number;
+  units: (Unit | null)[];
+  field: CardInst | null;
+  hand: CardInst[];
+  discard: CardInst[];
+  techUsed: boolean;
+  techCount: number;
+  aimed: { ally: boolean; foe: boolean };
+  mulliganed: boolean;
+  fused: Fused | null /** champions that have fused this match */;
+  fusedOnce: string[] /** the unlock-all showcase duel: awakening conditions are waived */;
+  showcase: boolean;
 }
-export interface Board { round: number; phase: Phase; priority: Side; token: Side; tokenUsed: boolean; stack: StackItem[]; attack: Attack | null; players: [BoardPlayer, BoardPlayer]; outcome: Outcome | null; revision: number }
+export interface Board {
+  round: number;
+  phase: Phase;
+  priority: Side;
+  token: Side;
+  tokenUsed: boolean;
+  stack: StackItem[];
+  attack: Attack | null;
+  players: [BoardPlayer, BoardPlayer];
+  outcome: Outcome | null;
+  revision: number;
+}
 
 /** B50 adventure rule extension (version PVE_RULES). Only an adventure encounter carries one; side 1 is always the encounter's side. Everything here is public and deterministic. */
 export const PVE_RULES = { version: 1, passiveTriggers: 4, passiveEffects: 3, phases: 2 } as const;
-export interface PveUnit { card: string; slot: number; /** arrives already wounded (only at the start of an encounter) */ damage?: number }
-export interface PvePhase { /** the phase begins at the start of the next settle after this side's Core is at or below this */ at: number; name: string; text: string; passive: string; /** Core restored (never above the starting Core) */ restore?: number; units?: PveUnit[]; effects?: Effect[]; energy?: number }
-export interface PveArrive { round: number; unit: PveUnit }
+export interface PveUnit {
+  card: string;
+  slot: number /** arrives already wounded (only at the start of an encounter) */;
+  damage?: number;
+}
+export interface PvePhase {
+  /** the phase begins at the start of the next settle after this side's Core is at or below this */ at: number;
+  name: string;
+  text: string;
+  passive: string /** Core restored (never above the starting Core) */;
+  restore?: number;
+  units?: PveUnit[];
+  effects?: Effect[];
+  energy?: number;
+}
+export interface PveArrive {
+  round: number;
+  unit: PveUnit;
+}
 export interface PveSetup {
-  version: 1; boss: string; name: string;
-  /** starting Core of [you, encounter] */ core: [number, number]; /** energy banked for you at the start (a run relic) */ reserve?: number; /** extra energy for the encounter each round (to the energy cap) */ energy?: number;
-  /** the encounter’s signature unit enters at the start of this round with its Summon (a scripted reveal) */ arrive?: PveArrive; /** a passive: a card whose roundStart/roundEnd triggers run for side 1; never in a hand, deck or discard */ passive?: string; start?: PveUnit[]; phases?: PvePhase[];
+  version: 1;
+  boss: string;
+  name: string;
+  /** starting Core of [you, encounter] */ core: [number, number] /** energy banked for you at the start (a run relic) */;
+  reserve?: number /** extra energy for the encounter each round (to the energy cap) */;
+  energy?: number;
+  /** the encounter’s signature unit enters at the start of this round with its Summon (a scripted reveal) */ arrive?: PveArrive /** a passive: a card whose roundStart/roundEnd triggers run for side 1; never in a hand, deck or discard */;
+  passive?: string;
+  start?: PveUnit[];
+  phases?: PvePhase[];
   /** adventure decks may differ in size and copies (the run layer validates them) */ free: true;
 }
-export interface PveState { version: 1; boss: string; name: string; phase: number; passive: string | null; start: number; phases: PvePhase[]; energy: number; arrive: (PveArrive & { done: boolean }) | null }
-export interface Player extends BoardPlayer { deck: CardInst[]; /** hidden choice waiting for the other side */ pick: number[] | null; deckedOut: boolean }
-export interface State extends Board { rules: number; content: string; seed: number; rng: number; players: [Player, Player]; first: Side; initiator: Side; mainPasses: number; windowPasses: number; nextId: number; seq: number; pve?: PveState }
-export interface ViewPlayer extends BoardPlayer { handCount: number; deckCount: number }
-export interface View extends Board { pve?: SnapPve; you: Side; players: [ViewPlayer, ViewPlayer] }
+export interface PveState {
+  version: 1;
+  boss: string;
+  name: string;
+  phase: number;
+  passive: string | null;
+  start: number;
+  phases: PvePhase[];
+  energy: number;
+  arrive: (PveArrive & { done: boolean }) | null;
+}
+export interface Player extends BoardPlayer {
+  deck: CardInst[] /** hidden choice waiting for the other side */;
+  pick: number[] | null;
+  deckedOut: boolean;
+}
+export interface State extends Board {
+  rules: number;
+  content: string;
+  seed: number;
+  rng: number;
+  players: [Player, Player];
+  first: Side;
+  initiator: Side;
+  mainPasses: number;
+  windowPasses: number;
+  nextId: number;
+  seq: number;
+  pve?: PveState;
+}
+export interface ViewPlayer extends BoardPlayer {
+  handCount: number;
+  deckCount: number;
+}
+export interface View extends Board {
+  pve?: SnapPve;
+  you: Side;
+  players: [ViewPlayer, ViewPlayer];
+}
 
 export type Action =
   | { type: 'mulligan'; side: Side; cards: number[] }
@@ -113,8 +332,20 @@ export type Action =
   | { type: 'concede'; side: Side };
 
 /** The public board as it stood when an event happened: safe for either player. `def` is the card whose stats and art the unit shows now. */
-export interface SnapUnit extends Unit { def: string; attack: number; health: number; maxHealth: number }
-export interface SnapPve { boss: string; name: string; phase: number; phases: number; passive: string | null; nextAt: number | null }
+export interface SnapUnit extends Unit {
+  def: string;
+  attack: number;
+  health: number;
+  maxHealth: number;
+}
+export interface SnapPve {
+  boss: string;
+  name: string;
+  phase: number;
+  phases: number;
+  passive: string | null;
+  nextAt: number | null;
+}
 export interface Snap {
   pve?: SnapPve;
   round: number;
@@ -137,7 +368,13 @@ export interface Snap {
     fusedOnce: string[];
   }[];
 }
-export interface Clash { attacker: number; blocker: number | null; toBlocker: number; toAttacker: number; toCore: number }
+export interface Clash {
+  attacker: number;
+  blocker: number | null;
+  toBlocker: number;
+  toAttacker: number;
+  toCore: number;
+}
 export type EventBody =
   | { type: 'start'; first: Side }
   | { type: 'mulligan'; side: Side; count: number }

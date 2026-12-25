@@ -18,54 +18,162 @@ import '../modes.css';
 import '../lobby.css';
 import { DEFAULT_SERVER_URL } from '../../net/defaultServer';
 
-interface Props { notice?: string; savedUrl: string; savedName: string; hero: HeroId; /** P02: an open connection whose room is back in the lobby (a rematch) */ initialNet?: NetClient | null; onSaveServer: (url: string, name: string) => void; onStart: (net: NetClient, seed: number) => void; onBack: () => void }
+interface Props {
+  notice?: string;
+  savedUrl: string;
+  savedName: string;
+  hero: HeroId /** P02: an open connection whose room is back in the lobby (a rematch) */;
+  initialNet?: NetClient | null;
+  onSaveServer: (url: string, name: string) => void;
+  onStart: (net: NetClient, seed: number) => void;
+  onBack: () => void;
+}
 const STAGE_NAME = ['I', 'II', 'III'];
 /** what this player brings by default: the look and art chosen in the local sanctuary (the server re-validates both) */
 const localBond = (hero: HeroId): WireBond => ({ look: lookOf(hero), art: artFor(hero) });
 /** a stage the local profile has not earned is a temporary online loan: usable in this room, never granted */
-const earned = (hero: HeroId) => { const d = bondOfHero(hero); return d ? effectiveStage(loadBond(), d.companion) : 1; };
+const earned = (hero: HeroId) => {
+  const d = bondOfHero(hero);
+  return d ? effectiveStage(loadBond(), d.companion) : 1;
+};
 /** Online co-op lobby: server address (wss:// only; ws:// to localhost for development), a display name, create / join by room code, hero and companion pick, ready. Nothing is sent until you press CONNECT; solo play never touches the network. */
 export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onSaveServer, onStart, onBack }: Props) {
-  const [url, setUrl] = useState(savedUrl || DEFAULT_SERVER_URL), [name, setName] = useState(savedName || 'Runner'), [code, setCode] = useState(''), [mode, setMode] = useState<RoomMode>('classic'), [lf, setLf] = useState(false), [ma, setMa] = useState(false), [ba, setBa] = useState(false), [entry, setEntry] = useState<'gloam' | 'ashen'>('gloam'), [h, setH] = useState<HeroId>(hero);
-  const [rival, setRival] = useState<RivalId>('vaelor'), [tier, setTier] = useState<Tier>('standard');
-  const [net, setNet] = useState<NetClient | null>(initialNet ?? null), [, tick] = useState(0), [busy, setBusy] = useState(false), [fail, setFail] = useState(''), [adv, setAdv] = useState(false);
+  const [url, setUrl] = useState(savedUrl || DEFAULT_SERVER_URL),
+    [name, setName] = useState(savedName || 'Runner'),
+    [code, setCode] = useState(''),
+    [mode, setMode] = useState<RoomMode>('classic'),
+    [lf, setLf] = useState(false),
+    [ma, setMa] = useState(false),
+    [ba, setBa] = useState(false),
+    [entry, setEntry] = useState<'gloam' | 'ashen'>('gloam'),
+    [h, setH] = useState<HeroId>(hero);
+  const [rival, setRival] = useState<RivalId>('vaelor'),
+    [tier, setTier] = useState<Tier>('standard');
+  const [net, setNet] = useState<NetClient | null>(initialNet ?? null),
+    [, tick] = useState(0),
+    [busy, setBusy] = useState(false),
+    [fail, setFail] = useState(''),
+    [adv, setAdv] = useState(false);
   const ok = safeServerUrl(url);
-  useEffect(() => { if (!net) return; const off = net.on(() => tick(n => n + 1)); return off; }, [net]);
-  useEffect(() => { if (net?.room?.state === 'running' && net.status === 'connected') onStart(net, 0); }, [net, net?.room?.state, net?.status, onStart]);
+  useEffect(() => {
+    if (!net) return;
+    const off = net.on(() => tick(n => n + 1));
+    return off;
+  }, [net]);
+  useEffect(() => {
+    if (net?.room?.state === 'running' && net.status === 'connected') onStart(net, 0);
+  }, [net, net?.room?.state, net?.status, onStart]);
   const connect = async () => {
-    if (!ok) return; setBusy(true); onSaveServer(ok, name);
-    try { const w = window as unknown as { kyntrazeNet?: { setServer: (u: string) => Promise<{ ok: boolean }> } }; if (w.kyntrazeNet) { await w.kyntrazeNet.setServer(ok); } } catch { /* desktop allowlist is best-effort here */ }
-    const c = new NetClient(ok, name); try { await c.connect(); setNet(c); setFail(''); } catch { c.close(); setFail(c.error ?? 'Could not reach the server'); } setBusy(false);
+    if (!ok) return;
+    setBusy(true);
+    onSaveServer(ok, name);
+    try {
+      const w = window as unknown as { kyntrazeNet?: { setServer: (u: string) => Promise<{ ok: boolean }> } };
+      if (w.kyntrazeNet) {
+        await w.kyntrazeNet.setServer(ok);
+      }
+    } catch {
+      /* desktop allowlist is best-effort here */
+    }
+    const c = new NetClient(ok, name);
+    try {
+      await c.connect();
+      setNet(c);
+      setFail('');
+    } catch {
+      c.close();
+      setFail(c.error ?? 'Could not reach the server');
+    }
+    setBusy(false);
   };
-  const room = net?.room, leave = () => { net?.close(); onBack(); }, me = room?.players[room.you], official = url === DEFAULT_SERVER_URL && !adv;
+  const room = net?.room,
+    leave = () => {
+      net?.close();
+      onBack();
+    },
+    me = room?.players[room.you],
+    official = url === DEFAULT_SERVER_URL && !adv;
   const allow = (r: 'lf' | 'ma' | 'ba') => roomAllows(mode, r);
   const heroPick = (cur: HeroId | undefined, pick: (x: HeroId) => void, label: string, testPrefix?: string) => (
     <div className="ms-pheroes lb-heroes" role="group" aria-label={label}>
       {HERO_IDS.map(x => (
-        <button key={x} type="button" aria-pressed={cur === x} className={`ms-ph ${cur === x ? 'on' : ''}`} onClick={() => pick(x)} data-testid={testPrefix ? `${testPrefix}-${x}` : undefined}>
-          <img src={`${ASSET_BASE}${x === 'kai' ? 'ui/kai-portrait-base.png' : `ui/heroes/${x}-portrait-base.webp`}`} alt="" draggable={false}/><b>{HERO_BY_ID[x].name.charAt(0) + HERO_BY_ID[x].name.slice(1).toLowerCase()}</b>
+        <button
+          key={x}
+          type="button"
+          aria-pressed={cur === x}
+          className={`ms-ph ${cur === x ? 'on' : ''}`}
+          onClick={() => pick(x)}
+          data-testid={testPrefix ? `${testPrefix}-${x}` : undefined}
+        >
+          <img
+            src={`${ASSET_BASE}${x === 'kai' ? 'ui/kai-portrait-base.png' : `ui/heroes/${x}-portrait-base.webp`}`}
+            alt=""
+            draggable={false}
+          />
+          <b>{HERO_BY_ID[x].name.charAt(0) + HERO_BY_ID[x].name.slice(1).toLowerCase()}</b>
         </button>
       ))}
     </div>
   );
   const stage = !net ? 'CONNECT' : !room ? 'CHOOSE' : 'ROOM';
   const them = room ? room.players.find((_, i) => i !== room.you) : undefined;
-  const bondLine = (who: { hero: HeroId; bond?: WireBond }) => { const d = bondOfHero(who.hero), b = who.bond; if (!d || !b) return ''; const a = artOf(b.art); return ` · ${d.stages[b.look - 1].title}${a ? ` · ${a.name}` : ''}`; };
-  const station = (side: 'l' | 'r', who: { name: string; hero: HeroId; ready?: boolean; connected?: boolean; bond?: WireBond; grace?: number } | null, label: string) => {
+  const bondLine = (who: { hero: HeroId; bond?: WireBond }) => {
+    const d = bondOfHero(who.hero),
+      b = who.bond;
+    if (!d || !b) return '';
+    const a = artOf(b.art);
+    return ` · ${d.stages[b.look - 1].title}${a ? ` · ${a.name}` : ''}`;
+  };
+  const station = (
+    side: 'l' | 'r',
+    who: { name: string; hero: HeroId; ready?: boolean; connected?: boolean; bond?: WireBond; grace?: number } | null,
+    label: string,
+  ) => {
     const art = heroPainting(who?.hero ?? 'ren');
-    const state = !room || !who ? '' : who.connected === false ? `Reconnecting (${who.grace ?? 0} s)` : who.ready ? 'Ready' : 'Getting ready';
+    const state =
+      !room || !who ? '' : who.connected === false ? `Reconnecting (${who.grace ?? 0} s)` : who.ready ? 'Ready' : 'Getting ready';
     return (
-      <div className={`lb-station ${side} ${who ? '' : 'none'} ${who?.ready ? 'ready' : ''}`} style={who ? { '--c': HERO_BY_ID[who.hero].accent } as React.CSSProperties : undefined} data-testid={`station-${side}`}>
-        {art && <img key={who?.hero ?? 'none'} className={art.className} src={art.src} alt="" draggable={false}/>}
-        <p className="lb-plate"><b>{who ? who.name : 'Open seat'}</b><small>{who ? `${HERO_BY_ID[who.hero].name.charAt(0)}${HERO_BY_ID[who.hero].name.slice(1).toLowerCase()}${room ? bondLine(who) : ''}` : label}</small>{state && <em>{state}</em>}</p>
+      <div
+        className={`lb-station ${side} ${who ? '' : 'none'} ${who?.ready ? 'ready' : ''}`}
+        style={who ? ({ '--c': HERO_BY_ID[who.hero].accent } as React.CSSProperties) : undefined}
+        data-testid={`station-${side}`}
+      >
+        {art && <img key={who?.hero ?? 'none'} className={art.className} src={art.src} alt="" draggable={false} />}
+        <p className="lb-plate">
+          <b>{who ? who.name : 'Open seat'}</b>
+          <small>
+            {who
+              ? `${HERO_BY_ID[who.hero].name.charAt(0)}${HERO_BY_ID[who.hero].name.slice(1).toLowerCase()}${room ? bondLine(who) : ''}`
+              : label}
+          </small>
+          {state && <em>{state}</em>}
+        </p>
       </div>
     );
   };
-  const mine = me ? { name: me.name, hero: me.hero, ready: me.ready, connected: me.connected, bond: me.bond } : { name: name || 'You', hero: h };
-  const create = () => net?.send({ t: 'create', hero: h, mode, arena: defaultArena(mode, entry), bond: localBond(h), ...(lf && allow('lf') ? { lf: true } : {}), ...(ma && allow('ma') ? { ma: true } : {}), ...(ba && allow('ba') ? { ba: true } : {}), ...(mode === 'rival_hunt' ? { rival, tier } : {}) });
+  const mine = me
+    ? { name: me.name, hero: me.hero, ready: me.ready, connected: me.connected, bond: me.bond }
+    : { name: name || 'You', hero: h };
+  const create = () =>
+    net?.send({
+      t: 'create',
+      hero: h,
+      mode,
+      arena: defaultArena(mode, entry),
+      bond: localBond(h),
+      ...(lf && allow('lf') ? { lf: true } : {}),
+      ...(ma && allow('ma') ? { ma: true } : {}),
+      ...(ba && allow('ba') ? { ba: true } : {}),
+      ...(mode === 'rival_hunt' ? { rival, tier } : {}),
+    });
   const setBond = (b: WireBond, hero = me?.hero ?? h) => net?.send({ t: 'ready', ready: false, hero, bond: b });
   const bondPick = () => {
-    if (!room || !me || me.ready) return null; const d = bondOfHero(me.hero); if (!d) return null; const b = me.bond ?? { look: 1, art: null }, own = earned(me.hero), arts = artsOfCompanion(d.companion);
+    if (!room || !me || me.ready) return null;
+    const d = bondOfHero(me.hero);
+    if (!d) return null;
+    const b = me.bond ?? { look: 1, art: null },
+      own = earned(me.hero),
+      arts = artsOfCompanion(d.companion);
     return (
       <div className="lb-bond" data-testid="room-bond">
         <div className="ms-optrow" role="radiogroup" aria-label="Companion look">
@@ -114,14 +222,35 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
           </div>
         )}
         <p className="lb-note">
-          {room.ba ? 'Each companion technique replaces its ordinary assist. ' : ''}Looks are cosmetic. A stage you have not earned is lent for this room only;
-          nothing online is added to your profile.
+          {room.ba ? 'Each companion technique replaces its ordinary assist. ' : ''}Looks are cosmetic. A stage you have not earned is lent
+          for this room only; nothing online is added to your profile.
         </p>
       </div>
     );
   };
-  const status = net && (net.status === 'reconnecting' ? <p className="lb-note lb-wait" role="status" data-testid="lobby-reconnecting"><i className="lb-spin" aria-hidden="true"/>Connection lost. Getting your seat back ({Math.max(0, Math.ceil((net.resumeUntil - Date.now()) / 1000))} s)…</p>
-    : net.status === 'failed' ? <p className="lb-note err" role="alert" data-testid="lobby-failed"><b>Disconnected.</b> {net.failure ?? 'The connection was lost.'} <button type="button" className="text-button" onClick={() => { setNet(null); setFail(''); }} data-testid="lobby-reconnect-fresh">Connect again</button></p> : null);
+  const status =
+    net &&
+    (net.status === 'reconnecting' ? (
+      <p className="lb-note lb-wait" role="status" data-testid="lobby-reconnecting">
+        <i className="lb-spin" aria-hidden="true" />
+        Connection lost. Getting your seat back ({Math.max(0, Math.ceil((net.resumeUntil - Date.now()) / 1000))} s)…
+      </p>
+    ) : net.status === 'failed' ? (
+      <p className="lb-note err" role="alert" data-testid="lobby-failed">
+        <b>Disconnected.</b> {net.failure ?? 'The connection was lost.'}{' '}
+        <button
+          type="button"
+          className="text-button"
+          onClick={() => {
+            setNet(null);
+            setFail('');
+          }}
+          data-testid="lobby-reconnect-fresh"
+        >
+          Connect again
+        </button>
+      </p>
+    ) : null);
   return (
     <Frame
       testId="online-lobby"
@@ -134,7 +263,13 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
       lit
       right={
         <>
-          <ol className="lb-steps">{(['CONNECT', 'CHOOSE', 'ROOM'] as const).map((x, i) => <li key={x} data-n={i + 1} className={x === stage ? 'on' : ''} aria-current={x === stage ? 'step' : undefined}>{['Say hello', 'Host or join', 'Ready up'][i]}</li>)}</ol>
+          <ol className="lb-steps">
+            {(['CONNECT', 'CHOOSE', 'ROOM'] as const).map((x, i) => (
+              <li key={x} data-n={i + 1} className={x === stage ? 'on' : ''} aria-current={x === stage ? 'step' : undefined}>
+                {['Say hello', 'Host or join', 'Ready up'][i]}
+              </li>
+            ))}
+          </ol>
           {net && net.rtt > 0 && <span className="lb-rtt">{net.rtt} ms</span>}
         </>
       }
@@ -157,7 +292,12 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
             <p className="lb-lead">Choose the name your friend will see. After that you host a room or join theirs.</p>
             <label className="lb-field">
               Your name
-              <input value={name} maxLength={24} onChange={e => setName(e.target.value.replace(/[^\w .-]/g, ''))} data-testid="player-name" />
+              <input
+                value={name}
+                maxLength={24}
+                onChange={e => setName(e.target.value.replace(/[^\w .-]/g, ''))}
+                data-testid="player-name"
+              />
             </label>
             {busy && (
               <p className="lb-note lb-wait" data-testid="waking">
@@ -210,12 +350,26 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
                 {net.error}
               </p>
             )}
-            <div className="lb-pick"><h4>Your runner</h4>{heroPick(h, setH, 'Hero')}</div>
+            <div className="lb-pick">
+              <h4>Your runner</h4>
+              {heroPick(h, setH, 'Hero')}
+            </div>
             <div className="lb-split">
               <div className="lb-half">
                 <h4>Host a game</h4>
                 <div className="ms-optrow" role="group" aria-label="Mode">
-                  {ROOM_MODES.map(m => <button key={m} type="button" aria-pressed={mode === m} className={`ms-opt ${mode === m ? 'on' : ''}`} onClick={() => setMode(m)} data-testid={`lobby-mode-${m}`}>{ROOM_MODE_INFO[m].label}</button>)}
+                  {ROOM_MODES.map(m => (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={mode === m}
+                      className={`ms-opt ${mode === m ? 'on' : ''}`}
+                      onClick={() => setMode(m)}
+                      data-testid={`lobby-mode-${m}`}
+                    >
+                      {ROOM_MODE_INFO[m].label}
+                    </button>
+                  ))}
                 </div>
                 {mode === 'odyssey' && (
                   <div className="ms-optrow" role="group" aria-label="Starting realm">
@@ -267,15 +421,43 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
                   </>
                 )}
                 <div className="lb-rules">
-                  {([['lf', lf, setLf, 'living', 'Living Fractures'], ['ba', ba, setBa, 'bond', 'Bond Arts'], ['ma', ma, setMa, 'mastery', 'Mastery Rules']] as const).map(([id, on, set, test, label]) => allow(id) && (
-                    <div key={id} className={`ms-living ${on ? 'on' : ''}`}>
-                      <button type="button" className="ms-switch" data-testid={`lobby-${test}`} aria-pressed={on} onClick={() => set(!on)}><span className="ms-sw-track"><i/></span><span className="ms-sw-copy"><b>{label}</b></span></button>
-                    </div>
-                  ))}
+                  {(
+                    [
+                      ['lf', lf, setLf, 'living', 'Living Fractures'],
+                      ['ba', ba, setBa, 'bond', 'Bond Arts'],
+                      ['ma', ma, setMa, 'mastery', 'Mastery Rules'],
+                    ] as const
+                  ).map(
+                    ([id, on, set, test, label]) =>
+                      allow(id) && (
+                        <div key={id} className={`ms-living ${on ? 'on' : ''}`}>
+                          <button
+                            type="button"
+                            className="ms-switch"
+                            data-testid={`lobby-${test}`}
+                            aria-pressed={on}
+                            onClick={() => set(!on)}
+                          >
+                            <span className="ms-sw-track">
+                              <i />
+                            </span>
+                            <span className="ms-sw-copy">
+                              <b>{label}</b>
+                            </span>
+                          </button>
+                        </div>
+                      ),
+                  )}
                 </div>
                 <p className="lb-note" data-testid="lobby-rules">
-                  {roomLabel({ mode, lf: lf && allow('lf'), ma: ma && allow('ma'), ba: ba && allow('ba'), ...(mode === 'rival_hunt' ? { rival, tier } : {}) })}.{' '}
-                  {ROOM_MODE_INFO[mode].blurb}
+                  {roomLabel({
+                    mode,
+                    lf: lf && allow('lf'),
+                    ma: ma && allow('ma'),
+                    ba: ba && allow('ba'),
+                    ...(mode === 'rival_hunt' ? { rival, tier } : {}),
+                  })}
+                  . {ROOM_MODE_INFO[mode].blurb}
                   {(lf && allow('lf')) || (ma && allow('ma')) || (ba && allow('ba')) ? ' Any rule here makes the room unranked.' : ''}
                 </p>
                 <Cta onClick={create} testId="create-room" sub="Get a room code">
@@ -317,12 +499,18 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
             <div className="lb-roomcode">
               <small>Room code</small>
               <b>{room.code}</b>
-              <button type="button" className="text-button" onClick={() => void navigator.clipboard?.writeText(room.code)} data-testid="copy-code">
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => void navigator.clipboard?.writeText(room.code)}
+                data-testid="copy-code"
+              >
                 Copy
               </button>
             </div>
             <p className="lb-note" data-testid="room-rules">
-              <b>{room.label ?? roomLabel(room)}</b> · {room.ranked ? 'ranked' : 'unranked exhibition: no unlocks, crests or permanent rewards'} ·{' '}
+              <b>{room.label ?? roomLabel(room)}</b> ·{' '}
+              {room.ranked ? 'ranked' : 'unranked exhibition: no unlocks, crests or permanent rewards'} ·{' '}
               {room.players.length < 2
                 ? 'Waiting for your partner to join with the code.'
                 : them?.connected === false
@@ -331,9 +519,16 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
                     ? 'Your partner is ready.'
                     : 'Your partner is getting ready.'}
             </p>
-            {!me?.ready && (
-              heroPick(me?.hero, x => { setH(x); setBond(localBond(x), x); }, 'Your hero', 'room-hero')
-            )}
+            {!me?.ready &&
+              heroPick(
+                me?.hero,
+                x => {
+                  setH(x);
+                  setBond(localBond(x), x);
+                },
+                'Your hero',
+                'room-hero',
+              )}
             {bondPick()}
             <Cta
               onClick={() => net.send({ t: 'ready', ready: !me?.ready })}
@@ -348,7 +543,9 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
       </div>
       {station(
         'r',
-        room && them ? { name: them.name, hero: them.hero, ready: them.ready, connected: them.connected, bond: them.bond, grace: them.grace } : null,
+        room && them
+          ? { name: them.name, hero: them.hero, ready: them.ready, connected: them.connected, bond: them.bond, grace: them.grace }
+          : null,
         room ? 'Send your friend the code' : 'Your partner stands here',
       )}
     </Frame>

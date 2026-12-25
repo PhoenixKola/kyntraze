@@ -12,7 +12,23 @@ export const HAND_ANCHORS: Record<string, Record<string, readonly [number, numbe
   ],
   vex: [
     { Beam: [69, -85], Sphere: [70, -68], BasicPunch: [96, -69] },
-    { Beam: [74, -96], Sphere: [83, -67], BasicPunch: [99, -68], CastQ: [34, -85], CastE: [54, -109], CastR: [32, -86], VRelease: [56, -107] },
-    { Beam: [68, -91], Sphere: [65, -70], BasicPunch: [94, -72], CastQ: [55, -115], CastE: [50, -74], CastR: [55, -106], VRelease: [59, -90] },
+    {
+      Beam: [74, -96],
+      Sphere: [83, -67],
+      BasicPunch: [99, -68],
+      CastQ: [34, -85],
+      CastE: [54, -109],
+      CastR: [32, -86],
+      VRelease: [56, -107],
+    },
+    {
+      Beam: [68, -91],
+      Sphere: [65, -70],
+      BasicPunch: [94, -72],
+      CastQ: [55, -115],
+      CastE: [50, -74],
+      CastR: [55, -106],
+      VRelease: [59, -90],
+    },
   ],
 };

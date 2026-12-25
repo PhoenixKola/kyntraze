@@ -17,71 +17,241 @@ import { ODY_PROP_INDEX, odyTex } from '../../odyssey/assets';
 import { TE_HEROES } from './te/stage';
 const TE_B22: ReadonlySet<string> = new Set(['mark', 'seal_blast', 'sever', 'parry']);
 
-const hash = (x: number, y: number) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const hash = (x: number, y: number) => {
+  let h = (x * 374761393 + y * 668265263) | 0;
+  h = (h ^ (h >>> 13)) * 1274126177;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
 const col = (hex: string) => Phaser.Display.Color.HexStringToColor(hex).color;
 const FLOOR_KEY = 'arena-floor-baked';
 
 /** Baked floor + rim + abyss for a procedural arena. */
 export function createRealmFloor(scene: Phaser.Scene, id: ArenaId) {
-  const a = ARENAS[id], p = a.palette!, W = RULES.worldWidth, H = RULES.worldHeight;
+  const a = ARENAS[id],
+    p = a.palette!,
+    W = RULES.worldWidth,
+    H = RULES.worldHeight;
   if (scene.textures.exists(FLOOR_KEY)) scene.textures.remove(FLOOR_KEY);
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d')!;
   // sky / void beyond the playable edge
-  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, p.sky); sky.addColorStop(1, '#000'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 160; i++) { const x = hash(i, 3) * W, y = hash(i, 9) * H; g.fillStyle = id === 'aetherfall' ? `rgba(255,236,190,${0.15 + hash(i, 5) * 0.4})` : `rgba(140,230,230,${0.1 + hash(i, 5) * 0.4})`; g.fillRect(x, y, 2, 2); }
-  const inset = a.inset - 22, S = id === 'aetherfall' ? 96 : 110;
-  g.save(); g.beginPath(); g.rect(inset, inset, W - inset * 2, H - inset * 2); g.clip();
-  const tk = `b22-floor_${id}`, art = scene.textures.exists(tk) ? scene.textures.get(tk).getSourceImage() as CanvasImageSource : null;
-  if (art) { const T = 256; for (let ty = 0; ty * T < H; ty++) for (let tx = 0; tx * T < W; tx++) g.drawImage(art, tx * T, ty * T, T, T); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, W, H); }
-  else for (let ty = 0; ty * S < H; ty++) for (let tx = 0; tx * S < W; tx++) {
-    const v = hash(tx, ty), x = tx * S, y = ty * S;
-    g.fillStyle = v > 0.5 ? p.floorA : p.floorB; g.fillRect(x, y, S, S);
-    if (id === 'paradox') { const sh = g.createLinearGradient(x, y, x + S, y + S); sh.addColorStop(0, 'rgba(111,227,225,0)'); sh.addColorStop(0.5, `rgba(111,227,225,${0.05 + v * 0.07})`); sh.addColorStop(1, 'rgba(111,227,225,0)'); g.fillStyle = sh; g.fillRect(x, y, S, S); }
-    g.strokeStyle = p.seam; g.globalAlpha = 0.65; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, S - 2, S - 2); g.globalAlpha = 1;
-    if (v > 0.86) { g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + v * 60, y); g.lineTo(x + S * 0.5, y + S * 0.45); g.lineTo(x + S * (v - 0.4), y + S); g.stroke(); }
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, p.sky);
+  sky.addColorStop(1, '#000');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 160; i++) {
+    const x = hash(i, 3) * W,
+      y = hash(i, 9) * H;
+    g.fillStyle = id === 'aetherfall' ? `rgba(255,236,190,${0.15 + hash(i, 5) * 0.4})` : `rgba(140,230,230,${0.1 + hash(i, 5) * 0.4})`;
+    g.fillRect(x, y, 2, 2);
   }
+  const inset = a.inset - 22,
+    S = id === 'aetherfall' ? 96 : 110;
+  g.save();
+  g.beginPath();
+  g.rect(inset, inset, W - inset * 2, H - inset * 2);
+  g.clip();
+  const tk = `b22-floor_${id}`,
+    art = scene.textures.exists(tk) ? (scene.textures.get(tk).getSourceImage() as CanvasImageSource) : null;
+  if (art) {
+    const T = 256;
+    for (let ty = 0; ty * T < H; ty++) for (let tx = 0; tx * T < W; tx++) g.drawImage(art, tx * T, ty * T, T, T);
+    g.fillStyle = 'rgba(0,0,0,.18)';
+    g.fillRect(0, 0, W, H);
+  } else
+    for (let ty = 0; ty * S < H; ty++)
+      for (let tx = 0; tx * S < W; tx++) {
+        const v = hash(tx, ty),
+          x = tx * S,
+          y = ty * S;
+        g.fillStyle = v > 0.5 ? p.floorA : p.floorB;
+        g.fillRect(x, y, S, S);
+        if (id === 'paradox') {
+          const sh = g.createLinearGradient(x, y, x + S, y + S);
+          sh.addColorStop(0, 'rgba(111,227,225,0)');
+          sh.addColorStop(0.5, `rgba(111,227,225,${0.05 + v * 0.07})`);
+          sh.addColorStop(1, 'rgba(111,227,225,0)');
+          g.fillStyle = sh;
+          g.fillRect(x, y, S, S);
+        }
+        g.strokeStyle = p.seam;
+        g.globalAlpha = 0.65;
+        g.lineWidth = 2;
+        g.strokeRect(x + 1, y + 1, S - 2, S - 2);
+        g.globalAlpha = 1;
+        if (v > 0.86) {
+          g.strokeStyle = 'rgba(0,0,0,.35)';
+          g.lineWidth = 1.5;
+          g.beginPath();
+          g.moveTo(x + v * 60, y);
+          g.lineTo(x + S * 0.5, y + S * 0.45);
+          g.lineTo(x + S * (v - 0.4), y + S);
+          g.stroke();
+        }
+      }
   // inlay: a ring and a cross through the centre landmark, in the accent colour
-  g.strokeStyle = p.accent; g.globalAlpha = 0.35; g.lineWidth = 3;
-  for (const r of [180, 300]) { g.beginPath(); g.arc(W / 2, H / 2, r, 0, Math.PI * 2); g.stroke(); }
-  g.beginPath(); g.moveTo(W / 2 - 360, H / 2); g.lineTo(W / 2 + 360, H / 2); g.moveTo(W / 2, H / 2 - 360); g.lineTo(W / 2, H / 2 + 360); g.stroke(); g.globalAlpha = 1;
-  if (id === 'aetherfall') for (const c of a.hazard.cells ?? []) { g.strokeStyle = 'rgba(120,100,50,.35)'; g.setLineDash([10, 8]); g.lineWidth = 2; g.strokeRect(c.x - c.w / 2 + 6, c.y - c.h / 2 + 6, c.w - 12, c.h - 12); g.setLineDash([]); }
-  if (id === 'paradox') for (const f of a.hazard.folds ?? []) { g.strokeStyle = p.accent; g.globalAlpha = 0.3; g.lineWidth = 2; g.beginPath(); g.arc(f.x, f.y, f.r, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(f.x, f.y, f.r * 0.5, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
+  g.strokeStyle = p.accent;
+  g.globalAlpha = 0.35;
+  g.lineWidth = 3;
+  for (const r of [180, 300]) {
+    g.beginPath();
+    g.arc(W / 2, H / 2, r, 0, Math.PI * 2);
+    g.stroke();
+  }
+  g.beginPath();
+  g.moveTo(W / 2 - 360, H / 2);
+  g.lineTo(W / 2 + 360, H / 2);
+  g.moveTo(W / 2, H / 2 - 360);
+  g.lineTo(W / 2, H / 2 + 360);
+  g.stroke();
+  g.globalAlpha = 1;
+  if (id === 'aetherfall')
+    for (const c of a.hazard.cells ?? []) {
+      g.strokeStyle = 'rgba(120,100,50,.35)';
+      g.setLineDash([10, 8]);
+      g.lineWidth = 2;
+      g.strokeRect(c.x - c.w / 2 + 6, c.y - c.h / 2 + 6, c.w - 12, c.h - 12);
+      g.setLineDash([]);
+    }
+  if (id === 'paradox')
+    for (const f of a.hazard.folds ?? []) {
+      g.strokeStyle = p.accent;
+      g.globalAlpha = 0.3;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      g.stroke();
+      g.beginPath();
+      g.arc(f.x, f.y, f.r * 0.5, 0, Math.PI * 2);
+      g.stroke();
+      g.globalAlpha = 1;
+    }
   g.restore();
-  const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, Math.hypot(W, H) * 0.52); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${a.shade.vignette * 0.8})`); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, Math.hypot(W, H) * 0.52);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, `rgba(0,0,0,${a.shade.vignette * 0.8})`);
+  g.fillStyle = vg;
+  g.fillRect(0, 0, W, H);
   // rim: a stone / glass lip with a drop shadow into the abyss
-  g.strokeStyle = p.rim; g.lineWidth = 26; g.strokeRect(inset, inset, W - inset * 2, H - inset * 2); g.strokeStyle = p.accent; g.globalAlpha = 0.5; g.lineWidth = 2; g.strokeRect(inset + 14, inset + 14, W - (inset + 14) * 2, H - (inset + 14) * 2); g.globalAlpha = 1;
-  scene.textures.addCanvas(FLOOR_KEY, cv); return scene.add.image(0, 0, FLOOR_KEY).setOrigin(0, 0).setDepth(-20);
+  g.strokeStyle = p.rim;
+  g.lineWidth = 26;
+  g.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+  g.strokeStyle = p.accent;
+  g.globalAlpha = 0.5;
+  g.lineWidth = 2;
+  g.strokeRect(inset + 14, inset + 14, W - (inset + 14) * 2, H - (inset + 14) * 2);
+  g.globalAlpha = 1;
+  scene.textures.addCanvas(FLOOR_KEY, cv);
+  return scene.add.image(0, 0, FLOOR_KEY).setOrigin(0, 0).setDepth(-20);
 }
 
 /** Solid props drawn to the exact footprint rect used by collision (so art and collision cannot disagree). */
 export class RealmProps {
-  private readonly g: Phaser.GameObjects.Graphics; private readonly imgs: Phaser.GameObjects.Image[] = [];
+  private readonly g: Phaser.GameObjects.Graphics;
+  private readonly imgs: Phaser.GameObjects.Image[] = [];
   constructor(scene: Phaser.Scene, id: ArenaId) {
-    const a = ARENAS[id], p = a.palette!, g = this.g = scene.add.graphics().setDepth(5);
+    const a = ARENAS[id],
+      p = a.palette!,
+      g = (this.g = scene.add.graphics().setDepth(5));
     for (const s of a.solids) {
-      const f = PROP_FOOTPRINTS[s.prop], x = s.x, y = s.y, w = f.w, h = f.h, tall = Math.min(110, 30 + w * 0.6);
-      const base = id === 'aetherfall' ? col('#b9ae8a') : col('#2a2358'), top = id === 'aetherfall' ? col('#e3d6a6') : col('#4a3f98'), edge = col(p.accent);
-      g.fillStyle(0x000000, 0.35); g.fillEllipse(x + w / 2, y + h, w * 1.15, h * 0.6);
-      const pk = id === 'seam' || id === 'archive' ? odyTex.prop(id, ODY_PROP_INDEX[s.prop] ?? 0) : `b22-prop_${id === 'aetherfall' ? (/plinth|monolith|obelisk/.test(s.prop) ? 1 : 0) : (/spire|shard|obelisk/.test(s.prop) ? 2 : 3)}`;
-      if (scene.textures.exists(pk)) { const im = scene.add.image(x + w / 2, y + h, pk).setOrigin(0.5, 1).setDepth(5.01 + y * 1e-5); im.setDisplaySize(Math.max(w * 1.25, 60), Math.max(w * 1.25, 60) * im.height / im.width); this.imgs.push(im); continue; }
-      g.fillStyle(base, 1); g.fillRect(x, y - tall * 0.35, w, h + tall * 0.35); g.fillStyle(top, 1); g.fillRect(x, y - tall * 0.35, w, Math.max(8, tall * 0.28));
-      if (s.prop.includes('shard') || s.prop.includes('spire') || s.prop.includes('prism')) { g.fillStyle(top, 0.9); g.fillTriangle(x + 4, y, x + w / 2, y - tall * 1.4, x + w - 4, y); }
-      g.lineStyle(2, edge, 0.7); g.strokeRect(x, y - tall * 0.35, w, h + tall * 0.35);
+      const f = PROP_FOOTPRINTS[s.prop],
+        x = s.x,
+        y = s.y,
+        w = f.w,
+        h = f.h,
+        tall = Math.min(110, 30 + w * 0.6);
+      const base = id === 'aetherfall' ? col('#b9ae8a') : col('#2a2358'),
+        top = id === 'aetherfall' ? col('#e3d6a6') : col('#4a3f98'),
+        edge = col(p.accent);
+      g.fillStyle(0x000000, 0.35);
+      g.fillEllipse(x + w / 2, y + h, w * 1.15, h * 0.6);
+      const pk =
+        id === 'seam' || id === 'archive'
+          ? odyTex.prop(id, ODY_PROP_INDEX[s.prop] ?? 0)
+          : `b22-prop_${id === 'aetherfall' ? (/plinth|monolith|obelisk/.test(s.prop) ? 1 : 0) : /spire|shard|obelisk/.test(s.prop) ? 2 : 3}`;
+      if (scene.textures.exists(pk)) {
+        const im = scene.add
+          .image(x + w / 2, y + h, pk)
+          .setOrigin(0.5, 1)
+          .setDepth(5.01 + y * 1e-5);
+        im.setDisplaySize(Math.max(w * 1.25, 60), (Math.max(w * 1.25, 60) * im.height) / im.width);
+        this.imgs.push(im);
+        continue;
+      }
+      g.fillStyle(base, 1);
+      g.fillRect(x, y - tall * 0.35, w, h + tall * 0.35);
+      g.fillStyle(top, 1);
+      g.fillRect(x, y - tall * 0.35, w, Math.max(8, tall * 0.28));
+      if (s.prop.includes('shard') || s.prop.includes('spire') || s.prop.includes('prism')) {
+        g.fillStyle(top, 0.9);
+        g.fillTriangle(x + 4, y, x + w / 2, y - tall * 1.4, x + w - 4, y);
+      }
+      g.lineStyle(2, edge, 0.7);
+      g.strokeRect(x, y - tall * 0.35, w, h + tall * 0.35);
     }
   }
-  destroy() { this.g.destroy(); this.imgs.forEach(i => i.destroy()); }
+  destroy() {
+    this.g.destroy();
+    this.imgs.forEach(i => i.destroy());
+  }
 }
 
-const POP_ICON: Record<string, string> = { prism: 'relic_0', prism_fan: 'relic_0', sigil: 'relic_2', sigil_strike: 'relic_2', feather: 'relic_3', hourglass: 'relic_4', echo_warn: 'relic_5', rift: 'relic_6', bearing: 'relic_7' };
-const ACCENT: Record<string, string> = { sky_lancer: '#f2d27a', halo_scribe: '#ffe9a8', citadel_bulwark: '#e6c98a', rift_mimic: '#9fe6e0', phase_harrier: '#b18cff', singularity_husk: '#6a5cff', halo_sigil: '#ffe08a' };
-const isClassicHazardOwner = (s: GameState, h: Hazard) => { const o = s.enemies.find(e => e.id === h.owner); return !!o && (o.kind === 'warden' || o.kind === 'seraph'); };
+const POP_ICON: Record<string, string> = {
+  prism: 'relic_0',
+  prism_fan: 'relic_0',
+  sigil: 'relic_2',
+  sigil_strike: 'relic_2',
+  feather: 'relic_3',
+  hourglass: 'relic_4',
+  echo_warn: 'relic_5',
+  rift: 'relic_6',
+  bearing: 'relic_7',
+};
+const ACCENT: Record<string, string> = {
+  sky_lancer: '#f2d27a',
+  halo_scribe: '#ffe9a8',
+  citadel_bulwark: '#e6c98a',
+  rift_mimic: '#9fe6e0',
+  phase_harrier: '#b18cff',
+  singularity_husk: '#6a5cff',
+  halo_sigil: '#ffe08a',
+};
+const isClassicHazardOwner = (s: GameState, h: Hazard) => {
+  const o = s.enemies.find(e => e.id === h.owner);
+  return !!o && (o.kind === 'warden' || o.kind === 'seraph');
+};
 /** Hazards the classic renderers already draw (their own boss hazards and classic arena surges / pylons). */
-export const drawnByClassic = (s: GameState, h: Hazard) => h.shape !== 'lane' && ((h.owner === 0 && !ARENAS[s.arenaId].procedural) || isClassicHazardOwner(s, h));
+export const drawnByClassic = (s: GameState, h: Hazard) =>
+  h.shape !== 'lane' && ((h.owner === 0 && !ARENAS[s.arenaId].procedural) || isClassicHazardOwner(s, h));
 
-interface Burst { x: number; y: number; t: number; dur: number; r: number; c: number; x2?: number; y2?: number; sig?: Signature; ang?: number; seed?: number }
+interface Burst {
+  x: number;
+  y: number;
+  t: number;
+  dur: number;
+  r: number;
+  c: number;
+  x2?: number;
+  y2?: number;
+  sig?: Signature;
+  ang?: number;
+  seed?: number;
+}
 /** The dynamic B22 layer: hazards of every new shape, realm actors, parts, marks, zones, scheduled effects and branch / relic / ultimate event flashes. Created for every arena. */
 /** B31B Living Fractures hazard tints (telegraph colour per event hazard) */
-const LF_HAZ: Record<string, number> = { lf_ember: 0xff8a3a, lf_trap: 0xff6a6a, lf_lane: 0x8fd0ff, lf_oath: 0xb18cff, lf_pounce: 0x5fe8ff, lf_blast: 0xff7a3a, lf_ward: 0xc08cff, lf_ambush: 0xffd86a };
+const LF_HAZ: Record<string, number> = {
+  lf_ember: 0xff8a3a,
+  lf_trap: 0xff6a6a,
+  lf_lane: 0x8fd0ff,
+  lf_oath: 0xb18cff,
+  lf_pounce: 0x5fe8ff,
+  lf_blast: 0xff7a3a,
+  lf_ward: 0xc08cff,
+  lf_ambush: 0xffd86a,
+};
 export class B22Overlay {
   private readonly haz: Phaser.GameObjects.Graphics;
   private readonly hazA: Phaser.GameObjects.Graphics;
@@ -342,7 +512,11 @@ export class B22Overlay {
         ev.kind === 'ult_strike' || ev.kind === 'ult_release'
           ? `fx_ult${Math.max(0, ['kai', 'ren', 'sora', 'vex'].indexOf(s.hero))}`
           : (POP_ICON[ev.kind] ??
-            (/dawn/.test(ev.kind) ? 'relic_1' : ev.kind === 'ult_start' ? `ult_${Math.max(0, ['kai', 'ren', 'sora', 'vex'].indexOf(s.hero))}` : null));
+            (/dawn/.test(ev.kind)
+              ? 'relic_1'
+              : ev.kind === 'ult_start'
+                ? `ult_${Math.max(0, ['kai', 'ren', 'sora', 'vex'].indexOf(s.hero))}`
+                : null));
       if (ic && this.scene.textures.exists(`b22-${ic}`)) {
         const fxp = ic.startsWith('fx_'),
           big = ic.startsWith('ult');
@@ -415,7 +589,16 @@ export class B22Overlay {
           fs = fid ? signatureOf(fid) : null;
         if (fs) {
           this.finisherAt = this.clock;
-          this.bursts.push({ x: ev.x, y: ev.y, t: 0, dur: reduced ? 0.4 : fs.dur, r: ev.tag === 'boss' ? 170 : 100, c: fs.color, sig: fs, seed: ev.id });
+          this.bursts.push({
+            x: ev.x,
+            y: ev.y,
+            t: 0,
+            dur: reduced ? 0.4 : fs.dur,
+            r: ev.tag === 'boss' ? 170 : 100,
+            c: fs.color,
+            sig: fs,
+            seed: ev.id,
+          });
         }
       }
       if (ev.kind === 'enemy_death' && (isRealmKind(ev.enemy) || isBoss(ev.enemy as BossKind)))
@@ -460,7 +643,11 @@ export class B22Overlay {
     // ---- online client: the partner arrives in the snapshot (no local party object)
     const np = (
       s as unknown as {
-        partner?: { player: { x: number; y: number; aimX: number; aimY: number; form: number }; hero: string; down: { downed: boolean; hold: number } };
+        partner?: {
+          player: { x: number; y: number; aimX: number; aimY: number; form: number };
+          hero: string;
+          down: { downed: boolean; hold: number };
+        };
       }
     ).partner;
     if (!s.party && np) {
@@ -930,7 +1117,10 @@ export class B22Overlay {
         g.lineStyle(4, 0xfff0b0, 1);
         g.beginPath()
           .moveTo(x, y - r * 0.3)
-          .lineTo(x + Math.cos(this.clock * (e.ai?.phase === 2 ? 3 : 1.5)) * r, y - r * 0.3 + Math.sin(this.clock * (e.ai?.phase === 2 ? 3 : 1.5)) * r)
+          .lineTo(
+            x + Math.cos(this.clock * (e.ai?.phase === 2 ? 3 : 1.5)) * r,
+            y - r * 0.3 + Math.sin(this.clock * (e.ai?.phase === 2 ? 3 : 1.5)) * r,
+          )
           .strokePath();
         core(r * 0.2);
         break;

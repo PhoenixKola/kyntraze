@@ -13,21 +13,134 @@ import { StatusChip } from './QuickPlay';
 
 const art = (p: string) => `${ASSET_BASE}art/nexus/${p}`;
 /** Shared dialog frame: focus moves in, Tab is trapped, Escape closes, focus returns to the opener. */
-export function Dialog({ label, className = '', onClose, children, testId, scrim = true }: { label: string; className?: string; onClose: () => void; children: ReactNode; testId?: string; scrim?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null), prev = useRef<Element | null>(null);
-  useEffect(() => { prev.current = document.activeElement; const el = ref.current!; (el.querySelector<HTMLElement>('[data-autofocus]') ?? el.querySelector<HTMLElement>('button:not([disabled])') ?? el).focus({ preventScroll: true }); return () => { (prev.current as HTMLElement | null)?.focus?.({ preventScroll: true }); }; }, []);
+export function Dialog({
+  label,
+  className = '',
+  onClose,
+  children,
+  testId,
+  scrim = true,
+}: {
+  label: string;
+  className?: string;
+  onClose: () => void;
+  children: ReactNode;
+  testId?: string;
+  scrim?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null),
+    prev = useRef<Element | null>(null);
+  useEffect(() => {
+    prev.current = document.activeElement;
+    const el = ref.current!;
+    (el.querySelector<HTMLElement>('[data-autofocus]') ?? el.querySelector<HTMLElement>('button:not([disabled])') ?? el).focus({
+      preventScroll: true,
+    });
+    return () => {
+      (prev.current as HTMLElement | null)?.focus?.({ preventScroll: true });
+    };
+  }, []);
   const key = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
-    if (e.key === 'Tab') { const f = [...ref.current!.querySelectorAll<HTMLElement>('button:not([disabled]),[tabindex="0"]')]; if (!f.length) return; const a = f[0], b = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); } else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); } }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const f = [...ref.current!.querySelectorAll<HTMLElement>('button:not([disabled]),[tabindex="0"]')];
+      if (!f.length) return;
+      const a = f[0],
+        b = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) {
+        e.preventDefault();
+        b.focus();
+      } else if (!e.shiftKey && document.activeElement === b) {
+        e.preventDefault();
+        a.focus();
+      }
+    }
   };
-  const body = <section ref={ref} className={`nx-card ${className}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} onKeyDown={key} data-testid={testId}>{children}</section>;
-  return scrim ? <div className="nxq-scrim" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} data-pad-root>{body}</div> : <div className="nx-free" data-pad-root>{body}</div>;
+  const body = (
+    <section
+      ref={ref}
+      className={`nx-card ${className}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      tabIndex={-1}
+      onKeyDown={key}
+      data-testid={testId}
+    >
+      {children}
+    </section>
+  );
+  return scrim ? (
+    <div
+      className="nxq-scrim"
+      onMouseDown={e => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      data-pad-root
+    >
+      {body}
+    </div>
+  ) : (
+    <div className="nx-free" data-pad-root>
+      {body}
+    </div>
+  );
 }
-export const Switch = ({ on, onChange, label, hint, testId }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string; testId?: string }) => <label className="nxsw"><span><b>{label}</b>{hint && <small>{hint}</small>}</span><input type="checkbox" role="switch" checked={on} onChange={e => onChange(e.target.checked)} data-testid={testId}/><i aria-hidden="true"/></label>;
-const CloseX = ({ onClose, id = 'panel-close' }: { onClose: () => void; id?: string }) => <button type="button" className="nxq-x" onClick={onClose} aria-label="Close" title="Close (Esc)" data-pad-cancel data-testid={id}><Glyph n="close" size={18}/></button>;
+export const Switch = ({
+  on,
+  onChange,
+  label,
+  hint,
+  testId,
+}: {
+  on: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+  hint?: string;
+  testId?: string;
+}) => (
+  <label className="nxsw">
+    <span>
+      <b>{label}</b>
+      {hint && <small>{hint}</small>}
+    </span>
+    <input type="checkbox" role="switch" checked={on} onChange={e => onChange(e.target.checked)} data-testid={testId} />
+    <i aria-hidden="true" />
+  </label>
+);
+const CloseX = ({ onClose, id = 'panel-close' }: { onClose: () => void; id?: string }) => (
+  <button type="button" className="nxq-x" onClick={onClose} aria-label="Close" title="Close (Esc)" data-pad-cancel data-testid={id}>
+    <Glyph n="close" size={18} />
+  </button>
+);
 
 // ---- launch panel -----------------------------------------------------------------------------------------------------------------------------------
-export function LaunchPanel({ game, status, phase, error, onPrimary, onShortcut, onClose, onRetry, fromCity }: { game: GameDef; status?: DistrictStatus; phase: 'ready' | 'loading' | 'failed'; error: string; onPrimary: () => void; onShortcut: (id: string) => void; onClose: () => void; onRetry: () => void; fromCity: boolean }) {
+export function LaunchPanel({
+  game,
+  status,
+  phase,
+  error,
+  onPrimary,
+  onShortcut,
+  onClose,
+  onRetry,
+  fromCity,
+}: {
+  game: GameDef;
+  status?: DistrictStatus;
+  phase: 'ready' | 'loading' | 'failed';
+  error: string;
+  onPrimary: () => void;
+  onShortcut: (id: string) => void;
+  onClose: () => void;
+  onRetry: () => void;
+  fromCity: boolean;
+}) {
   return (
     <Dialog label={`${game.title} launch panel`} className="nx-launch" onClose={onClose} testId="launch-panel">
       <div className="nxl-art" style={{ '--ac': game.accent } as CSSProperties}>
@@ -128,93 +241,266 @@ export function LaunchPanel({ game, status, phase, error, onPrimary, onShortcut,
 }
 
 // ---- world map --------------------------------------------------------------------------------------------------------------------------------------
-const MAP_POS: Record<SpaceId, [number, number]> = { plaza: [0.5, 0.36], rush: [0.23, 0.34], tactics: [0.31, 0.15], legends: [0.72, 0.12], convergence: [0.82, 0.34], beasts: [0.26, 0.56], arena: [0.7, 0.57] };
+const MAP_POS: Record<SpaceId, [number, number]> = {
+  plaza: [0.5, 0.36],
+  rush: [0.23, 0.34],
+  tactics: [0.31, 0.15],
+  legends: [0.72, 0.12],
+  convergence: [0.82, 0.34],
+  beasts: [0.26, 0.56],
+  arena: [0.7, 0.57],
+};
 const MAP_ORDER: SpaceId[] = ['plaza', 'rush', 'tactics', 'legends', 'convergence', 'arena', 'beasts'];
-export function WorldMap({ here, statuses, avatar, onTravel, onLaunch, onClose, busy }: { here: SpaceId; statuses: Record<GameId, DistrictStatus>; avatar: AvatarId; onTravel: (s: SpaceId) => void; onLaunch: (g: GameId) => void; onClose: () => void; busy: boolean }) {
-  const [sel, setSel] = useState<SpaceId>(here), isGame = sel !== 'plaza', g = isGame ? GAMES[sel as GameId] : null, sp = SPACES[sel];
+export function WorldMap({
+  here,
+  statuses,
+  avatar,
+  onTravel,
+  onLaunch,
+  onClose,
+  busy,
+}: {
+  here: SpaceId;
+  statuses: Record<GameId, DistrictStatus>;
+  avatar: AvatarId;
+  onTravel: (s: SpaceId) => void;
+  onLaunch: (g: GameId) => void;
+  onClose: () => void;
+  busy: boolean;
+}) {
+  const [sel, setSel] = useState<SpaceId>(here),
+    isGame = sel !== 'plaza',
+    g = isGame ? GAMES[sel as GameId] : null,
+    sp = SPACES[sel];
   // every district road meets at the Plaza, so a trip between two districts passes through it
   const route: SpaceId[] = here === sel ? [here] : here === 'plaza' || sel === 'plaza' ? [here, sel] : [here, 'plaza', sel];
-  const inside: string[] = g ? [`Portal to ${g.title}`, ...(sp.host ? [`${sp.host.name}, ${sp.host.role.toLowerCase()}`] : []), ...sp.spots.map(s => s.label)] : ['The compass fountain', 'Six gates, one to each realm', ...sp.spots.map(s => s.label)];
+  const inside: string[] = g
+    ? [`Portal to ${g.title}`, ...(sp.host ? [`${sp.host.name}, ${sp.host.role.toLowerCase()}`] : []), ...sp.spots.map(s => s.label)]
+    : ['The compass fountain', 'Six gates, one to each realm', ...sp.spots.map(s => s.label)];
   const key = (e: React.KeyboardEvent) => {
-    const d = e.key === 'ArrowRight' ? [1, 0] : e.key === 'ArrowLeft' ? [-1, 0] : e.key === 'ArrowDown' ? [0, 1] : e.key === 'ArrowUp' ? [0, -1] : null; if (!d) return; e.preventDefault();
-    const [cx, cy] = MAP_POS[sel]; let best: SpaceId | null = null, bs = Infinity; for (const id of MAP_ORDER) { if (id === sel) continue; const [x, y] = MAP_POS[id], vx = x - cx, vy = y - cy, p = vx * d[0] + vy * d[1]; if (p <= 0.02) continue; const s = p + 2.2 * Math.abs(vx * d[1] + vy * d[0]); if (s < bs) { bs = s; best = id; } }
-    if (best) { setSel(best); document.querySelector<HTMLElement>(`[data-map="${best}"]`)?.focus(); }
+    const d =
+      e.key === 'ArrowRight'
+        ? [1, 0]
+        : e.key === 'ArrowLeft'
+          ? [-1, 0]
+          : e.key === 'ArrowDown'
+            ? [0, 1]
+            : e.key === 'ArrowUp'
+              ? [0, -1]
+              : null;
+    if (!d) return;
+    e.preventDefault();
+    const [cx, cy] = MAP_POS[sel];
+    let best: SpaceId | null = null,
+      bs = Infinity;
+    for (const id of MAP_ORDER) {
+      if (id === sel) continue;
+      const [x, y] = MAP_POS[id],
+        vx = x - cx,
+        vy = y - cy,
+        p = vx * d[0] + vy * d[1];
+      if (p <= 0.02) continue;
+      const s = p + 2.2 * Math.abs(vx * d[1] + vy * d[0]);
+      if (s < bs) {
+        bs = s;
+        best = id;
+      }
+    }
+    if (best) {
+      setSel(best);
+      document.querySelector<HTMLElement>(`[data-map="${best}"]`)?.focus();
+    }
   };
-  return <Dialog label="World map" className="nx-map" onClose={onClose} testId="world-map">
-    <header className="nxm-head"><div><small>The Living Nexus</small><h2>World map</h2></div><CloseX onClose={onClose} id="map-close"/></header>
-    <div className="nxm-body" onKeyDown={key}>
-      <div className="nxm-stage" style={{ backgroundImage: `url(${art('map.webp')})` }}>
-        <svg className="nxm-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{MAP_ORDER.slice(1).map(id => <line key={id} className={route.length > 1 && route.includes(id) ? 'on' : undefined} x1={MAP_POS.plaza[0] * 100} y1={MAP_POS.plaza[1] * 100} x2={MAP_POS[id][0] * 100} y2={MAP_POS[id][1] * 100}/>)}</svg>
-        {MAP_ORDER.map(id => { const gm = id === 'plaza' ? null : GAMES[id as GameId], [x, y] = MAP_POS[id]; return (
-          <button
-            key={id}
-            type="button"
-            data-map={id}
-            className={`nxm-pin ${sel === id ? 'on' : ''} ${here === id ? 'here' : ''}`}
-            style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--ac': gm?.accent ?? SPACES.plaza.accent } as CSSProperties}
-            onClick={() => setSel(id)}
-            onFocus={() => setSel(id)}
-            onDoubleClick={() => !busy && onTravel(id)}
-            aria-pressed={sel === id}
-            aria-label={`${SPACES[id].name}${here === id ? ' (you are here)' : ''}`}
-            data-testid={`map-${id}`}
-            data-autofocus={id === here ? true : undefined}
-          >
-            <span className="nxm-ring">{gm ? <img src={art(`crest-${id}.webp`)} alt="" draggable={false} /> : <CompassMark size={28} />}</span>
-            <span className="nxm-tag">{SPACES[id].name}</span>
-            {here === id && (
-              <span className="nxm-here">
-                <img
-                  src={`${ASSET_BASE}ui/heroes/${avatar}-crest-base.webp`}
-                  alt=""
-                  draggable={false}
-                  onError={e => {
-                    (e.currentTarget as HTMLImageElement).style.display = 'none';
-                  }}
-                />
-                <b>You are here</b>
-              </span>
+  return (
+    <Dialog label="World map" className="nx-map" onClose={onClose} testId="world-map">
+      <header className="nxm-head">
+        <div>
+          <small>The Living Nexus</small>
+          <h2>World map</h2>
+        </div>
+        <CloseX onClose={onClose} id="map-close" />
+      </header>
+      <div className="nxm-body" onKeyDown={key}>
+        <div className="nxm-stage" style={{ backgroundImage: `url(${art('map.webp')})` }}>
+          <svg className="nxm-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {MAP_ORDER.slice(1).map(id => (
+              <line
+                key={id}
+                className={route.length > 1 && route.includes(id) ? 'on' : undefined}
+                x1={MAP_POS.plaza[0] * 100}
+                y1={MAP_POS.plaza[1] * 100}
+                x2={MAP_POS[id][0] * 100}
+                y2={MAP_POS[id][1] * 100}
+              />
+            ))}
+          </svg>
+          {MAP_ORDER.map(id => {
+            const gm = id === 'plaza' ? null : GAMES[id as GameId],
+              [x, y] = MAP_POS[id];
+            return (
+              <button
+                key={id}
+                type="button"
+                data-map={id}
+                className={`nxm-pin ${sel === id ? 'on' : ''} ${here === id ? 'here' : ''}`}
+                style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--ac': gm?.accent ?? SPACES.plaza.accent } as CSSProperties}
+                onClick={() => setSel(id)}
+                onFocus={() => setSel(id)}
+                onDoubleClick={() => !busy && onTravel(id)}
+                aria-pressed={sel === id}
+                aria-label={`${SPACES[id].name}${here === id ? ' (you are here)' : ''}`}
+                data-testid={`map-${id}`}
+                data-autofocus={id === here ? true : undefined}
+              >
+                <span className="nxm-ring">
+                  {gm ? <img src={art(`crest-${id}.webp`)} alt="" draggable={false} /> : <CompassMark size={28} />}
+                </span>
+                <span className="nxm-tag">{SPACES[id].name}</span>
+                {here === id && (
+                  <span className="nxm-here">
+                    <img
+                      src={`${ASSET_BASE}ui/heroes/${avatar}-crest-base.webp`}
+                      alt=""
+                      draggable={false}
+                      onError={e => {
+                        (e.currentTarget as HTMLImageElement).style.display = 'none';
+                      }}
+                    />
+                    <b>You are here</b>
+                  </span>
+                )}
+              </button>
+            );
+          })}
+          <div className="nxm-cartouche" aria-hidden="true" data-testid="map-cartouche">
+            <b>{sp.name}</b>
+            <span>{g ? `${g.title} · ${g.genre}` : 'Heart of the city · six gates'}</span>
+          </div>
+        </div>
+        <aside className="nxm-info" style={{ '--ac': g?.accent ?? SPACES.plaza.accent } as CSSProperties} aria-live="polite">
+          <small>{sp.kicker}</small>
+          <h3>{sp.name}</h3>
+          <p>{g ? g.line : 'The great fountain court at the heart of the city. Every road begins here.'}</p>
+          {g && (
+            <div className="nxl-status">
+              <StatusChip s={statuses[g.id]} />
+            </div>
+          )}
+          <div className="nxm-route" data-testid="map-route">
+            <em>Route</em>
+            {route.length === 1 ? <span>You are here</span> : <span>{route.map(id => SPACES[id].name).join(' → ')}</span>}
+          </div>
+          <ul className="nxm-inside" aria-label={`In ${sp.name}`} data-testid="map-inside">
+            {inside.map(t => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          <div className="nxm-acts">
+            <button
+              type="button"
+              className="nx-btn primary"
+              disabled={busy || here === sel}
+              onClick={() => onTravel(sel)}
+              data-testid="map-travel"
+            >
+              <Glyph n="pin" size={16} />
+              {here === sel ? 'You are here' : 'Travel here'}
+            </button>
+            {g && (
+              <button type="button" className="nx-btn" disabled={busy} onClick={() => onLaunch(g.id)} data-testid="map-play">
+                <Glyph n="play" size={16} />
+                Play {g.short}
+              </button>
             )}
-          </button>
-        ); })}
-        <div className="nxm-cartouche" aria-hidden="true" data-testid="map-cartouche"><b>{sp.name}</b><span>{g ? `${g.title} · ${g.genre}` : 'Heart of the city · six gates'}</span></div>
+          </div>
+          <p className="nxm-note">Travel only moves you across the city. It never starts a game.</p>
+        </aside>
       </div>
-      <aside className="nxm-info" style={{ '--ac': g?.accent ?? SPACES.plaza.accent } as CSSProperties} aria-live="polite">
-        <small>{sp.kicker}</small><h3>{sp.name}</h3><p>{g ? g.line : 'The great fountain court at the heart of the city. Every road begins here.'}</p>{g && <div className="nxl-status"><StatusChip s={statuses[g.id]}/></div>}
-        <div className="nxm-route" data-testid="map-route"><em>Route</em>{route.length === 1 ? <span>You are here</span> : <span>{route.map(id => SPACES[id].name).join(' → ')}</span>}</div>
-        <ul className="nxm-inside" aria-label={`In ${sp.name}`} data-testid="map-inside">{inside.map(t => <li key={t}>{t}</li>)}</ul>
-        <div className="nxm-acts"><button type="button" className="nx-btn primary" disabled={busy || here === sel} onClick={() => onTravel(sel)} data-testid="map-travel"><Glyph n="pin" size={16}/>{here === sel ? 'You are here' : 'Travel here'}</button>
-          {g && <button type="button" className="nx-btn" disabled={busy} onClick={() => onLaunch(g.id)} data-testid="map-play"><Glyph n="play" size={16}/>Play {g.short}</button>}</div>
-        <p className="nxm-note">Travel only moves you across the city. It never starts a game.</p>
-      </aside>
-    </div>
-  </Dialog>;
+    </Dialog>
+  );
 }
 
 // ---- avatar showcase --------------------------------------------------------------------------------------------------------------------------------
 function HeroPreview({ hero, form, size = 150 }: { hero: AvatarId; form: number; size?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    let dead = false, raf = 0, set: HeroSet | null = null; const c = ref.current!, g = c.getContext('2d')!; void loadHero(hero, form).then(s => { if (!dead) set = s; });
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, t0 = performance.now();
-    const loop = (now: number) => { g.clearRect(0, 0, c.width, c.height); const clip = set?.south?.Idle; if (clip) drawClip(g, clip, reduced ? 0 : (now - t0) / 1000, c.width / 2, c.height - 8, (c.height - 16) / clip.fh * 0.98); raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop); return () => { dead = true; cancelAnimationFrame(raf); };
+    let dead = false,
+      raf = 0,
+      set: HeroSet | null = null;
+    const c = ref.current!,
+      g = c.getContext('2d')!;
+    void loadHero(hero, form).then(s => {
+      if (!dead) set = s;
+    });
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+      t0 = performance.now();
+    const loop = (now: number) => {
+      g.clearRect(0, 0, c.width, c.height);
+      const clip = set?.south?.Idle;
+      if (clip) drawClip(g, clip, reduced ? 0 : (now - t0) / 1000, c.width / 2, c.height - 8, ((c.height - 16) / clip.fh) * 0.98);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      dead = true;
+      cancelAnimationFrame(raf);
+    };
   }, [hero, form]);
-  return <canvas ref={ref} width={size} height={size} className="nxa-prev" aria-hidden="true"/>;
+  return <canvas ref={ref} width={size} height={size} className="nxa-prev" aria-hidden="true" />;
 }
-const BLURB: Partial<Record<AvatarId, string>> = { kai: 'Kinetic vanguard. Momentum and comet fists.', ren: 'Crimson brawler. Close, heavy, relentless.', sora: 'Azure duelist. Blades from a distance.', vex: 'Fallen vanguard. Riposte and dimensional cuts.', astra: 'Gravity sovereign. Orbiting blades, crushing fields, a weightless well.' };
+const BLURB: Partial<Record<AvatarId, string>> = {
+  kai: 'Kinetic vanguard. Momentum and comet fists.',
+  ren: 'Crimson brawler. Close, heavy, relentless.',
+  sora: 'Azure duelist. Blades from a distance.',
+  vex: 'Fallen vanguard. Riposte and dimensional cuts.',
+  astra: 'Gravity sovereign. Orbiting blades, crushing fields, a weightless well.',
+};
 const portraitOf = (h: AvatarId) => `${ASSET_BASE}${activeRegistry().require(h).portrait}`;
 /** cards per page: up to five share one row; larger rosters use two rows of four per page */
 const AVATAR_PAGE = 8;
-export function AvatarPicker({ avatar, appearance, earned, hideFamiliar, onPick, onAppearance, onFamiliar, onClose }: { avatar: AvatarId; appearance: number; earned: Record<string, number>; hideFamiliar: boolean; onPick: (h: AvatarId) => void; onAppearance: (n: number) => void; onFamiliar: (hide: boolean) => void; onClose: () => void }) {
-  const roster = activeRegistry().forMode('nexus').map(c => c.id as AvatarId), hero = activeRegistry().require(avatar), fam = hero.companion, max = Math.min(earned[avatar] ?? 0, formCount(avatar) - 1);
-  const paged = roster.length > AVATAR_PAGE, pages = paged ? Math.ceil(roster.length / AVATAR_PAGE) : 1, idx = Math.max(0, roster.indexOf(avatar));
-  const [page, setPage] = useState(() => (paged ? Math.floor(idx / AVATAR_PAGE) : 0)), grid = useRef<HTMLDivElement>(null), want = useRef<AvatarId | null>(null);
+export function AvatarPicker({
+  avatar,
+  appearance,
+  earned,
+  hideFamiliar,
+  onPick,
+  onAppearance,
+  onFamiliar,
+  onClose,
+}: {
+  avatar: AvatarId;
+  appearance: number;
+  earned: Record<string, number>;
+  hideFamiliar: boolean;
+  onPick: (h: AvatarId) => void;
+  onAppearance: (n: number) => void;
+  onFamiliar: (hide: boolean) => void;
+  onClose: () => void;
+}) {
+  const roster = activeRegistry()
+      .forMode('nexus')
+      .map(c => c.id as AvatarId),
+    hero = activeRegistry().require(avatar),
+    fam = hero.companion,
+    max = Math.min(earned[avatar] ?? 0, formCount(avatar) - 1);
+  const paged = roster.length > AVATAR_PAGE,
+    pages = paged ? Math.ceil(roster.length / AVATAR_PAGE) : 1,
+    idx = Math.max(0, roster.indexOf(avatar));
+  const [page, setPage] = useState(() => (paged ? Math.floor(idx / AVATAR_PAGE) : 0)),
+    grid = useRef<HTMLDivElement>(null),
+    want = useRef<AvatarId | null>(null);
   const columns = roster.length <= 5 ? roster.length : 4;
   const shown = paged ? roster.slice(page * AVATAR_PAGE, page * AVATAR_PAGE + AVATAR_PAGE) : roster;
-  useEffect(() => { if (want.current) { grid.current?.querySelector<HTMLElement>(`[data-testid="avatar-${want.current}"]`)?.focus(); want.current = null; } }, [page]);
+  useEffect(() => {
+    if (want.current) {
+      grid.current?.querySelector<HTMLElement>(`[data-testid="avatar-${want.current}"]`)?.focus();
+      want.current = null;
+    }
+  }, [page]);
   const move = (e: React.KeyboardEvent, h: AvatarId) => {
-    const cols = columns, i = roster.indexOf(h); let to = i;
+    const cols = columns,
+      i = roster.indexOf(h);
+    let to = i;
     if (e.key === 'ArrowRight') to = Math.min(roster.length - 1, i + 1);
     else if (e.key === 'ArrowLeft') to = Math.max(0, i - 1);
     else if (e.key === 'ArrowDown') to = Math.min(roster.length - 1, i + cols);
@@ -224,10 +510,24 @@ export function AvatarPicker({ avatar, appearance, earned, hideFamiliar, onPick,
     else if (e.key === 'PageDown' && paged) to = Math.min(roster.length - 1, (page + 1) * AVATAR_PAGE);
     else if (e.key === 'PageUp' && paged) to = Math.max(0, (page - 1) * AVATAR_PAGE);
     else return;
-    e.preventDefault(); e.stopPropagation(); const target = roster[to], tp = paged ? Math.floor(to / AVATAR_PAGE) : 0; want.current = target; if (tp !== page) setPage(tp); else { grid.current?.querySelector<HTMLElement>(`[data-testid="avatar-${target}"]`)?.focus(); want.current = null; }
+    e.preventDefault();
+    e.stopPropagation();
+    const target = roster[to],
+      tp = paged ? Math.floor(to / AVATAR_PAGE) : 0;
+    want.current = target;
+    if (tp !== page) setPage(tp);
+    else {
+      grid.current?.querySelector<HTMLElement>(`[data-testid="avatar-${target}"]`)?.focus();
+      want.current = null;
+    }
   };
   return (
-    <Dialog label="Choose your avatar" className={`nx-avatar ${roster.length > 4 ? 'nxa-dense' : ''}`} onClose={onClose} testId="avatar-picker">
+    <Dialog
+      label="Choose your avatar"
+      className={`nx-avatar ${roster.length > 4 ? 'nxa-dense' : ''}`}
+      onClose={onClose}
+      testId="avatar-picker"
+    >
       <header className="nxm-head">
         <div>
           <small>Hub avatar</small>
@@ -239,7 +539,15 @@ export function AvatarPicker({ avatar, appearance, earned, hideFamiliar, onPick,
         <Glyph n="info" size={14} />
         This only changes how you look in the Nexus. Your party, deck and team in each game are untouched.
       </p>
-      <div className="nxa-row" ref={grid} role="radiogroup" aria-label="Avatar" data-count={roster.length} data-page={page} style={{ '--cols': columns } as CSSProperties}>
+      <div
+        className="nxa-row"
+        ref={grid}
+        role="radiogroup"
+        aria-label="Avatar"
+        data-count={roster.length}
+        data-page={page}
+        style={{ '--cols': columns } as CSSProperties}
+      >
         {shown.map(h => {
           const d = activeRegistry().require(h),
             on = h === avatar;
@@ -350,12 +658,58 @@ export function AvatarPicker({ avatar, appearance, earned, hideFamiliar, onPick,
 }
 
 // ---- dialogue ---------------------------------------------------------------------------------------------------------------------------------------
-export function DialogueBox({ speaker, lines, speed, onClose, host }: { speaker: Speaker; lines: string[]; speed: 'normal' | 'fast'; onClose: () => void; host?: string }) {
-  const [i, setI] = useState(0), [shown, setShown] = useState(0), text = lines[i] ?? '', done = shown >= text.length;
-  useEffect(() => { setShown(0); if (speed === 'fast' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setShown(text.length); return; } const id = window.setInterval(() => setShown(s => { if (s >= text.length) { window.clearInterval(id); return s; } return s + 1; }), 24); return () => window.clearInterval(id); }, [i, text, speed]);
-  const advance = () => { if (!done) { setShown(text.length); return; } if (i + 1 < lines.length) setI(i + 1); else onClose(); };
-  const back = () => { if (i > 0) setI(i - 1); };
-  const box = useRef<HTMLElement>(null), adv = useRef(advance), bk = useRef(back); adv.current = advance; bk.current = back;
+export function DialogueBox({
+  speaker,
+  lines,
+  speed,
+  onClose,
+  host,
+}: {
+  speaker: Speaker;
+  lines: string[];
+  speed: 'normal' | 'fast';
+  onClose: () => void;
+  host?: string;
+}) {
+  const [i, setI] = useState(0),
+    [shown, setShown] = useState(0),
+    text = lines[i] ?? '',
+    done = shown >= text.length;
+  useEffect(() => {
+    setShown(0);
+    if (speed === 'fast' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setShown(text.length);
+      return;
+    }
+    const id = window.setInterval(
+      () =>
+        setShown(s => {
+          if (s >= text.length) {
+            window.clearInterval(id);
+            return s;
+          }
+          return s + 1;
+        }),
+      24,
+    );
+    return () => window.clearInterval(id);
+  }, [i, text, speed]);
+  const advance = () => {
+    if (!done) {
+      setShown(text.length);
+      return;
+    }
+    if (i + 1 < lines.length) setI(i + 1);
+    else onClose();
+  };
+  const back = () => {
+    if (i > 0) setI(i - 1);
+  };
+  const box = useRef<HTMLElement>(null),
+    adv = useRef(advance),
+    bk = useRef(back);
+  adv.current = advance;
+  bk.current = back;
   useEffect(() => {
     box.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
@@ -371,7 +725,8 @@ export function DialogueBox({ speaker, lines, speed, onClose, host }: { speaker:
         bk.current();
       }
     };
-    window.addEventListener('keydown', key, true); return () => window.removeEventListener('keydown', key, true);
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
   }, [onClose]);
   const img = speaker.hero ? portraitOf(speaker.hero) : art(`host-${host ?? speaker.id}-portrait.webp`);
   return (
@@ -425,12 +780,41 @@ export function DialogueBox({ speaker, lines, speed, onClose, host }: { speaker:
     </div>
   );
 }
-export const speakerFor = (id: string, name: string, role: string, accent: string): Speaker => (id in HERO_SPEAKERS ? HERO_SPEAKERS[id as AvatarId] : { id, name, role, accent });
+export const speakerFor = (id: string, name: string, role: string, accent: string): Speaker =>
+  id in HERO_SPEAKERS ? HERO_SPEAKERS[id as AvatarId] : { id, name, role, accent };
 
 // ---- hub pause --------------------------------------------------------------------------------------------------------------------------------------
-export function HubPause({ prefs, onPrefs, onClose, onAvatar, onMap, onQuick, onSettings, onTitle, onReset }: { prefs: NexusPrefs; onPrefs: (p: Partial<NexusPrefs>) => void; onClose: () => void; onAvatar: () => void; onMap: () => void; onQuick: () => void; onSettings: () => void; onTitle: () => void; onReset: () => void }) {
+export function HubPause({
+  prefs,
+  onPrefs,
+  onClose,
+  onAvatar,
+  onMap,
+  onQuick,
+  onSettings,
+  onTitle,
+  onReset,
+}: {
+  prefs: NexusPrefs;
+  onPrefs: (p: Partial<NexusPrefs>) => void;
+  onClose: () => void;
+  onAvatar: () => void;
+  onMap: () => void;
+  onQuick: () => void;
+  onSettings: () => void;
+  onTitle: () => void;
+  onReset: () => void;
+}) {
   const [confirm, setConfirm] = useState(false);
-  const tile = (g: 'map' | 'bolt' | 'user' | 'gear', label: string, key: string | null, fn: () => void, id: string) => <button type="button" className="nxp-tile" onClick={fn} data-testid={id}><i><Glyph n={g} size={22}/></i><b>{label}</b>{key && <kbd>{key}</kbd>}</button>;
+  const tile = (g: 'map' | 'bolt' | 'user' | 'gear', label: string, key: string | null, fn: () => void, id: string) => (
+    <button type="button" className="nxp-tile" onClick={fn} data-testid={id}>
+      <i>
+        <Glyph n={g} size={22} />
+      </i>
+      <b>{label}</b>
+      {key && <kbd>{key}</kbd>}
+    </button>
+  );
   return (
     <Dialog label="Living Nexus menu" className="nx-pause" onClose={onClose} testId="hub-pause">
       <header className="nxp-head">
@@ -452,7 +836,11 @@ export function HubPause({ prefs, onPrefs, onClose, onAvatar, onMap, onQuick, on
       </div>
       <div className="nxp-switches">
         <Switch on={prefs.hideFamiliar} onChange={v => onPrefs({ hideFamiliar: v })} label="Hide familiar" />
-        <Switch on={prefs.textSpeed === 'fast'} onChange={v => onPrefs({ textSpeed: v ? 'fast' : 'normal' })} label="Instant dialogue text" />
+        <Switch
+          on={prefs.textSpeed === 'fast'}
+          onChange={v => onPrefs({ textSpeed: v ? 'fast' : 'normal' })}
+          label="Instant dialogue text"
+        />
         <Switch on={prefs.showHints} onChange={v => onPrefs({ showHints: v })} label="Control hints" />
       </div>
       {confirm ? (

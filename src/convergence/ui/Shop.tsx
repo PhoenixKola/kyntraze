@@ -9,32 +9,130 @@ import { TIER, traitIcon } from './data';
 
 /** how many copies of a unit the seat holds at each rank, and what the next buy would do */
 function rankProgress(s: SeatState, def: string) {
-  const by = [0, 0, 0, 0]; for (const p of Object.values(s.pieces)) if (p.def === def) by[p.rank]++;
-  const have = by[1], combines = have === 2, up = (combines ? (by[2] === 2 ? 3 : 2) : 0) as 0 | 2 | 3;
+  const by = [0, 0, 0, 0];
+  for (const p of Object.values(s.pieces)) if (p.def === def) by[p.rank]++;
+  const have = by[1],
+    combines = have === 2,
+    up = (combines ? (by[2] === 2 ? 3 : 2) : 0) as 0 | 2 | 3;
   return { have, combines, up, owned: by[1] + by[2] + by[3] };
 }
 
-export function ShopGallery({ s, phase, pending, onBuy, refs, compact, afford }: { s: SeatState; phase: string; pending: boolean; onBuy: (slot: number) => void; refs: { current: (HTMLButtonElement | null)[] }; compact: boolean; afford: (def: string | null) => string | null }) {
-  const states = traitStates(s), field = Object.values(s.board).map(u => s.pieces[u].def);
-  return <div className="cv-gallery" role="group" aria-label="Shop" data-locked={s.locked ? '1' : '0'}>
-    {s.shop.map((def, i) => {
-      const d = def ? defOf(def) : null, need = afford(def), prog = def ? rankProgress(s, def) : null;
-      if (!d || !def || !prog) return <button key={`${i}-${s.shopSeq}`} ref={el => { refs.current[i] = el; }} type="button" className="cv-offer sold" data-testid={`cv-offer-${i}`} data-def="" aria-disabled="true" aria-label={`Offer ${i + 1}: sold`}/>;
-      const next = activeTraits([...field, def]), hits = [d.origin, d.role].filter(t => { const n = next.find(x => x.id === t); return !!n && n.tier > (states.find(x => x.id === t)?.tier ?? -1); });
-      const progress = !prog.owned ? '' : prog.combines ? `You own ${prog.owned}; buying completes a combine.` : `You own ${prog.owned}; ${3 - prog.have} more for Rank 2.`;
-      return <Tip key={`${i}-${s.shopSeq}`} text={<><UnitBrief def={def}/>{hits.length > 0 && <p className="cv-note good">Fielding this unit would activate {hits.map(t => `${t} (${next.find(x => x.id === t)!.count})`).join(' and ')}.</p>}{prog.combines && <p className="cv-note good">Buying it completes a set of three: they combine into {'★'.repeat(prog.up)}.</p>}</>}>
-        <button ref={el => { refs.current[i] = el; }} type="button" className={`cv-offer tier-${d.tier} ${prog.owned ? 'own' : ''} ${need ? 'poor' : ''} ${prog.combines ? `merge up${prog.up}` : ''}`} data-testid={`cv-offer-${i}`} data-def={def}
-          aria-disabled={phase !== 'prep' || pending ? true : undefined} style={{ animationDelay: `${i * 55}ms`, ['--tier' as string]: TIER[d.tier].c }} onClick={() => onBuy(i)}
-          aria-label={`Offer ${i + 1}: ${d.name}, ${d.origin} ${d.role}, ${TIER[d.tier].name} tier, ${costOf(def)} Aether. ${progress}${need ? ` ${need}.` : ''}`}>
-          <Portrait def={def} wide/>
-          <span className="tr">{[d.origin, d.role].map(t => <span key={t} className={hits.includes(t) ? 'hit' : ''}><img src={traitIcon(t)} alt="" draggable={false}/>{!compact && t}</span>)}</span>
-          <kbd>{i + 1}</kbd>
-          {prog.combines ? <span className="up"><Stars rank={prog.up}/></span> : prog.have > 0 && <span className="copies" aria-hidden="true">{[0, 1, 2].map(k => <i key={k} className={k < prog.have ? 'on' : ''}/>)}</span>}
-          <span className="base"><span className="nm">{d.name}</span><span className="cost" data-poor={need ? '1' : '0'}><Ico n="aether"/><b>{costOf(def)}</b></span></span>
-          <span className="rim" aria-hidden="true"/>
-          {s.locked && <Ico n="lock" className="lk"/>}
-        </button>
-      </Tip>;
-    })}
-  </div>;
+export function ShopGallery({
+  s,
+  phase,
+  pending,
+  onBuy,
+  refs,
+  compact,
+  afford,
+}: {
+  s: SeatState;
+  phase: string;
+  pending: boolean;
+  onBuy: (slot: number) => void;
+  refs: { current: (HTMLButtonElement | null)[] };
+  compact: boolean;
+  afford: (def: string | null) => string | null;
+}) {
+  const states = traitStates(s),
+    field = Object.values(s.board).map(u => s.pieces[u].def);
+  return (
+    <div className="cv-gallery" role="group" aria-label="Shop" data-locked={s.locked ? '1' : '0'}>
+      {s.shop.map((def, i) => {
+        const d = def ? defOf(def) : null,
+          need = afford(def),
+          prog = def ? rankProgress(s, def) : null;
+        if (!d || !def || !prog)
+          return (
+            <button
+              key={`${i}-${s.shopSeq}`}
+              ref={el => {
+                refs.current[i] = el;
+              }}
+              type="button"
+              className="cv-offer sold"
+              data-testid={`cv-offer-${i}`}
+              data-def=""
+              aria-disabled="true"
+              aria-label={`Offer ${i + 1}: sold`}
+            />
+          );
+        const next = activeTraits([...field, def]),
+          hits = [d.origin, d.role].filter(t => {
+            const n = next.find(x => x.id === t);
+            return !!n && n.tier > (states.find(x => x.id === t)?.tier ?? -1);
+          });
+        const progress = !prog.owned
+          ? ''
+          : prog.combines
+            ? `You own ${prog.owned}; buying completes a combine.`
+            : `You own ${prog.owned}; ${3 - prog.have} more for Rank 2.`;
+        return (
+          <Tip
+            key={`${i}-${s.shopSeq}`}
+            text={
+              <>
+                <UnitBrief def={def} />
+                {hits.length > 0 && (
+                  <p className="cv-note good">
+                    Fielding this unit would activate {hits.map(t => `${t} (${next.find(x => x.id === t)!.count})`).join(' and ')}.
+                  </p>
+                )}
+                {prog.combines && (
+                  <p className="cv-note good">Buying it completes a set of three: they combine into {'★'.repeat(prog.up)}.</p>
+                )}
+              </>
+            }
+          >
+            <button
+              ref={el => {
+                refs.current[i] = el;
+              }}
+              type="button"
+              className={`cv-offer tier-${d.tier} ${prog.owned ? 'own' : ''} ${need ? 'poor' : ''} ${prog.combines ? `merge up${prog.up}` : ''}`}
+              data-testid={`cv-offer-${i}`}
+              data-def={def}
+              aria-disabled={phase !== 'prep' || pending ? true : undefined}
+              style={{ animationDelay: `${i * 55}ms`, ['--tier' as string]: TIER[d.tier].c }}
+              onClick={() => onBuy(i)}
+              aria-label={`Offer ${i + 1}: ${d.name}, ${d.origin} ${d.role}, ${TIER[d.tier].name} tier, ${costOf(def)} Aether. ${progress}${need ? ` ${need}.` : ''}`}
+            >
+              <Portrait def={def} wide />
+              <span className="tr">
+                {[d.origin, d.role].map(t => (
+                  <span key={t} className={hits.includes(t) ? 'hit' : ''}>
+                    <img src={traitIcon(t)} alt="" draggable={false} />
+                    {!compact && t}
+                  </span>
+                ))}
+              </span>
+              <kbd>{i + 1}</kbd>
+              {prog.combines ? (
+                <span className="up">
+                  <Stars rank={prog.up} />
+                </span>
+              ) : (
+                prog.have > 0 && (
+                  <span className="copies" aria-hidden="true">
+                    {[0, 1, 2].map(k => (
+                      <i key={k} className={k < prog.have ? 'on' : ''} />
+                    ))}
+                  </span>
+                )
+              )}
+              <span className="base">
+                <span className="nm">{d.name}</span>
+                <span className="cost" data-poor={need ? '1' : '0'}>
+                  <Ico n="aether" />
+                  <b>{costOf(def)}</b>
+                </span>
+              </span>
+              <span className="rim" aria-hidden="true" />
+              {s.locked && <Ico n="lock" className="lk" />}
+            </button>
+          </Tip>
+        );
+      })}
+    </div>
+  );
 }

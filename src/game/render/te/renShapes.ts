@@ -13,14 +13,18 @@ export const renShapes = {
   breakArc: (REN.q.arcDeg * Math.PI) / 180,
   breakBeats: (form: number) => (form === 1 ? REN.q.formBeats : REN.q.beats),
   /** Meteor Rush strike radius: a confirmed hop vs the fallback rush, with the beam-width mod */
-  rushBlast: (confirmed: boolean, form: number, beamWidth: number) => (confirmed ? REN.e.blast : REN.e.fallbackBlast) * beamWidth * (form === 1 ? REN.e.formBlast : 1),
+  rushBlast: (confirmed: boolean, form: number, beamWidth: number) =>
+    (confirmed ? REN.e.blast : REN.e.fallbackBlast) * beamWidth * (form === 1 ? REN.e.formBlast : 1),
   bloodstarR: (sphereRadius: number) => REN.r.radius * sphereRadius,
   /** the radius of a later front (ring / rebound / echo) as the sim published it in hx.rings at the same point */
   ringRadius(rings: readonly Ring[], x: number, y: number, kind: 'ring' | 'rebound'): number | null {
-    let best: Ring | null = null; for (const r of rings) if (r.kind === kind && Math.abs(r.x - x) < 1 && Math.abs(r.y - y) < 1 && (!best || r.t < best.t)) best = r; return best ? best.r : null;
+    let best: Ring | null = null;
+    for (const r of rings) if (r.kind === kind && Math.abs(r.x - x) < 1 && Math.abs(r.y - y) < 1 && (!best || r.t < best.t)) best = r;
+    return best ? best.r : null;
   },
   /** Scarlet Rampage: slam / shoulder / empty-rush radius, each with the width mod */
-  rampageR: (mode: 'slam' | 'shoulder' | 'miss', beamWidth: number) => (mode === 'slam' ? REN_E.slamR : mode === 'shoulder' ? REN_E.shoulderR : REN_E.missR) * beamWidth,
+  rampageR: (mode: 'slam' | 'shoulder' | 'miss', beamWidth: number) =>
+    (mode === 'slam' ? REN_E.slamR : mode === 'shoulder' ? REN_E.shoulderR : REN_E.missR) * beamWidth,
   /** Crimson Catastrophe: the k-th fist point (alternating sides of the committed centre) and the sim times of each blow */
   catPoint: (tx: number, ty: number, k: number) => ({ x: tx + (k % 2 ? 1 : -1) * REN_R.fistOffset, y: ty }),
   catHitAt: (k: number) => REN_R.windup + k * REN_R.gap,

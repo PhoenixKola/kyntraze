@@ -51,8 +51,14 @@ export interface AbilityView {
   ult: { name: string; charge: number; cd: number; ready: boolean; active: boolean } | null;
 }
 export function abilityView(s: GameState, peaks: CooldownPeaks): AbilityView {
-  const p = s.player, lance = s.hx?.act?.act === 'celestial_lance' && !s.hx.act.released ? s.hx.act : null;
-  let tips: AbilityView['tips'] = null; try { tips = abilityTips(s); } catch { /* partial online view: no tooltips */ }
+  const p = s.player,
+    lance = s.hx?.act?.act === 'celestial_lance' && !s.hx.act.released ? s.hx.act : null;
+  let tips: AbilityView['tips'] = null;
+  try {
+    tips = abilityTips(s);
+  } catch {
+    /* partial online view: no tooltips */
+  }
   const u = s.b22?.ult;
   return {
     hero: s.hero,
@@ -91,7 +97,10 @@ export function abilityView(s: GameState, peaks: CooldownPeaks): AbilityView {
     kit: kitSnap(s),
     cdMax: peaks.read(p),
     tips,
-    ult: u && u.unlocked ? { name: u.act ? 'ACTIVE' : 'ULTIMATE', charge: u.charge, cd: u.cd, ready: u.charge >= 100 && u.cd <= 0, active: !!u.act } : null,
+    ult:
+      u && u.unlocked
+        ? { name: u.act ? 'ACTIVE' : 'ULTIMATE', charge: u.charge, cd: u.cd, ready: u.charge >= 100 && u.cd <= 0, active: !!u.act }
+        : null,
   };
 }
 /** The fighter-specific slice of a UiSnapshot, so the same ability bar component renders either player. */

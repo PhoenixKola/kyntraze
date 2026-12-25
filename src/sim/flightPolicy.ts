@@ -19,24 +19,41 @@ const KAI: Record<1 | 2 | 3, FormTable> = {
 };
 const POLICY: Record<string, Record<number, FormTable>> = { kai: KAI };
 
-const CAST_SLOT: Record<AbilityKind, AirSlot> = { signature: 'v', beam: 'e', sphere: 'r', dragon: 'e', comet: 'r', rift: 'e', reversal: 'r', scatter: 'q', meteor: 'q', flare: 'e', crucible: 'r' };
+const CAST_SLOT: Record<AbilityKind, AirSlot> = {
+  signature: 'v',
+  beam: 'e',
+  sphere: 'r',
+  dragon: 'e',
+  comet: 'r',
+  rift: 'e',
+  reversal: 'r',
+  scatter: 'q',
+  meteor: 'q',
+  flare: 'e',
+  crucible: 'r',
+};
 
 /** null when the hero has no flight action table (the caller keeps its old behaviour) */
-export function airMode(hero: string, form: number, slot: AirSlot): AirMode | null { const t = POLICY[hero]?.[form]; return t ? t[slot] : null; }
+export function airMode(hero: string, form: number, slot: AirSlot): AirMode | null {
+  const t = POLICY[hero]?.[form];
+  return t ? t[slot] : null;
+}
 export const hasAirPolicy = (hero: string) => !!POLICY[hero];
 
 /** True while something the fighter is doing forbids flight: a ground-mode cast, the ultimate, a reveal, death. Air-mode casts keep the flight. */
 export function flightBusy(s: GameState): boolean {
   const p = s.player;
   if (s.cinema || p.hp <= 0 || p.form < 1 || s.b22.ult.act) return true;
-  const c = s.cast; if (!c) return false;
+  const c = s.cast;
+  if (!c) return false;
   return airMode(s.hero, p.form, CAST_SLOT[c.kind]) !== 'air';
 }
 
 /** Called by a cast's start before it commits: a ground-mode action requested in the air is refused while Kai hovers over a prop (it would come
  *  down inside it). The input buffer retries it for its usual window, so nothing is spent twice and nothing is queued past that window. */
 export function airCastAllowed(s: GameState, slot: AirSlot): boolean {
-  const p = s.player; if (p.flyT <= 0) return true;
+  const p = s.player;
+  if (p.flyT <= 0) return true;
   if (airMode(s.hero, p.form, slot) !== 'ground') return true;
   return !blocked(p.x, p.y, p.radius);
 }

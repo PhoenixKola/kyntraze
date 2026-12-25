@@ -2,8 +2,49 @@
 import type { Affinity, Rarity, Role, SpeciesDef, Stats, Talent, ZoneId } from '../core/types';
 const S = (hp: number, pow: number, grd: number, spi: number, spd: number): Stats => ({ hp, pow, grd, spi, spd });
 type L = [number, string];
-interface Row { id: string; name: string; fam: string; stage: 1 | 2 | 3; aff: Affinity; role: Role; rar: Rarity; base: Stats; to?: string; from?: string; evo?: SpeciesDef['evo']; learn: L[]; sig?: string; talent?: Talent; hab: ZoneId[]; temp: string; blurb: string; hint: string; scale: number }
-const R = (r: Row): SpeciesDef => ({ id: r.id, name: r.name, family: r.fam, stage: r.stage, aff: r.aff, role: r.role, rarity: r.rar, base: r.base, to: r.to, from: r.from, evo: r.evo, learn: r.learn.map(([level, move]) => ({ level, move })), signature: r.sig, talent: r.talent, habitat: r.hab, temperament: r.temp, blurb: r.blurb, hint: r.hint, art: r.id, scale: r.scale });
+interface Row {
+  id: string;
+  name: string;
+  fam: string;
+  stage: 1 | 2 | 3;
+  aff: Affinity;
+  role: Role;
+  rar: Rarity;
+  base: Stats;
+  to?: string;
+  from?: string;
+  evo?: SpeciesDef['evo'];
+  learn: L[];
+  sig?: string;
+  talent?: Talent;
+  hab: ZoneId[];
+  temp: string;
+  blurb: string;
+  hint: string;
+  scale: number;
+}
+const R = (r: Row): SpeciesDef => ({
+  id: r.id,
+  name: r.name,
+  family: r.fam,
+  stage: r.stage,
+  aff: r.aff,
+  role: r.role,
+  rarity: r.rar,
+  base: r.base,
+  to: r.to,
+  from: r.from,
+  evo: r.evo,
+  learn: r.learn.map(([level, move]) => ({ level, move })),
+  signature: r.sig,
+  talent: r.talent,
+  habitat: r.hab,
+  temperament: r.temp,
+  blurb: r.blurb,
+  hint: r.hint,
+  art: r.id,
+  scale: r.scale,
+});
 
 export const SPECIES: SpeciesDef[] = [
   // Flame starter
@@ -793,11 +834,22 @@ export const STARTERS = ['cinderling', 'dewfin', 'mossprig'] as const;
 export const ECHOES: string[] = SPECIES.filter(s => s.rarity === 'legend').map(s => s.id);
 /** Every move a species may learn, including the ones inherited from earlier stages (own learnset plus the pre-evolution chain). */
 export function learnset(id: string): { level: number; move: string }[] {
-  const out: { level: number; move: string }[] = []; const seen = new Set<string>();
-  let cur: SpeciesDef | undefined = SPECIES_BY_ID[id]; const chain: SpeciesDef[] = [];
-  while (cur) { chain.unshift(cur); cur = cur.from ? SPECIES_BY_ID[cur.from] : undefined; }
-  for (const s of chain) for (const l of s.learn) if (!seen.has(l.move)) { seen.add(l.move); out.push(l); }
-  const fin = SPECIES_BY_ID[id], pre = fin.from ? SPECIES_BY_ID[fin.from] : undefined;
+  const out: { level: number; move: string }[] = [];
+  const seen = new Set<string>();
+  let cur: SpeciesDef | undefined = SPECIES_BY_ID[id];
+  const chain: SpeciesDef[] = [];
+  while (cur) {
+    chain.unshift(cur);
+    cur = cur.from ? SPECIES_BY_ID[cur.from] : undefined;
+  }
+  for (const s of chain)
+    for (const l of s.learn)
+      if (!seen.has(l.move)) {
+        seen.add(l.move);
+        out.push(l);
+      }
+  const fin = SPECIES_BY_ID[id],
+    pre = fin.from ? SPECIES_BY_ID[fin.from] : undefined;
   if (fin.signature && !seen.has(fin.signature)) out.push({ level: pre?.evo?.level ?? 1, move: fin.signature });
   return out;
 }

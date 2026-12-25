@@ -1,74 +1,311 @@
 import type { CharacterId } from '../../characters/catalog';
-import { B22Sfx, B22_EVENT_SFX, EVENT_SFX, RIVAL_SFX, famSfx, ashSfx, b32Sfx, seraSfx, kaiCombatSfx, renCombatSfx, signatureSfx, soraCombatSfx, vexCombatSfx } from './b22Sfx';
+import {
+  B22Sfx,
+  B22_EVENT_SFX,
+  EVENT_SFX,
+  RIVAL_SFX,
+  famSfx,
+  ashSfx,
+  b32Sfx,
+  seraSfx,
+  kaiCombatSfx,
+  renCombatSfx,
+  signatureSfx,
+  soraCombatSfx,
+  vexCombatSfx,
+} from './b22Sfx';
 import { isBoss } from '../../content/enemies';
 import type { AbilityEvent, Enemy, EnemyEvent, GameState, Impact } from '../../sim/GameState';
 import { rhythmPhase } from '../../sim/runRhythm';
-const musicArena = (a: string): 'gloam' | 'ashen' | 'aetherfall' | 'paradox' => (a === 'seam' ? 'ashen' : a === 'archive' ? 'paradox' : a as 'gloam');
+const musicArena = (a: string): 'gloam' | 'ashen' | 'aetherfall' | 'paradox' =>
+  a === 'seam' ? 'ashen' : a === 'archive' ? 'paradox' : (a as 'gloam');
 import { LAYERED, MusicDirector, STINGERS, type MusicCue } from './music';
 import { UPGRADES } from '../../content/upgrades';
 
 /** Minimal slice of the Web Audio API the ability sounds need; real code passes a browser AudioContext, tests pass a fake. */
-export interface GainLike { gain: { value: number; setTargetAtTime(v: number, t: number, tc: number): void }; connect(n: unknown): void; disconnect(): void }
-export interface SourceLike { buffer: unknown; playbackRate: { value: number }; onended: (() => void) | null; connect(n: unknown): void; start(when?: number, offset?: number): void; stop(when?: number): void; disconnect(): void }
-export interface CtxLike { state: string; currentTime: number; destination: unknown; createGain(): GainLike; createBufferSource(): SourceLike; resume(): Promise<void>; suspend(): Promise<void>; decodeAudioData(b: ArrayBuffer): Promise<unknown> }
+export interface GainLike {
+  gain: { value: number; setTargetAtTime(v: number, t: number, tc: number): void };
+  connect(n: unknown): void;
+  disconnect(): void;
+}
+export interface SourceLike {
+  buffer: unknown;
+  playbackRate: { value: number };
+  onended: (() => void) | null;
+  connect(n: unknown): void;
+  start(when?: number, offset?: number): void;
+  stop(when?: number): void;
+  disconnect(): void;
+}
+export interface CtxLike {
+  state: string;
+  currentTime: number;
+  destination: unknown;
+  createGain(): GainLike;
+  createBufferSource(): SourceLike;
+  resume(): Promise<void>;
+  suspend(): Promise<void>;
+  decodeAudioData(b: ArrayBuffer): Promise<unknown>;
+}
 
-export const ABILITY_SOUNDS = ['beam_charge', 'beam_charge_f1', 'beam_fire', 'beam_fire_f1', 'beam_pulse_0', 'beam_pulse_1', 'beam_pulse_2', 'beam_end', 'cast_cancel',
-  'sphere_gather', 'sphere_gather_f1', 'sphere_throw', 'sphere_flight', 'sphere_burst', 'sphere_burst_f1',
+export const ABILITY_SOUNDS = [
+  'beam_charge',
+  'beam_charge_f1',
+  'beam_fire',
+  'beam_fire_f1',
+  'beam_pulse_0',
+  'beam_pulse_1',
+  'beam_pulse_2',
+  'beam_end',
+  'cast_cancel',
+  'sphere_gather',
+  'sphere_gather_f1',
+  'sphere_throw',
+  'sphere_flight',
+  'sphere_burst',
+  'sphere_burst_f1',
   /** B12 Form II (art/characters/kai/abilities/audio/synth_b12.py) */
-  'form2_charge', 'form2_break', 'form2_commit', 'form2_end', 'aura_crackle', 'dragon_windup', 'dragon_launch', 'dragon_hit', 'comet_gather', 'comet_fire', 'comet_end', 'finisher',
+  'form2_charge',
+  'form2_break',
+  'form2_commit',
+  'form2_end',
+  'aura_crackle',
+  'dragon_windup',
+  'dragon_launch',
+  'dragon_hit',
+  'comet_gather',
+  'comet_fire',
+  'comet_end',
+  'finisher',
   /** B13 Form III (art/characters/kai/abilities/audio/synth_b13.py) */
-  'form3_silence', 'form3_omen', 'form3_reveal', 'form3_end', 'aura_hover', 'glide', 'form3_dash', 'rift_charge', 'rift_blink', 'rift_fire', 'rift_end', 'reversal_hit_a', 'reversal_hit_b', 'reversal_hit_c', 'reversal_end', 'evasion', 'finisher3'] as const;
+  'form3_silence',
+  'form3_omen',
+  'form3_reveal',
+  'form3_end',
+  'aura_hover',
+  'glide',
+  'form3_dash',
+  'rift_charge',
+  'rift_blink',
+  'rift_fire',
+  'rift_end',
+  'reversal_hit_a',
+  'reversal_hit_b',
+  'reversal_hit_c',
+  'reversal_end',
+  'evasion',
+  'finisher3',
+] as const;
 export type AbilitySound = (typeof ABILITY_SOUNDS)[number];
 const soundUrl = (n: string) => `/audio/kai-abilities/${n}.wav`;
 /** B19 Ren / Sora (art/characters/heroes/audio/synth_b19.py): Ren is low and grounded, Sora high and crystalline. Names are unique, so the shared event kinds only differ by hero where the sim says so. */
-export const HERO_SOUNDS = ['ren_auto_a', 'ren_auto_b', 'ren_auto_fin', 'ren_q_start', 'ren_q_beat', 'ren_q_fin', 'rush_start', 'rush_hop', 'rush_strike', 'rush_end', 'bloodstar_crouch', 'bloodstar_leap', 'bloodstar_slam', 'bloodstar_ring', 'bloodstar_rebound',
-  'ren_ascend_charge', 'ren_ascend_break', 'ren_ascend_commit', 'ren_ascend_end', 'ren_aura',
-  'needle_fire', 'volley_fire', 'lance_charge', 'lance_tier', 'lance_fire', 'lance_pulse', 'lance_end', 'horizon_summon', 'horizon_converge', 'horizon_burst', 'horizon_end',
-  'sora_ascend_charge', 'sora_ascend_break', 'sora_ascend_commit', 'sora_ascend_end', 'sora_aura'] as const;
+export const HERO_SOUNDS = [
+  'ren_auto_a',
+  'ren_auto_b',
+  'ren_auto_fin',
+  'ren_q_start',
+  'ren_q_beat',
+  'ren_q_fin',
+  'rush_start',
+  'rush_hop',
+  'rush_strike',
+  'rush_end',
+  'bloodstar_crouch',
+  'bloodstar_leap',
+  'bloodstar_slam',
+  'bloodstar_ring',
+  'bloodstar_rebound',
+  'ren_ascend_charge',
+  'ren_ascend_break',
+  'ren_ascend_commit',
+  'ren_ascend_end',
+  'ren_aura',
+  'needle_fire',
+  'volley_fire',
+  'lance_charge',
+  'lance_tier',
+  'lance_fire',
+  'lance_pulse',
+  'lance_end',
+  'horizon_summon',
+  'horizon_converge',
+  'horizon_burst',
+  'horizon_end',
+  'sora_ascend_charge',
+  'sora_ascend_break',
+  'sora_ascend_commit',
+  'sora_ascend_end',
+  'sora_aura',
+] as const;
 export type HeroSound = (typeof HERO_SOUNDS)[number];
 const heroSoundUrl = (n: string) => `/audio/hero-abilities/${n}.wav`;
 /** B07 enemy sounds (original synthesis, art/enemies/audio/synth_b07.py). Quieter than Kai's, distance-attenuated, voice-capped so a crowd cannot bury the ability mix. */
-export const ENEMY_SOUNDS = ['pursuer_wind', 'lunge', 'flanker_wind', 'slash', 'bruiser_wind', 'bruiser_slam', 'ranged_charge', 'ranged_shot', 'bolt_hit', 'death_small', 'death_heavy'] as const;
+export const ENEMY_SOUNDS = [
+  'pursuer_wind',
+  'lunge',
+  'flanker_wind',
+  'slash',
+  'bruiser_wind',
+  'bruiser_slam',
+  'ranged_charge',
+  'ranged_shot',
+  'bolt_hit',
+  'death_small',
+  'death_heavy',
+] as const;
 export type EnemySound = (typeof ENEMY_SOUNDS)[number];
 const enemySoundUrl = (n: string) => `/audio/enemies/${n}.wav`;
 /** B08 boss and elite sounds (original synthesis, art/bosses/audio/synth_b08.py). Bosses are heard from further away and have their own voice slot so a crowd cannot bury a boss cue. */
-export const BOSS_SOUNDS = ['boss_warning', 'warden_roar', 'warden_step', 'rupture_warn', 'rupture_burst', 'sweep_wind', 'sweep_hit', 'charge_wind', 'charge_hit', 'warden_hurt', 'warden_death',
-  'seraph_arrive', 'seraph_volley_wind', 'seraph_volley_fire', 'seraph_blink_out', 'seraph_blink_in', 'seraph_ring_wind', 'seraph_ring_burst', 'seraph_spiral_pulse', 'seraph_phase', 'seraph_hurt', 'seraph_death',
-  'aegis_brace', 'aegis_ram', 'aegis_block', 'cantor_charge', 'cantor_fire', 'cantor_aura_off'] as const;
+export const BOSS_SOUNDS = [
+  'boss_warning',
+  'warden_roar',
+  'warden_step',
+  'rupture_warn',
+  'rupture_burst',
+  'sweep_wind',
+  'sweep_hit',
+  'charge_wind',
+  'charge_hit',
+  'warden_hurt',
+  'warden_death',
+  'seraph_arrive',
+  'seraph_volley_wind',
+  'seraph_volley_fire',
+  'seraph_blink_out',
+  'seraph_blink_in',
+  'seraph_ring_wind',
+  'seraph_ring_burst',
+  'seraph_spiral_pulse',
+  'seraph_phase',
+  'seraph_hurt',
+  'seraph_death',
+  'aegis_brace',
+  'aegis_ram',
+  'aegis_block',
+  'cantor_charge',
+  'cantor_fire',
+  'cantor_aura_off',
+] as const;
 export type BossSound = (typeof BOSS_SOUNDS)[number];
 const bossSoundUrl = (n: string) => `/audio/bosses/${n}.wav`;
 /** B09 arena hazard and ambient sounds (art/arenas/audio/synth_b09.py). Ambient accents are rare, quiet and render-side only. */
-export const ARENA_SOUNDS = ['surge_warn', 'surge_fire', 'pylon_charge', 'pylon_pulse', 'amb_gloam_a', 'amb_gloam_b', 'amb_ashen_a', 'amb_ashen_b'] as const;
+export const ARENA_SOUNDS = [
+  'surge_warn',
+  'surge_fire',
+  'pylon_charge',
+  'pylon_pulse',
+  'amb_gloam_a',
+  'amb_gloam_b',
+  'amb_ashen_a',
+  'amb_ashen_b',
+] as const;
 export type ArenaSound = (typeof ARENA_SOUNDS)[number];
 const arenaSoundUrl = (n: string) => `/audio/arenas/${n}.wav`;
 /** B15 combat feedback (art/combat/audio/synth_b15.py): one voice per presentation impact, coalesced so a crowd cannot turn into a buzz. */
 /** B21 accents (art/combat/audio/synth_b21.py): impact frames, evolution sparks/echoes, shield break, boss damage, floor cracks, aura surges. Own 'cue' slot with a small voice cap and a per-sound minimum gap. */
-export const B21_SOUNDS = ['impact_frame', 'evo_spark', 'evo_echo', 'shield_shatter', 'shield_down', 'boss_crack', 'floor_crack', 'aura_surge_ren', 'aura_surge_sora', 'aura_surge_gold', 'aura_surge_silver'] as const;
+export const B21_SOUNDS = [
+  'impact_frame',
+  'evo_spark',
+  'evo_echo',
+  'shield_shatter',
+  'shield_down',
+  'boss_crack',
+  'floor_crack',
+  'aura_surge_ren',
+  'aura_surge_sora',
+  'aura_surge_gold',
+  'aura_surge_silver',
+] as const;
 export type B21Sound = (typeof B21_SOUNDS)[number];
 export const b21SoundUrl = (n: string) => `/audio/b21/${n}.wav`;
 const B21_MIX = { maxVoices: 3, minGap: 0.09 } as const;
-export const COMBAT_SOUNDS = ['hit_light', 'hit_heavy', 'hit_boss', 'block_deflect', 'player_hurt', 'revive', 'form1_ignite',
-  'hit_light_b', 'hit_light_c', 'hit_heavy_b', 'kill_crunch_a', 'kill_crunch_b', 'kill_crunch_c', 'kill_heavy', 'perfect_dodge', 'counter_hit'] as const;   // feel pass: art/combat/audio/synth_feel.py
+export const COMBAT_SOUNDS = [
+  'hit_light',
+  'hit_heavy',
+  'hit_boss',
+  'block_deflect',
+  'player_hurt',
+  'revive',
+  'form1_ignite',
+  'hit_light_b',
+  'hit_light_c',
+  'hit_heavy_b',
+  'kill_crunch_a',
+  'kill_crunch_b',
+  'kill_crunch_c',
+  'kill_heavy',
+  'perfect_dodge',
+  'counter_hit',
+] as const; // feel pass: art/combat/audio/synth_feel.py
 export type CombatSound = (typeof COMBAT_SOUNDS)[number];
 const combatSoundUrl = (n: string) => `/audio/combat/${n}.wav`;
-const COMBAT_MIX = { light: 0.34, heavy: 0.7, boss: 0.65, block: 0.6, hurt: 0.85, maxHitVoices: 3, minGapLight: 0.07, minGapHeavy: 0.09, hearRange: 700 } as const;
+const COMBAT_MIX = {
+  light: 0.34,
+  heavy: 0.7,
+  boss: 0.65,
+  block: 0.6,
+  hurt: 0.85,
+  maxHitVoices: 3,
+  minGapLight: 0.07,
+  minGapHeavy: 0.09,
+  hearRange: 700,
+} as const;
 /** Feel pass: hit variants rotate with a pitch spread, kills add a crunch on their own capped slot, and the music's intensity stem follows the fight. */
 /** the perfect-dodge counters: each hero's first beat, then the second one of Vex and Astra */
 const COUNTER_VOICE: Record<string, [string, number, number][]> = {
   ren: [['counter_hit', 1, 0.82]],
   sora: [['evo_spark', 1, 1.3]],
-  vex: [['shield_shatter', 0.6, 1.3], ['counter_hit', 0.95, 1.18]],
-  astra: [['evo_echo', 0.9, 0.7], ['counter_hit', 1, 0.7]],
+  vex: [
+    ['shield_shatter', 0.6, 1.3],
+    ['counter_hit', 0.95, 1.18],
+  ],
+  astra: [
+    ['evo_echo', 0.9, 0.7],
+    ['counter_hit', 1, 0.7],
+  ],
 };
-const FEEL_MIX = { rateLo: 0.9, rateHi: 1.12, crunch: 0.5, crunchHeavy: 0.75, maxKillVoices: 2, minGapKill: 0.05, dodge: 0.85, counter: 0.9, near: 420, crowd: 14, eps: 0.03 } as const;
-const LIGHT_VARIANTS = ['hit_light', 'hit_light_b', 'hit_light_c'] as const, HEAVY_VARIANTS = ['hit_heavy', 'hit_heavy_b'] as const, CRUNCHES = ['kill_crunch_a', 'kill_crunch_b', 'kill_crunch_c'] as const;
+const FEEL_MIX = {
+  rateLo: 0.9,
+  rateHi: 1.12,
+  crunch: 0.5,
+  crunchHeavy: 0.75,
+  maxKillVoices: 2,
+  minGapKill: 0.05,
+  dodge: 0.85,
+  counter: 0.9,
+  near: 420,
+  crowd: 14,
+  eps: 0.03,
+} as const;
+const LIGHT_VARIANTS = ['hit_light', 'hit_light_b', 'hit_light_c'] as const,
+  HEAVY_VARIANTS = ['hit_heavy', 'hit_heavy_b'] as const,
+  CRUNCHES = ['kill_crunch_a', 'kill_crunch_b', 'kill_crunch_c'] as const;
 /** B16 UI / progression sounds (art/audio/ui/synth_b16_ui.py). They play on their own bus so the Settings UI slider governs them. */
-export const UI_SOUNDS = ['ui_hover', 'ui_click', 'ui_confirm', 'ui_back', 'ui_pause', 'ui_resume', 'ui_toggle_on', 'ui_toggle_off', 'ui_slider', 'lv_pick', 'lv_epic', 'xp_pickup', 'drive_ready'] as const;
+export const UI_SOUNDS = [
+  'ui_hover',
+  'ui_click',
+  'ui_confirm',
+  'ui_back',
+  'ui_pause',
+  'ui_resume',
+  'ui_toggle_on',
+  'ui_toggle_off',
+  'ui_slider',
+  'lv_pick',
+  'lv_epic',
+  'xp_pickup',
+  'drive_ready',
+] as const;
 export type UiSound = (typeof UI_SOUNDS)[number];
 export const uiSoundUrl = (n: string) => `/audio/ui/${n}.wav`;
 const UI_SET: ReadonlySet<string> = new Set(UI_SOUNDS.filter(n => n !== 'xp_pickup' && n !== 'drive_ready'));
 /** User mix: every value 0..1. Trims keep the default mix sensible (score under effects, UI under both). */
-export interface Volumes { master: number; music: number; sfx: number; ui: number }
+export interface Volumes {
+  master: number;
+  music: number;
+  sfx: number;
+  ui: number;
+}
 const DEFAULT_VOLUMES: Volumes = { master: 1, music: 0.7, sfx: 1, ui: 0.8 };
 /** seconds of near-silence between the finale boss falling and the victory theme */
 export const VICTORY_BEAT_S = 1.7;
@@ -79,17 +316,33 @@ export const ENEMY_MIX = { level: 0.5, hearRange: 620, minGain: 0.12, maxVoices:
 /** Voice slots: a new sound in a slot replaces the old one (no stacked charge swells, one beam body, one burst). `pulse` allows two overlapping zaps. */
 /** A hero registered after B64 brings its own sound list (original, loaded with the others) and an event handler; the shared mixer, buses, voice caps, mute and volume apply unchanged. */
 import { ASTRA_AUDIO } from './astraAudio';
-export interface HeroAudioApi { play(name: string, slot: 'charge' | 'fire' | 'burst' | 'pulse' | 'misc' | 'aura' | 'hit' | 'cue', vol?: number, rate?: number): void; stop(slot: 'charge' | 'fire' | 'burst' | 'pulse' | 'misc' | 'aura', fadeS?: number): void }
-export interface HeroAudio { sounds: readonly string[]; url(name: string): string; handle(api: HeroAudioApi, ev: AbilityEvent, form: number): boolean }
+export interface HeroAudioApi {
+  play(name: string, slot: 'charge' | 'fire' | 'burst' | 'pulse' | 'misc' | 'aura' | 'hit' | 'cue', vol?: number, rate?: number): void;
+  stop(slot: 'charge' | 'fire' | 'burst' | 'pulse' | 'misc' | 'aura', fadeS?: number): void;
+}
+export interface HeroAudio {
+  sounds: readonly string[];
+  url(name: string): string;
+  handle(api: HeroAudioApi, ev: AbilityEvent, form: number): boolean;
+}
 const HERO_AUDIO = new Map<string, HeroAudio>();
-function registerHeroAudio(hero: string, a: HeroAudio) { if (HERO_AUDIO.has(hero)) throw new Error(`hero audio for "${hero}" is already registered`); HERO_AUDIO.set(hero, a); }
+function registerHeroAudio(hero: string, a: HeroAudio) {
+  if (HERO_AUDIO.has(hero)) throw new Error(`hero audio for "${hero}" is already registered`);
+  HERO_AUDIO.set(hero, a);
+}
 registerHeroAudio('astra', ASTRA_AUDIO);
-type Slot = 'cue' | 'zap' | 'ui' | 'hit' | 'kill' | 'hurt' | 'charge' | 'fire' | 'flight' | 'burst' | 'pulse' | 'misc' | 'enemy' | 'boss' | 'aura';
+type Slot =
+  'cue' | 'zap' | 'ui' | 'hit' | 'kill' | 'hurt' | 'charge' | 'fire' | 'flight' | 'burst' | 'pulse' | 'misc' | 'enemy' | 'boss' | 'aura';
 const MAX_PULSE_VOICES = 2;
 /** B19: the very frequent tiny sounds (Ren's auto punches, Sora's needles) share two voices and a minimum gap, so a fast fire rate can never become a buzz. */
 export const HERO_ZAP = { maxVoices: 2, minGap: 0.1 } as const;
 
-interface Voice { src: SourceLike; gain: GainLike; slot: Slot; name: string }
+interface Voice {
+  src: SourceLike;
+  gain: GainLike;
+  slot: Slot;
+  name: string;
+}
 
 export class AbilityAudio {
   private buffers = new Map<string, unknown>();
@@ -618,13 +871,20 @@ export class AbilityAudio {
       const d = Math.hypot(ev.x - px, ev.y - py),
         g = ARENA_MIX.level * Math.max(ARENA_MIX.minGain, 1 - d / ARENA_MIX.hearRange);
       this.play(
-        ev.tag === 'surge' ? (ev.kind === 'hazard_warn' ? 'surge_warn' : 'surge_fire') : ev.kind === 'hazard_warn' ? 'pylon_charge' : 'pylon_pulse',
+        ev.tag === 'surge'
+          ? ev.kind === 'hazard_warn'
+            ? 'surge_warn'
+            : 'surge_fire'
+          : ev.kind === 'hazard_warn'
+            ? 'pylon_charge'
+            : 'pylon_pulse',
         'boss',
         g,
       );
       return;
     }
-    const boss = ev.enemy === 'warden' || ev.enemy === 'seraph' || ev.kind === 'hazard_fire' || ev.kind === 'enemy_phase' || ev.kind === 'enemy_intro';
+    const boss =
+      ev.enemy === 'warden' || ev.enemy === 'seraph' || ev.kind === 'hazard_fire' || ev.kind === 'enemy_phase' || ev.kind === 'enemy_intro';
     const d = Math.hypot(ev.x - px, ev.y - py),
       mix = boss ? BOSS_MIX : ENEMY_MIX;
     if (d > mix.hearRange) return;
@@ -659,7 +919,8 @@ export class AbilityAudio {
         break;
       case 'enemy_telegraph':
         if (k === 'warden') say(tag === 'rupture' ? 'rupture_warn' : tag === 'rush' ? 'charge_wind' : 'sweep_wind');
-        else if (k === 'seraph') say(tag === 'ring' || tag === 'spiral' ? 'seraph_ring_wind' : tag === 'blink' ? 'seraph_blink_out' : 'seraph_volley_wind');
+        else if (k === 'seraph')
+          say(tag === 'ring' || tag === 'spiral' ? 'seraph_ring_wind' : tag === 'blink' ? 'seraph_blink_out' : 'seraph_volley_wind');
         else
           say(
             k === 'pursuer'
@@ -739,7 +1000,10 @@ export class AbilityAudio {
   private intensity(s: GameState, boss: Enemy | undefined) {
     if (s.phase !== 'running') return (this.lastIntensity = 0);
     const p = s.player,
-      near = s.enemies.reduce((n, e) => n + (e.hp > 0 && Math.abs(e.x - p.x) < FEEL_MIX.near && Math.abs(e.y - p.y) < FEEL_MIX.near ? 1 : 0), 0);
+      near = s.enemies.reduce(
+        (n, e) => n + (e.hp > 0 && Math.abs(e.x - p.x) < FEEL_MIX.near && Math.abs(e.y - p.y) < FEEL_MIX.near ? 1 : 0),
+        0,
+      );
     let x = Math.min(1, near / FEEL_MIX.crowd);
     if (boss) x = Math.max(x, 0.55 + 0.45 * (1 - boss.hp / Math.max(1, boss.maxHp)));
     if (rhythmPhase(s) === 'swarm') x = Math.max(x, 0.85);
@@ -923,7 +1187,15 @@ export class AbilityAudio {
     src.start(0);
   }
   private b22Enemy(ev: { kind: string; enemy: string; tag?: string }) {
-    const realm = ['sky_lancer', 'halo_scribe', 'citadel_bulwark', 'rift_mimic', 'phase_harrier', 'singularity_husk', 'halo_sigil'].includes(ev.enemy);
+    const realm = [
+      'sky_lancer',
+      'halo_scribe',
+      'citadel_bulwark',
+      'rift_mimic',
+      'phase_harrier',
+      'singularity_husk',
+      'halo_sigil',
+    ].includes(ev.enemy);
     if (ev.kind === 'enemy_phase') this.b22Play('boss_phase');
     else if (ev.kind === 'enemy_strike' && ev.tag && /open|fold_open|mirror_open|harmony_break|evade_open|_down/.test(ev.tag))
       this.b22Play(ev.tag.includes('down') ? 'boss_break' : 'boss_open');
@@ -1007,6 +1279,8 @@ let shared: AbilityAudio | null = null;
 /** One AudioContext for the whole page (retries create new scenes, not new contexts). Returns null where Web Audio is unavailable. */
 export function sharedAbilityAudio(): AbilityAudio | null {
   if (shared) return shared;
-  const Ctor = (globalThis as unknown as { AudioContext?: new () => CtxLike }).AudioContext; if (!Ctor) return null;
-  shared = new AbilityAudio(new Ctor(), async url => (await fetch(url)).arrayBuffer()); return shared;
+  const Ctor = (globalThis as unknown as { AudioContext?: new () => CtxLike }).AudioContext;
+  if (!Ctor) return null;
+  shared = new AbilityAudio(new Ctor(), async url => (await fetch(url)).arrayBuffer());
+  return shared;
 }

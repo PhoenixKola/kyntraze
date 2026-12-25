@@ -1,17 +1,313 @@
 /* The other choices of a run, in the level-up family: a skill splits into two paths, a relic is claimed, an endless run is banked or pushed on. Uses .lu (backdrop, size, heading) from levelup.css. */
-.ev { --c: #e9c27a; } .ev::before { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 18%, transparent) 30%, color-mix(in srgb, var(--c) 24%, transparent) 50%, color-mix(in srgb, var(--c) 18%, transparent) 70%, transparent); }
-.ev .lu-kick { color: color-mix(in srgb, var(--c) 75%, #fff); } .ev .lu-head h2 { display: flex; align-items: center; justify-content: center; gap: .35em; text-shadow: 0 .08em 0 rgb(0 0 0 / .5), 0 0 1.1em color-mix(in srgb, var(--c) 60%, transparent); } .ev .lu-head h2 img { width: 1.5em; height: 1.5em; object-fit: contain; } .ev .lu-head kbd { display: grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .35em; font: 700 .62em / 1 var(--kz-font); color: #fff; background: rgb(3 8 14 / .78); border-radius: .25em; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); }
-.ev-paths { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 37em); justify-content: center; gap: 1.6em; width: 100%; } .ev-paths.three { grid-auto-columns: minmax(0, 24em); gap: 1.4em; }
-.ev-path { position: relative; isolation: isolate; min-width: 0; display: flex; flex-direction: column; padding: 0; border: 0; cursor: pointer; overflow: hidden; text-align: left; font: inherit; color: #eef4f6; border-radius: .35em; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 16%, #0a1420), #070d15 80%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent), 0 1.2em 2.6em rgb(0 0 0 / .55); transition: translate .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s, filter .18s; animation: ev-deal .46s calc(var(--i) * 80ms + 60ms) cubic-bezier(.2, .9, .25, 1.05) both; }
-@keyframes ev-deal { from { opacity: 0; translate: 0 2.4em; rotate: x 18deg; } }
-.ev-scene { position: relative; flex: none; display: grid; place-items: center; height: 15.5em; overflow: hidden; mask: linear-gradient(#000 62%, transparent); } .ev-scene img { width: 100%; height: 100%; object-fit: cover; transition: scale .5s cubic-bezier(.2, .8, .2, 1); } .ev-scene.icon { height: 12em; background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--c) 42%, transparent), transparent 66%); } .ev-scene img.ev-icon { width: auto; height: 74%; object-fit: contain; filter: drop-shadow(0 .4em .6em rgb(0 0 0 / .6)) drop-shadow(0 0 1em color-mix(in srgb, var(--c) 60%, transparent)); }
-.ev-num { position: absolute; z-index: 2; top: .6em; right: .6em; display: grid; place-items: center; min-width: 1.75em; height: 1.75em; font: 700 1.25em / 1 var(--kz-font); color: #fff; background: rgb(3 8 14 / .78); border-radius: .25em; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); }
-.ev-body { flex: 1; display: flex; flex-direction: column; gap: .75em; margin-top: -2.2em; padding: 0 1.5em 1.3em; } .ev-title { position: relative; z-index: 1; } .ev-title strong { display: block; margin-block: -.12em; font: 700 2.25em / 1.32 var(--kz-font-title); color: #fff; text-shadow: 0 .06em .3em rgb(0 0 0 / .8); text-wrap: balance; } .three .ev-title strong { font-size: 1.75em; } .ev-tag { display: block; margin-top: .15em; font-size: 1.1em; line-height: 1.3; font-weight: 600; color: color-mix(in srgb, var(--c) 70%, #fff); }
-.ev-row { display: block; font-size: 1.2em; line-height: 1.42; } .ev-row em { display: block; font-style: normal; font-size: .9em; line-height: 1.35; font-weight: 700; color: color-mix(in srgb, var(--c) 70%, #fff); } .ev-row.gain em { color: #86e0a8; } .ev-row.cost em { color: #ff9ba2; } .ev-row > span { display: block; text-wrap: pretty; } .ev-row.cost > span { color: rgb(255 255 255 / .84); }
-.ev-cta { margin-top: auto; padding: .6em 1em; font: 700 1.3em / 1.1 var(--kz-font-title); text-align: center; color: #fff; background: rgb(255 255 255 / .12); clip-path: var(--kz-plate); transition: background .14s, color .14s; }
-.ev-path:is(:hover, :focus-visible) { outline: none; translate: 0 -.7em; box-shadow: inset 0 0 0 2px var(--c), 0 1.8em 3.4em rgb(0 0 0 / .6), 0 0 3em color-mix(in srgb, var(--c) 34%, transparent); } .ev-path:focus-visible { box-shadow: inset 0 0 0 3px #fff, 0 0 3em color-mix(in srgb, var(--c) 34%, transparent); } .ev-path:is(:hover, :focus-visible) .ev-scene img:not(.ev-icon) { scale: 1.06; } .ev-path:is(:hover, :focus-visible) .ev-cta { color: var(--kz-cta-ink); background: var(--kz-cta); }
-.ev-path.chosen { pointer-events: none; animation: ev-chosen .45s ease-out both; } .ev-path.sealed { pointer-events: none; opacity: .3; filter: grayscale(1); translate: 0 1em; } @keyframes ev-chosen { 0% { filter: brightness(2.2); } 100% { filter: none; box-shadow: inset 0 0 0 3px var(--c), 0 0 5em var(--c); } }
-.ev-foot { flex: none; margin: 0; font-size: 1.1em; color: rgb(255 255 255 / .74); }
-@media (max-height: 560px) { .ev-scene { height: 11.5em; } .ev-scene.icon { height: 7.4em; } .ev-body { gap: .5em; } .three .ev-row { font-size: 1.08em; line-height: 1.32; } .three .ev-body { padding-bottom: 1em; } .three .ev-cta { padding: .45em 1em; } .ev-path:is(:hover, :focus-visible) { translate: 0 -.3em; } }
-@media (max-height: 420px) { .ev .lu-in { gap: .5em; padding-block: .5em; } .ev :is(.ev-foot, .lu-kick, .ev-cta) { display: none; } .ev .lu-head h2 { font-size: 2.1em; } .ev-scene { height: 8.4em; } .ev-scene.icon { height: 7.2em; } .ev-body { gap: .4em; margin-top: -1.3em; padding: 0 1em .8em; } .ev-title strong { font-size: 1.6em; } .three .ev-title strong { font-size: 1.35em; } .ev-row { font-size: 1.05em; line-height: 1.32; } .ev-paths, .ev-paths.three { gap: .8em; } }
-@media (prefers-reduced-motion: reduce) { .ev-path { animation: none; transition: none; } .ev-path:is(:hover, :focus-visible) { translate: none; } }
+.ev {
+  --c: #e9c27a;
+}
+.ev::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--c) 18%, transparent) 30%,
+    color-mix(in srgb, var(--c) 24%, transparent) 50%,
+    color-mix(in srgb, var(--c) 18%, transparent) 70%,
+    transparent
+  );
+}
+.ev .lu-kick {
+  color: color-mix(in srgb, var(--c) 75%, #fff);
+}
+.ev .lu-head h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  text-shadow:
+    0 0.08em 0 rgb(0 0 0 / 0.5),
+    0 0 1.1em color-mix(in srgb, var(--c) 60%, transparent);
+}
+.ev .lu-head h2 img {
+  width: 1.5em;
+  height: 1.5em;
+  object-fit: contain;
+}
+.ev .lu-head kbd {
+  display: grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 0.35em;
+  font: 700 0.62em / 1 var(--kz-font);
+  color: #fff;
+  background: rgb(3 8 14 / 0.78);
+  border-radius: 0.25em;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+}
+.ev-paths {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 37em);
+  justify-content: center;
+  gap: 1.6em;
+  width: 100%;
+}
+.ev-paths.three {
+  grid-auto-columns: minmax(0, 24em);
+  gap: 1.4em;
+}
+.ev-path {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  font: inherit;
+  color: #eef4f6;
+  border-radius: 0.35em;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 16%, #0a1420), #070d15 80%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent),
+    0 1.2em 2.6em rgb(0 0 0 / 0.55);
+  transition:
+    translate 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.18s,
+    filter 0.18s;
+  animation: ev-deal 0.46s calc(var(--i) * 80ms + 60ms) cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
+}
+@keyframes ev-deal {
+  from {
+    opacity: 0;
+    translate: 0 2.4em;
+    rotate: x 18deg;
+  }
+}
+.ev-scene {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 15.5em;
+  overflow: hidden;
+  mask: linear-gradient(#000 62%, transparent);
+}
+.ev-scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ev-scene.icon {
+  height: 12em;
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--c) 42%, transparent), transparent 66%);
+}
+.ev-scene img.ev-icon {
+  width: auto;
+  height: 74%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.4em 0.6em rgb(0 0 0 / 0.6)) drop-shadow(0 0 1em color-mix(in srgb, var(--c) 60%, transparent));
+}
+.ev-num {
+  position: absolute;
+  z-index: 2;
+  top: 0.6em;
+  right: 0.6em;
+  display: grid;
+  place-items: center;
+  min-width: 1.75em;
+  height: 1.75em;
+  font: 700 1.25em / 1 var(--kz-font);
+  color: #fff;
+  background: rgb(3 8 14 / 0.78);
+  border-radius: 0.25em;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+}
+.ev-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  margin-top: -2.2em;
+  padding: 0 1.5em 1.3em;
+}
+.ev-title {
+  position: relative;
+  z-index: 1;
+}
+.ev-title strong {
+  display: block;
+  margin-block: -0.12em;
+  font: 700 2.25em / 1.32 var(--kz-font-title);
+  color: #fff;
+  text-shadow: 0 0.06em 0.3em rgb(0 0 0 / 0.8);
+  text-wrap: balance;
+}
+.three .ev-title strong {
+  font-size: 1.75em;
+}
+.ev-tag {
+  display: block;
+  margin-top: 0.15em;
+  font-size: 1.1em;
+  line-height: 1.3;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--c) 70%, #fff);
+}
+.ev-row {
+  display: block;
+  font-size: 1.2em;
+  line-height: 1.42;
+}
+.ev-row em {
+  display: block;
+  font-style: normal;
+  font-size: 0.9em;
+  line-height: 1.35;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--c) 70%, #fff);
+}
+.ev-row.gain em {
+  color: #86e0a8;
+}
+.ev-row.cost em {
+  color: #ff9ba2;
+}
+.ev-row > span {
+  display: block;
+  text-wrap: pretty;
+}
+.ev-row.cost > span {
+  color: rgb(255 255 255 / 0.84);
+}
+.ev-cta {
+  margin-top: auto;
+  padding: 0.6em 1em;
+  font: 700 1.3em / 1.1 var(--kz-font-title);
+  text-align: center;
+  color: #fff;
+  background: rgb(255 255 255 / 0.12);
+  clip-path: var(--kz-plate);
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.ev-path:is(:hover, :focus-visible) {
+  outline: none;
+  translate: 0 -0.7em;
+  box-shadow:
+    inset 0 0 0 2px var(--c),
+    0 1.8em 3.4em rgb(0 0 0 / 0.6),
+    0 0 3em color-mix(in srgb, var(--c) 34%, transparent);
+}
+.ev-path:focus-visible {
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    0 0 3em color-mix(in srgb, var(--c) 34%, transparent);
+}
+.ev-path:is(:hover, :focus-visible) .ev-scene img:not(.ev-icon) {
+  scale: 1.06;
+}
+.ev-path:is(:hover, :focus-visible) .ev-cta {
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+}
+.ev-path.chosen {
+  pointer-events: none;
+  animation: ev-chosen 0.45s ease-out both;
+}
+.ev-path.sealed {
+  pointer-events: none;
+  opacity: 0.3;
+  filter: grayscale(1);
+  translate: 0 1em;
+}
+@keyframes ev-chosen {
+  0% {
+    filter: brightness(2.2);
+  }
+  100% {
+    filter: none;
+    box-shadow:
+      inset 0 0 0 3px var(--c),
+      0 0 5em var(--c);
+  }
+}
+.ev-foot {
+  flex: none;
+  margin: 0;
+  font-size: 1.1em;
+  color: rgb(255 255 255 / 0.74);
+}
+@media (max-height: 560px) {
+  .ev-scene {
+    height: 11.5em;
+  }
+  .ev-scene.icon {
+    height: 7.4em;
+  }
+  .ev-body {
+    gap: 0.5em;
+  }
+  .three .ev-row {
+    font-size: 1.08em;
+    line-height: 1.32;
+  }
+  .three .ev-body {
+    padding-bottom: 1em;
+  }
+  .three .ev-cta {
+    padding: 0.45em 1em;
+  }
+  .ev-path:is(:hover, :focus-visible) {
+    translate: 0 -0.3em;
+  }
+}
+@media (max-height: 420px) {
+  .ev .lu-in {
+    gap: 0.5em;
+    padding-block: 0.5em;
+  }
+  .ev :is(.ev-foot, .lu-kick, .ev-cta) {
+    display: none;
+  }
+  .ev .lu-head h2 {
+    font-size: 2.1em;
+  }
+  .ev-scene {
+    height: 8.4em;
+  }
+  .ev-scene.icon {
+    height: 7.2em;
+  }
+  .ev-body {
+    gap: 0.4em;
+    margin-top: -1.3em;
+    padding: 0 1em 0.8em;
+  }
+  .ev-title strong {
+    font-size: 1.6em;
+  }
+  .three .ev-title strong {
+    font-size: 1.35em;
+  }
+  .ev-row {
+    font-size: 1.05em;
+    line-height: 1.32;
+  }
+  .ev-paths,
+  .ev-paths.three {
+    gap: 0.8em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ev-path {
+    animation: none;
+    transition: none;
+  }
+  .ev-path:is(:hover, :focus-visible) {
+    translate: none;
+  }
+}

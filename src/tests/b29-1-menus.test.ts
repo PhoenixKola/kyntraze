@@ -12,21 +12,32 @@ describe('B29.1 hero showcase data', () => {
     for (const h of HEROES) for (const f of formsFor(h.id)) expect(pub(f.sheet), f.sheet).toBe(true);
   });
   it('every appearance has a real kit: auto, Q, E, R, dash; transformed ones add V, Overdrive and flight', () => {
-    for (const h of HEROES) formsFor(h.id).forEach((_, i) => {
-      const keys = kitFor(h.id, i).map(a => a.key);
-      for (const k of ['AUTO', 'Q', 'E', 'R', 'SHIFT']) expect(keys, `${h.id}/${i} ${k}`).toContain(k);
-      if (i > 0) for (const k of ['V', 'G', 'ALT']) expect(keys, `${h.id}/${i} ${k}`).toContain(k); else expect(keys).not.toContain('V');
-      for (const a of kitFor(h.id, i)) { expect(a.name.length).toBeGreaterThan(2); expect(a.text.length).toBeGreaterThan(10); expect(pub(`ui/icons/${a.icon}.png`), `${h.id}/${i} icon ${a.icon}`).toBe(true); }
-    });
+    for (const h of HEROES)
+      formsFor(h.id).forEach((_, i) => {
+        const keys = kitFor(h.id, i).map(a => a.key);
+        for (const k of ['AUTO', 'Q', 'E', 'R', 'SHIFT']) expect(keys, `${h.id}/${i} ${k}`).toContain(k);
+        if (i > 0) for (const k of ['V', 'G', 'ALT']) expect(keys, `${h.id}/${i} ${k}`).toContain(k);
+        else expect(keys).not.toContain('V');
+        for (const a of kitFor(h.id, i)) {
+          expect(a.name.length).toBeGreaterThan(2);
+          expect(a.text.length).toBeGreaterThan(10);
+          expect(pub(`ui/icons/${a.icon}.png`), `${h.id}/${i} icon ${a.icon}`).toBe(true);
+        }
+      });
   });
   it('previews are pure data: reading a kit never touches any state', () => {
-    const before = JSON.stringify(formsFor('kai')); kitFor('kai', 3); kitFor('vex', 2); expect(JSON.stringify(formsFor('kai'))).toBe(before);
+    const before = JSON.stringify(formsFor('kai'));
+    kitFor('kai', 3);
+    kitFor('vex', 2);
+    expect(JSON.stringify(formsFor('kai'))).toBe(before);
   });
 });
 describe('B29.1 menu art', () => {
   it('ships the authored backgrounds, mode emblems and arena scenes the screens reference', () => {
-    for (const n of ['hero_chamber', 'observatory', 'vault', 'altar', 'library', 'alliance']) expect(pub(`art/menu/${n}.webp`), n).toBe(true);
-    for (const m of ['classic', 'endless', 'fracture_expedition', 'boss_rush', 'daily_challenge', 'weekly_challenge', 'vex_trial']) expect(pub(`art/menu/mode-${m}.webp`), m).toBe(true);
+    for (const n of ['hero_chamber', 'observatory', 'vault', 'altar', 'library', 'alliance'])
+      expect(pub(`art/menu/${n}.webp`), n).toBe(true);
+    for (const m of ['classic', 'endless', 'fracture_expedition', 'boss_rush', 'daily_challenge', 'weekly_challenge', 'vex_trial'])
+      expect(pub(`art/menu/mode-${m}.webp`), m).toBe(true);
     for (const a of ARENA_IDS) expect(pub(`art/menu/arena-${a}.webp`), a).toBe(true);
   });
 });

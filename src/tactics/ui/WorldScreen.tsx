@@ -9,7 +9,25 @@ import { Sheet } from '../../ui/Frame';
 import { AREAS } from '../campaign/areas';
 import type { AreaId } from '../campaign/steps';
 import { CHAPTERS, SCENES, type Line } from '../campaign/story';
-import { acknowledge, chapterOf, completed, has, mark, markers, objective, pending, roster, settle, smallTalk, SPEAKER, takePart, talkQuest, travel, type CampaignState, type Found } from '../campaign/state';
+import {
+  acknowledge,
+  chapterOf,
+  completed,
+  has,
+  mark,
+  markers,
+  objective,
+  pending,
+  roster,
+  settle,
+  smallTalk,
+  SPEAKER,
+  takePart,
+  talkQuest,
+  travel,
+  type CampaignState,
+  type Found,
+} from '../campaign/state';
 import { worldView } from '../campaign/things';
 import { HEROES } from '../content';
 import { ITEMS } from '../content/items';
@@ -28,81 +46,206 @@ import { icon, itemEffects } from './format';
 import { usePad } from './usePad';
 
 type Overlay =
-  | { type: 'map' } | { type: 'menu'; tab: MenuTab; rest: boolean }
+  | { type: 'map' }
+  | { type: 'menu'; tab: MenuTab; rest: boolean }
   | { type: 'talk'; title: string; lines: Line[]; then?: Overlay; reward?: Found['reward'] }
   | { type: 'found'; reward: NonNullable<Found['reward']>; title: string }
-  | { type: 'rest' } | { type: 'plate'; encounter: string; title?: string; needs?: string; state: 'story' | 'trial' | 'cleared' }
-  | { type: 'trial'; scene: string; plate: Overlay } | { type: 'replay'; scene: string } | null;
+  | { type: 'rest' }
+  | { type: 'plate'; encounter: string; title?: string; needs?: string; state: 'story' | 'trial' | 'cleared' }
+  | { type: 'trial'; scene: string; plate: Overlay }
+  | { type: 'replay'; scene: string }
+  | null;
 export type Origin = 'story' | 'archive';
-interface Props { save: TacticsSave; persist: (s: TacticsSave) => void; saveRef: React.MutableRefObject<TacticsSave>; settings: TacticsSettings; onSettings: (s: TacticsSettings) => void; notice: string; onNotice: () => void; onBattle: (encounter: string, from: Origin, needs?: string) => void; onTitle: () => void; openMenu?: MenuTab | null }
+interface Props {
+  save: TacticsSave;
+  persist: (s: TacticsSave) => void;
+  saveRef: React.MutableRefObject<TacticsSave>;
+  settings: TacticsSettings;
+  onSettings: (s: TacticsSettings) => void;
+  notice: string;
+  onNotice: () => void;
+  onBattle: (encounter: string, from: Origin, needs?: string) => void;
+  onTitle: () => void;
+  openMenu?: MenuTab | null;
+}
 
 export function WorldScreen({ save, persist, saveRef, settings, onSettings, notice, onNotice, onBattle, onTitle, openMenu }: Props) {
-  const campaign = save.campaign!, profile = save.profile;
-  const [over, setOver] = useState<Overlay>(openMenu ? { type: 'menu', tab: openMenu, rest: false } : null), [toast, setToast] = useState(''), [said, setSaid] = useState(''), [credits, setCredits] = useState(false), [travelling, setTravelling] = useState(false);
-  const commit = useCallback((c: CampaignState, p?: Profile) => persist({ ...saveRef.current, campaign: c, profile: p ?? saveRef.current.profile }), [persist, saveRef]);
+  const campaign = save.campaign!,
+    profile = save.profile;
+  const [over, setOver] = useState<Overlay>(openMenu ? { type: 'menu', tab: openMenu, rest: false } : null),
+    [toast, setToast] = useState(''),
+    [said, setSaid] = useState(''),
+    [credits, setCredits] = useState(false),
+    [travelling, setTravelling] = useState(false);
+  const commit = useCallback(
+    (c: CampaignState, p?: Profile) => persist({ ...saveRef.current, campaign: c, profile: p ?? saveRef.current.profile }),
+    [persist, saveRef],
+  );
   // a fight won before this screen opened (or in an older save) has already satisfied its step
-  useEffect(() => { const next = settle(campaign, profile); if (next !== campaign) commit(next); }, [campaign, profile, commit]);
-  const now = pending(campaign, profile), showCredits = credits || (completed(campaign) && !has(campaign, 'credits'));
+  useEffect(() => {
+    const next = settle(campaign, profile);
+    if (next !== campaign) commit(next);
+  }, [campaign, profile, commit]);
+  const now = pending(campaign, profile),
+    showCredits = credits || (completed(campaign) && !has(campaign, 'credits'));
   const view = useMemo(() => worldView(campaign, profile), [campaign, profile]);
   const interact = useRef<(t: Thing) => void>(() => undefined);
   // one controller and one Phaser game per area and party look
   const sceneKey = `${view.area}:${view.leader}:${view.follower ?? ''}`;
-  const ctl = useMemo(() => new WorldController(view, [campaign.x, campaign.y], settings.reduced, {
-    onInteract: t => interact.current(t),
-    onRest: (x, y) => { const c = saveRef.current.campaign; if (c && c.area === view.area) persist({ ...saveRef.current, campaign: { ...c, x: Math.round(x), y: Math.round(y) } }); },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [sceneKey]);
-  useEffect(() => { ctl.setView(view); }, [ctl, view]);
+  const ctl = useMemo(
+    () =>
+      new WorldController(view, [campaign.x, campaign.y], settings.reduced, {
+        onInteract: t => interact.current(t),
+        onRest: (x, y) => {
+          const c = saveRef.current.campaign;
+          if (c && c.area === view.area) persist({ ...saveRef.current, campaign: { ...c, x: Math.round(x), y: Math.round(y) } });
+        },
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }),
+    [sceneKey],
+  );
+  useEffect(() => {
+    ctl.setView(view);
+  }, [ctl, view]);
   ctl.frozen = !!over || !!now || showCredits || travelling;
   const near = useSyncExternalStore(ctl.subscribe, ctl.snapshot) >= 0 ? ctl.thing(ctl.near) : null;
-  const host = useRef<HTMLDivElement>(null), root = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLDivElement>(null),
+    root = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = host.current; if (!el) return;
-    const game = makeGame({ type: Phaser.AUTO, parent: el, width: el.clientWidth || SW, height: el.clientHeight || SH, backgroundColor: '#05090e', pixelArt: false, antialias: true, roundPixels: false, scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.NO_CENTER }, scene: [new WorldScene(ctl)], input: { keyboard: false, gamepad: false } });
+    const el = host.current;
+    if (!el) return;
+    const game = makeGame({
+      type: Phaser.AUTO,
+      parent: el,
+      width: el.clientWidth || SW,
+      height: el.clientHeight || SH,
+      backgroundColor: '#05090e',
+      pixelArt: false,
+      antialias: true,
+      roundPixels: false,
+      scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.NO_CENTER },
+      scene: [new WorldScene(ctl)],
+      input: { keyboard: false, gamepad: false },
+    });
     if (import.meta.env.DEV) (window as unknown as { __TXW_QA__?: unknown }).__TXW_QA__ = { ctl, game };
-    return () => { delete (window as unknown as { __TXW_QA__?: unknown }).__TXW_QA__; game.destroy(true); txStop(); };
+    return () => {
+      delete (window as unknown as { __TXW_QA__?: unknown }).__TXW_QA__;
+      game.destroy(true);
+      txStop();
+    };
   }, [ctl]);
-  useEffect(() => { txDuck(1); txMusic(AREAS[view.area].music as Parameters<typeof txMusic>[0]); }, [view.area]);
-  useEffect(() => () => { txMusic('title'); }, []);
-  useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(''), 3600); return () => window.clearTimeout(t); }, [toast]);
+  useEffect(() => {
+    txDuck(1);
+    txMusic(AREAS[view.area].music as Parameters<typeof txMusic>[0]);
+  }, [view.area]);
+  useEffect(
+    () => () => {
+      txMusic('title');
+    },
+    [],
+  );
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(''), 3600);
+    return () => window.clearTimeout(t);
+  }, [toast]);
 
   const give = (f: Found) => {
-    commit(f.campaign, f.profile); if (f.reward) txCue('syn:tx_win', 0.5);
+    commit(f.campaign, f.profile);
+    if (f.reward) txCue('syn:tx_win', 0.5);
     setOver({ type: 'talk', title: f.title, lines: f.lines, reward: f.reward });
   };
   interact.current = (t: Thing) => {
-    const c = saveRef.current.campaign!, p = saveRef.current.profile; txCue('syn:tx_good', 0.35);
+    const c = saveRef.current.campaign!,
+      p = saveRef.current.profile;
+    txCue('syn:tx_good', 0.35);
     if (t.kind === 'gate') setOver({ type: 'map' });
-    else if (t.kind === 'rest') { const healed = rest(p); commit({ ...c, checkpoint: c.area, x: Math.round(ctl.pos[0]), y: Math.round(ctl.pos[1]) }, healed); setOver(c.area === 'nexus' ? { type: 'menu', tab: 'camp', rest: true } : { type: 'rest' }); }
-    else if (t.kind === 'part') { const f = takePart(c, p, t.ref); if (f) give(f); }
-    else if (t.kind === 'npc') {
-      const quest = talkQuest(c, p, t.ref); if (quest) { give(quest); return; }
+    else if (t.kind === 'rest') {
+      const healed = rest(p);
+      commit({ ...c, checkpoint: c.area, x: Math.round(ctl.pos[0]), y: Math.round(ctl.pos[1]) }, healed);
+      setOver(c.area === 'nexus' ? { type: 'menu', tab: 'camp', rest: true } : { type: 'rest' });
+    } else if (t.kind === 'part') {
+      const f = takePart(c, p, t.ref);
+      if (f) give(f);
+    } else if (t.kind === 'npc') {
+      const quest = talkQuest(c, p, t.ref);
+      if (quest) {
+        give(quest);
+        return;
+      }
       const lines: Line[] = [{ who: SPEAKER[t.ref], text: smallTalk(c, t.ref) }];
-      setOver({ type: 'talk', title: t.label, lines, then: t.ref === 'bram' ? { type: 'menu', tab: 'camp', rest: false } : t.ref === 'hesta' ? { type: 'menu', tab: 'codex', rest: false } : null });
+      setOver({
+        type: 'talk',
+        title: t.label,
+        lines,
+        then:
+          t.ref === 'bram'
+            ? { type: 'menu', tab: 'camp', rest: false }
+            : t.ref === 'hesta'
+              ? { type: 'menu', tab: 'codex', rest: false }
+              : null,
+      });
     } else {
-      const m = markers(c, p, c.area).find(x => x.encounter === t.ref); if (!m) return;
+      const m = markers(c, p, c.area).find(x => x.encounter === t.ref);
+      if (!m) return;
       const plate: Overlay = { type: 'plate', encounter: t.ref, title: m.title, needs: m.needs, state: m.state };
-      if (m.trial && !has(c, `scene:${m.trial.before}`)) setOver({ type: 'trial', scene: m.trial.before, plate }); else setOver(plate);
+      if (m.trial && !has(c, `scene:${m.trial.before}`)) setOver({ type: 'trial', scene: m.trial.before, plate });
+      else setOver(plate);
     }
   };
-  const apply = (d: Done) => { if (!d.ok) { setSaid(d.reason); return; } setSaid(''); persist({ ...saveRef.current, profile: d.profile }); };
-  const close = () => { setSaid(''); setOver(null); };
-  const goTo = (a: AreaId) => { setOver(null); setTravelling(true); window.setTimeout(() => { const c = saveRef.current.campaign!; commit(travel(c, saveRef.current.profile, a)); setTravelling(false); }, settings.reduced ? 0 : 420); };
+  const apply = (d: Done) => {
+    if (!d.ok) {
+      setSaid(d.reason);
+      return;
+    }
+    setSaid('');
+    persist({ ...saveRef.current, profile: d.profile });
+  };
+  const close = () => {
+    setSaid('');
+    setOver(null);
+  };
+  const goTo = (a: AreaId) => {
+    setOver(null);
+    setTravelling(true);
+    window.setTimeout(
+      () => {
+        const c = saveRef.current.campaign!;
+        commit(travel(c, saveRef.current.profile, a));
+        setTravelling(false);
+      },
+      settings.reduced ? 0 : 420,
+    );
+  };
   const done = () => {
-    if (!now) return; const before = roster(saveRef.current.campaign!), next = acknowledge(saveRef.current.campaign!, saveRef.current.profile, now), joined = roster(next).filter(h => !before.includes(h));
-    commit(next); if (joined.length) { setToast(`${HEROES[joined[0]].name} joined the party`); txCue('syn:tx_win', 0.6); }
+    if (!now) return;
+    const before = roster(saveRef.current.campaign!),
+      next = acknowledge(saveRef.current.campaign!, saveRef.current.profile, now),
+      joined = roster(next).filter(h => !before.includes(h));
+    commit(next);
+    if (joined.length) {
+      setToast(`${HEROES[joined[0]].name} joined the party`);
+      txCue('syn:tx_win', 0.6);
+    }
   };
 
   const exportNow = () => {
-    const url = URL.createObjectURL(new Blob([exportSave(saveRef.current)], { type: 'application/json' })), a = document.createElement('a');
-    a.href = url; a.download = 'fracture-tactics-save.json'; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); setSaid('Save exported as fracture-tactics-save.json.');
+    const url = URL.createObjectURL(new Blob([exportSave(saveRef.current)], { type: 'application/json' })),
+      a = document.createElement('a');
+    a.href = url;
+    a.download = 'fracture-tactics-save.json';
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setSaid('Save exported as fracture-tactics-save.json.');
   };
 
   /* keys: movement while the map is free, menus otherwise */
   const keys = useRef(new Set<string>());
-  const state = useRef({ over, blocked: false }); state.current = { over, blocked: !!now || showCredits || travelling };
+  const state = useRef({ over, blocked: false });
+  state.current = { over, blocked: !!now || showCredits || travelling };
   const press = (k: string, pad = false): boolean => {
-    const s = state.current; if (s.blocked) return false;
+    const s = state.current;
+    if (s.blocked) return false;
     // the app-wide pad nav drives an open sheet, and the press that closed one must not open the menu
     if (pad && (document.querySelector('.kz-scrim, .kz-layer') || performance.now() - openedAt.current < 120)) return true;
     if (s.over) {
@@ -110,40 +253,111 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
       if (pad && (selectJustClosed() || (document.activeElement as HTMLElement | null)?.closest('[data-select-pop]'))) return true;
       if (pad && k === 'escape' && closeOpenSelect()) return true;
       if (s.over.type === 'talk' || s.over.type === 'trial' || s.over.type === 'replay' || s.over.type === 'map') return false;
-      if (k === 'escape' || (k === 'm' && s.over.type === 'menu')) { close(); return true; }
-      const dir = ({ arrowup: 'UP', arrowdown: 'DOWN', arrowleft: 'LEFT', arrowright: 'RIGHT' } as const)[k as 'arrowup'], box = root.current?.querySelector<HTMLElement>('[data-nav]') ?? root.current;
+      if (k === 'escape' || (k === 'm' && s.over.type === 'menu')) {
+        close();
+        return true;
+      }
+      const dir = ({ arrowup: 'UP', arrowdown: 'DOWN', arrowleft: 'LEFT', arrowright: 'RIGHT' } as const)[k as 'arrowup'],
+        box = root.current?.querySelector<HTMLElement>('[data-nav]') ?? root.current;
       if (dir && box && pad && stepRange(document.activeElement, dir)) return true;
-      if (dir && box) { moveFocus(box.querySelector<HTMLElement>('.tx-overlay') ?? box, dir); return true; }
-      if (pad && k === ' ') { if (performance.now() - openedAt.current > 250) (document.activeElement as HTMLElement | null)?.click(); return true; }
+      if (dir && box) {
+        moveFocus(box.querySelector<HTMLElement>('.tx-overlay') ?? box, dir);
+        return true;
+      }
+      if (pad && k === ' ') {
+        if (performance.now() - openedAt.current > 250) (document.activeElement as HTMLElement | null)?.click();
+        return true;
+      }
       return false;
     }
-    if (k === 'escape' || k === 'm') { setOver({ type: 'menu', tab: 'party', rest: false }); return true; }
+    if (k === 'escape' || k === 'm') {
+      setOver({ type: 'menu', tab: 'party', rest: false });
+      return true;
+    }
     if (pad) return false;
-    if (k === 'e' || k === 'enter' || k === ' ') { ctl.act(); return true; }
+    if (k === 'e' || k === 'enter' || k === ' ') {
+      ctl.act();
+      return true;
+    }
     return false;
   };
-  const pressRef = useRef(press); pressRef.current = press;
+  const pressRef = useRef(press);
+  pressRef.current = press;
   // the press that opened a panel must not also confirm something on it
-  const openedAt = useRef(0); useEffect(() => { openedAt.current = performance.now(); }, [over?.type, now]);
+  const openedAt = useRef(0);
   useEffect(() => {
-    const MOVE: Record<string, [number, number]> = { w: [0, -1], arrowup: [0, -1], s: [0, 1], arrowdown: [0, 1], a: [-1, 0], arrowleft: [-1, 0], d: [1, 0], arrowright: [1, 0] };
-    const steer = () => { let x = 0, y = 0; for (const k of keys.current) { x += MOVE[k][0]; y += MOVE[k][1]; } ctl.input = { x: Math.sign(x), y: Math.sign(y) }; };
+    openedAt.current = performance.now();
+  }, [over?.type, now]);
+  useEffect(() => {
+    const MOVE: Record<string, [number, number]> = {
+      w: [0, -1],
+      arrowup: [0, -1],
+      s: [0, 1],
+      arrowdown: [0, 1],
+      a: [-1, 0],
+      arrowleft: [-1, 0],
+      d: [1, 0],
+      arrowright: [1, 0],
+    };
+    const steer = () => {
+      let x = 0,
+        y = 0;
+      for (const k of keys.current) {
+        x += MOVE[k][0];
+        y += MOVE[k][1];
+      }
+      ctl.input = { x: Math.sign(x), y: Math.sign(y) };
+    };
     const down = (e: KeyboardEvent) => {
-      const k = e.key.toLowerCase(), s = state.current;
-      if (MOVE[k] && !s.over && !s.blocked) { keys.current.add(k); steer(); e.preventDefault(); return; }
+      const k = e.key.toLowerCase(),
+        s = state.current;
+      if (MOVE[k] && !s.over && !s.blocked) {
+        keys.current.add(k);
+        steer();
+        e.preventDefault();
+        return;
+      }
       if (e.repeat && !MOVE[k]) return;
       if (pressRef.current(k)) e.preventDefault();
     };
-    const up = (e: KeyboardEvent) => { if (keys.current.delete(e.key.toLowerCase())) steer(); };
-    const stop = () => { keys.current.clear(); steer(); };
-    window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', stop);
-    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', stop); stop(); };
+    const up = (e: KeyboardEvent) => {
+      if (keys.current.delete(e.key.toLowerCase())) steer();
+    };
+    const stop = () => {
+      keys.current.clear();
+      steer();
+    };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', stop);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', stop);
+      stop();
+    };
   }, [ctl]);
-  useEffect(() => { if (over || now) { keys.current.clear(); ctl.input = { x: 0, y: 0 }; } }, [over, now, ctl]);
-  useEffect(() => { if (over?.type === 'menu' || over?.type === 'rest') (root.current?.querySelector<HTMLElement>('.tm-menu [aria-selected="true"]') ?? root.current?.querySelector<HTMLElement>('.tx-overlay button'))?.focus(); }, [over?.type, over && over.type === 'menu' ? over.tab : '']); // eslint-disable-line react-hooks/exhaustive-deps
-  usePad(k => { pressRef.current(k.toLowerCase(), true); }, 'Escape');
+  useEffect(() => {
+    if (over || now) {
+      keys.current.clear();
+      ctl.input = { x: 0, y: 0 };
+    }
+  }, [over, now, ctl]);
+  useEffect(() => {
+    if (over?.type === 'menu' || over?.type === 'rest')
+      (
+        root.current?.querySelector<HTMLElement>('.tm-menu [aria-selected="true"]') ??
+        root.current?.querySelector<HTMLElement>('.tx-overlay button')
+      )?.focus();
+  }, [over?.type, over && over.type === 'menu' ? over.tab : '']); // eslint-disable-line react-hooks/exhaustive-deps
+  usePad(k => {
+    pressRef.current(k.toLowerCase(), true);
+  }, 'Escape');
 
-  const o = objective(campaign, profile), chapter = CHAPTERS[chapterOf(campaign) - 1], party = roster(campaign), ordered = [view.leader, ...party.filter(h => h !== view.leader)];
+  const o = objective(campaign, profile),
+    chapter = CHAPTERS[chapterOf(campaign) - 1],
+    party = roster(campaign),
+    ordered = [view.leader, ...party.filter(h => h !== view.leader)];
   const hide = !!now || showCredits || over?.type === 'menu' || over?.type === 'replay' || over?.type === 'trial';
   return (
     <div className={`tx-wrap tx-world ${settings.reduced ? 'calm' : ''}`} data-testid="tx-world" data-area={view.area} ref={root}>
@@ -155,7 +369,12 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
             <small>{completed(campaign) ? 'The watch' : `Chapter ${chapter.n}: ${chapter.name}`}</small>
             <b data-testid="tx-area-name">{AREAS[view.area].name}</b>
           </div>
-          <button type="button" className="goal" onClick={() => setOver({ type: 'menu', tab: 'quests', rest: false })} data-testid="tx-objective">
+          <button
+            type="button"
+            className="goal"
+            onClick={() => setOver({ type: 'menu', tab: 'quests', rest: false })}
+            data-testid="tx-objective"
+          >
             <i className="gem" aria-hidden="true" />
             <span>
               <small>{o.area !== view.area ? AREAS[o.area].name : 'Now'}</small>
@@ -275,7 +494,12 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
             art={<img src={`${ASSET_BASE}art/tactics/story/key_end2.webp`} alt="" />}
             actions={
               <>
-                <button type="button" className="kz-b" onClick={() => setOver({ type: 'menu', tab: 'camp', rest: true })} data-testid="tx-rest-camp">
+                <button
+                  type="button"
+                  className="kz-b"
+                  onClick={() => setOver({ type: 'menu', tab: 'camp', rest: true })}
+                  data-testid="tx-rest-camp"
+                >
                   Open camp
                 </button>
                 <button type="button" className="kz-b primary" onClick={close} data-pad-default data-testid="tx-rest-done">
@@ -332,7 +556,11 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
           />
         )}
         {over?.type === 'replay' && (
-          <SceneView scene={SCENES[over.scene]} reduced={settings.reduced} onDone={() => setOver({ type: 'menu', tab: 'codex', rest: false })} />
+          <SceneView
+            scene={SCENES[over.scene]}
+            reduced={settings.reduced}
+            onDone={() => setOver({ type: 'menu', tab: 'codex', rest: false })}
+          />
         )}
       </div>
       {now?.kind === 'scene' && <SceneView key={now.scene} scene={SCENES[now.scene]} reduced={settings.reduced} onDone={done} />}

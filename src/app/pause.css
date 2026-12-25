@@ -1,10 +1,88 @@
 /* Rush pause, the run so far: who, where and under which rules, over the feet of the painted hero. The layer itself is the shared one (ui/frame.css). */
-.pz-run { --bs: 1em; display: grid; gap: .7em; padding: 1.2em 1.3em 1.3em; background: linear-gradient(180deg, rgb(var(--kz-veil) / .72), rgb(var(--kz-veil) / .94)); border-left: 3px solid var(--hc); clip-path: none; }
-.pz-run header b { display: block; font: 700 2.7em / 1 var(--kz-font-title); color: #fff; } .pz-run header span { font-size: 1.1em; font-weight: 600; color: color-mix(in srgb, var(--hc) 80%, #fff); }
-.pz-run p { margin: 0; } .pz-where { display: flex; flex-wrap: wrap; gap: .1em .9em; } .pz-where b { font-size: 1.1em; } .pz-where span { color: rgb(255 255 255 / .74); }
-.pz-contract b { display: block; color: #ffcf86; } .pz-contract span { font-size: .98em; color: rgb(255 255 255 / .8); }
-.pz-run .kz-facts { justify-content: space-between; padding: .7em 0; background: none; border: 0; border-block: 1px solid rgb(255 255 255 / .16); }
-.pz-run .build-strip { flex-wrap: wrap; } .pz-run .chip { width: 2.7em; height: 2.7em; }
-@media (max-height: 560px) { .pz-run { gap: .4em; padding: .7em .9em; } .pz-run header { display: flex; align-items: baseline; gap: .6em; } .pz-run header b { font-size: 1.9em; } .pz-run .kz-facts { padding: .4em 0; } .pz-run .kz-facts dd { font-size: 1.25em; } .pz-run .chip { width: 2.1em; height: 2.1em; } }
-@media (max-width: 760px) { .pz-run .kz-facts { gap: .3em 1em; } }
-body:has(> .kz-pause) .game-shell [data-testid="hud"] { opacity: 0; }
+.pz-run {
+  --bs: 1em;
+  display: grid;
+  gap: 0.7em;
+  padding: 1.2em 1.3em 1.3em;
+  background: linear-gradient(180deg, rgb(var(--kz-veil) / 0.72), rgb(var(--kz-veil) / 0.94));
+  border-left: 3px solid var(--hc);
+  clip-path: none;
+}
+.pz-run header b {
+  display: block;
+  font: 700 2.7em / 1 var(--kz-font-title);
+  color: #fff;
+}
+.pz-run header span {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--hc) 80%, #fff);
+}
+.pz-run p {
+  margin: 0;
+}
+.pz-where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1em 0.9em;
+}
+.pz-where b {
+  font-size: 1.1em;
+}
+.pz-where span {
+  color: rgb(255 255 255 / 0.74);
+}
+.pz-contract b {
+  display: block;
+  color: #ffcf86;
+}
+.pz-contract span {
+  font-size: 0.98em;
+  color: rgb(255 255 255 / 0.8);
+}
+.pz-run .kz-facts {
+  justify-content: space-between;
+  padding: 0.7em 0;
+  background: none;
+  border: 0;
+  border-block: 1px solid rgb(255 255 255 / 0.16);
+}
+.pz-run .build-strip {
+  flex-wrap: wrap;
+}
+.pz-run .chip {
+  width: 2.7em;
+  height: 2.7em;
+}
+@media (max-height: 560px) {
+  .pz-run {
+    gap: 0.4em;
+    padding: 0.7em 0.9em;
+  }
+  .pz-run header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6em;
+  }
+  .pz-run header b {
+    font-size: 1.9em;
+  }
+  .pz-run .kz-facts {
+    padding: 0.4em 0;
+  }
+  .pz-run .kz-facts dd {
+    font-size: 1.25em;
+  }
+  .pz-run .chip {
+    width: 2.1em;
+    height: 2.1em;
+  }
+}
+@media (max-width: 760px) {
+  .pz-run .kz-facts {
+    gap: 0.3em 1em;
+  }
+}
+body:has(> .kz-pause) .game-shell [data-testid="hud"] {
+  opacity: 0;
+}

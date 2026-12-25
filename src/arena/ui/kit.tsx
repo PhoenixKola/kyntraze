@@ -8,29 +8,86 @@ import { characters } from '../../characters/catalog';
 export type { Settings } from '../save/save';
 
 export const arArt = (p: string) => `${ASSET_BASE}art/arena/${p}`;
-export const portrait = (h: HeroId, form = 0) => `${ASSET_BASE}${portraitPath(h, Math.min(form, activeRegistry().forms(h).length - 1), 'arena')}`;
+export const portrait = (h: HeroId, form = 0) =>
+  `${ASSET_BASE}${portraitPath(h, Math.min(form, activeRegistry().forms(h).length - 1), 'arena')}`;
 /** the shipped athletes, in the order their painted ability icons are numbered */
 const SHIPPED = characters.forMode('arena').map(c => c.id);
-export const abilityIcon = (h: HeroId, i: number, a?: { art?: string }) => { const n = SHIPPED.indexOf(h); return arArt(`icons/${a?.art ?? (n >= 0 ? `ab${n * 3 + i}` : `base${i}`)}.webp`); };
+export const abilityIcon = (h: HeroId, i: number, a?: { art?: string }) => {
+  const n = SHIPPED.indexOf(h);
+  return arArt(`icons/${a?.art ?? (n >= 0 ? `ab${n * 3 + i}` : `base${i}`)}.webp`);
+};
 /** the big painting of a hero, or the portrait for one nobody has painted yet */
 export const starArt = (h: HeroId) => (h in STARS ? arArt(`star/${h}.webp`) : portrait(h));
 const STARS = { kai: 1, ren: 1, sora: 1, vex: 1, astra: 1 };
 /** the painting of a transformed hero, or none for a form nobody painted */
-export const formArt = (h: HeroId, form: number, part: 'hero' | 'back') => { const id = formIdOf(h, form); return id && { src: `${ASSET_BASE}${formArtUrl(id, part).slice(1)}`, eyes: FORMS[id].eyes }; };
+export const formArt = (h: HeroId, form: number, part: 'hero' | 'back') => {
+  const id = formIdOf(h, form);
+  return id && { src: `${ASSET_BASE}${formArtUrl(id, part).slice(1)}`, eyes: FORMS[id].eyes };
+};
 export const crestArt = (i: number) => arArt(`crest/c${((i % 8) + 8) % 8}.webp`);
-export const fmtClock = (s: number) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+export const fmtClock = (s: number) => {
+  const t = Math.max(0, Math.ceil(s));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+};
 
 export function Back({ onClick, label = 'Back' }: { onClick: () => void; label?: string }) {
-  return <button type="button" className="ar-back" onClick={onClick} data-testid="ar-back" aria-label={label}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg><span>{label}</span></button>;
+  return (
+    <button type="button" className="ar-back" onClick={onClick} data-testid="ar-back" aria-label={label}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span>{label}</span>
+    </button>
+  );
 }
 export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
-  const id = useId(); return <div className="ar-toggle"><button id={id} type="button" role="switch" aria-checked={on} className={on ? 'on' : ''} onClick={() => onChange(!on)}><i/></button><label htmlFor={id}><b>{label}</b>{hint && <small>{hint}</small>}</label></div>;
+  const id = useId();
+  return (
+    <div className="ar-toggle">
+      <button id={id} type="button" role="switch" aria-checked={on} className={on ? 'on' : ''} onClick={() => onChange(!on)}>
+        <i />
+      </button>
+      <label htmlFor={id}>
+        <b>{label}</b>
+        {hint && <small>{hint}</small>}
+      </label>
+    </div>
+  );
 }
 export function Bars({ stats }: { stats: { power: number; speed: number; control: number; defense: number } }) {
-  return <div className="ar-bars">{(Object.keys(stats) as (keyof typeof stats)[]).map(k => <div key={k}><small>{k}</small><span>{[1, 2, 3, 4, 5].map(i => <i key={i} data-on={i <= stats[k] ? 1 : 0}/>)}</span></div>)}</div>;
+  return (
+    <div className="ar-bars">
+      {(Object.keys(stats) as (keyof typeof stats)[]).map(k => (
+        <div key={k}>
+          <small>{k}</small>
+          <span>
+            {[1, 2, 3, 4, 5].map(i => (
+              <i key={i} data-on={i <= stats[k] ? 1 : 0} />
+            ))}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
 }
 export function useToasts() {
-  const [list, setList] = useState<{ id: number; text: string; kind?: string }[]>([]); const n = useRef(0);
-  const push = (text: string, kind?: string) => { const id = ++n.current; setList(l => [...l, { id, text, kind }]); setTimeout(() => setList(l => l.filter(x => x.id !== id)), 4200); };
-  return { push, node: <div className="ar-toasts" aria-live="polite">{list.map(t => <div key={t.id} className="ar-toast" data-kind={t.kind}>{t.text}</div>)}</div> };
+  const [list, setList] = useState<{ id: number; text: string; kind?: string }[]>([]);
+  const n = useRef(0);
+  const push = (text: string, kind?: string) => {
+    const id = ++n.current;
+    setList(l => [...l, { id, text, kind }]);
+    setTimeout(() => setList(l => l.filter(x => x.id !== id)), 4200);
+  };
+  return {
+    push,
+    node: (
+      <div className="ar-toasts" aria-live="polite">
+        {list.map(t => (
+          <div key={t.id} className="ar-toast" data-kind={t.kind}>
+            {t.text}
+          </div>
+        ))}
+      </div>
+    ),
+  };
 }

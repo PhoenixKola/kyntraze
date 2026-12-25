@@ -3,9 +3,14 @@
 let outfit: string | null = null;
 /** The equipped outfit id for this run (null = default look). */
 export const equippedOutfit = () => outfit;
-export const setOutfitSkin = (id: string | null) => { outfit = id && /^[a-z_]+$/.test(id) ? id : null; };
+export const setOutfitSkin = (id: string | null) => {
+  outfit = id && /^[a-z_]+$/.test(id) ? id : null;
+};
 /** Which transformation stages an outfit re-skins: Kai's outfits cover all four of his forms, the other heroes' base and first form (their
  *  second forms have no outfit variants and keep the default look). The runtime resolvers and the asset validator both read this. */
 const OUTFIT_STAGES: Readonly<Record<string, number>> = { kai: 4, ren: 2, sora: 2, vex: 2, astra: 2 };
 export const outfitCovers = (hero: string, stage: number) => stage < (OUTFIT_STAGES[hero] ?? 0);
-export const skinRoot = (root: string) => { const hero = root.slice(5).split('-')[0]; return outfit && outfit.startsWith(`${hero}_`) ? `/art/outfits/${outfit}${root.slice(4)}` : root; };
+export const skinRoot = (root: string) => {
+  const hero = root.slice(5).split('-')[0];
+  return outfit && outfit.startsWith(`${hero}_`) ? `/art/outfits/${outfit}${root.slice(4)}` : root;
+};

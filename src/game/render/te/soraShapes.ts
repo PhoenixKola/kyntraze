@@ -18,7 +18,10 @@ export const soraShapes = {
   spearR: (beamWidth: number) => SORA_E.radius * beamWidth,
   spearAt: (i: number) => SORA_E.lead + i * SORA_E.gap,
   /** Celestial Collapse pull and burst radii (Focus narrows both), the echo */
-  collapse: (sphereRadius: number, focus: boolean) => { const sr = sphereRadius * (focus ? SORA_R.focusR : 1); return { pull: SORA_R.pullR * sr, burst: SORA_R.burstR * sr, echo: SORA_R.burstR * sr * 0.85 }; },
+  collapse: (sphereRadius: number, focus: boolean) => {
+    const sr = sphereRadius * (focus ? SORA_R.focusR : 1);
+    return { pull: SORA_R.pullR * sr, burst: SORA_R.burstR * sr, echo: SORA_R.burstR * sr * 0.85 };
+  },
   /** Astral Devastation pulse radius by tier and pulse index (0 burst, 1 wide ring, 2 afterpulse) */
   devPulseR: (tier: number, i: number) => (i === 0 ? SORA_V.burstR + SORA_V.burstGrow * tier : i === 1 ? SORA_V.ringR : SORA_V.afterR),
   devOrbR: (tier: number) => SORA_V.radius + SORA_V.radiusTier * tier,
@@ -30,9 +33,17 @@ export const soraShapes = {
   nodeAt: (i: number) => SERA_E.lead + i * SERA_E.gap,
   convR: (spread: number) => Math.min(220, spread + SERA_E.convR),
   /** Eventide Judgment: hold, sweep and nova radii and clocks */
-  judg: (sphereRadius: number) => ({ hold: SERA_R.holdR * sphereRadius, sweep: SERA_R.sweepR, nova: SERA_R.novaR, sweepAt: SERA_R.sweepAt, novaAt: SERA_R.novaAt, igniteAt: (i: number) => SERA_R.igniteFrom + i * SERA_R.igniteGap }),
+  judg: (sphereRadius: number) => ({
+    hold: SERA_R.holdR * sphereRadius,
+    sweep: SERA_R.sweepR,
+    nova: SERA_R.novaR,
+    sweepAt: SERA_R.sweepAt,
+    novaAt: SERA_R.novaAt,
+    igniteAt: (i: number) => SERA_R.igniteFrom + i * SERA_R.igniteGap,
+  }),
   /** Astral Rebirth pulse radius by tier and pulse index (0 burst, 1 ring, 2 phoenix, 3 aftershock) */
-  rebirthPulseR: (tier: number, i: number) => (i === 0 ? SERA_V.burstR + SERA_V.burstGrow * tier : i === 1 ? SERA_V.ringR : i === 2 ? SERA_V.phoenixR : SERA_V.afterR),
+  rebirthPulseR: (tier: number, i: number) =>
+    i === 0 ? SERA_V.burstR + SERA_V.burstGrow * tier : i === 1 ? SERA_V.ringR : i === 2 ? SERA_V.phoenixR : SERA_V.afterR,
   rebirthOrbR: (tier: number) => SERA_V.radius + SERA_V.radiusTier * tier,
   /** Azure Event Horizon: lineFx(… 820 long, w = 96) hits within w / 2 of the line, so the true half-width is 48 */
   ultBeam: { length: 820, halfWidth: 48, lockAt: 1.0, fireAt: 1.4 },

@@ -23,7 +23,16 @@ import { KaiKitFx } from './kaiKitFx';
 import { B32Fx } from './b32Fx';
 import { AshFx } from './ashFx';
 import { SeraFx } from './seraFx';
-import { CONTOUR, ContourController, EDGE_STATES, SKIN, edgePalette, formKey, registerContourFilter, type SkinMaterial } from './contourFilter';
+import {
+  CONTOUR,
+  ContourController,
+  EDGE_STATES,
+  SKIN,
+  edgePalette,
+  formKey,
+  registerContourFilter,
+  type SkinMaterial,
+} from './contourFilter';
 import { HeroFxView } from './heroFxView';
 import { RegisteredHeroView } from './registeredHero';
 import { renderProfileOf } from '../../assets/heroProfile';
@@ -45,13 +54,38 @@ import { animFolder } from '../../characters/resolve';
 import { OutfitLayer } from './outfitLayer';
 import { outfitCovers } from '../../assets/skin';
 import { AuraTracker } from './auraState';
-import { HERO_ANCHORS_KEY, HERO_REGISTRY_KEY, HeroAnimator, heroTextureKey, rigOf, type HeroActView, type HeroArt, type HeroForm } from '../../assets/heroAnimation';
+import {
+  HERO_ANCHORS_KEY,
+  HERO_REGISTRY_KEY,
+  HeroAnimator,
+  heroTextureKey,
+  rigOf,
+  type HeroActView,
+  type HeroArt,
+  type HeroForm,
+} from '../../assets/heroAnimation';
 import { EnemyRenderer } from './enemyRenderer';
 import { BossRenderer } from './bossRenderer';
 import { RivalRenderer } from './rivalRenderer';
 import { KAI_ANCHORS_KEY, handAnchorWorld, type AnchorTable, type HandAnchor } from '../../assets/kaiAnimation';
-import { KAI_F1_REGISTRY_KEY, KAI_F2_REGISTRY_KEY, KAI_F3_REGISTRY_KEY, KAI_GROUND_DY, KAI_REGISTRY_KEY, clipFrame, KAI_SCALE, KaiAnimator, kaiTextureKey, type AnimPose, type KaiManifests } from '../../assets/kaiAnimation';
-interface StrokeCtl { outerStrength: number; color: number; active?: boolean }
+import {
+  KAI_F1_REGISTRY_KEY,
+  KAI_F2_REGISTRY_KEY,
+  KAI_F3_REGISTRY_KEY,
+  KAI_GROUND_DY,
+  KAI_REGISTRY_KEY,
+  clipFrame,
+  KAI_SCALE,
+  KaiAnimator,
+  kaiTextureKey,
+  type AnimPose,
+  type KaiManifests,
+} from '../../assets/kaiAnimation';
+interface StrokeCtl {
+  outerStrength: number;
+  color: number;
+  active?: boolean;
+}
 export class EntityRenderer {
   private hero: Phaser.GameObjects.Sprite;
   private legs: Phaser.GameObjects.Sprite;
@@ -132,7 +166,8 @@ export class EntityRenderer {
     this.animator = new KaiAnimator(manifests, this.f1, this.f2, this.f3);
     this.cometFx = new CometFx(scene);
     this.kitFx = new KaiKitFx(scene, this.f3);
-    this.b32 = partner || (import.meta.env.DEV && (window as unknown as { __KYNT_NO_B32__?: boolean }).__KYNT_NO_B32__) ? null : new B32Fx(scene);
+    this.b32 =
+      partner || (import.meta.env.DEV && (window as unknown as { __KYNT_NO_B32__?: boolean }).__KYNT_NO_B32__) ? null : new B32Fx(scene);
     this.apexFx = new ApexFx(scene);
     this.formFx = new FormFx(scene);
     this.abilityFx = new AbilityFx(scene);
@@ -171,7 +206,16 @@ export class EntityRenderer {
   private readonly outfitLayer: OutfitLayer;
   private readonly hairTable: HairTable | undefined;
   /** B23: the character's hair tips are deformed from real motion (hairRig); the roots stay pinned. */
-  private hairStep(state: GameState, dt: number, hero: CharacterId, key: string, frame: number, clip: string, hurt: boolean, reduced: boolean) {
+  private hairStep(
+    state: GameState,
+    dt: number,
+    hero: CharacterId,
+    key: string,
+    frame: number,
+    clip: string,
+    hurt: boolean,
+    reduced: boolean,
+  ) {
     const p = state.player,
       st = HAIR_STYLE[styleFor(hero, p.form)],
       dead = state.phase === 'dead' || p.hp <= 0,
@@ -199,9 +243,13 @@ export class EntityRenderer {
   /** Activity sample (idle, run, dash, charge, release, settle) over sim state; it drives the contour's edge breathing. */
   private updateAura(state: GameState, dt: number) {
     const p = state.player;
-    this.auraSample = { smp: this.auraTrack.update(state, state.phase === 'running' ? dt : 0, Math.hypot(p.vx, p.vy) / Math.max(1, p.speed)) };
+    this.auraSample = {
+      smp: this.auraTrack.update(state, state.phase === 'running' ? dt : 0, Math.hypot(p.vx, p.vy) / Math.max(1, p.speed)),
+    };
   }
-  private auraSample: { smp: ReturnType<AuraTracker['update']> } = { smp: { phase: 'idle', k: 0.55, leanX: 0, leanY: 0, lean: 0, gather: 0, pulse: 0 } };
+  private auraSample: { smp: ReturnType<AuraTracker['update']> } = {
+    smp: { phase: 'idle', k: 0.55, leanX: 0, leanY: 0, lean: 0, gather: 0, pulse: 0 },
+  };
   /** B20: the transformation "stroke": a coloured outline hugging the body (Photoshop-style), part of the sprite instead of a floating aura. */
   private updateStroke(state: GameState, dt: number, reduced: boolean) {
     const f = state.player.form,
@@ -305,7 +353,16 @@ export class EntityRenderer {
     this.legs.setScale(scale);
   }
   /** B21.1: spring lean / squash / bob around the feet for the current hero state (identity while dead, in a reveal or frozen). */
-  private applyMotion(state: GameState, dt: number, hero: CharacterId, reduced: boolean, hurt: boolean, dashing: boolean, clip: string, facing: string) {
+  private applyMotion(
+    state: GameState,
+    dt: number,
+    hero: CharacterId,
+    reduced: boolean,
+    hurt: boolean,
+    dashing: boolean,
+    clip: string,
+    facing: string,
+  ) {
     const p = state.player,
       frozen = !!state.cinema || clip === 'Transform' || state.phase !== 'running',
       cast = state.cast ?? state.hx.act;
@@ -488,7 +545,8 @@ export class EntityRenderer {
       crowded = state.enemies.length > 45;
     this.regalia ??= new FormRegalia(this.scene);
     this.power ??= new FormPower(this.scene, !this.partner);
-    if (id && now !== this.formSeen) this.power.land(id, { x, gy, bodyY: this.hero.y, scale: this.baseScale, reduced }, c || !this.formSeen ? 1 : 0.62);
+    if (id && now !== this.formSeen)
+      this.power.land(id, { x, gy, bodyY: this.hero.y, scale: this.baseScale, reduced }, c || !this.formSeen ? 1 : 0.62);
     this.formSeen = now;
     this.regalia.update({
       dt,
@@ -636,7 +694,8 @@ export class EntityRenderer {
         beat: this.beatKind(state, shot !== null),
         beatIdx:
           state.hero === 'kai'
-            ? (state.hx.autoStep - 1 + AUTO[state.player.form as 0 | 1 | 2 | 3].beats.length) % AUTO[state.player.form as 0 | 1 | 2 | 3].beats.length
+            ? (state.hx.autoStep - 1 + AUTO[state.player.form as 0 | 1 | 2 | 3].beats.length) %
+              AUTO[state.player.form as 0 | 1 | 2 | 3].beats.length
             : 0,
         flyT: p.flyT,
         flight: this.flightV,
@@ -713,7 +772,16 @@ export class EntityRenderer {
     this.formFx.update(dt, this.hero.x, this.hero.y, this.baseScale / KAI_SCALE, this.pose.events, reducedEffects, emphasis);
     const dead2 = dead;
     this.hand = this.anchors
-      ? handAnchorWorld(this.anchors, this.pose.form, this.pose.facing, this.pose.clip, this.pose.frame, this.hero.x, this.hero.y, this.baseScale)
+      ? handAnchorWorld(
+          this.anchors,
+          this.pose.form,
+          this.pose.facing,
+          this.pose.clip,
+          this.pose.frame,
+          this.hero.x,
+          this.hero.y,
+          this.baseScale,
+        )
       : null;
     if (!this.partner || this.ownKaiFx) {
       this.abilityFx.update(dt, state, reducedEffects, this.animator.visualForm !== 'base', this.hand);
@@ -835,7 +903,15 @@ export class EntityRenderer {
       });
       this.pose = { facing: this.reg.pose.facing, clip: 'Idle', frame: this.reg.pose.frame, legs: null, form: 'base', events: [] };
       const at = this.reg.pose;
-      this.outfitLayer.update(this.hero, this.hero.texture.key, at.frame, at.facing, state.hero, !outfitCovers(state.hero, at.stage) || state.phase === 'dead' || p.hp <= 0, dt);
+      this.outfitLayer.update(
+        this.hero,
+        this.hero.texture.key,
+        at.frame,
+        at.facing,
+        state.hero,
+        !outfitCovers(state.hero, at.stage) || state.phase === 'dead' || p.hp <= 0,
+        dt,
+      );
       const sh = this.reg.fx.takeShake();
       if (sh > 0 && !reduced) this.scene.cameras.main.shake(110, sh);
       this.flightFxStep(state, dt, reduced);
@@ -912,7 +988,8 @@ export class EntityRenderer {
       const form: 'base' | 'f1' = pose.form === 'f1' ? 'f1' : 'base';
       // one appearance for BOTH body layers: Voidheart Exile (Vex f2) resolves its upper, legs and anchors from the same set
       const wantF2 =
-          (hero === 'vex' && p.form === 2) || ((hero === 'ren' || hero === 'sora') && (p.form === 2 || (state.cinema?.to === 2 && pose.clip === 'Transform'))),
+          (hero === 'vex' && p.form === 2) ||
+          ((hero === 'ren' || hero === 'sora') && (p.form === 2 || (state.cinema?.to === 2 && pose.clip === 'Transform'))),
         look: HeroForm = wantF2 && form === 'f1' && !!this.scene.registry.get(HERO_REGISTRY_KEY(hero, 'f2')) ? 'f2' : form,
         set = this.scene.registry.get(HERO_REGISTRY_KEY(hero, look)) as KaiManifests,
         m = set[pose.facing],
@@ -1049,19 +1126,43 @@ export class EntityRenderer {
     }
     if (hero === 'ren') {
       this.renVfx ??= new RenVfx(this.scene, !this.partner);
-      this.renVfx.update(state, { dt, reduced, crowded: state.enemies.length > 45, hand: this.hand?.m ?? null, feetX: x, feetY: y, lift: this.liftNow });
+      this.renVfx.update(state, {
+        dt,
+        reduced,
+        crowded: state.enemies.length > 45,
+        hand: this.hand?.m ?? null,
+        feetX: x,
+        feetY: y,
+        lift: this.liftNow,
+      });
       const rv = this.renVfx.takeShake();
       if (rv > 0 && !reduced) this.scene.cameras.main.shake(110, rv);
     } // Target Pass E: Ren's ability presenter (every form, every move)
     if (hero === 'sora') {
       this.soraVfx ??= new SoraVfx(this.scene, !this.partner);
-      this.soraVfx.update(state, { dt, reduced, crowded: state.enemies.length > 45, hand: this.hand?.m ?? null, feetX: x, feetY: y, lift: this.liftNow });
+      this.soraVfx.update(state, {
+        dt,
+        reduced,
+        crowded: state.enemies.length > 45,
+        hand: this.hand?.m ?? null,
+        feetX: x,
+        feetY: y,
+        lift: this.liftNow,
+      });
       const sv = this.soraVfx.takeShake();
       if (sv > 0 && !reduced) this.scene.cameras.main.shake(110, sv);
     } else if (this.soraVfx) this.soraVfx.clear();
     if (hero === 'vex') {
       this.vexVfx ??= new VexVfx(this.scene, !this.partner);
-      this.vexVfx.update(state, { dt, reduced, crowded: state.enemies.length > 45, hand: this.hand?.m ?? null, feetX: x, feetY: y, lift: this.liftNow });
+      this.vexVfx.update(state, {
+        dt,
+        reduced,
+        crowded: state.enemies.length > 45,
+        hand: this.hand?.m ?? null,
+        feetX: x,
+        feetY: y,
+        lift: this.liftNow,
+      });
       const xv = this.vexVfx.takeShake();
       if (xv > 0 && !reduced) this.scene.cameras.main.shake(110, xv);
     } else if (this.vexVfx) this.vexVfx.clear();
@@ -1083,7 +1184,12 @@ export class EntityRenderer {
         const u = k / n;
         this.blinkGhosts.push({
           spr: this.scene.add
-            .sprite(sx + (tx - sx) * u, sy + (ty - sy) * u + this.hoverY, this.hairLayer.srcKey || this.hero.texture.key, this.hairLayer.srcFrame)
+            .sprite(
+              sx + (tx - sx) * u,
+              sy + (ty - sy) * u + this.hoverY,
+              this.hairLayer.srcKey || this.hero.texture.key,
+              this.hairLayer.srcFrame,
+            )
             .setOrigin(this.hero.originX, this.hero.originY)
             .setScale(this.hero.scaleX, this.hero.scaleY)
             .setFlipX(this.hero.flipX)
@@ -1164,7 +1270,9 @@ export class EntityRenderer {
     for (const g of this.ghosts) {
       if (g.life > 0) {
         g.life -= dt;
-        g.spr.setVisible(g.life > 0).setAlpha(Math.max(0, g.life / 0.16) * (state.hero === 'kai' ? (p.form ? 0.45 : 0.32) : p.form ? 0.62 : 0.46));
+        g.spr
+          .setVisible(g.life > 0)
+          .setAlpha(Math.max(0, g.life / 0.16) * (state.hero === 'kai' ? (p.form ? 0.45 : 0.32) : p.form ? 0.62 : 0.46));
       } else g.spr.setVisible(false);
     }
   }

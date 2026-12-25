@@ -1,6 +1,14 @@
 /** Kai's four visual stories as one palette registry. Every Kai effect picks its colours here by the form the cast started in (never the live form), so a transformation mid-effect cannot repaint history.
  *  core: the white-hot focal point (used sparingly) · hot: bright emissive edge · mid: the body of the energy · deep: secondary, lower value · shadow: dark separation / void (normal blend) · accent: a contrasting secondary hue. */
-export interface KaiStyle { readonly id: 'base' | 'flare' | 'comet' | 'still'; readonly core: number; readonly hot: number; readonly mid: number; readonly deep: number; readonly shadow: number; readonly accent: number }
+export interface KaiStyle {
+  readonly id: 'base' | 'flare' | 'comet' | 'still';
+  readonly core: number;
+  readonly hot: number;
+  readonly mid: number;
+  readonly deep: number;
+  readonly shadow: number;
+  readonly accent: number;
+}
 const KAI_STYLE: readonly KaiStyle[] = [
   /** Base: deliberate martial artist. Cool azure / white-blue, kinetic teal tails. */
   { id: 'base', core: 0xf2fbff, hot: 0xb8ecff, mid: 0x3cb6f2, deep: 0x1a5fae, shadow: 0x061a38, accent: 0x4ff2d8 },

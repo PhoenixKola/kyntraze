@@ -1,108 +1,904 @@
 /* Fracture Nexus hub. Layout is in the same --u unit as the other screens (960x540 design), so 640x360 simply scales. */
-.nexus { position: relative; height: 100%; width: 100%; overflow: clip; background: #050a14; color: #e8fbfa; --px: 0; --py: 0; --energy: .7; --acc: #ffab4a; animation: nx-in .55s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes nx-in { from { opacity: 0; transform: scale(1.025); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
-.nx-layer { position: absolute; inset: -5%; pointer-events: none; background-size: cover; background-position: center; will-change: transform; }
-.nx-bg { background-color: #070f1c; transform: translate(calc(var(--px) * -16 * var(--u)), calc(var(--py) * -9 * var(--u))); filter: brightness(calc(.62 + .25 * var(--energy))) saturate(1.1); animation: nx-breathe 9s ease-in-out infinite alternate; }
-@keyframes nx-breathe { from { filter: brightness(calc(.58 + .25 * var(--energy))) saturate(1.05); } to { filter: brightness(calc(.72 + .25 * var(--energy))) saturate(1.2); } }
-.nx-mid { opacity: .9; transform: translate(calc(var(--px) * -34 * var(--u)), calc(var(--py) * -18 * var(--u))); animation: nx-drift 38s ease-in-out infinite alternate; }
-@keyframes nx-drift { from { background-position: 46% 52%; } to { background-position: 54% 48%; } }
-.nx-sweep { background: linear-gradient(105deg, transparent 38%, rgba(95, 230, 224, .13) 48%, rgba(255, 190, 110, .08) 52%, transparent 62%); background-size: 260% 100%; mix-blend-mode: screen; animation: nx-sweep 11s linear infinite; }
-@keyframes nx-sweep { from { background-position: 130% 0; } to { background-position: -130% 0; } }
-.nexus::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 38%, rgba(2, 5, 12, .72) 100%), linear-gradient(180deg, rgba(2, 6, 14, .55), transparent 22%, transparent 70%, rgba(2, 6, 14, .85)); }
-.nx-motes { z-index: 1; overflow: hidden; inset: 0; }
-.nx-motes i { position: absolute; bottom: -4%; border-radius: 50%; background: radial-gradient(circle, #bff9f4, rgba(95, 230, 224, 0) 70%); animation: nx-rise linear infinite; }
-.nx-motes i:nth-child(3n) { background: radial-gradient(circle, #ffd9a0, rgba(255, 170, 70, 0) 70%); }
-@keyframes nx-rise { from { transform: translate(0, 0); } 50% { transform: translate(calc(14 * var(--u)), -55vh); } to { transform: translate(calc(-10 * var(--u)), -112vh); } }
-.nx-gate-wrap, .nx-heroes, .nexus .hintbar { position: absolute; z-index: 3; }
+.nexus {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: clip;
+  background: #050a14;
+  color: #e8fbfa;
+  --px: 0;
+  --py: 0;
+  --energy: 0.7;
+  --acc: #ffab4a;
+  animation: nx-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes nx-in {
+  from {
+    opacity: 0;
+    transform: scale(1.025);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.nx-layer {
+  position: absolute;
+  inset: -5%;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+}
+.nx-bg {
+  background-color: #070f1c;
+  transform: translate(calc(var(--px) * -16 * var(--u)), calc(var(--py) * -9 * var(--u)));
+  filter: brightness(calc(0.62 + 0.25 * var(--energy))) saturate(1.1);
+  animation: nx-breathe 9s ease-in-out infinite alternate;
+}
+@keyframes nx-breathe {
+  from {
+    filter: brightness(calc(0.58 + 0.25 * var(--energy))) saturate(1.05);
+  }
+  to {
+    filter: brightness(calc(0.72 + 0.25 * var(--energy))) saturate(1.2);
+  }
+}
+.nx-mid {
+  opacity: 0.9;
+  transform: translate(calc(var(--px) * -34 * var(--u)), calc(var(--py) * -18 * var(--u)));
+  animation: nx-drift 38s ease-in-out infinite alternate;
+}
+@keyframes nx-drift {
+  from {
+    background-position: 46% 52%;
+  }
+  to {
+    background-position: 54% 48%;
+  }
+}
+.nx-sweep {
+  background: linear-gradient(105deg, transparent 38%, rgba(95, 230, 224, 0.13) 48%, rgba(255, 190, 110, 0.08) 52%, transparent 62%);
+  background-size: 260% 100%;
+  mix-blend-mode: screen;
+  animation: nx-sweep 11s linear infinite;
+}
+@keyframes nx-sweep {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+.nexus::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 46%, transparent 38%, rgba(2, 5, 12, 0.72) 100%),
+    linear-gradient(180deg, rgba(2, 6, 14, 0.55), transparent 22%, transparent 70%, rgba(2, 6, 14, 0.85));
+}
+.nx-motes {
+  z-index: 1;
+  overflow: hidden;
+  inset: 0;
+}
+.nx-motes i {
+  position: absolute;
+  bottom: -4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #bff9f4, rgba(95, 230, 224, 0) 70%);
+  animation: nx-rise linear infinite;
+}
+.nx-motes i:nth-child(3n) {
+  background: radial-gradient(circle, #ffd9a0, rgba(255, 170, 70, 0) 70%);
+}
+@keyframes nx-rise {
+  from {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(calc(14 * var(--u)), -55vh);
+  }
+  to {
+    transform: translate(calc(-10 * var(--u)), -112vh);
+  }
+}
+.nx-gate-wrap,
+.nx-heroes,
+.nexus .hintbar {
+  position: absolute;
+  z-index: 3;
+}
 
-.nx-gate-wrap { left: var(--gx); top: calc(40 * var(--u)); transform: translateX(-50%); width: calc(262 * var(--u)); height: calc(272 * var(--u)); }
-.nx-gate { position: relative; width: 100%; height: 100%; background: none; border: 0; padding: 0; cursor: pointer; }
-.nx-gate > span { position: absolute; pointer-events: none; }
-.nx-gate-art { inset: 0; background-size: contain; background-repeat: no-repeat; background-position: center; animation: nx-gate 5s ease-in-out infinite alternate; filter: brightness(calc(.8 + .4 * var(--energy))); }
-@keyframes nx-gate { from { transform: translateY(0) scale(1); } to { transform: translateY(calc(-4 * var(--u))) scale(1.02); } }
+.nx-gate-wrap {
+  left: var(--gx);
+  top: calc(40 * var(--u));
+  transform: translateX(-50%);
+  width: calc(262 * var(--u));
+  height: calc(272 * var(--u));
+}
+.nx-gate {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.nx-gate > span {
+  position: absolute;
+  pointer-events: none;
+}
+.nx-gate-art {
+  inset: 0;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  animation: nx-gate 5s ease-in-out infinite alternate;
+  filter: brightness(calc(0.8 + 0.4 * var(--energy)));
+}
+@keyframes nx-gate {
+  from {
+    transform: translateY(0) scale(1);
+  }
+  to {
+    transform: translateY(calc(-4 * var(--u))) scale(1.02);
+  }
+}
 /* the vortex lives inside the ring: two counter-rotating layers and a pulsing core, masked to the ring's opening */
-.nx-swirl { left: 50%; top: 41.5%; width: 56%; aspect-ratio: 1; margin: -28% 0 0 -28%; background-size: contain; background-repeat: no-repeat; background-position: center; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 71%); mask-image: radial-gradient(circle, #000 52%, transparent 71%); filter: brightness(calc(.9 + .5 * var(--energy))); }
-.nx-swirl.s1 { animation: nx-spin 16s linear infinite; } .nx-swirl.s2 { width: 40%; margin: -20% 0 0 -20%; opacity: .8; transform: scaleX(-1); animation: nx-spin-r 9s linear infinite; filter: hue-rotate(25deg) brightness(1.3); }
-@keyframes nx-spin { to { transform: rotate(360deg); } } @keyframes nx-spin-r { from { transform: scaleX(-1) rotate(0); } to { transform: scaleX(-1) rotate(360deg); } }
-.nx-core { left: 50%; top: 41.5%; width: 18%; aspect-ratio: 1; margin: -9% 0 0 -9%; border-radius: 50%; background: radial-gradient(circle, #fff, rgba(150, 255, 250, .8) 30%, rgba(95, 230, 224, 0) 70%); mix-blend-mode: screen; animation: nx-core 2.6s ease-in-out infinite alternate; }
-@keyframes nx-core { from { transform: scale(.7); opacity: .55; } to { transform: scale(1.25); opacity: 1; } }
-.nx-halo { left: 50%; top: 41.5%; width: 120%; aspect-ratio: 1; margin: -60% 0 0 -60%; border-radius: 50%; background: radial-gradient(circle, rgba(95, 230, 224, calc(.12 + .18 * var(--energy))), transparent 62%); mix-blend-mode: screen; animation: nx-halo 6s ease-in-out infinite alternate; }
-@keyframes nx-halo { from { transform: scale(.92); opacity: .7; } to { transform: scale(1.06); opacity: 1; } }
-.nx-gate-ring { left: 50%; top: 41.5%; width: 62%; aspect-ratio: 1; margin: -31% 0 0 -31%; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--acc) 55%, #6ff0e8); box-shadow: 0 0 calc(18 * var(--u)) rgba(95, 230, 224, .4), inset 0 0 calc(18 * var(--u)) rgba(95, 230, 224, .25); animation: nx-ring 3.6s ease-out infinite; opacity: 0; }
-.nx-gate-ring.r2 { animation-delay: 1.8s; border-color: rgba(255, 190, 110, .5); }
-@keyframes nx-ring { 0% { transform: scale(.55); opacity: .8; } 100% { transform: scale(1.3); opacity: 0; } }
+.nx-swirl {
+  left: 50%;
+  top: 41.5%;
+  width: 56%;
+  aspect-ratio: 1;
+  margin: -28% 0 0 -28%;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 71%);
+  mask-image: radial-gradient(circle, #000 52%, transparent 71%);
+  filter: brightness(calc(0.9 + 0.5 * var(--energy)));
+}
+.nx-swirl.s1 {
+  animation: nx-spin 16s linear infinite;
+}
+.nx-swirl.s2 {
+  width: 40%;
+  margin: -20% 0 0 -20%;
+  opacity: 0.8;
+  transform: scaleX(-1);
+  animation: nx-spin-r 9s linear infinite;
+  filter: hue-rotate(25deg) brightness(1.3);
+}
+@keyframes nx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes nx-spin-r {
+  from {
+    transform: scaleX(-1) rotate(0);
+  }
+  to {
+    transform: scaleX(-1) rotate(360deg);
+  }
+}
+.nx-core {
+  left: 50%;
+  top: 41.5%;
+  width: 18%;
+  aspect-ratio: 1;
+  margin: -9% 0 0 -9%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, rgba(150, 255, 250, 0.8) 30%, rgba(95, 230, 224, 0) 70%);
+  mix-blend-mode: screen;
+  animation: nx-core 2.6s ease-in-out infinite alternate;
+}
+@keyframes nx-core {
+  from {
+    transform: scale(0.7);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+.nx-halo {
+  left: 50%;
+  top: 41.5%;
+  width: 120%;
+  aspect-ratio: 1;
+  margin: -60% 0 0 -60%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(95, 230, 224, calc(0.12 + 0.18 * var(--energy))), transparent 62%);
+  mix-blend-mode: screen;
+  animation: nx-halo 6s ease-in-out infinite alternate;
+}
+@keyframes nx-halo {
+  from {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+.nx-gate-ring {
+  left: 50%;
+  top: 41.5%;
+  width: 62%;
+  aspect-ratio: 1;
+  margin: -31% 0 0 -31%;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--acc) 55%, #6ff0e8);
+  box-shadow:
+    0 0 calc(18 * var(--u)) rgba(95, 230, 224, 0.4),
+    inset 0 0 calc(18 * var(--u)) rgba(95, 230, 224, 0.25);
+  animation: nx-ring 3.6s ease-out infinite;
+  opacity: 0;
+}
+.nx-gate-ring.r2 {
+  animation-delay: 1.8s;
+  border-color: rgba(255, 190, 110, 0.5);
+}
+@keyframes nx-ring {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
 /* orbiting fragments: each arm rotates, its shard counter-rotates; the whole orbit is squashed for depth */
-.nx-orbit { left: 50%; top: 41.5%; width: 0; height: 0; transform: scaleY(.62); }
-.nx-orbit.back { z-index: 0; } .nx-orbit.front { z-index: 3; }
-.nx-orbit .arm { position: absolute; left: 0; top: 0; width: 0; height: 0; animation: nx-arm 22s linear infinite; animation-delay: calc(var(--i) * -3.7s); }
-.nx-orbit .arm img { position: absolute; left: var(--r); top: 0; width: calc(34 * var(--u)); height: auto; margin: calc(-17 * var(--u)) 0 0 calc(-17 * var(--u)); filter: drop-shadow(0 0 calc(5 * var(--u)) rgba(95, 230, 224, .6)); animation: nx-arm-r 22s linear infinite, nx-bob 4s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -3.7s), calc(var(--i) * -1s); }
-@keyframes nx-arm { to { transform: rotate(360deg); } } @keyframes nx-arm-r { to { transform: rotate(-360deg) scaleY(1.6); } }
-@keyframes nx-bob { from { translate: 0 calc(-3 * var(--u)); } to { translate: 0 calc(3 * var(--u)); } }
+.nx-orbit {
+  left: 50%;
+  top: 41.5%;
+  width: 0;
+  height: 0;
+  transform: scaleY(0.62);
+}
+.nx-orbit.back {
+  z-index: 0;
+}
+.nx-orbit.front {
+  z-index: 3;
+}
+.nx-orbit .arm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  animation: nx-arm 22s linear infinite;
+  animation-delay: calc(var(--i) * -3.7s);
+}
+.nx-orbit .arm img {
+  position: absolute;
+  left: var(--r);
+  top: 0;
+  width: calc(34 * var(--u));
+  height: auto;
+  margin: calc(-17 * var(--u)) 0 0 calc(-17 * var(--u));
+  filter: drop-shadow(0 0 calc(5 * var(--u)) rgba(95, 230, 224, 0.6));
+  animation:
+    nx-arm-r 22s linear infinite,
+    nx-bob 4s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -3.7s), calc(var(--i) * -1s);
+}
+@keyframes nx-arm {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes nx-arm-r {
+  to {
+    transform: rotate(-360deg) scaleY(1.6);
+  }
+}
+@keyframes nx-bob {
+  from {
+    translate: 0 calc(-3 * var(--u));
+  }
+  to {
+    translate: 0 calc(3 * var(--u));
+  }
+}
 
- .nx-gate:focus-visible, .nx-gate:focus { outline: none; }
+.nx-gate:focus-visible,
+.nx-gate:focus {
+  outline: none;
+}
 
 /* hover never retimes a running animation (that jumps the rotation on the way out): a faster third vortex fades in and out instead, and every brightness change is a transition */
-.nx-gate-art { transition: filter .6s ease; } .nx-swirl { transition: opacity .6s ease; }
-.nx-swirl.s3 { width: 48%; margin: -24% 0 0 -24%; opacity: 0; animation: nx-spin 4s linear infinite; filter: brightness(1.45) saturate(1.2); }
-.nx-gate:hover .nx-gate-art, .nx-gate:focus-visible .nx-gate-art, .using-pad .nx-gate:focus .nx-gate-art { filter: brightness(1.4); }
-.nx-gate:hover .nx-swirl.s3, .nx-gate:focus-visible .nx-swirl.s3, .using-pad .nx-gate:focus .nx-swirl.s3 { opacity: .7; }
+.nx-gate-art {
+  transition: filter 0.6s ease;
+}
+.nx-swirl {
+  transition: opacity 0.6s ease;
+}
+.nx-swirl.s3 {
+  width: 48%;
+  margin: -24% 0 0 -24%;
+  opacity: 0;
+  animation: nx-spin 4s linear infinite;
+  filter: brightness(1.45) saturate(1.2);
+}
+.nx-gate:hover .nx-gate-art,
+.nx-gate:focus-visible .nx-gate-art,
+.using-pad .nx-gate:focus .nx-gate-art {
+  filter: brightness(1.4);
+}
+.nx-gate:hover .nx-swirl.s3,
+.nx-gate:focus-visible .nx-swirl.s3,
+.using-pad .nx-gate:focus .nx-swirl.s3 {
+  opacity: 0.7;
+}
 /* the runner row starts where the destination column ends, so neither covers the other; slots narrow with the viewport and keep the plinth's proportions */
-.nx-heroes { --slot: min(calc(138 * var(--u)), calc((100vw - 250 * var(--u)) / 5)); left: calc(220 * var(--u)); right: calc(8 * var(--u)); bottom: calc(34 * var(--u)); display: flex; justify-content: center; gap: calc(5 * var(--u)); }
-.nx-hero { position: relative; flex: none; width: var(--slot); height: calc(var(--slot) * 1.307); padding: 0; cursor: pointer; background: none; border: 0; animation: nx-rise-in .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.3s + var(--i) * .07s); }
-@keyframes nx-rise-in { from { opacity: 0; transform: translateY(calc(24 * var(--u))); } to { opacity: 1; transform: none; } }
-.nx-plinth { position: absolute; inset: 0; background-size: 100% 100%; opacity: .7; transition: opacity .2s, filter .2s; }
-.nx-beam { position: absolute; left: 50%; bottom: calc(66 * var(--u)); width: calc(64 * var(--u)); height: calc(120 * var(--u)); transform: translateX(-50%); background: linear-gradient(0deg, color-mix(in srgb, var(--c) 55%, transparent), transparent); opacity: 0; transition: opacity .25s; -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent); mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent); }
-.nx-lift { position: absolute; left: 50%; bottom: calc(70 * var(--u)); width: 0; height: 0; transition: transform .25s cubic-bezier(.2, .9, .3, 1); }
-.nx-spr { position: absolute; left: 0; bottom: 0; width: calc(var(--fw) * .72 * var(--u)); height: calc(var(--fh) * .72 * var(--u)); transform: translateX(-50%); background-repeat: no-repeat; background-size: calc(var(--n) * 100%) 100%; background-position: 0 0; image-rendering: pixelated; filter: brightness(.82) saturate(.9) drop-shadow(0 calc(3 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .6)); animation: nx-sheet var(--dur) steps(var(--sn)) infinite, nx-breathe-spr 3.2s ease-in-out infinite alternate; transform-origin: 50% 100%; transition: filter .25s; }
-.nx-spr.punch { animation: nx-sheet var(--dur) steps(var(--sn)) 1 forwards; }
-@keyframes nx-sheet { from { background-position-x: 0%; } to { background-position-x: 100%; } }
-@keyframes nx-breathe-spr { from { scale: 1 1; } to { scale: 1.012 1.025; } }
-.nx-hero:hover .nx-spr, .nx-hero:focus-visible .nx-spr { filter: brightness(.9) saturate(1) drop-shadow(0 calc(3 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .6)); } .nx-hero:focus-visible { outline: none; } .nx-hero:hover .nx-plinth, .nx-hero:focus-visible .nx-plinth { opacity: 1; }
-.nx-hero.on .nx-spr { filter: brightness(1.08) saturate(1.1) drop-shadow(0 0 calc(10 * var(--u)) color-mix(in srgb, var(--c) 65%, transparent)); } .nx-hero.on .nx-lift { transform: translateY(calc(-6 * var(--u))) scale(1.1); transform-origin: 50% 100%; }
-.nx-hero.on .nx-plinth { opacity: 1; filter: brightness(1.3) saturate(1.25); } .nx-hero.on .nx-beam { opacity: .9; }
+.nx-heroes {
+  --slot: min(calc(138 * var(--u)), calc((100vw - 250 * var(--u)) / 5));
+  left: calc(220 * var(--u));
+  right: calc(8 * var(--u));
+  bottom: calc(34 * var(--u));
+  display: flex;
+  justify-content: center;
+  gap: calc(5 * var(--u));
+}
+.nx-hero {
+  position: relative;
+  flex: none;
+  width: var(--slot);
+  height: calc(var(--slot) * 1.307);
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  animation: nx-rise-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.3s + var(--i) * 0.07s);
+}
+@keyframes nx-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(24 * var(--u)));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.nx-plinth {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  opacity: 0.7;
+  transition:
+    opacity 0.2s,
+    filter 0.2s;
+}
+.nx-beam {
+  position: absolute;
+  left: 50%;
+  bottom: calc(66 * var(--u));
+  width: calc(64 * var(--u));
+  height: calc(120 * var(--u));
+  transform: translateX(-50%);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--c) 55%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+}
+.nx-lift {
+  position: absolute;
+  left: 50%;
+  bottom: calc(70 * var(--u));
+  width: 0;
+  height: 0;
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.nx-spr {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--fw) * 0.72 * var(--u));
+  height: calc(var(--fh) * 0.72 * var(--u));
+  transform: translateX(-50%);
+  background-repeat: no-repeat;
+  background-size: calc(var(--n) * 100%) 100%;
+  background-position: 0 0;
+  image-rendering: pixelated;
+  filter: brightness(0.82) saturate(0.9) drop-shadow(0 calc(3 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.6));
+  animation:
+    nx-sheet var(--dur) steps(var(--sn)) infinite,
+    nx-breathe-spr 3.2s ease-in-out infinite alternate;
+  transform-origin: 50% 100%;
+  transition: filter 0.25s;
+}
+.nx-spr.punch {
+  animation: nx-sheet var(--dur) steps(var(--sn)) 1 forwards;
+}
+@keyframes nx-sheet {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 100%;
+  }
+}
+@keyframes nx-breathe-spr {
+  from {
+    scale: 1 1;
+  }
+  to {
+    scale: 1.012 1.025;
+  }
+}
+.nx-hero:hover .nx-spr,
+.nx-hero:focus-visible .nx-spr {
+  filter: brightness(0.9) saturate(1) drop-shadow(0 calc(3 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.6));
+}
+.nx-hero:focus-visible {
+  outline: none;
+}
+.nx-hero:hover .nx-plinth,
+.nx-hero:focus-visible .nx-plinth {
+  opacity: 1;
+}
+.nx-hero.on .nx-spr {
+  filter: brightness(1.08) saturate(1.1) drop-shadow(0 0 calc(10 * var(--u)) color-mix(in srgb, var(--c) 65%, transparent));
+}
+.nx-hero.on .nx-lift {
+  transform: translateY(calc(-6 * var(--u))) scale(1.1);
+  transform-origin: 50% 100%;
+}
+.nx-hero.on .nx-plinth {
+  opacity: 1;
+  filter: brightness(1.3) saturate(1.25);
+}
+.nx-hero.on .nx-beam {
+  opacity: 0.9;
+}
 
 /* character-specific energy, additive and cheap: Kai embers, Ren crimson sparks, Sora orbiting crystal, Vex void flickers */
-.nx-fx { position: absolute; left: 50%; bottom: calc(70 * var(--u)); width: 0; height: 0; pointer-events: none; mix-blend-mode: screen; } .nx-fx i { position: absolute; left: calc((var(--k) - 3) * 9 * var(--u)); bottom: 0; width: calc(4 * var(--u)); height: calc(4 * var(--u)); min-width: 2px; min-height: 2px; border-radius: 50%; background: var(--c); box-shadow: 0 0 calc(7 * var(--u)) var(--c); opacity: 0; animation-delay: calc(var(--k) * -.55s); }
-.fx-kai i { animation: fx-up 3.2s ease-out infinite; } .fx-ren i { animation: fx-up-fast 1.9s ease-out infinite; border-radius: 1px; width: calc(3 * var(--u)); height: calc(6 * var(--u)); }
-.fx-astra i { left: 0; bottom: calc(60 * var(--u)); width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 50% 0 50% 0; transform: rotate(45deg); background: linear-gradient(135deg, #fff2c0, var(--c)); animation: fx-orb 5.2s linear infinite; }
-.fx-sora i { left: 0; bottom: calc(52 * var(--u)); border-radius: 1px; transform: rotate(45deg); animation: fx-orb 4.4s linear infinite; } .fx-vex i { height: calc(26 * var(--u)); width: 1px; border-radius: 0; background: linear-gradient(180deg, transparent, var(--c), transparent); animation: fx-flick 2.6s steps(3) infinite; bottom: calc(14 * var(--u)); }
-@keyframes fx-up { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 15% { opacity: .9; } 100% { transform: translate(calc(6 * var(--u)), calc(-92 * var(--u))) scale(.3); opacity: 0; } }
-@keyframes fx-up-fast { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(calc(-8 * var(--u)), calc(-70 * var(--u))) rotate(40deg); opacity: 0; } }
-@keyframes fx-orb { from { transform: rotate(calc(var(--k) * 51deg)) translateX(calc(38 * var(--u))) rotate(45deg) scaleY(.5); opacity: .9; } to { transform: rotate(calc(var(--k) * 51deg + 360deg)) translateX(calc(38 * var(--u))) rotate(45deg) scaleY(.5); opacity: .9; } }
-@keyframes fx-flick { 0%, 100% { opacity: 0; } 30% { opacity: .85; transform: skewX(18deg); } 60% { opacity: .3; transform: skewX(-14deg); } }
+.nx-fx {
+  position: absolute;
+  left: 50%;
+  bottom: calc(70 * var(--u));
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.nx-fx i {
+  position: absolute;
+  left: calc((var(--k) - 3) * 9 * var(--u));
+  bottom: 0;
+  width: calc(4 * var(--u));
+  height: calc(4 * var(--u));
+  min-width: 2px;
+  min-height: 2px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 calc(7 * var(--u)) var(--c);
+  opacity: 0;
+  animation-delay: calc(var(--k) * -0.55s);
+}
+.fx-kai i {
+  animation: fx-up 3.2s ease-out infinite;
+}
+.fx-ren i {
+  animation: fx-up-fast 1.9s ease-out infinite;
+  border-radius: 1px;
+  width: calc(3 * var(--u));
+  height: calc(6 * var(--u));
+}
+.fx-astra i {
+  left: 0;
+  bottom: calc(60 * var(--u));
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  border-radius: 50% 0 50% 0;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff2c0, var(--c));
+  animation: fx-orb 5.2s linear infinite;
+}
+.fx-sora i {
+  left: 0;
+  bottom: calc(52 * var(--u));
+  border-radius: 1px;
+  transform: rotate(45deg);
+  animation: fx-orb 4.4s linear infinite;
+}
+.fx-vex i {
+  height: calc(26 * var(--u));
+  width: 1px;
+  border-radius: 0;
+  background: linear-gradient(180deg, transparent, var(--c), transparent);
+  animation: fx-flick 2.6s steps(3) infinite;
+  bottom: calc(14 * var(--u));
+}
+@keyframes fx-up {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(calc(6 * var(--u)), calc(-92 * var(--u))) scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes fx-up-fast {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-8 * var(--u)), calc(-70 * var(--u))) rotate(40deg);
+    opacity: 0;
+  }
+}
+@keyframes fx-orb {
+  from {
+    transform: rotate(calc(var(--k) * 51deg)) translateX(calc(38 * var(--u))) rotate(45deg) scaleY(0.5);
+    opacity: 0.9;
+  }
+  to {
+    transform: rotate(calc(var(--k) * 51deg + 360deg)) translateX(calc(38 * var(--u))) rotate(45deg) scaleY(0.5);
+    opacity: 0.9;
+  }
+}
+@keyframes fx-flick {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+    transform: skewX(18deg);
+  }
+  60% {
+    opacity: 0.3;
+    transform: skewX(-14deg);
+  }
+}
 /* selection: a short distinctive burst per hero, on top of the punch clip */
-.nx-burst { position: absolute; left: 50%; bottom: calc(70 * var(--u)); width: calc(40 * var(--u)); height: calc(40 * var(--u)); margin-left: calc(-20 * var(--u)); border-radius: 50%; pointer-events: none; animation: nx-burst .7s ease-out forwards; mix-blend-mode: screen; }
-.b-kai { background: radial-gradient(circle, #fff3c0, rgba(255, 171, 74, .7) 40%, transparent 70%); } .b-ren { background: radial-gradient(circle, rgba(255, 220, 220, .9), rgba(255, 60, 80, .75) 40%, transparent 70%); border-radius: 0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
-.b-sora { background: conic-gradient(from 0deg, rgba(190, 230, 255, .9), transparent 20%, rgba(94, 182, 255, .8) 40%, transparent 60%, rgba(190, 230, 255, .9) 80%, transparent); -webkit-mask-image: radial-gradient(circle, transparent 38%, #000 40%, #000 70%, transparent 72%); mask-image: radial-gradient(circle, transparent 38%, #000 40%, #000 70%, transparent 72%); } .b-astra { background: radial-gradient(circle, transparent 30%, rgba(255, 220, 130, .9) 44%, rgba(127, 224, 214, .55) 58%, transparent 72%); border: 1px solid #ffe6a0; } .b-vex { background: radial-gradient(circle, transparent 35%, rgba(169, 130, 255, .85) 50%, transparent 70%); border: 1px solid #d6c4ff; }
-@keyframes nx-burst { from { transform: translateY(0) scale(.4); opacity: 1; } to { transform: translateY(calc(-60 * var(--u))) scale(3.2); opacity: 0; } }
+.nx-burst {
+  position: absolute;
+  left: 50%;
+  bottom: calc(70 * var(--u));
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  margin-left: calc(-20 * var(--u));
+  border-radius: 50%;
+  pointer-events: none;
+  animation: nx-burst 0.7s ease-out forwards;
+  mix-blend-mode: screen;
+}
+.b-kai {
+  background: radial-gradient(circle, #fff3c0, rgba(255, 171, 74, 0.7) 40%, transparent 70%);
+}
+.b-ren {
+  background: radial-gradient(circle, rgba(255, 220, 220, 0.9), rgba(255, 60, 80, 0.75) 40%, transparent 70%);
+  border-radius: 0;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.b-sora {
+  background: conic-gradient(
+    from 0deg,
+    rgba(190, 230, 255, 0.9),
+    transparent 20%,
+    rgba(94, 182, 255, 0.8) 40%,
+    transparent 60%,
+    rgba(190, 230, 255, 0.9) 80%,
+    transparent
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 38%, #000 40%, #000 70%, transparent 72%);
+  mask-image: radial-gradient(circle, transparent 38%, #000 40%, #000 70%, transparent 72%);
+}
+.b-astra {
+  background: radial-gradient(circle, transparent 30%, rgba(255, 220, 130, 0.9) 44%, rgba(127, 224, 214, 0.55) 58%, transparent 72%);
+  border: 1px solid #ffe6a0;
+}
+.b-vex {
+  background: radial-gradient(circle, transparent 35%, rgba(169, 130, 255, 0.85) 50%, transparent 70%);
+  border: 1px solid #d6c4ff;
+}
+@keyframes nx-burst {
+  from {
+    transform: translateY(0) scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(calc(-60 * var(--u))) scale(3.2);
+    opacity: 0;
+  }
+}
 
-.nexus .hintbar { left: 0; right: 0; bottom: calc(3 * var(--u)); justify-content: center; }
-.nexus.calm .nx-sweep, .nexus.calm .nx-mid, .nexus.calm .nx-gate-ring, .nexus.calm .nx-gate-art, .nexus.calm .nx-bg { animation: none; }
-@media (prefers-reduced-motion: reduce) { .nexus, .nx-hero { animation: none; } .nx-sweep, .nx-mid, .nx-gate-ring, .nx-gate-art, .nx-bg, .nx-motes i { animation: none; } .nx-layer { transform: none; } }
+.nexus .hintbar {
+  left: 0;
+  right: 0;
+  bottom: calc(3 * var(--u));
+  justify-content: center;
+}
+.nexus.calm .nx-sweep,
+.nexus.calm .nx-mid,
+.nexus.calm .nx-gate-ring,
+.nexus.calm .nx-gate-art,
+.nexus.calm .nx-bg {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus,
+  .nx-hero {
+    animation: none;
+  }
+  .nx-sweep,
+  .nx-mid,
+  .nx-gate-ring,
+  .nx-gate-art,
+  .nx-bg,
+  .nx-motes i {
+    animation: none;
+  }
+  .nx-layer {
+    transform: none;
+  }
+}
 
-.nx-stage { position: absolute; inset: 0; transform-origin: var(--gx) var(--gy); }
-.nx-aurora { opacity: 0; background: linear-gradient(115deg, transparent 20%, rgba(70, 255, 200, .16) 35%, rgba(120, 140, 255, .14) 50%, rgba(255, 150, 220, .1) 62%, transparent 78%); background-size: 200% 100%; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(180deg, #000, transparent 55%); mask-image: linear-gradient(180deg, #000, transparent 55%); animation: nx-aur 14s ease-in-out infinite alternate; }
-@keyframes nx-aur { from { background-position: 0 0; } to { background-position: 100% 0; } }
-.nexus.t1 .nx-aurora, .nexus.t2 .nx-aurora, .nexus.t3 .nx-aurora { opacity: .55; } .nexus.t3 .nx-aurora { opacity: 1; }
-.nx-rays { opacity: calc(.18 + .22 * var(--energy)); mix-blend-mode: screen; background-size: 100% 70%; background-position: 50% 0; background-repeat: no-repeat; inset: 0; transform-origin: 50% 0; animation: nx-rays 12s ease-in-out infinite alternate; }
-@keyframes nx-rays { from { transform: rotate(-1.5deg) scale(1.02); opacity: calc(.14 + .2 * var(--energy)); } to { transform: rotate(1.5deg) scale(1.06); opacity: calc(.24 + .24 * var(--energy)); } }
-.nx-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none; perspective: calc(300 * var(--u)); } .nx-runes { position: absolute; left: 14%; right: 4%; bottom: 8%; display: flex; justify-content: space-around; transform: rotateX(64deg); opacity: 0; transition: opacity 1s; }
-.nx-runes i { font-style: normal; font-size: max(14px, calc(26 * var(--u))); color: #7fe6e0; text-shadow: 0 0 calc(10 * var(--u)) #5fe6e0; animation: nx-rune 4s ease-in-out infinite; animation-delay: calc(var(--i) * -.5s); } .nexus.t2 .nx-runes, .nexus.t3 .nx-runes { opacity: .55; }
-@keyframes nx-rune { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
-.nx-beacons { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s; } .nexus.t3 .nx-beacons { opacity: 1; }
-.nx-beacons i { position: absolute; top: 34%; width: calc(60 * var(--u)); height: calc(60 * var(--u)); border-radius: 50%; background: radial-gradient(circle, rgba(255, 190, 110, .8), rgba(255, 150, 60, .25) 40%, transparent 70%); mix-blend-mode: screen; animation: nx-flicker 2.6s ease-in-out infinite; } .nx-beacons i:first-child { left: 30%; } .nx-beacons i:last-child { right: 8%; animation-delay: -1.1s; }
-@keyframes nx-flicker { 0%, 100% { opacity: .5; } 40% { opacity: 1; } 55% { opacity: .65; } 75% { opacity: 1; } }
+.nx-stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--gx) var(--gy);
+}
+.nx-aurora {
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(70, 255, 200, 0.16) 35%,
+    rgba(120, 140, 255, 0.14) 50%,
+    rgba(255, 150, 220, 0.1) 62%,
+    transparent 78%
+  );
+  background-size: 200% 100%;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 55%);
+  mask-image: linear-gradient(180deg, #000, transparent 55%);
+  animation: nx-aur 14s ease-in-out infinite alternate;
+}
+@keyframes nx-aur {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+.nexus.t1 .nx-aurora,
+.nexus.t2 .nx-aurora,
+.nexus.t3 .nx-aurora {
+  opacity: 0.55;
+}
+.nexus.t3 .nx-aurora {
+  opacity: 1;
+}
+.nx-rays {
+  opacity: calc(0.18 + 0.22 * var(--energy));
+  mix-blend-mode: screen;
+  background-size: 100% 70%;
+  background-position: 50% 0;
+  background-repeat: no-repeat;
+  inset: 0;
+  transform-origin: 50% 0;
+  animation: nx-rays 12s ease-in-out infinite alternate;
+}
+@keyframes nx-rays {
+  from {
+    transform: rotate(-1.5deg) scale(1.02);
+    opacity: calc(0.14 + 0.2 * var(--energy));
+  }
+  to {
+    transform: rotate(1.5deg) scale(1.06);
+    opacity: calc(0.24 + 0.24 * var(--energy));
+  }
+}
+.nx-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  pointer-events: none;
+  perspective: calc(300 * var(--u));
+}
+.nx-runes {
+  position: absolute;
+  left: 14%;
+  right: 4%;
+  bottom: 8%;
+  display: flex;
+  justify-content: space-around;
+  transform: rotateX(64deg);
+  opacity: 0;
+  transition: opacity 1s;
+}
+.nx-runes i {
+  font-style: normal;
+  font-size: max(14px, calc(26 * var(--u)));
+  color: #7fe6e0;
+  text-shadow: 0 0 calc(10 * var(--u)) #5fe6e0;
+  animation: nx-rune 4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.5s);
+}
+.nexus.t2 .nx-runes,
+.nexus.t3 .nx-runes {
+  opacity: 0.55;
+}
+@keyframes nx-rune {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.nx-beacons {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s;
+}
+.nexus.t3 .nx-beacons {
+  opacity: 1;
+}
+.nx-beacons i {
+  position: absolute;
+  top: 34%;
+  width: calc(60 * var(--u));
+  height: calc(60 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 190, 110, 0.8), rgba(255, 150, 60, 0.25) 40%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: nx-flicker 2.6s ease-in-out infinite;
+}
+.nx-beacons i:first-child {
+  left: 30%;
+}
+.nx-beacons i:last-child {
+  right: 8%;
+  animation-delay: -1.1s;
+}
+@keyframes nx-flicker {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  40% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.65;
+  }
+  75% {
+    opacity: 1;
+  }
+}
 
-.nx-flash { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0; background: radial-gradient(circle at var(--gx) var(--gy), #ffffff 0%, #bffcf6 28%, #2fd3cc 62%, #04141a 100%); }
+.nx-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--gx) var(--gy), #ffffff 0%, #bffcf6 28%, #2fd3cc 62%, #04141a 100%);
+}
 /* DEPLOY: push the whole sanctuary through the gate, then flood to white-teal (the App veil takes over and fades into the arena) */
-.nexus.diving .nx-stage { animation: nx-dive .95s cubic-bezier(.55, 0, .75, .35) forwards; } .nexus.diving .nx-flash { animation: nx-flash .95s ease-in forwards; } .nexus.diving .nx-hero { transition: opacity .4s; opacity: 0; pointer-events: none; }
-@keyframes nx-dive { 0% { transform: scale(1); filter: none; } 100% { transform: scale(4.2); filter: blur(3px) brightness(1.5); } }
-@keyframes nx-flash { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
-.nexus.calm.diving .nx-stage { animation: none; } .nexus.calm.diving .nx-flash { animation: nx-flash-calm .22s ease-in forwards; } @keyframes nx-flash-calm { to { opacity: 1; } }
-.nexus.calm .nx-rays, .nexus.calm .nx-aurora, .nexus.calm .nx-swirl, .nexus.calm .nx-core, .nexus.calm .nx-halo, .nexus.calm .nx-orbit .arm, .nexus.calm .nx-orbit img, .nexus.calm .nx-fx i, .nexus.calm .nx-spr { animation: none; } .nexus.calm .nx-fx { display: none; }
-@media (prefers-reduced-motion: reduce) { .nx-swirl, .nx-core, .nx-halo, .nx-orbit .arm, .nx-orbit img, .nx-fx i, .nx-rays, .nx-aurora { animation: none; } }
+.nexus.diving .nx-stage {
+  animation: nx-dive 0.95s cubic-bezier(0.55, 0, 0.75, 0.35) forwards;
+}
+.nexus.diving .nx-flash {
+  animation: nx-flash 0.95s ease-in forwards;
+}
+.nexus.diving .nx-hero {
+  transition: opacity 0.4s;
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes nx-dive {
+  0% {
+    transform: scale(1);
+    filter: none;
+  }
+  100% {
+    transform: scale(4.2);
+    filter: blur(3px) brightness(1.5);
+  }
+}
+@keyframes nx-flash {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.nexus.calm.diving .nx-stage {
+  animation: none;
+}
+.nexus.calm.diving .nx-flash {
+  animation: nx-flash-calm 0.22s ease-in forwards;
+}
+@keyframes nx-flash-calm {
+  to {
+    opacity: 1;
+  }
+}
+.nexus.calm .nx-rays,
+.nexus.calm .nx-aurora,
+.nexus.calm .nx-swirl,
+.nexus.calm .nx-core,
+.nexus.calm .nx-halo,
+.nexus.calm .nx-orbit .arm,
+.nexus.calm .nx-orbit img,
+.nexus.calm .nx-fx i,
+.nexus.calm .nx-spr {
+  animation: none;
+}
+.nexus.calm .nx-fx {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-swirl,
+  .nx-core,
+  .nx-halo,
+  .nx-orbit .arm,
+  .nx-orbit img,
+  .nx-fx i,
+  .nx-rays,
+  .nx-aurora {
+    animation: none;
+  }
+}
 
-.nx-veil { position: fixed; inset: 0; z-index: 99999; pointer-events: none; background: radial-gradient(circle at 56% 40%, #fff, #bffcf6 38%, #2fd3cc 100%); animation: nx-veil .85s ease-out forwards; }
-@keyframes nx-veil { 0%, 22% { opacity: 1; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .nx-veil { animation-duration: .3s; } }
-
+.nx-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  background: radial-gradient(circle at 56% 40%, #fff, #bffcf6 38%, #2fd3cc 100%);
+  animation: nx-veil 0.85s ease-out forwards;
+}
+@keyframes nx-veil {
+  0%,
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-veil {
+    animation-duration: 0.3s;
+  }
+}

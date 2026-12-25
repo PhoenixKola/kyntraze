@@ -12,59 +12,137 @@ import type { Settings } from '../save/save';
 import type { Fixture } from '../tutorial/fixtures';
 import { LessonRun, type Lesson } from '../tutorial/runner';
 
-export const YOU: Side = 0, THEM: Side = 1;
-export interface Stage { reset(snap: Snap): void; show(e: GameEvent, before: Snap): Promise<void>; sync(snap: Snap): void; skip(): void }
-export interface Reveal { card: string; side: Side; key: number; label: string }
+export const YOU: Side = 0,
+  THEM: Side = 1;
+export interface Stage {
+  reset(snap: Snap): void;
+  show(e: GameEvent, before: Snap): Promise<void>;
+  sync(snap: Snap): void;
+  skip(): void;
+}
+export interface Reveal {
+  card: string;
+  side: Side;
+  key: number;
+  label: string;
+}
 /** A scripted moment of an adventure encounter: the boss arriving, a new phase, or the finisher. */
-export interface Cue { key: number; kind: 'arrive' | 'phase' | 'finish'; title: string; text: string; boss: string }
+export interface Cue {
+  key: number;
+  kind: 'arrive' | 'phase' | 'finish';
+  title: string;
+  text: string;
+  boss: string;
+}
 /** An adventure encounter: its engine setup, the encounter's deck and the label for the screen. */
-export interface Adventure { pve: PveSetup; foe: string[]; id: string; name: string }
+export interface Adventure {
+  pve: PveSetup;
+  foe: string[];
+  id: string;
+  name: string;
+}
 /** One step of the duel for the history strip: who did it, the card it was about, and everything that followed from it. */
-export interface Feed { key: number; kind: 'play' | 'attack' | 'pass' | 'grow' | 'round' | 'arrive'; side: Side; card: string | null; text: string; more: string[] }
-const STEP: Partial<Record<GameEvent['type'], Feed['kind']>> = { play: 'play', attack: 'attack', pass: 'pass', awaken: 'grow', fuse: 'grow', round: 'round', arrive: 'arrive', phase: 'arrive' };
+export interface Feed {
+  key: number;
+  kind: 'play' | 'attack' | 'pass' | 'grow' | 'round' | 'arrive';
+  side: Side;
+  card: string | null;
+  text: string;
+  more: string[];
+}
+const STEP: Partial<Record<GameEvent['type'], Feed['kind']>> = {
+  play: 'play',
+  attack: 'attack',
+  pass: 'pass',
+  awaken: 'grow',
+  fuse: 'grow',
+  round: 'round',
+  arrive: 'arrive',
+  phase: 'arrive',
+};
 const MARKS = { brand: 'Ash Brand', trace: 'Star Trace', oath: 'Oath Mark', weight: 'Gravity Weight' } as const;
 
 /** One readable line for an event, from your side of the table. */
 export function describe(e: GameEvent, snap: Snap): string {
-  const who = (s: Side) => (s === YOU ? 'You' : 'Opponent'), does = (s: Side, verb: string) => `${who(s)} ${verb}${s === YOU ? '' : verb.endsWith('s') ? 'es' : 's'}`;
-  const name = (iid: number) => { for (const p of snap.players) for (const u of p.units) if (u?.iid === iid) return `${u.owner === YOU ? 'Your' : 'Enemy'} ${CARD[u.card].name}`; return 'A unit'; };
+  const who = (s: Side) => (s === YOU ? 'You' : 'Opponent'),
+    does = (s: Side, verb: string) => `${who(s)} ${verb}${s === YOU ? '' : verb.endsWith('s') ? 'es' : 's'}`;
+  const name = (iid: number) => {
+    for (const p of snap.players)
+      for (const u of p.units) if (u?.iid === iid) return `${u.owner === YOU ? 'Your' : 'Enemy'} ${CARD[u.card].name}`;
+    return 'A unit';
+  };
   switch (e.type) {
-    case 'start': return `${e.first === YOU ? 'You hold' : 'The opponent holds'} the first attack`;
-    case 'mulligan': return `${does(e.side, 'replace')} ${e.count} card${e.count === 1 ? '' : 's'}`;
-    case 'round': return `Round ${e.round}: ${e.token === YOU ? 'your' : 'the opponent’s'} attack`;
-    case 'draw': return e.inst ? `You draw ${CARD[e.inst.card].name}` : 'Opponent draws a card';
-    case 'burn': return e.inst ? `Hand full: ${CARD[e.inst.card].name} is burned` : 'Opponent’s hand is full: a card is burned';
-    case 'deckout': return `${e.side === YOU ? 'Your' : 'The opponent’s'} deck is empty`;
-    case 'play': return `${does(e.side, 'play')} ${CARD[e.inst.card].name}`;
-    case 'countered': return `${CARD[e.card].name} is countered`;
-    case 'fizzle': return `${CARD[e.card].name} ${e.reason === 'ward' ? 'is stopped by Ward' : 'finds no target'}`;
-    case 'attack': return `${does(e.side, 'attack')} with ${e.attackers.length} unit${e.attackers.length === 1 ? '' : 's'}`;
-    case 'block': return e.blocks.length ? `${e.blocks.length} attacker${e.blocks.length === 1 ? '' : 's'} blocked` : 'No blocks';
-    case 'damage': return `${name(e.unit)} takes ${e.amount}`;
-    case 'core': return `${e.side === YOU ? 'Your' : 'Enemy'} Core takes ${e.amount}`;
-    case 'barrier': return `Barrier saves ${name(e.unit)}`;
-    case 'death': return `${e.side === YOU ? 'Your' : 'Enemy'} ${CARD[e.card].name} falls`;
-    case 'return': return `${CARD[e.card].name} returns to hand`;
-    case 'bank': return `${does(e.side, 'bank')} ${e.amount} reserve energy`;
-    case 'pass': return `${does(e.side, 'pass')}`;
-    case 'awaken': return `${who(e.side)}: ${CARD[e.card].name} awakens`;
-    case 'fuse': return `${CARD[e.beastCard].name} fuses: ${CARD[e.card].name}`;
-    case 'revert': return `Overdrive ends: ${CARD[e.card].name}`;
-    case 'reform': return `${CARD[e.card].name} re-forms, Exhausted`;
-    case 'fusionLost': return `${CARD[e.card].name} is lost with its champion`;
-    case 'progress': return `${name(e.unit)}: awakening progress ${e.count}/${e.need}`;
-    case 'mark': return `${name(e.unit)}: ${MARKS[e.mark]} ${e.n}`;
-    case 'consume': return `${name(e.unit)}: ${MARKS[e.mark]} consumed (${e.n})`;
-    case 'prevent': return `${name(e.unit)}: Guard stops ${e.amount}`;
-    case 'exhaust': return `${name(e.unit)} is locked down`;
-    case 'arrive': return `${e.name} arrives: ${CARD[e.card].name}`;
-    case 'phase': return `${e.name}: ${e.text}`;
-    default: return '';
+    case 'start':
+      return `${e.first === YOU ? 'You hold' : 'The opponent holds'} the first attack`;
+    case 'mulligan':
+      return `${does(e.side, 'replace')} ${e.count} card${e.count === 1 ? '' : 's'}`;
+    case 'round':
+      return `Round ${e.round}: ${e.token === YOU ? 'your' : 'the opponent’s'} attack`;
+    case 'draw':
+      return e.inst ? `You draw ${CARD[e.inst.card].name}` : 'Opponent draws a card';
+    case 'burn':
+      return e.inst ? `Hand full: ${CARD[e.inst.card].name} is burned` : 'Opponent’s hand is full: a card is burned';
+    case 'deckout':
+      return `${e.side === YOU ? 'Your' : 'The opponent’s'} deck is empty`;
+    case 'play':
+      return `${does(e.side, 'play')} ${CARD[e.inst.card].name}`;
+    case 'countered':
+      return `${CARD[e.card].name} is countered`;
+    case 'fizzle':
+      return `${CARD[e.card].name} ${e.reason === 'ward' ? 'is stopped by Ward' : 'finds no target'}`;
+    case 'attack':
+      return `${does(e.side, 'attack')} with ${e.attackers.length} unit${e.attackers.length === 1 ? '' : 's'}`;
+    case 'block':
+      return e.blocks.length ? `${e.blocks.length} attacker${e.blocks.length === 1 ? '' : 's'} blocked` : 'No blocks';
+    case 'damage':
+      return `${name(e.unit)} takes ${e.amount}`;
+    case 'core':
+      return `${e.side === YOU ? 'Your' : 'Enemy'} Core takes ${e.amount}`;
+    case 'barrier':
+      return `Barrier saves ${name(e.unit)}`;
+    case 'death':
+      return `${e.side === YOU ? 'Your' : 'Enemy'} ${CARD[e.card].name} falls`;
+    case 'return':
+      return `${CARD[e.card].name} returns to hand`;
+    case 'bank':
+      return `${does(e.side, 'bank')} ${e.amount} reserve energy`;
+    case 'pass':
+      return `${does(e.side, 'pass')}`;
+    case 'awaken':
+      return `${who(e.side)}: ${CARD[e.card].name} awakens`;
+    case 'fuse':
+      return `${CARD[e.beastCard].name} fuses: ${CARD[e.card].name}`;
+    case 'revert':
+      return `Overdrive ends: ${CARD[e.card].name}`;
+    case 'reform':
+      return `${CARD[e.card].name} re-forms, Exhausted`;
+    case 'fusionLost':
+      return `${CARD[e.card].name} is lost with its champion`;
+    case 'progress':
+      return `${name(e.unit)}: awakening progress ${e.count}/${e.need}`;
+    case 'mark':
+      return `${name(e.unit)}: ${MARKS[e.mark]} ${e.n}`;
+    case 'consume':
+      return `${name(e.unit)}: ${MARKS[e.mark]} consumed (${e.n})`;
+    case 'prevent':
+      return `${name(e.unit)}: Guard stops ${e.amount}`;
+    case 'exhaust':
+      return `${name(e.unit)} is locked down`;
+    case 'arrive':
+      return `${e.name} arrives: ${CARD[e.card].name}`;
+    case 'phase':
+      return `${e.name}: ${e.text}`;
+    default:
+      return '';
   }
 }
 
 /** An online friend duel. The view and events are already seen from seat 0; `submit` sends a typed intent and returns an error text if it cannot be sent. */
-export interface Remote { start: { view: View; events: GameEvent[] }; submit(a: Action): string | null; foe: string }
+export interface Remote {
+  start: { view: View; events: GameEvent[] };
+  submit(a: Action): string | null;
+  foe: string;
+}
 export interface Options {
   /** how hard the opponent thinks */ tier?: Tier;
   /** an authored lesson: its position, its opponent and its steps */ lesson?: Lesson;
@@ -109,7 +187,8 @@ export class DuelController {
   /** identifies this duel so it can only ever be rewarded once */ readonly matchId: string;
   /** your heroes that reached their highest form */ readonly topped = new Set<HeroId>();
   /** what the finished duel paid, for the result panel */ rewards: string[] = [];
-  /** online only: how the server ended the duel, the last clock it published, and whether the link to the server is up */ endInfo: EndInfo | null = null;
+  /** online only: how the server ended the duel, the last clock it published, and whether the link to the server is up */ endInfo: EndInfo | null =
+    null;
   clock: ClockInfo | null = null;
   clockAt = 0;
   link: 'ok' | 'reconnecting' | 'lost' = 'ok';
@@ -147,7 +226,15 @@ export class DuelController {
         showcase: [boolean, boolean] | undefined = options.showcase ? [true, false] : undefined;
       const m = createMatch({ seed, decks, showcase, pve: adv?.pve });
       this.state = m.state;
-      this.record = { seed, decks, showcase, ...(adv ? { pve: adv.pve } : {}), rules: RULES.version, content: CONTENT_VERSION, actions: [] };
+      this.record = {
+        seed,
+        decks,
+        showcase,
+        ...(adv ? { pve: adv.pve } : {}),
+        rules: RULES.version,
+        content: CONTENT_VERSION,
+        actions: [],
+      };
       this.shown = m.events[m.events.length - 1].snap;
       this.view = viewFor(m.state, YOU);
       this.queue.push(...m.events);
@@ -201,7 +288,9 @@ export class DuelController {
         this.view.phase !== 'over' &&
         (this.view.phase === 'mulligan' ? !this.view.players[YOU].mulliganed : this.view.priority === YOU)
       );
-    return !this.busy && !this.over && (this.state.phase === 'mulligan' ? !this.state.players[YOU].mulliganed : this.state.priority === YOU);
+    return (
+      !this.busy && !this.over && (this.state.phase === 'mulligan' ? !this.state.players[YOU].mulliganed : this.state.priority === YOU)
+    );
   }
   act(a: Action): string | null {
     const remote = this.options.remote;
@@ -357,7 +446,12 @@ export class DuelController {
       units: p.units.map(u => {
         if (u?.iid !== iid) return u;
         const { barrier: held, ...rest } = u.keywords;
-        return { ...u, health: Math.max(0, u.health - hurt), guard: Math.max(0, u.guard - guard), keywords: barrier || !held ? rest : u.keywords };
+        return {
+          ...u,
+          health: Math.max(0, u.health - hurt),
+          guard: Math.max(0, u.guard - guard),
+          keywords: barrier || !held ? rest : u.keywords,
+        };
       }) as typeof p.units,
     }));
   }
@@ -376,13 +470,28 @@ export class DuelController {
     }
   }
   private step(e: GameEvent, line: string) {
-    const kind = STEP[e.type], last = this.feed[this.feed.length - 1];
+    const kind = STEP[e.type],
+      last = this.feed[this.feed.length - 1];
     if (!kind) {
       if (last && last.more.length < 6) last.more.push(line);
       return;
     }
-    const card = e.type === 'play' ? e.inst.card : e.type === 'awaken' || e.type === 'fuse' || e.type === 'arrive' ? e.card : e.type === 'attack' ? (e.snap.players[e.side].units.find(x => x?.iid === e.attackers[0])?.def ?? null) : null;
-    this.feed.push({ key: ++this.keys, kind, side: e.type === 'round' ? e.token : 'side' in e ? (e.side as Side) : THEM, card, text: line, more: [] });
+    const card =
+      e.type === 'play'
+        ? e.inst.card
+        : e.type === 'awaken' || e.type === 'fuse' || e.type === 'arrive'
+          ? e.card
+          : e.type === 'attack'
+            ? (e.snap.players[e.side].units.find(x => x?.iid === e.attackers[0])?.def ?? null)
+            : null;
+    this.feed.push({
+      key: ++this.keys,
+      kind,
+      side: e.type === 'round' ? e.token : 'side' in e ? (e.side as Side) : THEM,
+      card,
+      text: line,
+      more: [],
+    });
     if (this.feed.length > 24) this.feed.shift();
   }
   private async pump() {
@@ -400,9 +509,11 @@ export class DuelController {
         this.step(e, line);
       }
       if (e.type === 'pass') this.lastPass = e.side;
-      else if (e.type === 'play' || e.type === 'attack' || e.type === 'round' || e.type === 'awaken' || e.type === 'fuse') this.lastPass = null;
+      else if (e.type === 'play' || e.type === 'attack' || e.type === 'round' || e.type === 'awaken' || e.type === 'fuse')
+        this.lastPass = null;
       const live = !this.skipping && this.settings.speed !== 'instant';
-      if (e.type === 'play' && live) this.reveal = { card: e.inst.card, side: e.side, key: ++this.keys, label: e.side === THEM ? 'OPPONENT PLAYS' : '' };
+      if (e.type === 'play' && live)
+        this.reveal = { card: e.inst.card, side: e.side, key: ++this.keys, label: e.side === THEM ? 'OPPONENT PLAYS' : '' };
       if ((e.type === 'awaken' || e.type === 'fuse') && live)
         this.reveal = {
           card: e.card,
@@ -419,14 +530,29 @@ export class DuelController {
             text: `${CARD[e.card].name} enters`,
             boss: this.options.adventure.pve.boss,
           };
-        else if (e.type === 'phase') this.cue = { key: ++this.keys, kind: 'phase', title: e.name, text: e.text, boss: this.options.adventure.pve.boss };
+        else if (e.type === 'phase')
+          this.cue = { key: ++this.keys, kind: 'phase', title: e.name, text: e.text, boss: this.options.adventure.pve.boss };
         else if (e.type === 'outcome' && e.outcome.winner === YOU)
-          this.cue = { key: ++this.keys, kind: 'finish', title: this.options.adventure.name, text: '', boss: this.options.adventure.pve.boss };
+          this.cue = {
+            key: ++this.keys,
+            kind: 'finish',
+            title: this.options.adventure.name,
+            text: '',
+            boss: this.options.adventure.pve.boss,
+          };
       }
-      if (e.type === 'resolve' || e.type === 'summon' || e.type === 'equip' || e.type === 'field' || e.type === 'round' || e.type === 'pass')
+      if (
+        e.type === 'resolve' ||
+        e.type === 'summon' ||
+        e.type === 'equip' ||
+        e.type === 'field' ||
+        e.type === 'round' ||
+        e.type === 'pass'
+      )
         this.reveal = null;
       // the new numbers appear once the picture has landed; things that must exist first appear at once
-      if (e.type === 'summon' || e.type === 'attack' || e.type === 'block' || e.type === 'cast' || e.type === 'round' || e.type === 'play') this.shown = e.snap;
+      if (e.type === 'summon' || e.type === 'attack' || e.type === 'block' || e.type === 'cast' || e.type === 'round' || e.type === 'play')
+        this.shown = e.snap;
       this.touch();
       const shownStage = this.stage;
       if (shownStage && !this.skipping) await shownStage.show(e, before);

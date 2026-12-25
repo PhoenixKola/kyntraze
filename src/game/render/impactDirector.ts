@@ -6,15 +6,28 @@ const MS: Record<ImpactWeight, number> = { common: 0, heavy: 45, finisher: 90 };
 const PRIORITY: Record<ImpactWeight, number> = { common: 0, heavy: 1, finisher: 2 };
 
 export class ImpactDirector {
-  private pending = 0; private pendingPri = -1; private gap = 0;
+  private pending = 0;
+  private pendingPri = -1;
+  private gap = 0;
   /** clock = render dt seconds, reduced = Reduced Effects / reduced motion (no hit-stop at all). */
-  tick(dt: number) { this.gap = Math.max(0, this.gap - dt); }
+  tick(dt: number) {
+    this.gap = Math.max(0, this.gap - dt);
+  }
   request(w: ImpactWeight, reduced: boolean): number {
     if (reduced || w === 'common') return 0;
     if (this.gap > 0 && PRIORITY[w] < 2) return 0;
     const ms = Math.min(HITSTOP_CAP_MS, MS[w]);
-    if (PRIORITY[w] >= this.pendingPri) { this.pending = Math.max(this.pending, ms); this.pendingPri = PRIORITY[w]; this.gap = HITSTOP_MIN_GAP; }
+    if (PRIORITY[w] >= this.pendingPri) {
+      this.pending = Math.max(this.pending, ms);
+      this.pendingPri = PRIORITY[w];
+      this.gap = HITSTOP_MIN_GAP;
+    }
     return ms;
   }
-  take(): number { const v = this.pending; this.pending = 0; this.pendingPri = -1; return v; }
+  take(): number {
+    const v = this.pending;
+    this.pending = 0;
+    this.pendingPri = -1;
+    return v;
+  }
 }

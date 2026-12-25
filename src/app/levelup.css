@@ -1,83 +1,783 @@
 /* The moment between waves: the fight stays in view behind, three tall cards stand over it, nothing frames them. Sizes follow one font size. */
-.lu { --lu: clamp(11px, min(1.15vw, 2vh), 27px); display: block; padding: 0; font-size: var(--lu); color: #eef4f6; background: radial-gradient(75% 60% at 50% 46%, rgb(4 10 17 / .74), rgb(2 5 10 / .93)); backdrop-filter: blur(3px) saturate(.75); }
-.lu::before { content: ''; position: absolute; inset: 14% 0 20%; pointer-events: none; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--kz-theme) 15%, transparent) 30%, color-mix(in srgb, var(--kz-theme) 20%, transparent) 50%, color-mix(in srgb, var(--kz-theme) 15%, transparent) 70%, transparent); clip-path: polygon(0 16%, 100% 0, 100% 84%, 0 100%); animation: lu-sweep .5s cubic-bezier(.2, .8, .2, 1) both; }
-.game-shell:has(> .lu:not(.leaving)) [data-testid="hud"] { opacity: 0; } .game-shell [data-testid="hud"] { transition: opacity .2s; }
-.lu * { box-sizing: border-box; }
-.lu-in { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 1.1em; height: 100%; padding: 1em 2em .8em; overflow: hidden auto; scrollbar-width: none; }
-.lu-head { flex: none; text-align: center; animation: lu-drop .36s cubic-bezier(.2, .8, .2, 1) both; }
-.lu-kick { margin: 0; font-size: 1.15em; line-height: 1.3; font-weight: 700; letter-spacing: .06em; color: var(--kz-theme); }
-.lu-kick b { color: #fff; }
-.lu-head h2 { margin: 0; font-size: 3.3em; line-height: 1.05; font-weight: 700; color: #fff; text-shadow: 0 .08em 0 rgb(0 0 0 / .5), 0 0 1.1em color-mix(in srgb, var(--kz-theme) 55%, transparent); text-wrap: balance; }
-.lu-text { margin: .5em auto 0; max-width: 34em; font-size: 1.2em; line-height: 1.45; color: rgb(255 255 255 / .84); text-wrap: pretty; }
-.lu-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: .8em; }
+.lu {
+  --lu: clamp(11px, min(1.15vw, 2vh), 27px);
+  display: block;
+  padding: 0;
+  font-size: var(--lu);
+  color: #eef4f6;
+  background: radial-gradient(75% 60% at 50% 46%, rgb(4 10 17 / 0.74), rgb(2 5 10 / 0.93));
+  backdrop-filter: blur(3px) saturate(0.75);
+}
+.lu::before {
+  content: "";
+  position: absolute;
+  inset: 14% 0 20%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--kz-theme) 15%, transparent) 30%,
+    color-mix(in srgb, var(--kz-theme) 20%, transparent) 50%,
+    color-mix(in srgb, var(--kz-theme) 15%, transparent) 70%,
+    transparent
+  );
+  clip-path: polygon(0 16%, 100% 0, 100% 84%, 0 100%);
+  animation: lu-sweep 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.game-shell:has(> .lu:not(.leaving)) [data-testid="hud"] {
+  opacity: 0;
+}
+.game-shell [data-testid="hud"] {
+  transition: opacity 0.2s;
+}
+.lu * {
+  box-sizing: border-box;
+}
+.lu-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 1.1em;
+  height: 100%;
+  padding: 1em 2em 0.8em;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.lu-head {
+  flex: none;
+  text-align: center;
+  animation: lu-drop 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.lu-kick {
+  margin: 0;
+  font-size: 1.15em;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--kz-theme);
+}
+.lu-kick b {
+  color: #fff;
+}
+.lu-head h2 {
+  margin: 0;
+  font-size: 3.3em;
+  line-height: 1.05;
+  font-weight: 700;
+  color: #fff;
+  text-shadow:
+    0 0.08em 0 rgb(0 0 0 / 0.5),
+    0 0 1.1em color-mix(in srgb, var(--kz-theme) 55%, transparent);
+  text-wrap: balance;
+}
+.lu-text {
+  margin: 0.5em auto 0;
+  max-width: 34em;
+  font-size: 1.2em;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.84);
+  text-wrap: pretty;
+}
+.lu-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8em;
+}
 
-.lu-row { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 23em); justify-content: center; gap: 1.5em; width: 100%; perspective: 90em; }
-.lu-row.n4 { grid-auto-columns: minmax(0, 20.5em); gap: 1.1em; }
-.lu-slot { display: flex; flex-direction: column; align-items: center; gap: .55em; min-width: 0; animation: lu-deal .46s calc(var(--i) * 70ms + 60ms) cubic-bezier(.2, .9, .25, 1.05) both; }
-.lu-card { --r: var(--kz-rar-1); position: relative; isolation: isolate; flex: 1; display: flex; flex-direction: column; width: 100%; min-height: 26em; padding: 0 1.35em 1.2em; border: 0; cursor: pointer; overflow: hidden; text-align: left; font: inherit; color: inherit;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 20%, #0a1420) 0, #0a131e 52%, #070d15 100%); border-radius: .35em; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--r) 42%, transparent), inset 0 .22em 0 var(--r), 0 1.2em 2.6em rgb(0 0 0 / .55); transition: translate .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s, filter .18s; }
-.lu-card.rarity-rare { --r: var(--kz-rar-3); } .lu-card.rarity-epic { --r: var(--kz-rar-4); } .lu-card.legend { --r: var(--kz-rar-5); --c: #ffb84a; }
-.lu-art { position: absolute; z-index: -1; inset: 0 0 auto; height: 14em; background: var(--art) center / cover no-repeat; opacity: .95; mask: linear-gradient(180deg, #000 42%, transparent); transition: scale .5s cubic-bezier(.2, .8, .2, 1); }
-.lu-card::after { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(9em 8em at 50% 6.8em, rgb(4 9 16 / .62), transparent 100%); }
-.lu-pic { position: relative; flex: none; display: grid; place-items: center; height: 12.3em; }
-.lu-pic img { max-width: 11.4em; max-height: 10.2em; width: auto; height: auto; filter: drop-shadow(0 .5em .7em rgb(0 0 0 / .6)) drop-shadow(0 0 1.1em color-mix(in srgb, var(--c) 65%, transparent)); animation: lu-float 3.6s calc(var(--i) * -.9s) ease-in-out infinite alternate; }
-.lu-key { position: absolute; z-index: 1; top: .75em; right: .75em; display: grid; place-items: center; min-width: 1.75em; height: 1.75em; font: 700 1.25em / 1 var(--kz-font); font-style: normal; color: #fff; background: rgb(3 8 14 / .78); border-radius: .25em; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); }
-.lu-tag { font-size: 1.02em; line-height: 1.25; font-weight: 700; letter-spacing: .05em; color: color-mix(in srgb, var(--c) 82%, #fff); } .lu-tag b { color: color-mix(in srgb, var(--r) 88%, #fff); } .lu-tag b::after { content: '·'; margin: 0 .4em; color: rgb(255 255 255 / .5); }
-.lu-name { margin: .08em 0 .28em; font: 700 1.95em / 1.06 var(--kz-font-title); letter-spacing: .01em; color: #fff; text-wrap: balance; overflow-wrap: anywhere; }
-.lu-blurb { font-size: 1.16em; line-height: 1.38; color: rgb(255 255 255 / .82); text-wrap: pretty; } .lu-blurb + .lu-blurb { margin-top: .35em; } .lu-blurb b { white-space: nowrap; color: #ffd98a; }
-.lu-stat { display: block; margin-top: auto; padding-top: .7em; } .lu-stat > i { display: block; font-style: normal; font-size: 1em; line-height: 1.25; font-weight: 600; color: rgb(255 255 255 / .66); }
-.lu-stat > b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4em; font-size: 1.5em; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / .72); }
-.lu-stat svg { align-self: center; width: .8em; height: .8em; color: rgb(255 255 255 / .5); } .lu-stat em { font-style: normal; font-weight: 800; font-size: 1.4em; color: color-mix(in srgb, var(--c) 78%, #fff); text-shadow: 0 0 .7em color-mix(in srgb, var(--c) 60%, transparent); }
-.lu-pips { display: flex; align-items: center; gap: .3em; margin-top: .75em; } .lu-pips i { flex: 1; height: .42em; background: rgb(255 255 255 / .15); } .lu-pips i.on { background: color-mix(in srgb, var(--c) 62%, transparent); } .lu-pips i.next { background: var(--c); box-shadow: 0 0 .7em var(--c); animation: lu-next 1.1s ease-in-out infinite alternate; }
-.lu-pips small { flex: none; min-width: 3.6em; margin-left: .5em; text-align: right; font-size: 1em; font-weight: 700; color: color-mix(in srgb, var(--c) 70%, #fff); }
-.lu-card.rarity-epic::before, .lu-card.legend::before { content: ''; position: absolute; z-index: 1; inset: -20% -60%; pointer-events: none; background: linear-gradient(105deg, transparent 44%, color-mix(in srgb, var(--r) 45%, transparent) 49%, rgb(255 255 255 / .5) 50%, color-mix(in srgb, var(--r) 45%, transparent) 51%, transparent 56%); animation: lu-foil 3.4s .5s ease-in-out infinite; }
-.lu-card.legend { background: linear-gradient(180deg, #4a3110 0, #1a1208 55%, #0d0904 100%); } .lu-card.legend .lu-name { text-transform: uppercase; color: #ffe6ae; } .lu-card.legend .lu-pic img { width: 9em; height: 9em; object-fit: contain; } .lu-card.legend .lu-blurb { font-size: 1.06em; }
-.lu-card.legend .lu-art { background: radial-gradient(closest-side, rgb(255 190 80 / .55), transparent), repeating-conic-gradient(from 0deg at 50% 50%, rgb(255 210 120 / .22) 0 6deg, transparent 6deg 18deg); }
-.lu-card:is(:hover, :focus-visible) { translate: 0 -.8em; outline: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 60%, #fff), inset 0 .22em 0 var(--r), 0 1.6em 3em rgb(0 0 0 / .6), 0 0 3em color-mix(in srgb, var(--c) 45%, transparent); }
-.lu-card:is(:hover, :focus-visible) .lu-art { scale: 1.08; } .lu-card:is(:hover, :focus-visible) .lu-key { color: var(--kz-cta-ink); background: var(--kz-theme-hi); }
-.lu-ban { min-height: 2.2em; padding: 0 .9em; border: 0; cursor: pointer; font: 600 1.05em / 1 var(--kz-font); color: rgb(255 190 185 / .85); background: none; border-radius: .25em; transition: color .14s, background .14s; } .lu-ban:is(:hover, :focus-visible) { outline: none; color: #fff; background: #a82c28; }
-.lu-ban svg { width: .8em; height: .8em; margin-right: .45em; vertical-align: -.03em; }
+.lu-row {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 23em);
+  justify-content: center;
+  gap: 1.5em;
+  width: 100%;
+  perspective: 90em;
+}
+.lu-row.n4 {
+  grid-auto-columns: minmax(0, 20.5em);
+  gap: 1.1em;
+}
+.lu-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55em;
+  min-width: 0;
+  animation: lu-deal 0.46s calc(var(--i) * 70ms + 60ms) cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
+}
+.lu-card {
+  --r: var(--kz-rar-1);
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 26em;
+  padding: 0 1.35em 1.2em;
+  border: 0;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 20%, #0a1420) 0, #0a131e 52%, #070d15 100%);
+  border-radius: 0.35em;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--r) 42%, transparent),
+    inset 0 0.22em 0 var(--r),
+    0 1.2em 2.6em rgb(0 0 0 / 0.55);
+  transition:
+    translate 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.18s,
+    filter 0.18s;
+}
+.lu-card.rarity-rare {
+  --r: var(--kz-rar-3);
+}
+.lu-card.rarity-epic {
+  --r: var(--kz-rar-4);
+}
+.lu-card.legend {
+  --r: var(--kz-rar-5);
+  --c: #ffb84a;
+}
+.lu-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 14em;
+  background: var(--art) center / cover no-repeat;
+  opacity: 0.95;
+  mask: linear-gradient(180deg, #000 42%, transparent);
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lu-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(9em 8em at 50% 6.8em, rgb(4 9 16 / 0.62), transparent 100%);
+}
+.lu-pic {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 12.3em;
+}
+.lu-pic img {
+  max-width: 11.4em;
+  max-height: 10.2em;
+  width: auto;
+  height: auto;
+  filter: drop-shadow(0 0.5em 0.7em rgb(0 0 0 / 0.6)) drop-shadow(0 0 1.1em color-mix(in srgb, var(--c) 65%, transparent));
+  animation: lu-float 3.6s calc(var(--i) * -0.9s) ease-in-out infinite alternate;
+}
+.lu-key {
+  position: absolute;
+  z-index: 1;
+  top: 0.75em;
+  right: 0.75em;
+  display: grid;
+  place-items: center;
+  min-width: 1.75em;
+  height: 1.75em;
+  font: 700 1.25em / 1 var(--kz-font);
+  font-style: normal;
+  color: #fff;
+  background: rgb(3 8 14 / 0.78);
+  border-radius: 0.25em;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+}
+.lu-tag {
+  font-size: 1.02em;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: color-mix(in srgb, var(--c) 82%, #fff);
+}
+.lu-tag b {
+  color: color-mix(in srgb, var(--r) 88%, #fff);
+}
+.lu-tag b::after {
+  content: "·";
+  margin: 0 0.4em;
+  color: rgb(255 255 255 / 0.5);
+}
+.lu-name {
+  margin: 0.08em 0 0.28em;
+  font: 700 1.95em / 1.06 var(--kz-font-title);
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.lu-blurb {
+  font-size: 1.16em;
+  line-height: 1.38;
+  color: rgb(255 255 255 / 0.82);
+  text-wrap: pretty;
+}
+.lu-blurb + .lu-blurb {
+  margin-top: 0.35em;
+}
+.lu-blurb b {
+  white-space: nowrap;
+  color: #ffd98a;
+}
+.lu-stat {
+  display: block;
+  margin-top: auto;
+  padding-top: 0.7em;
+}
+.lu-stat > i {
+  display: block;
+  font-style: normal;
+  font-size: 1em;
+  line-height: 1.25;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.66);
+}
+.lu-stat > b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.4em;
+  font-size: 1.5em;
+  line-height: 1.1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 0.72);
+}
+.lu-stat svg {
+  align-self: center;
+  width: 0.8em;
+  height: 0.8em;
+  color: rgb(255 255 255 / 0.5);
+}
+.lu-stat em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 1.4em;
+  color: color-mix(in srgb, var(--c) 78%, #fff);
+  text-shadow: 0 0 0.7em color-mix(in srgb, var(--c) 60%, transparent);
+}
+.lu-pips {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin-top: 0.75em;
+}
+.lu-pips i {
+  flex: 1;
+  height: 0.42em;
+  background: rgb(255 255 255 / 0.15);
+}
+.lu-pips i.on {
+  background: color-mix(in srgb, var(--c) 62%, transparent);
+}
+.lu-pips i.next {
+  background: var(--c);
+  box-shadow: 0 0 0.7em var(--c);
+  animation: lu-next 1.1s ease-in-out infinite alternate;
+}
+.lu-pips small {
+  flex: none;
+  min-width: 3.6em;
+  margin-left: 0.5em;
+  text-align: right;
+  font-size: 1em;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--c) 70%, #fff);
+}
+.lu-card.rarity-epic::before,
+.lu-card.legend::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -20% -60%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 44%,
+    color-mix(in srgb, var(--r) 45%, transparent) 49%,
+    rgb(255 255 255 / 0.5) 50%,
+    color-mix(in srgb, var(--r) 45%, transparent) 51%,
+    transparent 56%
+  );
+  animation: lu-foil 3.4s 0.5s ease-in-out infinite;
+}
+.lu-card.legend {
+  background: linear-gradient(180deg, #4a3110 0, #1a1208 55%, #0d0904 100%);
+}
+.lu-card.legend .lu-name {
+  text-transform: uppercase;
+  color: #ffe6ae;
+}
+.lu-card.legend .lu-pic img {
+  width: 9em;
+  height: 9em;
+  object-fit: contain;
+}
+.lu-card.legend .lu-blurb {
+  font-size: 1.06em;
+}
+.lu-card.legend .lu-art {
+  background:
+    radial-gradient(closest-side, rgb(255 190 80 / 0.55), transparent),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgb(255 210 120 / 0.22) 0 6deg, transparent 6deg 18deg);
+}
+.lu-card:is(:hover, :focus-visible) {
+  translate: 0 -0.8em;
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--r) 60%, #fff),
+    inset 0 0.22em 0 var(--r),
+    0 1.6em 3em rgb(0 0 0 / 0.6),
+    0 0 3em color-mix(in srgb, var(--c) 45%, transparent);
+}
+.lu-card:is(:hover, :focus-visible) .lu-art {
+  scale: 1.08;
+}
+.lu-card:is(:hover, :focus-visible) .lu-key {
+  color: var(--kz-cta-ink);
+  background: var(--kz-theme-hi);
+}
+.lu-ban {
+  min-height: 2.2em;
+  padding: 0 0.9em;
+  border: 0;
+  cursor: pointer;
+  font: 600 1.05em / 1 var(--kz-font);
+  color: rgb(255 190 185 / 0.85);
+  background: none;
+  border-radius: 0.25em;
+  transition:
+    color 0.14s,
+    background 0.14s;
+}
+.lu-ban:is(:hover, :focus-visible) {
+  outline: none;
+  color: #fff;
+  background: #a82c28;
+}
+.lu-ban svg {
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.45em;
+  vertical-align: -0.03em;
+}
 
-.lu-row:has(.lu-ban) .lu-slot:not(:has(.lu-ban)) { padding-bottom: 2.85em; }
+.lu-row:has(.lu-ban) .lu-slot:not(:has(.lu-ban)) {
+  padding-bottom: 2.85em;
+}
 
-.lu-end { flex: none; display: flex; flex-direction: column; align-items: center; gap: .9em; width: 100%; }
-.lu-tools { flex: none; display: flex; align-items: center; justify-content: center; gap: 1.4em; animation: lu-drop .3s .3s both; }
-.lu-re { display: inline-flex; align-items: center; gap: .6em; min-height: 2.7em; padding: 0 1.3em; border: 0; cursor: pointer; font: 700 1.2em / 1 var(--kz-font); color: #fff; background: rgb(255 255 255 / .12); border-radius: .25em; transition: background .14s, color .14s; } .lu-re svg { width: 1.1em; height: 1.1em; transition: rotate .4s; } .lu-re b { padding: .15em .5em; color: var(--kz-cta-ink); background: var(--kz-theme-hi); border-radius: .2em; } .lu-re kbd { font: 700 .85em / 1 var(--kz-font); padding: .3em .5em; background: rgb(0 0 0 / .4); border-radius: .25em; }
-.lu-re:is(:hover, :focus-visible) { outline: none; color: var(--kz-cta-ink); background: var(--kz-theme-hi); } .lu-re:is(:hover, :focus-visible) svg { rotate: 180deg; } .lu-re:is(:hover, :focus-visible) b { background: rgb(255 255 255 / .6); }
-.lu-left { font-size: 1.05em; color: rgb(255 255 255 / .7); }
-.lu-foot { --bs: 1.05em; flex: none; display: flex; justify-content: center; width: 100%; animation: lu-drop .3s .36s both; }
+.lu-end {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9em;
+  width: 100%;
+}
+.lu-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4em;
+  animation: lu-drop 0.3s 0.3s both;
+}
+.lu-re {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.7em;
+  padding: 0 1.3em;
+  border: 0;
+  cursor: pointer;
+  font: 700 1.2em / 1 var(--kz-font);
+  color: #fff;
+  background: rgb(255 255 255 / 0.12);
+  border-radius: 0.25em;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.lu-re svg {
+  width: 1.1em;
+  height: 1.1em;
+  transition: rotate 0.4s;
+}
+.lu-re b {
+  padding: 0.15em 0.5em;
+  color: var(--kz-cta-ink);
+  background: var(--kz-theme-hi);
+  border-radius: 0.2em;
+}
+.lu-re kbd {
+  font: 700 0.85em / 1 var(--kz-font);
+  padding: 0.3em 0.5em;
+  background: rgb(0 0 0 / 0.4);
+  border-radius: 0.25em;
+}
+.lu-re:is(:hover, :focus-visible) {
+  outline: none;
+  color: var(--kz-cta-ink);
+  background: var(--kz-theme-hi);
+}
+.lu-re:is(:hover, :focus-visible) svg {
+  rotate: 180deg;
+}
+.lu-re:is(:hover, :focus-visible) b {
+  background: rgb(255 255 255 / 0.6);
+}
+.lu-left {
+  font-size: 1.05em;
+  color: rgb(255 255 255 / 0.7);
+}
+.lu-foot {
+  --bs: 1.05em;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  animation: lu-drop 0.3s 0.36s both;
+}
 
 /* the choice is made: the taken card comes forward, the others fall away */
-.lu.leaving :is(.lu-head, .lu-tools, .lu-foot, .lu-ban) { opacity: 0; transition: opacity .16s; animation: none; }
-.lu.leaving .lu-slot { animation: lu-fall .24s ease-in both; pointer-events: none; } .lu.leaving .lu-slot.picked { z-index: 1; animation: lu-take .3s cubic-bezier(.3, .7, .3, 1) both; }
+.lu.leaving :is(.lu-head, .lu-tools, .lu-foot, .lu-ban) {
+  opacity: 0;
+  transition: opacity 0.16s;
+  animation: none;
+}
+.lu.leaving .lu-slot {
+  animation: lu-fall 0.24s ease-in both;
+  pointer-events: none;
+}
+.lu.leaving .lu-slot.picked {
+  z-index: 1;
+  animation: lu-take 0.3s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
 
 /* the build so far, one picture per card taken: level-up, pause, results */
-.build-strip { display: flex; align-items: center; gap: .5em 1em; min-width: 0; font-size: var(--bs, 1em); }
-.build-title { flex: none; display: inline-flex; align-items: center; gap: .5em; font-size: 1em; font-weight: 700; color: var(--kz-theme); } .build-count { padding: .05em .5em; font-style: normal; font-variant-numeric: tabular-nums; color: #fff; background: rgb(255 255 255 / .14); border-radius: .25em; }
-.build-strip.none em { font-style: normal; font-size: 1em; color: rgb(255 255 255 / .7); }
-.build-chips { display: flex; flex-wrap: wrap; gap: .4em; }
-.chip { --r: var(--kz-rar-1); position: relative; display: grid; place-items: center; width: 3em; height: 3em; cursor: help; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 26%, #0c1622), #080f18); border-radius: .25em; box-shadow: inset 0 -.18em 0 var(--r); transition: translate .14s; } .chip.rarity-rare { --r: var(--kz-rar-3); } .chip.rarity-epic { --r: var(--kz-rar-4); }
-.chip > i { width: 84%; height: 84%; background: var(--ico) center / contain no-repeat; } .chip > b { position: absolute; right: -.15em; top: -.25em; min-width: 1.35em; padding: 0 .25em; text-align: center; font-size: .92em; line-height: 1.35; font-weight: 800; color: #0a1119; background: color-mix(in srgb, var(--c) 72%, #fff); border-radius: .25em; }
-.chip:is(:hover, :focus-visible) { z-index: 30; translate: 0 -.15em; outline: 2px solid var(--kz-theme-hi); outline-offset: 1px; }
-.chip-tip { position: absolute; z-index: 40; left: 50%; bottom: calc(100% + .7em); display: flex; flex-direction: column; gap: .2em; width: max-content; max-width: 19em; padding: .7em .95em; pointer-events: none; opacity: 0; translate: -50% .3em; font-size: max(12px, 1em); line-height: 1.38; color: rgb(255 255 255 / .86); background: #0b1520; border-radius: .3em; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent), 0 .8em 2em rgb(0 0 0 / .7); transition: opacity .12s, translate .12s; }
-.chip-tip strong { font-size: 1.15em; color: #fff; } .chip-tip em { font-style: normal; font-weight: 700; color: color-mix(in srgb, var(--c) 80%, #fff); }
-.chip-rank { display: flex; align-items: center; gap: .25em; margin-top: .25em; } .chip-rank i { width: 1em; height: .4em; background: rgb(255 255 255 / .16); } .chip-rank i.on { background: var(--c); } .chip-rank small { margin-left: auto; padding-left: .8em; font-size: .95em; font-weight: 700; color: color-mix(in srgb, var(--c) 80%, #fff); }
-.chip:is(:hover, :focus-visible) .chip-tip { opacity: 1; translate: -50% 0; } .chip:nth-child(-n + 3) .chip-tip { left: 0; translate: 0 .3em; } .chip:nth-child(-n + 3):is(:hover, :focus-visible) .chip-tip { translate: 0 0; } .chip:nth-child(n + 6):nth-last-child(-n + 3) .chip-tip { left: auto; right: 0; translate: 0; }
-
-@keyframes lu-sweep { from { opacity: 0; transform: scaleX(.3); } }
-@keyframes lu-drop { from { opacity: 0; transform: translateY(-1em); } }
-@keyframes lu-deal { from { opacity: 0; transform: translateY(5em) rotateX(-24deg) scale(.92); } }
-@keyframes lu-float { from { transform: translateY(.25em); } to { transform: translateY(-.35em); } }
-@keyframes lu-next { from { opacity: .55; } }
-@keyframes lu-foil { 0%, 40% { transform: translateX(-60%); } 75%, 100% { transform: translateX(60%); } }
-@keyframes lu-fall { to { opacity: 0; transform: translateY(3em) scale(.94); } }
-@keyframes lu-take { 45% { opacity: 1; transform: scale(1.07); filter: brightness(1.5); } to { opacity: 0; transform: scale(1.16); filter: brightness(2.2); } }
-@media (max-height: 560px) {
-  .lu { --lu: clamp(11px, min(1.6vw, 2.75vh), 16px); }
-  .lu-in { gap: .75em; padding: .6em 1em .4em; } .lu-head h2 { font-size: 2.2em; } .lu-kick { font-size: 1em; } .lu-row { gap: .9em; } .lu-slot { gap: .1em; }
-  .lu-card { min-height: 0; padding: 0 .9em .7em; } .lu-art { height: 8em; } .lu-pic { height: 6.2em; } .lu-pic img { max-height: 5.4em; max-width: 7em; } .lu-card::after { background: radial-gradient(5em 4em at 50% 3.4em, rgb(4 9 16 / .6), transparent 100%); } .lu-key { top: .4em; right: .4em; font-size: 1.1em; }
-  .lu-name { font-size: 1.5em; margin-bottom: .12em; } .lu-blurb { font-size: 1.04em; line-height: 1.28; } .lu-stat { padding-top: .35em; } .lu-stat > b { font-size: 1.25em; } .lu-stat em { font-size: 1.2em; } .lu-pips { margin-top: .3em; } .lu-foot .chip { width: 2.1em; height: 2.1em; } .lu-re { min-height: 2.2em; font-size: 1.05em; }
-  .lu-end { flex-direction: row; justify-content: center; gap: 1.2em; } .lu-end > * { width: auto; } .lu-left { display: none; } .lu-row:has(.lu-ban) .lu-slot:not(:has(.lu-ban)) { padding-bottom: 2.4em; } .lu-card.legend .lu-pic img { width: 5.2em; height: 5.2em; } .lu-card.legend .lu-blurb { font-size: 1em; }
+.build-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.5em 1em;
+  min-width: 0;
+  font-size: var(--bs, 1em);
 }
-:is(body[data-calm], [data-bs-rm='1']) :is(.lu, .lu *, .lu::before) { animation: none; }
-@media (prefers-reduced-motion: reduce) { .lu, .lu *, .lu::before, .lu *::before { animation: none !important; transition: none !important; } }
+.build-title {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 1em;
+  font-weight: 700;
+  color: var(--kz-theme);
+}
+.build-count {
+  padding: 0.05em 0.5em;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: rgb(255 255 255 / 0.14);
+  border-radius: 0.25em;
+}
+.build-strip.none em {
+  font-style: normal;
+  font-size: 1em;
+  color: rgb(255 255 255 / 0.7);
+}
+.build-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+.chip {
+  --r: var(--kz-rar-1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3em;
+  height: 3em;
+  cursor: help;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 26%, #0c1622), #080f18);
+  border-radius: 0.25em;
+  box-shadow: inset 0 -0.18em 0 var(--r);
+  transition: translate 0.14s;
+}
+.chip.rarity-rare {
+  --r: var(--kz-rar-3);
+}
+.chip.rarity-epic {
+  --r: var(--kz-rar-4);
+}
+.chip > i {
+  width: 84%;
+  height: 84%;
+  background: var(--ico) center / contain no-repeat;
+}
+.chip > b {
+  position: absolute;
+  right: -0.15em;
+  top: -0.25em;
+  min-width: 1.35em;
+  padding: 0 0.25em;
+  text-align: center;
+  font-size: 0.92em;
+  line-height: 1.35;
+  font-weight: 800;
+  color: #0a1119;
+  background: color-mix(in srgb, var(--c) 72%, #fff);
+  border-radius: 0.25em;
+}
+.chip:is(:hover, :focus-visible) {
+  z-index: 30;
+  translate: 0 -0.15em;
+  outline: 2px solid var(--kz-theme-hi);
+  outline-offset: 1px;
+}
+.chip-tip {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  bottom: calc(100% + 0.7em);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  width: max-content;
+  max-width: 19em;
+  padding: 0.7em 0.95em;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 0.3em;
+  font-size: max(12px, 1em);
+  line-height: 1.38;
+  color: rgb(255 255 255 / 0.86);
+  background: #0b1520;
+  border-radius: 0.3em;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent),
+    0 0.8em 2em rgb(0 0 0 / 0.7);
+  transition:
+    opacity 0.12s,
+    translate 0.12s;
+}
+.chip-tip strong {
+  font-size: 1.15em;
+  color: #fff;
+}
+.chip-tip em {
+  font-style: normal;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--c) 80%, #fff);
+}
+.chip-rank {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  margin-top: 0.25em;
+}
+.chip-rank i {
+  width: 1em;
+  height: 0.4em;
+  background: rgb(255 255 255 / 0.16);
+}
+.chip-rank i.on {
+  background: var(--c);
+}
+.chip-rank small {
+  margin-left: auto;
+  padding-left: 0.8em;
+  font-size: 0.95em;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--c) 80%, #fff);
+}
+.chip:is(:hover, :focus-visible) .chip-tip {
+  opacity: 1;
+  translate: -50% 0;
+}
+.chip:nth-child(-n + 3) .chip-tip {
+  left: 0;
+  translate: 0 0.3em;
+}
+.chip:nth-child(-n + 3):is(:hover, :focus-visible) .chip-tip {
+  translate: 0 0;
+}
+.chip:nth-child(n + 6):nth-last-child(-n + 3) .chip-tip {
+  left: auto;
+  right: 0;
+  translate: 0;
+}
+
+@keyframes lu-sweep {
+  from {
+    opacity: 0;
+    transform: scaleX(0.3);
+  }
+}
+@keyframes lu-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-1em);
+  }
+}
+@keyframes lu-deal {
+  from {
+    opacity: 0;
+    transform: translateY(5em) rotateX(-24deg) scale(0.92);
+  }
+}
+@keyframes lu-float {
+  from {
+    transform: translateY(0.25em);
+  }
+  to {
+    transform: translateY(-0.35em);
+  }
+}
+@keyframes lu-next {
+  from {
+    opacity: 0.55;
+  }
+}
+@keyframes lu-foil {
+  0%,
+  40% {
+    transform: translateX(-60%);
+  }
+  75%,
+  100% {
+    transform: translateX(60%);
+  }
+}
+@keyframes lu-fall {
+  to {
+    opacity: 0;
+    transform: translateY(3em) scale(0.94);
+  }
+}
+@keyframes lu-take {
+  45% {
+    opacity: 1;
+    transform: scale(1.07);
+    filter: brightness(1.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.16);
+    filter: brightness(2.2);
+  }
+}
+@media (max-height: 560px) {
+  .lu {
+    --lu: clamp(11px, min(1.6vw, 2.75vh), 16px);
+  }
+  .lu-in {
+    gap: 0.75em;
+    padding: 0.6em 1em 0.4em;
+  }
+  .lu-head h2 {
+    font-size: 2.2em;
+  }
+  .lu-kick {
+    font-size: 1em;
+  }
+  .lu-row {
+    gap: 0.9em;
+  }
+  .lu-slot {
+    gap: 0.1em;
+  }
+  .lu-card {
+    min-height: 0;
+    padding: 0 0.9em 0.7em;
+  }
+  .lu-art {
+    height: 8em;
+  }
+  .lu-pic {
+    height: 6.2em;
+  }
+  .lu-pic img {
+    max-height: 5.4em;
+    max-width: 7em;
+  }
+  .lu-card::after {
+    background: radial-gradient(5em 4em at 50% 3.4em, rgb(4 9 16 / 0.6), transparent 100%);
+  }
+  .lu-key {
+    top: 0.4em;
+    right: 0.4em;
+    font-size: 1.1em;
+  }
+  .lu-name {
+    font-size: 1.5em;
+    margin-bottom: 0.12em;
+  }
+  .lu-blurb {
+    font-size: 1.04em;
+    line-height: 1.28;
+  }
+  .lu-stat {
+    padding-top: 0.35em;
+  }
+  .lu-stat > b {
+    font-size: 1.25em;
+  }
+  .lu-stat em {
+    font-size: 1.2em;
+  }
+  .lu-pips {
+    margin-top: 0.3em;
+  }
+  .lu-foot .chip {
+    width: 2.1em;
+    height: 2.1em;
+  }
+  .lu-re {
+    min-height: 2.2em;
+    font-size: 1.05em;
+  }
+  .lu-end {
+    flex-direction: row;
+    justify-content: center;
+    gap: 1.2em;
+  }
+  .lu-end > * {
+    width: auto;
+  }
+  .lu-left {
+    display: none;
+  }
+  .lu-row:has(.lu-ban) .lu-slot:not(:has(.lu-ban)) {
+    padding-bottom: 2.4em;
+  }
+  .lu-card.legend .lu-pic img {
+    width: 5.2em;
+    height: 5.2em;
+  }
+  .lu-card.legend .lu-blurb {
+    font-size: 1em;
+  }
+}
+:is(body[data-calm], [data-bs-rm="1"]) :is(.lu, .lu *, .lu::before) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lu,
+  .lu *,
+  .lu::before,
+  .lu *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

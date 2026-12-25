@@ -1,6 +1,17 @@
 /** The Living Nexus test hook (`?qa=1` on the dev server, src/nexus/ui/CityRoot.tsx), typed once for every spec that uses it. */
-interface NexusPose { clip: string; frame: number; state: string }
-interface NexusMotion { pose: NexusPose; fam?: string; hostAttn: number; talking: string | null; visitors: { id: string; rig: boolean; near: boolean }[]; patrol: NexusPose | null }
+interface NexusPose {
+  clip: string;
+  frame: number;
+  state: string;
+}
+interface NexusMotion {
+  pose: NexusPose;
+  fam?: string;
+  hostAttn: number;
+  talking: string | null;
+  visitors: { id: string; rig: boolean; near: boolean }[];
+  patrol: NexusPose | null;
+}
 interface NexusHook {
   goto(space: string, anchor: string): Promise<void>;
   openBonds(): void;
@@ -15,4 +26,6 @@ interface NexusHook {
     enter(space: string, anchor: string): Promise<void>;
   };
 }
-interface Window { __nexus?: NexusHook }
+interface Window {
+  __nexus?: NexusHook;
+}

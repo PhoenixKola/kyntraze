@@ -2,7 +2,14 @@
 import { RULES, type HeroId } from '../core/types';
 import { CARD, isStandard } from './cards';
 
-export interface Deck { id: string; heroes: HeroId[]; name: string; champion: string; blurb: string; list: [card: string, copies: number][] }
+export interface Deck {
+  id: string;
+  heroes: HeroId[];
+  name: string;
+  champion: string;
+  blurb: string;
+  list: [card: string, copies: number][];
+}
 export const DECKS: readonly Deck[] = [
   {
     id: 'kai',
@@ -336,8 +343,15 @@ export const deckCards = (d: Deck): string[] => d.list.flatMap(([id, n]) => Arra
 /** Why a list cannot be played, or null. */
 export function deckProblem(cards: string[]): string | null {
   if (cards.length !== RULES.deck) return `A deck has exactly ${RULES.deck} cards (this one has ${cards.length}).`;
-  const count = new Map<string, number>(); for (const id of cards) { if (!isStandard(id)) return `Unknown card: ${id}`; count.set(id, (count.get(id) ?? 0) + 1); }
-  for (const [id, n] of count) { const max = CARD[id].kind === 'champion' || CARD[id].kind === 'familiar' ? 1 : RULES.copies; if (n > max) return `${CARD[id].name}: at most ${max}.`; }
+  const count = new Map<string, number>();
+  for (const id of cards) {
+    if (!isStandard(id)) return `Unknown card: ${id}`;
+    count.set(id, (count.get(id) ?? 0) + 1);
+  }
+  for (const [id, n] of count) {
+    const max = CARD[id].kind === 'champion' || CARD[id].kind === 'familiar' ? 1 : RULES.copies;
+    if (n > max) return `${CARD[id].name}: at most ${max}.`;
+  }
   const sides = new Set(cards.map(id => CARD[id].allegiance).filter(a => a !== 'neutral'));
   if (sides.size > 2) return 'A deck holds at most two allegiances.';
   if (!cards.some(id => CARD[id].kind === 'champion')) return 'A deck needs a champion.';

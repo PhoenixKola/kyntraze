@@ -16,8 +16,22 @@ import { art, icon } from './format';
 import { CloseX } from '../../ui/Frame';
 
 export type MenuTab = 'party' | 'camp' | 'archive' | 'quests' | 'codex' | 'options';
-const MENU_TABS: [MenuTab, string, string][] = [['party', 'Party', 'menu_tactics'], ['camp', 'Shop and rest', 'menu_shop'], ['archive', 'War table', 'menu_archives'], ['quests', 'Quests', 'menu_quest'], ['codex', 'Codex', 'menu_map'], ['options', 'Options', 'menu_settings']];
-const SCENE: Record<MenuTab, string> = { party: 'hub_bg.webp', camp: 'shop_bg.webp', archive: 'maps/world.webp', quests: 'hub_bg.webp', codex: 'hub_bg.webp', options: 'hub_bg.webp' };
+const MENU_TABS: [MenuTab, string, string][] = [
+  ['party', 'Party', 'menu_tactics'],
+  ['camp', 'Shop and rest', 'menu_shop'],
+  ['archive', 'War table', 'menu_archives'],
+  ['quests', 'Quests', 'menu_quest'],
+  ['codex', 'Codex', 'menu_map'],
+  ['options', 'Options', 'menu_settings'],
+];
+const SCENE: Record<MenuTab, string> = {
+  party: 'hub_bg.webp',
+  camp: 'shop_bg.webp',
+  archive: 'maps/world.webp',
+  quests: 'hub_bg.webp',
+  codex: 'hub_bg.webp',
+  options: 'hub_bg.webp',
+};
 interface Props {
   tab: MenuTab;
   onTab: (t: MenuTab) => void;
@@ -37,29 +51,137 @@ interface Props {
   onClose: () => void;
   onTitle: () => void;
 }
-export function CampMenu({ tab, onTab, campaign, profile, settings, canRest, said, onApply, onCampaign, onSettings, onDifficulty, onRematch, onReplay, onExport, onImport, onClose, onTitle }: Props) {
-  const joined = roster(campaign), teach = tab === 'party' && campaign.tutorials && !has(campaign, 'lesson:equipment') && profile.inventory.length > 0;
+export function CampMenu({
+  tab,
+  onTab,
+  campaign,
+  profile,
+  settings,
+  canRest,
+  said,
+  onApply,
+  onCampaign,
+  onSettings,
+  onDifficulty,
+  onRematch,
+  onReplay,
+  onExport,
+  onImport,
+  onClose,
+  onTitle,
+}: Props) {
+  const joined = roster(campaign),
+    teach = tab === 'party' && campaign.tutorials && !has(campaign, 'lesson:equipment') && profile.inventory.length > 0;
   const scene = SCENE[tab];
-  return <div className={`tx-overlay tm tm-camp ${tab}`} data-testid="tx-campmenu" role="dialog" aria-label="Camp menu">
-    <div className="tm-bg" key={scene} aria-hidden="true" style={{ backgroundImage: `url(${art(scene)})` }}/>
-    <header><nav className="tm-menu" role="tablist" aria-label="Camp screens">{MENU_TABS.map(([id, label, ico]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => onTab(id)} data-testid={`tx-tab-${id}`}><img src={icon(ico)} alt=""/><span>{label}</span></button>)}</nav>
-      <ul className="tm-purse" aria-label="Wallet" data-testid="tx-wallet"><li title="Fracture Shards"><img src={icon('cur_shard')} alt="Fracture Shards"/><b data-testid="tx-shards"><Num value={profile.shards}/></b></li>{Object.entries(MATERIALS).map(([m, name]) => <li key={m} title={name}><img src={icon(`mat_${m}`)} alt={name}/><b>{profile.materials[m] ?? 0}</b></li>)}</ul>
-      <CloseX onClick={onClose} testId="tx-menu-close"/></header>
-    <div className="tm-camp-body" key={tab}>
-      {said && <p className="tm-said" role="status">{said}</p>}
-      {teach && <p className="tm-teach" role="note"><b>{LESSON_BY_ID.equipment.title}</b> {LESSON_BY_ID.equipment.text} <button type="button" className="kz-b" onClick={() => onCampaign(mark(campaign, 'lesson:equipment'))} data-testid="tx-teach-ok">Got it</button></p>}
-      {tab === 'party' && <Roster profile={profile} onApply={onApply} joined={joined} leader={campaign.leader} onLead={h => onCampaign({ ...campaign, leader: h })}/>}
-      {tab === 'camp' && <Camp profile={profile} onApply={onApply} canRest={canRest} joined={joined}/>}
-      {tab === 'archive' && <Archive profile={profile} onPick={onRematch}/>}
-      {tab === 'quests' && <Quests campaign={campaign} profile={profile}/>}
-      {tab === 'codex' && <Codex campaign={campaign} profile={profile} onReplay={onReplay}/>}
-      {tab === 'options' && <div className="tm-opts"><Options settings={settings} onSettings={onSettings} difficulty={profile.difficulty} onDifficulty={onDifficulty} tutorials={campaign.tutorials} onTutorials={on => onCampaign({ ...campaign, tutorials: on })}/>
-        <aside><h2>Your save</h2><p>Progress is saved as you play.</p>
-          <button type="button" className="kz-b primary" onClick={onTitle} data-testid="tx-to-title">Save and return to the title</button>
-          <button type="button" className="kz-b" onClick={() => onCampaign({ ...campaign, flags: campaign.flags.filter(f => !f.startsWith('lesson:')), tutorials: true })} data-testid="tx-relearn">Teach the lessons again</button>
-          <h2>Keep a copy</h2><p>Export writes your Tactics progress to a file. Importing one replaces the current progress.</p>
-          <button type="button" className="kz-b" onClick={onExport} data-testid="tx-export">Export the save</button>
-          <label className="kz-b">Import a save<input type="file" accept="application/json,.json" data-testid="tx-import" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void f.text().then(onImport); }}/></label></aside></div>}
+  return (
+    <div className={`tx-overlay tm tm-camp ${tab}`} data-testid="tx-campmenu" role="dialog" aria-label="Camp menu">
+      <div className="tm-bg" key={scene} aria-hidden="true" style={{ backgroundImage: `url(${art(scene)})` }} />
+      <header>
+        <nav className="tm-menu" role="tablist" aria-label="Camp screens">
+          {MENU_TABS.map(([id, label, ico]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              className={tab === id ? 'on' : ''}
+              onClick={() => onTab(id)}
+              data-testid={`tx-tab-${id}`}
+            >
+              <img src={icon(ico)} alt="" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+        <ul className="tm-purse" aria-label="Wallet" data-testid="tx-wallet">
+          <li title="Fracture Shards">
+            <img src={icon('cur_shard')} alt="Fracture Shards" />
+            <b data-testid="tx-shards">
+              <Num value={profile.shards} />
+            </b>
+          </li>
+          {Object.entries(MATERIALS).map(([m, name]) => (
+            <li key={m} title={name}>
+              <img src={icon(`mat_${m}`)} alt={name} />
+              <b>{profile.materials[m] ?? 0}</b>
+            </li>
+          ))}
+        </ul>
+        <CloseX onClick={onClose} testId="tx-menu-close" />
+      </header>
+      <div className="tm-camp-body" key={tab}>
+        {said && (
+          <p className="tm-said" role="status">
+            {said}
+          </p>
+        )}
+        {teach && (
+          <p className="tm-teach" role="note">
+            <b>{LESSON_BY_ID.equipment.title}</b> {LESSON_BY_ID.equipment.text}{' '}
+            <button type="button" className="kz-b" onClick={() => onCampaign(mark(campaign, 'lesson:equipment'))} data-testid="tx-teach-ok">
+              Got it
+            </button>
+          </p>
+        )}
+        {tab === 'party' && (
+          <Roster
+            profile={profile}
+            onApply={onApply}
+            joined={joined}
+            leader={campaign.leader}
+            onLead={h => onCampaign({ ...campaign, leader: h })}
+          />
+        )}
+        {tab === 'camp' && <Camp profile={profile} onApply={onApply} canRest={canRest} joined={joined} />}
+        {tab === 'archive' && <Archive profile={profile} onPick={onRematch} />}
+        {tab === 'quests' && <Quests campaign={campaign} profile={profile} />}
+        {tab === 'codex' && <Codex campaign={campaign} profile={profile} onReplay={onReplay} />}
+        {tab === 'options' && (
+          <div className="tm-opts">
+            <Options
+              settings={settings}
+              onSettings={onSettings}
+              difficulty={profile.difficulty}
+              onDifficulty={onDifficulty}
+              tutorials={campaign.tutorials}
+              onTutorials={on => onCampaign({ ...campaign, tutorials: on })}
+            />
+            <aside>
+              <h2>Your save</h2>
+              <p>Progress is saved as you play.</p>
+              <button type="button" className="kz-b primary" onClick={onTitle} data-testid="tx-to-title">
+                Save and return to the title
+              </button>
+              <button
+                type="button"
+                className="kz-b"
+                onClick={() => onCampaign({ ...campaign, flags: campaign.flags.filter(f => !f.startsWith('lesson:')), tutorials: true })}
+                data-testid="tx-relearn"
+              >
+                Teach the lessons again
+              </button>
+              <h2>Keep a copy</h2>
+              <p>Export writes your Tactics progress to a file. Importing one replaces the current progress.</p>
+              <button type="button" className="kz-b" onClick={onExport} data-testid="tx-export">
+                Export the save
+              </button>
+              <label className="kz-b">
+                Import a save
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  data-testid="tx-import"
+                  onChange={e => {
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    if (f) void f.text().then(onImport);
+                  }}
+                />
+              </label>
+            </aside>
+          </div>
+        )}
+      </div>
     </div>
-  </div>;
+  );
 }

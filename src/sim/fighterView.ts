@@ -6,14 +6,18 @@ import { SHARED_KEYS, SLOT_KEYS } from './CoopSystem';
 
 export type FighterView = Readonly<GameState>;
 export class FighterProjection {
-  private readonly view: Record<string, unknown> = {}; private readonly evs: AbilityEvent[] = [];
+  private readonly view: Record<string, unknown> = {};
+  private readonly evs: AbilityEvent[] = [];
   /** `onlyOwn`: filter the event list to this fighter (two fighters on screen); a solo fighter sees every event */
   of(s: GameState, slot: number, onlyOwn = true): FighterView {
-    const v = this.view, st = s as unknown as Record<string, unknown>, P = s.party;
+    const v = this.view,
+      st = s as unknown as Record<string, unknown>,
+      P = s.party;
     const src = (P && P.cur !== slot ? P.slots[slot].bag : s) as unknown as Record<string, unknown>;
     for (const k of SHARED_KEYS) v[k] = st[k];
     for (const k of SLOT_KEYS) v[k] = src[k];
-    this.evs.length = 0; for (const e of s.abilityEvents) if (!onlyOwn || (e.slot ?? 0) === slot) this.evs.push(e);
+    this.evs.length = 0;
+    for (const e of s.abilityEvents) if (!onlyOwn || (e.slot ?? 0) === slot) this.evs.push(e);
     v.abilityEvents = this.evs;
     return v as unknown as FighterView;
   }

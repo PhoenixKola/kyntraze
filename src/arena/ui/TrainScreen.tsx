@@ -14,53 +14,238 @@ import { Bars, arArt } from './kit';
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function recordDrill(p: Profile, id: string, d: Drill): { profile: Profile; earned: string[] } {
-  const next: Profile = JSON.parse(JSON.stringify(p)) as Profile, earned: string[] = [], cur = next.drills[id] ?? { medal: 0, best: 0, runs: 0 };
-  next.drills[id] = { medal: Math.max(cur.medal, d.medal) as 0 | 1 | 2 | 3, best: cur.best ? Math.min(cur.best, Math.round(d.elapsed * 10) / 10) : Math.round(d.elapsed * 10) / 10, runs: cur.runs + 1 };
-  next.totals.drillRuns++; next.totals.practiceMinutes = Math.round((next.totals.practiceMinutes + d.elapsed / 60) * 10) / 10; checkCounters(next, earned); return { profile: next, earned };
+  const next: Profile = JSON.parse(JSON.stringify(p)) as Profile,
+    earned: string[] = [],
+    cur = next.drills[id] ?? { medal: 0, best: 0, runs: 0 };
+  next.drills[id] = {
+    medal: Math.max(cur.medal, d.medal) as 0 | 1 | 2 | 3,
+    best: cur.best ? Math.min(cur.best, Math.round(d.elapsed * 10) / 10) : Math.round(d.elapsed * 10) / 10,
+    runs: cur.runs + 1,
+  };
+  next.totals.drillRuns++;
+  next.totals.practiceMinutes = Math.round((next.totals.practiceMinutes + d.elapsed / 60) * 10) / 10;
+  checkCounters(next, earned);
+  return { profile: next, earned };
 }
 
-function DrillHud({ drill, api, hero, retry, exit, title }: { drill: Drill | null; api: ModeApi; hero: HeroId; retry: () => void; exit: () => void; title: string }) {
-  const [, tick] = useState(0), saved = useRef(false);
-  useEffect(() => { const t = setInterval(() => tick(n => n + 1), 100); return () => clearInterval(t); }, []);
-  useEffect(() => { if (drill && drill.state === 'done' && !saved.current) { saved.current = true; const r = recordDrill(api.getProfile(), drill.def.id, drill); api.commit(r.profile, r.earned); } }, [drill, drill?.state]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!drill) return <div className="ar-drill free" data-testid="ar-drill"><b>{title}</b><small>Free practice. Nothing is recorded. Press Esc to leave.</small></div>;
-  const over = drill.state === 'done' || drill.state === 'failed', pct = Math.min(100, (drill.progress / drill.target) * 100);
+function DrillHud({
+  drill,
+  api,
+  hero,
+  retry,
+  exit,
+  title,
+}: {
+  drill: Drill | null;
+  api: ModeApi;
+  hero: HeroId;
+  retry: () => void;
+  exit: () => void;
+  title: string;
+}) {
+  const [, tick] = useState(0),
+    saved = useRef(false);
+  useEffect(() => {
+    const t = setInterval(() => tick(n => n + 1), 100);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    if (drill && drill.state === 'done' && !saved.current) {
+      saved.current = true;
+      const r = recordDrill(api.getProfile(), drill.def.id, drill);
+      api.commit(r.profile, r.earned);
+    }
+  }, [drill, drill?.state]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!drill)
+    return (
+      <div className="ar-drill free" data-testid="ar-drill">
+        <b>{title}</b>
+        <small>Free practice. Nothing is recorded. Press Esc to leave.</small>
+      </div>
+    );
+  const over = drill.state === 'done' || drill.state === 'failed',
+    pct = Math.min(100, (drill.progress / drill.target) * 100);
   return (
     <>
-      <div className="ar-drill" data-testid="ar-drill" data-state={drill.state}><b>{drill.def.name}</b><div className="ar-drill-bar"><i style={{ width: `${pct}%` }}/></div>
-        <div className="ar-drill-row"><span data-testid="ar-drill-progress">{drill.progress} / {drill.target} {drill.def.unit}</span><time data-warn={drill.left < 10 ? 1 : 0}>{fmt(drill.left)}</time></div><small>{drill.hint}</small></div>
-      {over && <div className="am am-drillend" role="alertdialog" aria-label="Drill result" data-state={drill.state} style={tint(hero)}><Figure h={hero}/><section>
-        <small>{drill.def.name}</small><h2>{drill.state === 'done' ? `${MEDAL[drill.medal]} medal` : 'Not this time'}</h2>
-        {drill.state === 'done' ? <><Medal m={drill.medal} className="won"/><p>Finished in <b>{fmt(drill.elapsed)}</b></p>
-          <ul className="am-times"><li className={drill.medal >= 3 ? 'on' : ''}><Medal m={3}/>{fmt(drill.def.gold)}</li><li className={drill.medal >= 2 ? 'on' : ''}><Medal m={2}/>{fmt(drill.def.silver)}</li><li className="on"><Medal m={1}/>{fmt(drill.def.limit)}</li></ul></> : <p>{drill.hint} You reached {drill.progress} of {drill.target} {drill.def.unit}.</p>}
-        <footer><button type="button" className="kz-b primary" onClick={retry} data-testid="ar-drill-retry" autoFocus>Try again</button><button type="button" className="kz-b" onClick={exit} data-testid="ar-drill-exit">Back to training</button></footer></section></div>}
+      <div className="ar-drill" data-testid="ar-drill" data-state={drill.state}>
+        <b>{drill.def.name}</b>
+        <div className="ar-drill-bar">
+          <i style={{ width: `${pct}%` }} />
+        </div>
+        <div className="ar-drill-row">
+          <span data-testid="ar-drill-progress">
+            {drill.progress} / {drill.target} {drill.def.unit}
+          </span>
+          <time data-warn={drill.left < 10 ? 1 : 0}>{fmt(drill.left)}</time>
+        </div>
+        <small>{drill.hint}</small>
+      </div>
+      {over && (
+        <div className="am am-drillend" role="alertdialog" aria-label="Drill result" data-state={drill.state} style={tint(hero)}>
+          <Figure h={hero} />
+          <section>
+            <small>{drill.def.name}</small>
+            <h2>{drill.state === 'done' ? `${MEDAL[drill.medal]} medal` : 'Not this time'}</h2>
+            {drill.state === 'done' ? (
+              <>
+                <Medal m={drill.medal} className="won" />
+                <p>
+                  Finished in <b>{fmt(drill.elapsed)}</b>
+                </p>
+                <ul className="am-times">
+                  <li className={drill.medal >= 3 ? 'on' : ''}>
+                    <Medal m={3} />
+                    {fmt(drill.def.gold)}
+                  </li>
+                  <li className={drill.medal >= 2 ? 'on' : ''}>
+                    <Medal m={2} />
+                    {fmt(drill.def.silver)}
+                  </li>
+                  <li className="on">
+                    <Medal m={1} />
+                    {fmt(drill.def.limit)}
+                  </li>
+                </ul>
+              </>
+            ) : (
+              <p>
+                {drill.hint} You reached {drill.progress} of {drill.target} {drill.def.unit}.
+              </p>
+            )}
+            <footer>
+              <button type="button" className="kz-b primary" onClick={retry} data-testid="ar-drill-retry" autoFocus>
+                Try again
+              </button>
+              <button type="button" className="kz-b" onClick={exit} data-testid="ar-drill-exit">
+                Back to training
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
     </>
   );
 }
 
 export default function TrainScreen({ api }: { api: ModeApi }) {
-  const { profile } = api, [hero, setHero] = useState<HeroId>(profile.setup.hero);
+  const { profile } = api,
+    [hero, setHero] = useState<HeroId>(profile.setup.hero);
   const run = (def: DrillDef | null) => {
-    const seed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0, drill = def ? new Drill(def, seed) : null, cfg = drillConfig(def, hero, seed, profile.setup.arena), id = `p${seed}`;
+    const seed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0,
+      drill = def ? new Drill(def, seed) : null,
+      cfg = drillConfig(def, hero, seed, profile.setup.arena),
+      id = `p${seed}`;
     const ctx: MatchCtx = {
-      id, kind: 'quick', record: false, back: 'train', subtitle: def ? def.name.toUpperCase() : 'FREEPLAY', teams: [{ name: 'You', crest: profile.setup.crest }, { name: def ? 'Targets' : 'Practice', crest: 7 }],
-      init: s => { const ls = s as LocalSession; ls.onStep = drill ? (m, evs) => { drill.step(m, evs); ls.markers = drill.markers; } : null; },
-      practice: <DrillHud drill={drill} api={api} hero={hero} title={def ? def.name : 'Freeplay'}
-        retry={() => { api.closeSession(); run(def); }} exit={() => api.leave('train')}/>,
+      id,
+      kind: 'quick',
+      record: false,
+      back: 'train',
+      subtitle: def ? def.name.toUpperCase() : 'FREEPLAY',
+      teams: [
+        { name: 'You', crest: profile.setup.crest },
+        { name: def ? 'Targets' : 'Practice', crest: 7 },
+      ],
+      init: s => {
+        const ls = s as LocalSession;
+        ls.onStep = drill
+          ? (m, evs) => {
+              drill.step(m, evs);
+              ls.markers = drill.markers;
+            }
+          : null;
+      },
+      practice: (
+        <DrillHud
+          drill={drill}
+          api={api}
+          hero={hero}
+          title={def ? def.name : 'Freeplay'}
+          retry={() => {
+            api.closeSession();
+            run(def);
+          }}
+          exit={() => api.leave('train')}
+        />
+      ),
     };
     api.launch(cfg, ctx);
   };
-  const won = DRILLS.filter(d => (profile.drills[d.id]?.medal ?? 0) > 0).length, gold = DRILLS.filter(d => profile.drills[d.id]?.medal === 3).length, d = HEROES[hero];
+  const won = DRILLS.filter(d => (profile.drills[d.id]?.medal ?? 0) > 0).length,
+    gold = DRILLS.filter(d => profile.drills[d.id]?.medal === 3).length,
+    d = HEROES[hero];
   return (
-    <Page testId="ar-train" title="Training" sub="Eight drills with medals, and an empty pitch" scene={arArt('home/train.webp')} onBack={api.onBack} className="am-train" style={tint(hero)}
-      right={<p className="am-tally"><span><b>{won}</b> of {DRILLS.length} passed</span><span><Medal m={3}/><b>{gold}</b></span></p>}>
+    <Page
+      testId="ar-train"
+      title="Training"
+      sub="Eight drills with medals, and an empty pitch"
+      scene={arArt('home/train.webp')}
+      onBack={api.onBack}
+      className="am-train"
+      style={tint(hero)}
+      right={
+        <p className="am-tally">
+          <span>
+            <b>{won}</b> of {DRILLS.length} passed
+          </span>
+          <span>
+            <Medal m={3} />
+            <b>{gold}</b>
+          </span>
+        </p>
+      }
+    >
       <div className="am-body">
-        <section className="am-coach"><Figure h={hero}/><div className="who"><h2>{d.name}</h2><p>{d.role}</p><Bars stats={d.stats}/></div><Faces label="Your athlete" value={hero} onPick={setHero}/></section>
+        <section className="am-coach">
+          <Figure h={hero} />
+          <div className="who">
+            <h2>{d.name}</h2>
+            <p>{d.role}</p>
+            <Bars stats={d.stats} />
+          </div>
+          <Faces label="Your athlete" value={hero} onPick={setHero} />
+        </section>
         <section className="am-drills" aria-label="Drills">
-          {DRILLS.map((x, i) => { const m = profile.drills[x.id], md = m?.medal ?? 0, next = md < 3 ? ([x.limit, x.silver, x.gold][md]) : 0;
-            return <button key={x.id} type="button" className={`am-drill m${md}`} onClick={() => run(x)} data-testid={`ar-drill-${x.id}`} data-medal={md} style={{ '--i': i } as CSSProperties}>
-              <Board id={x.id}/><Medal m={md}/><span><b>{x.name}</b><small>{x.blurb}</small><em>{m?.best ? `Best ${fmt(m.best)}. ` : ''}{next ? `${MEDAL[md + 1]} in ${fmt(next)}` : 'Nothing left to prove'}</em></span></button>; })}
-          <button type="button" className="am-drill free" onClick={() => run(null)} data-testid="ar-drill-free" style={{ '--i': 8 } as CSSProperties}><Board id="free"/><span><b>Freeplay</b><small>An empty pitch for testing your kit.</small><em>No clock, nothing recorded</em></span></button>
+          {DRILLS.map((x, i) => {
+            const m = profile.drills[x.id],
+              md = m?.medal ?? 0,
+              next = md < 3 ? [x.limit, x.silver, x.gold][md] : 0;
+            return (
+              <button
+                key={x.id}
+                type="button"
+                className={`am-drill m${md}`}
+                onClick={() => run(x)}
+                data-testid={`ar-drill-${x.id}`}
+                data-medal={md}
+                style={{ '--i': i } as CSSProperties}
+              >
+                <Board id={x.id} />
+                <Medal m={md} />
+                <span>
+                  <b>{x.name}</b>
+                  <small>{x.blurb}</small>
+                  <em>
+                    {m?.best ? `Best ${fmt(m.best)}. ` : ''}
+                    {next ? `${MEDAL[md + 1]} in ${fmt(next)}` : 'Nothing left to prove'}
+                  </em>
+                </span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            className="am-drill free"
+            onClick={() => run(null)}
+            data-testid="ar-drill-free"
+            style={{ '--i': 8 } as CSSProperties}
+          >
+            <Board id="free" />
+            <span>
+              <b>Freeplay</b>
+              <small>An empty pitch for testing your kit.</small>
+              <em>No clock, nothing recorded</em>
+            </span>
+          </button>
         </section>
       </div>
     </Page>

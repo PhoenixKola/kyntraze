@@ -1,21 +1,116 @@
 /** Input devices. Each device turns raw keys / mouse / pad into the sport's normalized Input (move, aim, held buttons, edge presses). Press edges accumulate until the sim consumes them, so a quick tap is never lost between ticks. */
 import { AIM_RANGE, HELD, PRESS, type Input } from '../core/types';
 
-export type Action = 'up' | 'down' | 'left' | 'right' | 'strike' | 'pass' | 'boost' | 'dash' | 'abilityA' | 'abilityB' | 'signature' | 'form' | 'ping' | 'pause' | 'skip';
+export type Action =
+  | 'up'
+  | 'down'
+  | 'left'
+  | 'right'
+  | 'strike'
+  | 'pass'
+  | 'boost'
+  | 'dash'
+  | 'abilityA'
+  | 'abilityB'
+  | 'signature'
+  | 'form'
+  | 'ping'
+  | 'pause'
+  | 'skip';
 export type Bindings = Record<Action, string[]>;
 export const DEFAULT_BINDINGS: Bindings = {
-  up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
-  strike: ['Mouse0', 'KeyJ'], pass: ['Mouse2', 'KeyK'], boost: ['ShiftLeft', 'ShiftRight'], dash: ['Space'], abilityA: ['KeyQ'], abilityB: ['KeyE'], signature: ['KeyR'], form: ['KeyF'], ping: ['KeyC'], pause: ['Escape', 'KeyP'], skip: ['Enter'],
+  up: ['KeyW', 'ArrowUp'],
+  down: ['KeyS', 'ArrowDown'],
+  left: ['KeyA', 'ArrowLeft'],
+  right: ['KeyD', 'ArrowRight'],
+  strike: ['Mouse0', 'KeyJ'],
+  pass: ['Mouse2', 'KeyK'],
+  boost: ['ShiftLeft', 'ShiftRight'],
+  dash: ['Space'],
+  abilityA: ['KeyQ'],
+  abilityB: ['KeyE'],
+  signature: ['KeyR'],
+  form: ['KeyF'],
+  ping: ['KeyC'],
+  pause: ['Escape', 'KeyP'],
+  skip: ['Enter'],
 };
 /** Shared-keyboard split for local 2P: P1 keeps WASD + mouse, P2 gets the arrow cluster and numpad-free keys. */
-export const SPLIT_P1: Bindings = { ...DEFAULT_BINDINGS, up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], strike: ['Mouse0', 'KeyF'], pass: ['Mouse2', 'KeyG'], boost: ['ShiftLeft'], dash: ['Space'], abilityA: ['KeyQ'], abilityB: ['KeyE'], signature: ['KeyR'], form: ['KeyT'], ping: ['KeyC'], skip: ['Enter'] };
-export const SPLIT_P2: Bindings = { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], strike: ['Period'], pass: ['Comma'], boost: ['ShiftRight'], dash: ['Slash'], abilityA: ['KeyK'], abilityB: ['KeyL'], signature: ['Semicolon'], form: ['Quote'], ping: ['KeyM'], pause: [], skip: [] };
-export const ACTION_LABEL: Record<Action, string> = { up: 'Move up', down: 'Move down', left: 'Move left', right: 'Move right', strike: 'Strike (hold to charge)', pass: 'Pass', boost: 'Boost', dash: 'Dash', abilityA: 'Ability 1', abilityB: 'Ability 2', signature: 'Signature', form: 'Awaken', ping: 'Ping', pause: 'Pause', skip: 'Skip replay' };
-export const keyLabel = (code: string) => code.replace(/^Key/, '').replace(/^Digit/, '').replace('Mouse0', 'Left click').replace('Mouse2', 'Right click').replace('Arrow', '↑↓←→'.slice(0, 0) + '').replace('ShiftLeft', 'Shift').replace('ShiftRight', 'Shift').replace('Space', 'Space').replace('Escape', 'Esc').replace('Semicolon', ';').replace('Quote', "'");
+export const SPLIT_P1: Bindings = {
+  ...DEFAULT_BINDINGS,
+  up: ['KeyW'],
+  down: ['KeyS'],
+  left: ['KeyA'],
+  right: ['KeyD'],
+  strike: ['Mouse0', 'KeyF'],
+  pass: ['Mouse2', 'KeyG'],
+  boost: ['ShiftLeft'],
+  dash: ['Space'],
+  abilityA: ['KeyQ'],
+  abilityB: ['KeyE'],
+  signature: ['KeyR'],
+  form: ['KeyT'],
+  ping: ['KeyC'],
+  skip: ['Enter'],
+};
+export const SPLIT_P2: Bindings = {
+  up: ['ArrowUp'],
+  down: ['ArrowDown'],
+  left: ['ArrowLeft'],
+  right: ['ArrowRight'],
+  strike: ['Period'],
+  pass: ['Comma'],
+  boost: ['ShiftRight'],
+  dash: ['Slash'],
+  abilityA: ['KeyK'],
+  abilityB: ['KeyL'],
+  signature: ['Semicolon'],
+  form: ['Quote'],
+  ping: ['KeyM'],
+  pause: [],
+  skip: [],
+};
+export const ACTION_LABEL: Record<Action, string> = {
+  up: 'Move up',
+  down: 'Move down',
+  left: 'Move left',
+  right: 'Move right',
+  strike: 'Strike (hold to charge)',
+  pass: 'Pass',
+  boost: 'Boost',
+  dash: 'Dash',
+  abilityA: 'Ability 1',
+  abilityB: 'Ability 2',
+  signature: 'Signature',
+  form: 'Awaken',
+  ping: 'Ping',
+  pause: 'Pause',
+  skip: 'Skip replay',
+};
+export const keyLabel = (code: string) =>
+  code
+    .replace(/^Key/, '')
+    .replace(/^Digit/, '')
+    .replace('Mouse0', 'Left click')
+    .replace('Mouse2', 'Right click')
+    .replace('Arrow', '↑↓←→'.slice(0, 0) + '')
+    .replace('ShiftLeft', 'Shift')
+    .replace('ShiftRight', 'Shift')
+    .replace('Space', 'Space')
+    .replace('Escape', 'Esc')
+    .replace('Semicolon', ';')
+    .replace('Quote', "'");
 
 /** what to press for the two abilities, the signature and the awakening */
 export type DockKeys = readonly [string, string, string, string];
-export interface Device { id: string; kind: 'kbm' | 'pad'; read(aimFrom: { x: number; y: number } | null, toWorld: (cx: number, cy: number) => { x: number; y: number }): Input; dispose(): void; connected(): boolean; keys(): DockKeys }
+export interface Device {
+  id: string;
+  kind: 'kbm' | 'pad';
+  read(aimFrom: { x: number; y: number } | null, toWorld: (cx: number, cy: number) => { x: number; y: number }): Input;
+  dispose(): void;
+  connected(): boolean;
+  keys(): DockKeys;
+}
 
 export class KeyboardMouse implements Device {
   id = 'kbm';
@@ -168,21 +263,84 @@ export class KeyboardMouse implements Device {
 
 /** Standard-mapping gamepad: left stick move, right stick aim, X strike, B pass, RT boost, A dash, LB/RB abilities, Y signature, LT awaken, Start pause. */
 export class Pad implements Device {
-  id: string; kind = 'pad' as const; private prev: boolean[] = []; private press = 0; private lost = false;
-  constructor(private index: number, private onPause: () => void, private onLost: () => void) { this.id = `pad${index}`; }
-  private pad() { return (navigator.getGamepads?.() ?? [])[this.index] ?? null; }
-  connected() { return !!this.pad()?.connected; }
-  keys(): DockKeys { return ['LB', 'RB', 'Y', 'LT']; }
-  read(): Input {
-    const g = this.pad(); if (!g) { if (!this.lost) { this.lost = true; this.onLost(); } return { mx: 0, my: 0, ax: 0, ay: 0, held: 0, press: 0 }; } this.lost = false;
-    const dz = (v: number) => (Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82), b = (i: number) => !!g.buttons[i]?.pressed;
-    let mx = dz(g.axes[0] ?? 0), my = dz(g.axes[1] ?? 0); const m = Math.hypot(mx, my); if (m > 1) { mx /= m; my /= m; }
-    const rx = g.axes[2] ?? 0, ry = g.axes[3] ?? 0; let ax = 0, ay = 0; if (Math.hypot(rx, ry) > 0.35) { const d = Math.hypot(rx, ry); ax = rx / d; ay = ry / d; }
-    const edge = (i: number, bit: number) => { const now = b(i); if (now && !this.prev[i]) this.press |= bit; this.prev[i] = now; return now; };
-    const strike = (() => { const now = b(2); if (now && !this.prev[2]) this.press |= PRESS.STRIKE; if (!now && this.prev[2]) this.press |= PRESS.STRIKE_UP; this.prev[2] = now; return now; })();
-    edge(1, PRESS.PASS); edge(0, PRESS.DASH); edge(4, PRESS.A); edge(5, PRESS.B); edge(3, PRESS.SIG); edge(6, PRESS.FORM); edge(15, PRESS.PING); edge(8, PRESS.SKIP); if (b(9) && !this.prev[9]) this.onPause(); this.prev[9] = b(9);
-    const press = this.press; this.press = 0; return { mx, my, ax, ay, held: (strike ? HELD.STRIKE : 0) | (b(7) ? HELD.BOOST : 0), press };
+  id: string;
+  kind = 'pad' as const;
+  private prev: boolean[] = [];
+  private press = 0;
+  private lost = false;
+  constructor(
+    private index: number,
+    private onPause: () => void,
+    private onLost: () => void,
+  ) {
+    this.id = `pad${index}`;
   }
-  dispose() { /* nothing to detach: polled */ }
+  private pad() {
+    return (navigator.getGamepads?.() ?? [])[this.index] ?? null;
+  }
+  connected() {
+    return !!this.pad()?.connected;
+  }
+  keys(): DockKeys {
+    return ['LB', 'RB', 'Y', 'LT'];
+  }
+  read(): Input {
+    const g = this.pad();
+    if (!g) {
+      if (!this.lost) {
+        this.lost = true;
+        this.onLost();
+      }
+      return { mx: 0, my: 0, ax: 0, ay: 0, held: 0, press: 0 };
+    }
+    this.lost = false;
+    const dz = (v: number) => (Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82),
+      b = (i: number) => !!g.buttons[i]?.pressed;
+    let mx = dz(g.axes[0] ?? 0),
+      my = dz(g.axes[1] ?? 0);
+    const m = Math.hypot(mx, my);
+    if (m > 1) {
+      mx /= m;
+      my /= m;
+    }
+    const rx = g.axes[2] ?? 0,
+      ry = g.axes[3] ?? 0;
+    let ax = 0,
+      ay = 0;
+    if (Math.hypot(rx, ry) > 0.35) {
+      const d = Math.hypot(rx, ry);
+      ax = rx / d;
+      ay = ry / d;
+    }
+    const edge = (i: number, bit: number) => {
+      const now = b(i);
+      if (now && !this.prev[i]) this.press |= bit;
+      this.prev[i] = now;
+      return now;
+    };
+    const strike = (() => {
+      const now = b(2);
+      if (now && !this.prev[2]) this.press |= PRESS.STRIKE;
+      if (!now && this.prev[2]) this.press |= PRESS.STRIKE_UP;
+      this.prev[2] = now;
+      return now;
+    })();
+    edge(1, PRESS.PASS);
+    edge(0, PRESS.DASH);
+    edge(4, PRESS.A);
+    edge(5, PRESS.B);
+    edge(3, PRESS.SIG);
+    edge(6, PRESS.FORM);
+    edge(15, PRESS.PING);
+    edge(8, PRESS.SKIP);
+    if (b(9) && !this.prev[9]) this.onPause();
+    this.prev[9] = b(9);
+    const press = this.press;
+    this.press = 0;
+    return { mx, my, ax, ay, held: (strike ? HELD.STRIKE : 0) | (b(7) ? HELD.BOOST : 0), press };
+  }
+  dispose() {
+    /* nothing to detach: polled */
+  }
 }
 export const padsConnected = () => [...(navigator.getGamepads?.() ?? [])].filter((g): g is Gamepad => !!g && g.connected).map(g => g.index);

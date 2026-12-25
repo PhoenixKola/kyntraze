@@ -19,15 +19,36 @@ import { PauseMenu } from '../../ui/Frame';
 import { heroPainting } from '../../presentation/forms/heroArt';
 import type { BattleController, TacticsSettings } from '../presentation/BattleController';
 
-const TARGETS = { all: 'All enemies', adjacent: 'Target and neighbours', chain: 'Chains between enemies', self: 'Self', ally: 'One hero', single: 'One enemy', fallen: 'A fallen hero' } as const;
+const TARGETS = {
+  all: 'All enemies',
+  adjacent: 'Target and neighbours',
+  chain: 'Chains between enemies',
+  self: 'Self',
+  ally: 'One hero',
+  single: 'One enemy',
+  fallen: 'A fallen hero',
+} as const;
 type Level = 'root' | 'techs' | 'forms' | 'items' | 'links' | 'target';
 type Cmd = 'attack' | 'techs' | 'guard' | 'charge' | 'form' | 'overdrive' | 'items' | 'link';
-const HOT: Record<Cmd, [key: string, pad: string]> = { attack: ['Space', 'a'], techs: ['Q', 'x'], guard: ['E', 'b'], charge: ['R', 'lb'], form: ['F', 'y'], overdrive: ['V', 'rt'], items: ['T', 'lt'], link: ['C', 'rb'] };
+const HOT: Record<Cmd, [key: string, pad: string]> = {
+  attack: ['Space', 'a'],
+  techs: ['Q', 'x'],
+  guard: ['E', 'b'],
+  charge: ['R', 'lb'],
+  form: ['F', 'y'],
+  overdrive: ['V', 'rt'],
+  items: ['T', 'lt'],
+  link: ['C', 'rb'],
+};
 const OPENS: Partial<Record<Cmd, Level>> = { techs: 'techs', items: 'items', link: 'links', form: 'forms' };
 const TITLE: Partial<Record<Level, string>> = { techs: 'Techniques', forms: 'Forms', items: 'Items', links: 'Link arts' };
 /** a list button held longer than this casts what is picked when it is let go */
 const HOLD_MS = 260;
-const useCtl = (ctl: BattleController) => useSyncExternalStore(l => ctl.subscribe(l), () => ctl.version);
+const useCtl = (ctl: BattleController) =>
+  useSyncExternalStore(
+    l => ctl.subscribe(l),
+    () => ctl.version,
+  );
 
 /** Keeps its child on a fighter while the camera moves. */
 function Pinned({ ctl, id, dy, children }: { ctl: BattleController; id: string; dy: number; children: ReactNode }) {
@@ -45,10 +66,18 @@ function Pinned({ ctl, id, dy, children }: { ctl: BattleController; id: string; 
     loop();
     return () => cancelAnimationFrame(raf);
   }, [ctl, id, dy]);
-  return <div ref={el} className="tb-pin">{children}</div>;
+  return (
+    <div ref={el} className="tb-pin">
+      {children}
+    </div>
+  );
 }
 
-export interface Ending { id: string; label: string; run: () => void }
+export interface Ending {
+  id: string;
+  label: string;
+  run: () => void;
+}
 export function BattleHud({
   ctl,
   settings,
@@ -108,7 +137,10 @@ export function BattleHud({
     ctl.message = why;
     ctl.touch();
   };
-  const legalOf = (ab: AbilityDef) => (ctl.preview(ab.id)?.legalTargets ?? []).filter(id => ab.target === 'fallen' || !disp.actors[id]?.ko).sort((a, b) => (ctl.spots[a]?.x ?? 0) - (ctl.spots[b]?.x ?? 0));
+  const legalOf = (ab: AbilityDef) =>
+    (ctl.preview(ab.id)?.legalTargets ?? [])
+      .filter(id => ab.target === 'fallen' || !disp.actors[id]?.ko)
+      .sort((a, b) => (ctl.spots[a]?.x ?? 0) - (ctl.spots[b]?.x ?? 0));
   const isFoe = (id?: string) => !!id && s.actors.some(a => a.id === id && a.side === 'enemy');
   /** the target an ability takes now: the remembered foe while it is legal */
   const aimOf = (ab: AbilityDef, want = foe): string | undefined => {
@@ -119,7 +151,12 @@ export function BattleHud({
   const why = (ab: AbilityDef) => (active ? (ctl.preview(ab.id, aimOf(ab))?.reason ?? null) : null);
   const usable = (i: number) => i >= 0 && !why(techList[i]),
     was = techList.findIndex(a => a.id === last.current[active?.id ?? '']),
-    lastTech = usable(was) ? was : Math.max(0, techList.findIndex((_, i) => usable(i)));
+    lastTech = usable(was)
+      ? was
+      : Math.max(
+          0,
+          techList.findIndex((_, i) => usable(i)),
+        );
   const home = () => {
     setLevel('root');
     setAt(0);
@@ -148,14 +185,39 @@ export function BattleHud({
       if (no) return say(no);
     }
     const forms = active ? HEROES[active.defId].forms.slice(1) : [];
-    setPick(l === 'techs' ? lastTech : l === 'forms' && turn?.kind === 'transform' ? Math.max(0, forms.map(f => !whyNotForm(active!, f.id)).lastIndexOf(true)) : 0);
+    setPick(
+      l === 'techs'
+        ? lastTech
+        : l === 'forms' && turn?.kind === 'transform'
+          ? Math.max(0, forms.map(f => !whyNotForm(active!, f.id)).lastIndexOf(true))
+          : 0,
+    );
     setLevel(l);
   };
 
   const root: (Entry & { id: Cmd; ab?: AbilityDef })[] = [];
   if (commanding && active) {
-    const add = (id: Cmd, label: string, sub: string, icon: string, o: { ab?: AbilityDef; lock?: string | null; tone?: Entry['tone'] } = {}) =>
-      root.push({ id, key: id, testId: `tx-cmd-${id}`, label, sub, icon: cmdArt(icon), hot: HOT[id][0], pad: HOT[id][1], lock: o.lock ?? (o.ab ? why(o.ab) : null), ab: o.ab, tone: o.tone, run: () => (OPENS[id] ? open(OPENS[id]!) : cast(o.ab!)) });
+    const add = (
+      id: Cmd,
+      label: string,
+      sub: string,
+      icon: string,
+      o: { ab?: AbilityDef; lock?: string | null; tone?: Entry['tone'] } = {},
+    ) =>
+      root.push({
+        id,
+        key: id,
+        testId: `tx-cmd-${id}`,
+        label,
+        sub,
+        icon: cmdArt(icon),
+        hot: HOT[id][0],
+        pad: HOT[id][1],
+        lock: o.lock ?? (o.ab ? why(o.ab) : null),
+        ab: o.ab,
+        tone: o.tone,
+        run: () => (OPENS[id] ? open(OPENS[id]!) : cast(o.ab!)),
+      });
     const guard = abs.find(a => a.kind === 'guard'),
       charge = abs.find(a => a.kind === 'charge'),
       od = abs.find(a => a.kind === 'overdrive');
@@ -163,24 +225,102 @@ export function BattleHud({
     if (techList.length) add('techs', 'Techniques', techList[lastTech]?.name ?? '', 'techs');
     if (guard) add('guard', 'Guard', '45% less from the next hit', 'guard', { ab: guard });
     if (charge) add('charge', 'Charge', '+35 Energy', 'charge', { ab: charge });
-    if (turn) add('form', turn.kind === 'revert' ? 'Revert' : 'Transform', turn.kind === 'revert' ? 'Back to base' : 'Choose a form', turn.kind === 'revert' ? 'revert' : 'form', { ab: turn, tone: turn.kind === 'transform' && !why(turn) ? 'fire' : undefined });
-    if (od) add('overdrive', 'Overdrive', active.odLeft > 0 ? 'Merged' : (OVERDRIVE[active.defId]?.[active.form]?.name ?? 'Ready'), 'overdrive', { ab: od, tone: active.odLeft === 0 && active.od >= RULES.odMax ? 'violet' : undefined });
+    if (turn)
+      add(
+        'form',
+        turn.kind === 'revert' ? 'Revert' : 'Transform',
+        turn.kind === 'revert' ? 'Back to base' : 'Choose a form',
+        turn.kind === 'revert' ? 'revert' : 'form',
+        { ab: turn, tone: turn.kind === 'transform' && !why(turn) ? 'fire' : undefined },
+      );
+    if (od)
+      add('overdrive', 'Overdrive', active.odLeft > 0 ? 'Merged' : (OVERDRIVE[active.defId]?.[active.form]?.name ?? 'Ready'), 'overdrive', {
+        ab: od,
+        tone: active.odLeft === 0 && active.od >= RULES.odMax ? 'violet' : undefined,
+      });
     if (itemList.length) add('items', 'Items', `${itemList.reduce((t, a) => t + (s.items[a.supply!] ?? 0), 0)} in the bag`, 'items');
-    if (linkList.length) add('link', 'Link', 'Strike together', 'link', { lock: s.link < RULES.link.max ? `Link ${Math.floor(s.link)} of ${RULES.link.max}` : null, tone: s.link >= RULES.link.max ? 'gold' : undefined });
+    if (linkList.length)
+      add('link', 'Link', 'Strike together', 'link', {
+        lock: s.link < RULES.link.max ? `Link ${Math.floor(s.link)} of ${RULES.link.max}` : null,
+        tone: s.link >= RULES.link.max ? 'gold' : undefined,
+      });
   }
-  const listed = (a: AbilityDef, testId: string, sub: string): Entry & { ab: AbilityDef } => ({ key: a.id, testId, icon: ico(a.icon), label: a.name, sub, cost: a.cost || undefined, lock: why(a), ab: a, tone: a.kind === 'ultimate' || a.kind === 'link' ? 'gold' : undefined, run: () => cast(a) });
-  const subs: (Entry & { ab?: AbilityDef; form?: number })[] = !commanding || !active ? []
-    : level === 'techs' ? techList.map(a => listed(a, `tx-tech-${a.id}`, `${a.kind === 'ultimate' ? 'Ultimate' : a.kind === 'signature' ? 'Signature' : TARGETS[a.target]}${a.cooldown ? `, ${a.cooldown} turn cooldown` : ''}`))
-    : level === 'items' ? itemList.map(a => ({ ...listed(a, `tx-use-${a.id}`, SUPPLIES[a.supply as SupplyId].text), label: `${a.name} ×${s.items[a.supply!] ?? 0}` }))
-    : level === 'links' ? linkList.map(a => listed(a, `tx-use-${a.id}`, `with ${partnersOf(s, active, a).map(p => p.name).join(' and ')}`))
-    : level === 'forms' && turn?.kind === 'revert' ? [{ ...listed(turn, 'tx-form-0', 'Takes your turn'), icon: portraitUrl(active.defId, 0), face: true, label: 'Return to base' }]
-    : level === 'forms' ? HEROES[active.defId].forms.slice(1).map(f => ({ key: `f${f.id}`, testId: `tx-form-${f.id}`, icon: portraitUrl(active.defId, f.id), face: true, label: f.name, sub: `${f.entry} Drive, ${f.maxActs} turns`, lock: whyNotForm(active, f.id), form: f.id, tone: 'fire' as const,
-      run: () => { const no = whyNotForm(active, f.id); if (no) return say(no); if (!ctl.choose({ ability: 'transform', form: f.id })) home(); } }))
-    : [];
+  const listed = (a: AbilityDef, testId: string, sub: string): Entry & { ab: AbilityDef } => ({
+    key: a.id,
+    testId,
+    icon: ico(a.icon),
+    label: a.name,
+    sub,
+    cost: a.cost || undefined,
+    lock: why(a),
+    ab: a,
+    tone: a.kind === 'ultimate' || a.kind === 'link' ? 'gold' : undefined,
+    run: () => cast(a),
+  });
+  const subs: (Entry & { ab?: AbilityDef; form?: number })[] =
+    !commanding || !active
+      ? []
+      : level === 'techs'
+        ? techList.map(a =>
+            listed(
+              a,
+              `tx-tech-${a.id}`,
+              `${a.kind === 'ultimate' ? 'Ultimate' : a.kind === 'signature' ? 'Signature' : TARGETS[a.target]}${a.cooldown ? `, ${a.cooldown} turn cooldown` : ''}`,
+            ),
+          )
+        : level === 'items'
+          ? itemList.map(a => ({
+              ...listed(a, `tx-use-${a.id}`, SUPPLIES[a.supply as SupplyId].text),
+              label: `${a.name} ×${s.items[a.supply!] ?? 0}`,
+            }))
+          : level === 'links'
+            ? linkList.map(a =>
+                listed(
+                  a,
+                  `tx-use-${a.id}`,
+                  `with ${partnersOf(s, active, a)
+                    .map(p => p.name)
+                    .join(' and ')}`,
+                ),
+              )
+            : level === 'forms' && turn?.kind === 'revert'
+              ? [
+                  {
+                    ...listed(turn, 'tx-form-0', 'Takes your turn'),
+                    icon: portraitUrl(active.defId, 0),
+                    face: true,
+                    label: 'Return to base',
+                  },
+                ]
+              : level === 'forms'
+                ? HEROES[active.defId].forms.slice(1).map(f => ({
+                    key: `f${f.id}`,
+                    testId: `tx-form-${f.id}`,
+                    icon: portraitUrl(active.defId, f.id),
+                    face: true,
+                    label: f.name,
+                    sub: `${f.entry} Drive, ${f.maxActs} turns`,
+                    lock: whyNotForm(active, f.id),
+                    form: f.id,
+                    tone: 'fire' as const,
+                    run: () => {
+                      const no = whyNotForm(active, f.id);
+                      if (no) return say(no);
+                      if (!ctl.choose({ ability: 'transform', form: f.id })) home();
+                    },
+                  }))
+                : [];
 
   const inList = level !== 'root' && level !== 'target',
     focused = inList ? subs[Math.min(pick, subs.length - 1)] : root[Math.min(at, root.length - 1)];
-  const armed: AbilityDef | undefined = level === 'target' ? ABILITIES[pending!] : level === 'root' && root[at]?.id === 'techs' ? techList[lastTech] : level === 'forms' && turn?.kind === 'transform' ? undefined : focused?.ab;
+  const armed: AbilityDef | undefined =
+    level === 'target'
+      ? ABILITIES[pending!]
+      : level === 'root' && root[at]?.id === 'techs'
+        ? techList[lastTech]
+        : level === 'forms' && turn?.kind === 'transform'
+          ? undefined
+          : focused?.ab;
   const allies = level === 'target' && armed ? legalOf(armed) : [],
     onAlly = allies[Math.min(ally, allies.length - 1)];
   const target = level === 'target' ? onAlly : armed ? aimOf(armed) : undefined,
@@ -226,7 +366,12 @@ export function BattleHud({
     up = useRef<(k: string) => void>(() => undefined);
   key.current = (e: KeyboardEvent) => {
     const raw = e.key.toLowerCase(),
-      k = raw === 'pad:b' && (inList || level === 'target' || mode === 'over') ? 'escape' : raw === 'pad:y' && mode === 'presenting' ? 'tab' : raw,
+      k =
+        raw === 'pad:b' && (inList || level === 'target' || mode === 'over')
+          ? 'escape'
+          : raw === 'pad:y' && mode === 'presenting'
+            ? 'tab'
+            : raw,
       c = (...ks: string[]) => ks.includes(k);
     // the pause menu reads its own keys; the press that closed it must not reach the battle
     if (paused || performance.now() - resumed.current < 160) return;
@@ -343,7 +488,10 @@ export function BattleHud({
 
   const p = ctl.prompt,
     timed = p && !p.answer && (mode === 'reaction' || mode === 'timing') ? p : null,
-    form = level === 'forms' && turn?.kind === 'transform' && active ? HEROES[active.defId].forms[subs[Math.min(pick, subs.length - 1)]?.form ?? 1] : null;
+    form =
+      level === 'forms' && turn?.kind === 'transform' && active
+        ? HEROES[active.defId].forms[subs[Math.min(pick, subs.length - 1)]?.form ?? 1]
+        : null;
   const areas = commanding && !paused ? (level === 'target' ? allies : marks) : [],
     u = (n: number) => `calc(${Math.round(n)} * var(--u))`;
   return (
@@ -354,7 +502,14 @@ export function BattleHud({
           <span key={s.stats.rounds ?? 1}>Round {Math.max(1, s.stats.rounds ?? 1)}</span>
         </div>
         <Turns ctl={ctl} />
-        <button type="button" className="tb-pause" onClick={() => setPause(true)} data-testid="tx-pause" aria-label="Pause (Esc)" title="Pause">
+        <button
+          type="button"
+          className="tb-pause"
+          onClick={() => setPause(true)}
+          data-testid="tx-pause"
+          aria-label="Pause (Esc)"
+          title="Pause"
+        >
           <i aria-hidden="true">
             <u />
             <u />
@@ -385,7 +540,13 @@ export function BattleHud({
           })}
         </div>
       )}
-      {mode !== 'loading' && mode !== 'over' && <Party ctl={ctl} spend={commanding ? (pv?.cost ?? 0) : 0} aimed={mode === 'reaction' ? (p?.targets ?? []) : level === 'target' && onAlly ? [onAlly] : []} />}
+      {mode !== 'loading' && mode !== 'over' && (
+        <Party
+          ctl={ctl}
+          spend={commanding ? (pv?.cost ?? 0) : 0}
+          aimed={mode === 'reaction' ? (p?.targets ?? []) : level === 'target' && onAlly ? [onAlly] : []}
+        />
+      )}
       {commanding && active && level !== 'target' && (
         <CommandFan
           key={`${active.id}:${level}`}
@@ -404,13 +565,28 @@ export function BattleHud({
         <aside className="tb-note" data-testid="tx-preview">
           <header>
             <b>{form ? form.name : level === 'target' ? `${armed!.name}: choose a hero` : armed!.name}</b>
-            <span>
-              {form ? `Damage ×${form.dmg.toFixed(2)}` : pv!.breakPower > 0 ? `Break ${pv!.breakPower}` : ''}
-            </span>
-            {form ? <span>Speed ×{form.spd.toFixed(2)}</span> : pv!.critChance > 0 && pv!.targets.length > 0 && <span>Critical {Math.round(pv!.critChance * 100)}%</span>}
-            {!form && pv!.status.filter(x => x.name !== armed!.name).map(x => <span key={x.name} className="st" title={x.text}>{x.name}</span>)}
+            <span>{form ? `Damage ×${form.dmg.toFixed(2)}` : pv!.breakPower > 0 ? `Break ${pv!.breakPower}` : ''}</span>
+            {form ? (
+              <span>Speed ×{form.spd.toFixed(2)}</span>
+            ) : (
+              pv!.critChance > 0 && pv!.targets.length > 0 && <span>Critical {Math.round(pv!.critChance * 100)}%</span>
+            )}
+            {!form &&
+              pv!.status
+                .filter(x => x.name !== armed!.name)
+                .map(x => (
+                  <span key={x.name} className="st" title={x.text}>
+                    {x.name}
+                  </span>
+                ))}
           </header>
-          <p>{form ? `${form.edge}. ${form.limit}.` : armed!.kind === 'overdrive' && active ? (OVERDRIVE[active.defId]?.[active.form]?.text ?? armed!.text) : armed!.text}</p>
+          <p>
+            {form
+              ? `${form.edge}. ${form.limit}.`
+              : armed!.kind === 'overdrive' && active
+                ? (OVERDRIVE[active.defId]?.[active.form]?.text ?? armed!.text)
+                : armed!.text}
+          </p>
         </aside>
       )}
       {ctl.message && commanding && (
@@ -438,7 +614,13 @@ export function BattleHud({
                     ctl.pressReaction(kind);
                   }}
                   data-testid={`tx-prompt-${kind}`}
-                  title={timed.kinds.includes(kind) ? (kind === 'dodge' ? 'Perfect: no damage' : 'Perfect: a quarter of the damage and a counter') : 'Cannot answer this attack'}
+                  title={
+                    timed.kinds.includes(kind)
+                      ? kind === 'dodge'
+                        ? 'Perfect: no damage'
+                        : 'Perfect: a quarter of the damage and a counter'
+                      : 'Cannot answer this attack'
+                  }
                 >
                   <Key hot={kind === 'dodge' ? 'Space' : 'F'} pad={kind === 'dodge' ? 'a' : 'x'} usingPad={pad} />
                   {kind === 'dodge' ? 'Dodge' : 'Parry'}
@@ -471,7 +653,13 @@ export function BattleHud({
         </button>
       )}
       {mode === 'over' && ctl.result && (
-        <ResultScene result={ctl.result} encounter={s.encounter} name={title ?? enc.name} party={party} endings={endings(ctl.result.outcome)}>
+        <ResultScene
+          result={ctl.result}
+          encounter={s.encounter}
+          name={title ?? enc.name}
+          party={party}
+          endings={endings(ctl.result.outcome)}
+        >
           {contract && reward ? <Rewards reward={reward} calm={settings.reduced} joined={joined} /> : <p className="note">{note}</p>}
         </ResultScene>
       )}
@@ -483,9 +671,27 @@ export function BattleHud({
           note={title ?? enc.name}
           onClose={() => setPause(false)}
           entries={[
-            { id: 'resume', label: 'Resume', hint: 'Back to the battle, exactly where it stopped.', testId: 'tx-resume', run: () => setPause(false) },
-            { id: 'options', label: 'Options', hint: 'Timing prompts, battle pace and effects.', testId: 'tx-pause-options', run: () => setOpts(true) },
-            { id: 'suspend', label: leaveLabels[0], hint: 'Your place in this battle is kept, so you can resume it.', testId: 'tx-tomenu', run: onSuspend },
+            {
+              id: 'resume',
+              label: 'Resume',
+              hint: 'Back to the battle, exactly where it stopped.',
+              testId: 'tx-resume',
+              run: () => setPause(false),
+            },
+            {
+              id: 'options',
+              label: 'Options',
+              hint: 'Timing prompts, battle pace and effects.',
+              testId: 'tx-pause-options',
+              run: () => setOpts(true),
+            },
+            {
+              id: 'suspend',
+              label: leaveLabels[0],
+              hint: 'Your place in this battle is kept, so you can resume it.',
+              testId: 'tx-tomenu',
+              run: onSuspend,
+            },
             {
               id: 'leave',
               label: leaveLabels[1],

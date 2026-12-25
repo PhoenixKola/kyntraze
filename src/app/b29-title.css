@@ -1,11 +1,92 @@
 /* Fracture Beasts loading screen */
-.bs-boot { position: fixed; inset: 0; display: grid; place-items: center; background: #120d08; color: #f2e6c8; overflow: hidden; font-family: var(--kz-font-title); }
-.bs-boot-art { position: absolute; inset: -4%; background: url(/art/beasts/key/title.webp) center/cover; filter: blur(6px) brightness(.55) saturate(1.1); animation: bs-boot-drift 8s ease-in-out infinite alternate; }
-.bs-boot::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(18,13,8,.1), rgba(18,13,8,.85)); }
-.bs-boot-card { position: relative; z-index: 1; text-align: center; display: grid; gap: .6em; justify-items: center; font-size: clamp(12px, 1.6vmin, 20px); }
-.bs-boot-card small { letter-spacing: .5em; font-weight: 800; color: #c79a3b; font-family: var(--kz-font); font-size: .8em; }
-.bs-boot-card h1 { margin: 0; font-size: 4.2em; line-height: 1; text-shadow: 0 .06em .4em #000; } .bs-boot-card h1 em { font-style: normal; color: #e6b24a; display: block; }
-.bs-boot-bar { width: 22em; height: .45em; border-radius: 1em; background: rgba(255,255,255,.12); overflow: hidden; margin-top: .8em; border: 1px solid rgba(214,170,84,.5); } .bs-boot-bar i { display: block; height: 100%; width: 40%; border-radius: 1em; background: linear-gradient(90deg, #8a5a14, #f2c562, #8a5a14); animation: bs-boot-run 1.3s ease-in-out infinite; }
-.bs-boot-card p { margin: 0; color: rgba(242,230,200,.75); font-style: italic; }
-@keyframes bs-boot-run { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } } @keyframes bs-boot-drift { to { transform: scale(1.06) translateX(1%); } }
-@media (prefers-reduced-motion: reduce) { .bs-boot-art, .bs-boot-bar i { animation: none; } }
+.bs-boot {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #120d08;
+  color: #f2e6c8;
+  overflow: hidden;
+  font-family: var(--kz-font-title);
+}
+.bs-boot-art {
+  position: absolute;
+  inset: -4%;
+  background: url(/art/beasts/key/title.webp) center / cover;
+  filter: blur(6px) brightness(0.55) saturate(1.1);
+  animation: bs-boot-drift 8s ease-in-out infinite alternate;
+}
+.bs-boot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(18, 13, 8, 0.1), rgba(18, 13, 8, 0.85));
+}
+.bs-boot-card {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  display: grid;
+  gap: 0.6em;
+  justify-items: center;
+  font-size: clamp(12px, 1.6vmin, 20px);
+}
+.bs-boot-card small {
+  letter-spacing: 0.5em;
+  font-weight: 800;
+  color: #c79a3b;
+  font-family: var(--kz-font);
+  font-size: 0.8em;
+}
+.bs-boot-card h1 {
+  margin: 0;
+  font-size: 4.2em;
+  line-height: 1;
+  text-shadow: 0 0.06em 0.4em #000;
+}
+.bs-boot-card h1 em {
+  font-style: normal;
+  color: #e6b24a;
+  display: block;
+}
+.bs-boot-bar {
+  width: 22em;
+  height: 0.45em;
+  border-radius: 1em;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin-top: 0.8em;
+  border: 1px solid rgba(214, 170, 84, 0.5);
+}
+.bs-boot-bar i {
+  display: block;
+  height: 100%;
+  width: 40%;
+  border-radius: 1em;
+  background: linear-gradient(90deg, #8a5a14, #f2c562, #8a5a14);
+  animation: bs-boot-run 1.3s ease-in-out infinite;
+}
+.bs-boot-card p {
+  margin: 0;
+  color: rgba(242, 230, 200, 0.75);
+  font-style: italic;
+}
+@keyframes bs-boot-run {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+@keyframes bs-boot-drift {
+  to {
+    transform: scale(1.06) translateX(1%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bs-boot-art,
+  .bs-boot-bar i {
+    animation: none;
+  }
+}

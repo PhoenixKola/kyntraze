@@ -13,10 +13,37 @@ import '../src/app/ui.css';
 import '../src/nexus/ui/nexus63.css';
 
 const n = Math.max(PRODUCTION.length, Math.min(24, Number(new URLSearchParams(location.search).get('n')) || 5));
-const fixtures = crowd(n - PRODUCTION.length).map((c, i) => ({ ...c, status: 'published' as const, name: i === 0 ? 'AN EXTREMELY LONG SYNTHETIC NAME' : `TESTER ${i + 1}`, title: i % 3 === 0 ? 'A VERY LONG SYNTHETIC TITLE LINE' : 'TEST ONLY' }));
+const fixtures = crowd(n - PRODUCTION.length).map((c, i) => ({
+  ...c,
+  status: 'published' as const,
+  name: i === 0 ? 'AN EXTREMELY LONG SYNTHETIC NAME' : `TESTER ${i + 1}`,
+  title: i % 3 === 0 ? 'A VERY LONG SYNTHETIC TITLE LINE' : 'TEST ONLY',
+}));
 provideRegistry(createRegistry([...PRODUCTION, ...fixtures]) as never);
 function App() {
-  const [avatar, setAvatar] = useState<string>(new URLSearchParams(location.search).get('pick') ?? 'kai'); const [app, setApp] = useState(0), [hide, setHide] = useState(false);
-  return <div className="nx63"><AvatarPicker avatar={avatar} appearance={app} earned={{ kai: 2 }} hideFamiliar={hide} onPick={h => { setAvatar(h); setApp(0); }} onAppearance={setApp} onFamiliar={setHide} onClose={() => undefined}/></div>;
+  const [avatar, setAvatar] = useState<string>(new URLSearchParams(location.search).get('pick') ?? 'kai');
+  const [app, setApp] = useState(0),
+    [hide, setHide] = useState(false);
+  return (
+    <div className="nx63">
+      <AvatarPicker
+        avatar={avatar}
+        appearance={app}
+        earned={{ kai: 2 }}
+        hideFamiliar={hide}
+        onPick={h => {
+          setAvatar(h);
+          setApp(0);
+        }}
+        onAppearance={setApp}
+        onFamiliar={setHide}
+        onClose={() => undefined}
+      />
+    </div>
+  );
 }
-createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>);
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

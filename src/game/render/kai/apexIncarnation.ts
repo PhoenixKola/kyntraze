@@ -15,21 +15,69 @@ import { IncDragon } from './incDragon';
 import { kaiStyle } from './kaiStyle';
 
 export const INC_NAMES = ['crest', 'ridge', 'ridge2', 'backpair', 'stream', 'talon'] as const;
-export const incKey = (n: string) => `kinc-${n}`; export const incUrl = (n: string) => `/art/fx/kai-inc/${n}.webp`;
-export const INC_META_KEY = 'kinc-parts', INC_META_URL = '/art/fx/kai-inc/parts.json';
-export const APEX_SOCKETS_KEY = 'kai-f3-sockets', APEX_SOCKETS_URL = '/art/kai-f3/sockets.json';
-export interface PartMeta { w: number; h: number; ox: number; oy: number }
-export interface SocketTable { [textureKey: string]: { fw: number; fh: number; s: number[] } }
+export const incKey = (n: string) => `kinc-${n}`;
+export const incUrl = (n: string) => `/art/fx/kai-inc/${n}.webp`;
+export const INC_META_KEY = 'kinc-parts',
+  INC_META_URL = '/art/fx/kai-inc/parts.json';
+export const APEX_SOCKETS_KEY = 'kai-f3-sockets',
+  APEX_SOCKETS_URL = '/art/kai-f3/sockets.json';
+export interface PartMeta {
+  w: number;
+  h: number;
+  ox: number;
+  oy: number;
+}
+export interface SocketTable {
+  [textureKey: string]: { fw: number; fh: number; s: number[] };
+}
 
-const ST = kaiStyle(3), GLASS = 0xdce4ff, N = 8;
+const ST = kaiStyle(3),
+  GLASS = 0xdce4ff,
+  N = 8;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-const smooth = (u: number) => { const t = clamp01(u); return t * t * (3 - 2 * t); };
-const backOut = (u: number) => { const t = clamp01(u) - 1; return 1 + 2.2 * t * t * t + 1.2 * t * t; };
-interface Pt { x: number; y: number }
+const smooth = (u: number) => {
+  const t = clamp01(u);
+  return t * t * (3 - 2 * t);
+};
+const backOut = (u: number) => {
+  const t = clamp01(u) - 1;
+  return 1 + 2.2 * t * t * t + 1.2 * t * t;
+};
+interface Pt {
+  x: number;
+  y: number;
+}
 /** world-space sockets of the drawn frame */
-interface Sock { head: Pt; hr: number; /** part size unit: ~1/8.7 of the drawn body height */ u: number; neck: Pt; sl: Pt; sr: Pt; pelvis: Pt; up: Pt; k: number }
-export interface IncIn { dt: number; s: GameState; hero: Phaser.GameObjects.Sprite; srcKey: string; srcFrame: number | string; facing: Facing; hand: HandAnchor | null; reduced: boolean; dead: boolean; running: boolean }
-interface Talon { x: number; y: number; rot: number; t: number; side: number }
+interface Sock {
+  head: Pt;
+  hr: number /** part size unit: ~1/8.7 of the drawn body height */;
+  u: number;
+  neck: Pt;
+  sl: Pt;
+  sr: Pt;
+  pelvis: Pt;
+  up: Pt;
+  k: number;
+}
+export interface IncIn {
+  dt: number;
+  s: GameState;
+  hero: Phaser.GameObjects.Sprite;
+  srcKey: string;
+  srcFrame: number | string;
+  facing: Facing;
+  hand: HandAnchor | null;
+  reduced: boolean;
+  dead: boolean;
+  running: boolean;
+}
+interface Talon {
+  x: number;
+  y: number;
+  rot: number;
+  t: number;
+  side: number;
+}
 
 export class ApexIncarnation {
   /** what the contour filter should draw this frame: skin strength 0..1 and its reveal radius from the sternum */
@@ -211,7 +259,8 @@ export class ApexIncarnation {
     // parts unfold from their roots after the contraction, withdraw into the body over Overdrive's last 0.9 s
     const unfold = a < 0.1 ? 0 : o.reduced ? smooth((a - 0.1) / 0.3) : backOut((a - 0.1) / 0.45);
     this.recoil = Math.max(0, this.recoil - dt * 4);
-    this.fold += ((s.cast?.kind === 'rift' && !s.cast.released ? 1 : s.cast?.kind === 'signature' ? 0.7 : 0) - this.fold) * Math.min(1, dt * 8);
+    this.fold +=
+      ((s.cast?.kind === 'rift' && !s.cast.released ? 1 : s.cast?.kind === 'signature' ? 0.7 : 0) - this.fold) * Math.min(1, dt * 8);
     this.hide += ((s.cast?.kind === 'reversal' && !s.cast.released ? 1 : 0) - this.hide) * Math.min(1, dt * 14);
     const grow = unfold * wd * (1 - 0.25 * this.fold) * (1 + 0.12 * this.recoil) * (1 - 0.8 * this.hide),
       A = (o.reduced ? 0.8 : 0.86) * Math.min(1, unfold * 1.5) * (1 - 0.7 * this.hide) * hero.alpha;
@@ -280,7 +329,16 @@ export class ApexIncarnation {
         const r = at(sk.head, 0.35, side * 0.3),
           th = U + side * (0.95 + 0.3 * tilt + 0.25 * comp);
         this.aim(this.back, 'crest', r.x, r.y, L, th, A, side < 0);
-        this.aim(this.back, 'crest', at(r, -0.25, side * 0.15).x, at(r, -0.25, side * 0.15).y, L * 0.78, th + side * 0.35, A * 0.75, side < 0);
+        this.aim(
+          this.back,
+          'crest',
+          at(r, -0.25, side * 0.15).x,
+          at(r, -0.25, side * 0.15).y,
+          L * 0.78,
+          th + side * 0.35,
+          A * 0.75,
+          side < 0,
+        );
         if (!red) this.aim(this.back, 'crest', r.x, r.y, L * 1.03, th, A * 0.3, side < 0, { blend: 'add', tint: ST.hot });
       } else
         for (const sg of [-1, 1]) {
@@ -312,14 +370,33 @@ export class ApexIncarnation {
           r = { x: mid.x + px * side * bk + sk.up.x * hr * 0.1, y: mid.y + py * side * bk + sk.up.y * hr * 0.1 }; // at the back edge of the shoulders
         const th = U + side * (1.15 + 0.45 * tilt + 0.3 * comp),
           L = sk.u * 3.6 * grow * br;
-        this.aim(this.back, 'ridge2', at(r, -0.6, -side * 0.1).x, at(r, -0.6, -side * 0.1).y, L * 0.78, th + side * 0.35, A * 0.85, side < 0);
+        this.aim(
+          this.back,
+          'ridge2',
+          at(r, -0.6, -side * 0.1).x,
+          at(r, -0.6, -side * 0.1).y,
+          L * 0.78,
+          th + side * 0.35,
+          A * 0.85,
+          side < 0,
+        );
         this.aim(this.back, 'ridge', r.x, r.y, L, th, A, side < 0);
         if (!red) {
           this.aim(this.back, 'ridge', r.x, r.y, L * 1.02, th, A * 0.38, side < 0, { blend: 'add', tint: ST.hot });
-          this.aim(this.back, 'ridge2', at(r, -0.6, -side * 0.1).x, at(r, -0.6, -side * 0.1).y, L * 0.8, th + side * 0.35, A * 0.28, side < 0, {
-            blend: 'add',
-            tint: ST.hot,
-          });
+          this.aim(
+            this.back,
+            'ridge2',
+            at(r, -0.6, -side * 0.1).x,
+            at(r, -0.6, -side * 0.1).y,
+            L * 0.8,
+            th + side * 0.35,
+            A * 0.28,
+            side < 0,
+            {
+              blend: 'add',
+              tint: ST.hot,
+            },
+          );
         }
       } else shoulders();
     }

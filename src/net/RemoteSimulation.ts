@@ -2,7 +2,15 @@
 import { MovePredictor, reconcile } from './prediction';
 import type { GameState, InputState } from '../sim/GameState';
 import { applySnapshot, blankClientState, type Snap } from './snapshot';
-import { PROTOCOL_VERSION, fromInputState, type OdyCmd, type ResumeRefusal, type RoomMode, type ServerMsg, type WireBond } from './protocol';
+import {
+  PROTOCOL_VERSION,
+  fromInputState,
+  type OdyCmd,
+  type ResumeRefusal,
+  type RoomMode,
+  type ServerMsg,
+  type WireBond,
+} from './protocol';
 import type { RivalId, Tier } from '../nemesis/types';
 import type { HeroId } from '../content/heroes';
 import type { ArenaId } from '../content/arenas';
@@ -11,15 +19,50 @@ import { roomPlan } from './roomRules';
 import type { RunPlan } from '../b22/plan';
 import { isUnlockAll } from '../core/profileStore';
 
-export interface RoomView { code: string; mode: RoomMode; arena: string; lf?: boolean; ma?: boolean; ba?: boolean; rival?: RivalId; tier?: Tier; label?: string; ranked?: boolean; state: 'lobby' | 'running' | 'ended'; you: number; players: { name: string; hero: HeroId; ready: boolean; connected: boolean; bond?: WireBond; rematch?: boolean; grace?: number }[] }
-export interface NetResult { won: boolean; seconds: number; kills: number; score: number; runId: string; verified: true; rank?: number; label?: string; ranked?: boolean }
+export interface RoomView {
+  code: string;
+  mode: RoomMode;
+  arena: string;
+  lf?: boolean;
+  ma?: boolean;
+  ba?: boolean;
+  rival?: RivalId;
+  tier?: Tier;
+  label?: string;
+  ranked?: boolean;
+  state: 'lobby' | 'running' | 'ended';
+  you: number;
+  players: { name: string; hero: HeroId; ready: boolean; connected: boolean; bond?: WireBond; rematch?: boolean; grace?: number }[];
+}
+export interface NetResult {
+  won: boolean;
+  seconds: number;
+  kills: number;
+  score: number;
+  runId: string;
+  verified: true;
+  rank?: number;
+  label?: string;
+  ranked?: boolean;
+}
 /** connecting -> connected; an unexpected loss while holding a seat -> reconnecting -> connected (same client, same run) or failed; an intentional leave -> left. */
 export type NetStatus = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'failed' | 'left';
 /** Resume attempts stay inside the server's 30 s seat reservation; the long cold-start timeout is for the first connection only. */
-const RESUME_WINDOW_MS = 27_000, RESUME_ATTEMPT_MS = 5_000, STALL_MS = 8_000;
+const RESUME_WINDOW_MS = 27_000,
+  RESUME_ATTEMPT_MS = 5_000,
+  STALL_MS = 8_000;
 const TIMED_OUT = 'The connection did not return while your seat was held, so the seat was released. Your partner can keep playing.';
-const REFUSAL_TEXT: Record<ResumeRefusal, string> = { unknown: 'The server no longer knows this session. It may have restarted.', expired: 'Your seat was released before the connection came back.', left: 'You left this room.', ended: 'That run has ended.' };
-class Refused extends Error { constructor(readonly reason: ResumeRefusal) { super(reason); } }
+const REFUSAL_TEXT: Record<ResumeRefusal, string> = {
+  unknown: 'The server no longer knows this session. It may have restarted.',
+  expired: 'Your seat was released before the connection came back.',
+  left: 'You left this room.',
+  ended: 'That run has ended.',
+};
+class Refused extends Error {
+  constructor(readonly reason: ResumeRefusal) {
+    super(reason);
+  }
+}
 export class NetClient {
   ws: WebSocket | null = null;
   /** set when the other player left a running game */ partnerLeft = false;
@@ -108,7 +151,9 @@ export class NetClient {
         () =>
           settle(() => {
             if (mine()) {
-              this.error = token ? 'The server did not answer.' : 'The server did not answer in time. It may still be waking up; try again.';
+              this.error = token
+                ? 'The server did not answer.'
+                : 'The server did not answer in time. It may still be waking up; try again.';
               this.emit();
               try {
                 ws.close();
@@ -137,7 +182,13 @@ export class NetClient {
       ws.onopen = () => {
         if (mine()) {
           this.heard = performance.now();
-          this.send({ t: 'hello', v: PROTOCOL_VERSION, name: this.name, ...(token ? { token } : {}), ...(isUnlockAll() ? { unlock: true } : {}) });
+          this.send({
+            t: 'hello',
+            v: PROTOCOL_VERSION,
+            name: this.name,
+            ...(token ? { token } : {}),
+            ...(isUnlockAll() ? { unlock: true } : {}),
+          });
         }
       };
       ws.onmessage = e => {
@@ -170,7 +221,8 @@ export class NetClient {
                 this.lost();
                 return;
               }
-              /* a silent network: a dead socket may not report its close for a long time */ const n = (this.pings = (this.pings + 1) % 1e9);
+              /* a silent network: a dead socket may not report its close for a long time */ const n = (this.pings =
+                (this.pings + 1) % 1e9);
               this.pending.set(n, performance.now());
               if (this.pending.size > 4) this.pending.delete(this.pending.keys().next().value as number);
               this.send({ t: 'ping', n });
@@ -312,39 +364,139 @@ export class NetClient {
 }
 /** Stands in for `Simulation` in the arena scene during an online run. */
 export class RemoteSimulation {
-  readonly state: GameState; private first = true;
-  constructor(private readonly net: NetClient, seed: number, arena: ArenaId) { this.state = blankClientState(seed, arena); }
+  readonly state: GameState;
+  private first = true;
+  constructor(
+    private readonly net: NetClient,
+    seed: number,
+    arena: ArenaId,
+  ) {
+    this.state = blankClientState(seed, arena);
+  }
   private readonly pred = new MovePredictor();
   /** Movement is only predicted while the fighter is free to walk: not casting, dashing, in a reveal, down or dead (the server position is used as is then). */
-  private canPredict() { const s = this.state, p = s.player; return s.phase === 'running' && p.hp > 0 && p.dashRemaining <= 0 && !s.cast && !s.hx.act && !s.cinema && !s.b22.ult.act; }
-  private epoch = 0; private planOf: { key: string; plan: RunPlan | undefined } = { key: '', plan: undefined };
+  private canPredict() {
+    const s = this.state,
+      p = s.player;
+    return s.phase === 'running' && p.hp > 0 && p.dashRemaining <= 0 && !s.cast && !s.hx.act && !s.cinema && !s.b22.ult.act;
+  }
+  private epoch = 0;
+  private planOf: { key: string; plan: RunPlan | undefined } = { key: '', plan: undefined };
   /** the room's plan, rebuilt once per room from its canonical options (never sent by a client, never trusted from the wire) */
   private roomPlan(): RunPlan | undefined {
-    const r = this.net.room; if (!r) return undefined; const key = `${r.mode}|${r.arena}|${r.lf}|${r.ma}|${r.ba}|${r.rival ?? ''}|${r.tier ?? ''}`;
-    if (this.planOf.key !== key) this.planOf = { key, plan: roomPlan({ mode: r.mode, arena: r.arena, lf: r.lf, ma: r.ma, ba: r.ba, ...(r.rival ? { rival: r.rival } : {}), ...(r.tier ? { tier: r.tier } : {}) })?.plan };
+    const r = this.net.room;
+    if (!r) return undefined;
+    const key = `${r.mode}|${r.arena}|${r.lf}|${r.ma}|${r.ba}|${r.rival ?? ''}|${r.tier ?? ''}`;
+    if (this.planOf.key !== key)
+      this.planOf = {
+        key,
+        plan: roomPlan({
+          mode: r.mode,
+          arena: r.arena,
+          lf: r.lf,
+          ma: r.ma,
+          ba: r.ba,
+          ...(r.rival ? { rival: r.rival } : {}),
+          ...(r.tier ? { tier: r.tier } : {}),
+        })?.plan,
+      };
     return this.planOf.plan;
   }
   step(dt: number, input: InputState) {
-    if (this.net.status !== 'connected') { this.pred.reset(); return; }   // frozen while the connection is away: no prediction, no local movement, nothing queued
-    if (this.epoch !== this.net.epoch) { this.epoch = this.net.epoch; this.pred.reset(); this.first = true; }   // resumed: start from the fresh authoritative snapshot, never from pre-drop predictions
-    const n = this.net.latest, seq = this.net.sendInput(input), free = this.canPredict();
-    if (free) this.pred.record(seq, input.x, input.y, dt); else this.pred.reset();
+    if (this.net.status !== 'connected') {
+      this.pred.reset();
+      return;
+    } // frozen while the connection is away: no prediction, no local movement, nothing queued
+    if (this.epoch !== this.net.epoch) {
+      this.epoch = this.net.epoch;
+      this.pred.reset();
+      this.first = true;
+    } // resumed: start from the fresh authoritative snapshot, never from pre-drop predictions
+    const n = this.net.latest,
+      seq = this.net.sendInput(input),
+      free = this.canPredict();
+    if (free) this.pred.record(seq, input.x, input.y, dt);
+    else this.pred.reset();
     if (n) {
-      const was = { x: this.state.player.x, y: this.state.player.y }; applySnapshot(this.state, n, this.roomPlan()); this.pred.ack(this.net.ack);
-      const base = { x: this.state.player.x, y: this.state.player.y }, speed = this.state.player.speed, goal = free && !this.first ? this.pred.replay(base.x, base.y, speed) : base;
-      if (this.first) { this.first = false; } else { const r = reconcile(was.x, was.y, goal.x, goal.y); this.state.player.x = r.x; this.state.player.y = r.y; }
+      const was = { x: this.state.player.x, y: this.state.player.y };
+      applySnapshot(this.state, n, this.roomPlan());
+      this.pred.ack(this.net.ack);
+      const base = { x: this.state.player.x, y: this.state.player.y },
+        speed = this.state.player.speed,
+        goal = free && !this.first ? this.pred.replay(base.x, base.y, speed) : base;
+      if (this.first) {
+        this.first = false;
+      } else {
+        const r = reconcile(was.x, was.y, goal.x, goal.y);
+        this.state.player.x = r.x;
+        this.state.player.y = r.y;
+      }
       this.net.latest = null;
-    } else if (free && !this.first) {   // between snapshots: advance by this tick's own input, the next snapshot corrects it
-      const l = Math.hypot(input.x, input.y), k = l > 1 ? 1 / l : 1, p = this.state.player; p.x += input.x * k * p.speed * dt; p.y += input.y * k * p.speed * dt;
+    } else if (free && !this.first) {
+      // between snapshots: advance by this tick's own input, the next snapshot corrects it
+      const l = Math.hypot(input.x, input.y),
+        k = l > 1 ? 1 / l : 1,
+        p = this.state.player;
+      p.x += input.x * k * p.speed * dt;
+      p.y += input.y * k * p.speed * dt;
     }
   }
-  chooseUpgrade(id: string) { this.net.send({ t: 'pick', kind: 'upgrade', id }); return true; }
-  chooseBranch(id: string) { this.net.send({ t: 'pick', kind: 'branch', id }); return true; }
-  chooseRelic(id: string) { this.net.send({ t: 'pick', kind: 'relic', id }); return true; }
-  chooseLegendary(id: string) { this.net.send({ t: 'pick', kind: 'legend', id }); return true; }
-  togglePause() { this.net.send({ t: 'pause' }); } forcePause() { if (this.state.phase === 'running') this.net.send({ t: 'pause', on: true }); }
-  reroll() { return false; } banish() { return false; } continueEndless() { return false; } extract() { return false; } pushOn() { return false; }
-  debugLevelUp() { /* server owns progression */ }
-  view<T>(fn: () => T): T { return fn(); } asChooser<T>(fn: () => T): T { return fn(); }
-  stats() { const s = this.state; return { seed: s.seed, survivalSeconds: s.time, kills: s.kills, level: s.player.level, victory: s.phase === 'victory', bosses: s.bossesDefeated, score: this.net.result?.score ?? 0 }; }
+  chooseUpgrade(id: string) {
+    this.net.send({ t: 'pick', kind: 'upgrade', id });
+    return true;
+  }
+  chooseBranch(id: string) {
+    this.net.send({ t: 'pick', kind: 'branch', id });
+    return true;
+  }
+  chooseRelic(id: string) {
+    this.net.send({ t: 'pick', kind: 'relic', id });
+    return true;
+  }
+  chooseLegendary(id: string) {
+    this.net.send({ t: 'pick', kind: 'legend', id });
+    return true;
+  }
+  togglePause() {
+    this.net.send({ t: 'pause' });
+  }
+  forcePause() {
+    if (this.state.phase === 'running') this.net.send({ t: 'pause', on: true });
+  }
+  reroll() {
+    return false;
+  }
+  banish() {
+    return false;
+  }
+  continueEndless() {
+    return false;
+  }
+  extract() {
+    return false;
+  }
+  pushOn() {
+    return false;
+  }
+  debugLevelUp() {
+    /* server owns progression */
+  }
+  view<T>(fn: () => T): T {
+    return fn();
+  }
+  asChooser<T>(fn: () => T): T {
+    return fn();
+  }
+  stats() {
+    const s = this.state;
+    return {
+      seed: s.seed,
+      survivalSeconds: s.time,
+      kills: s.kills,
+      level: s.player.level,
+      victory: s.phase === 'victory',
+      bosses: s.bossesDefeated,
+      score: this.net.result?.score ?? 0,
+    };
+  }
 }

@@ -12,22 +12,62 @@ import type { NavDir } from '../../game/input/gamepadMap';
 const art = (p: string) => `${ASSET_BASE}art/nexus/${p}`;
 export function StatusChip({ s }: { s?: DistrictStatus }) {
   if (!s) return null;
-  const tone = s.state === 'earned' ? 'earned' : s.state === 'preview' ? 'preview' : s.state === 'unreadable' ? 'unreadable' : s.state === 'unavailable' ? 'unavailable' : 'fresh';
-  return <span className={`nxq-chip ${tone}`}><i aria-hidden="true"/>{s.state === 'preview' ? 'Preview' : s.label}</span>;
+  const tone =
+    s.state === 'earned'
+      ? 'earned'
+      : s.state === 'preview'
+        ? 'preview'
+        : s.state === 'unreadable'
+          ? 'unreadable'
+          : s.state === 'unavailable'
+            ? 'unavailable'
+            : 'fresh';
+  return (
+    <span className={`nxq-chip ${tone}`}>
+      <i aria-hidden="true" />
+      {s.state === 'preview' ? 'Preview' : s.label}
+    </span>
+  );
 }
 /** `busy` names the game being opened (its tile shows the pending state; every other launch and travel action waits). */
-interface Props { statuses: Record<GameId, DistrictStatus>; focus: GameId; mode: 'title' | 'city'; busy: GameId | null; error?: string; failed?: GameId | null; onRetry?: () => void; onClose: () => void; onLaunch: (g: GameId) => void; onTravel?: (g: GameId) => void; onFocus: (g: GameId) => void }
+interface Props {
+  statuses: Record<GameId, DistrictStatus>;
+  focus: GameId;
+  mode: 'title' | 'city';
+  busy: GameId | null;
+  error?: string;
+  failed?: GameId | null;
+  onRetry?: () => void;
+  onClose: () => void;
+  onLaunch: (g: GameId) => void;
+  onTravel?: (g: GameId) => void;
+  onFocus: (g: GameId) => void;
+}
 const DIRS: Record<string, NavDir> = { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT' };
 export function QuickPlay({ statuses, focus, mode, busy, error, failed, onRetry, onClose, onLaunch, onTravel, onFocus }: Props) {
-  const root = useRef<HTMLDivElement>(null), prev = useRef<Element | null>(null);
+  const root = useRef<HTMLDivElement>(null),
+    prev = useRef<Element | null>(null);
   useEffect(() => {
-    prev.current = document.activeElement; root.current?.querySelector<HTMLElement>(`:scope [data-game="${focus}"] .nxq-go`)?.focus({ preventScroll: true });
-    return () => { (prev.current as HTMLElement | null)?.focus?.({ preventScroll: true }); };
+    prev.current = document.activeElement;
+    root.current?.querySelector<HTMLElement>(`:scope [data-game="${focus}"] .nxq-go`)?.focus({ preventScroll: true });
+    return () => {
+      (prev.current as HTMLElement | null)?.focus?.({ preventScroll: true });
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const key = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+      return;
+    }
     // arrows follow the real grid (two or three columns, Travel under each tile in the city), never a guessed column count
-    const dir = DIRS[e.key]; if (dir && root.current) { e.preventDefault(); moveFocus(root.current.querySelector<HTMLElement>('.nxq-grid') ?? root.current, dir); return; }
+    const dir = DIRS[e.key];
+    if (dir && root.current) {
+      e.preventDefault();
+      moveFocus(root.current.querySelector<HTMLElement>('.nxq-grid') ?? root.current, dir);
+      return;
+    }
     if (e.key === 'Tab') {
       const f = [...root.current!.querySelectorAll<HTMLElement>('button:not([disabled])')].filter(
         b => b.getAttribute('aria-disabled') !== 'true' || b.matches('.nxq-go'),
@@ -44,7 +84,8 @@ export function QuickPlay({ statuses, focus, mode, busy, error, failed, onRetry,
       }
     }
   };
-  const g0 = GAMES[focus], s0 = statuses[focus];
+  const g0 = GAMES[focus],
+    s0 = statuses[focus];
   return (
     <div
       className="nxq-scrim kq-scrim"
@@ -82,7 +123,9 @@ export function QuickPlay({ statuses, focus, mode, busy, error, failed, onRetry,
             <p className="kx-eyebrow">KYNTRAZE</p>
             <h2>Quick Play</h2>
           </div>
-          <p className="kq-hint">{mode === 'city' ? 'Launch a game now, or travel to its district.' : 'Pick a game and go straight to its home screen.'}</p>
+          <p className="kq-hint">
+            {mode === 'city' ? 'Launch a game now, or travel to its district.' : 'Pick a game and go straight to its home screen.'}
+          </p>
         </header>
         {error && (
           <div className="nxq-err kq-err" role="alert">
