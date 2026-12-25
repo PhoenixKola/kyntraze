@@ -1,0 +1,36 @@
+/** Full time: the player of the match, the score, and what each side did with the core. */
+import type { CSSProperties, ReactNode } from 'react';
+import { Num } from '../../ui/Num';
+import { HEROES } from '../content/kits';
+import { COSMETIC_BY_ID, MILESTONE_BY_ID } from '../content/progression';
+import type { MatchResult } from '../core/results';
+import type { Team } from '../core/types';
+import { Crest, Figure, bg, tint } from './Page';
+import { Ic } from './icons';
+import { arArt, fmtClock, portrait } from './kit';
+
+const pts = (n: number) => n.toFixed(1).replace('.0', ''), sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+interface EndProps { result: MatchResult; teams: [{ name: string; crest: number }, { name: string; crest: number }]; onRematch: () => void; onSetup?: () => void; onMenu: () => void; earned: string[]; extra?: ReactNode; rematchLabel?: string; playerSeats: number[] }
+export function EndScreen({ result: r, teams, onRematch, onSetup, onMenu, earned, extra, rematchLabel = 'Rematch', playerSeats }: EndProps) {
+  const mine = (r.players.find(p => playerSeats.includes(p.idx))?.team ?? 0) as Team, won = r.winner === mine, draw = r.winner < 0, ts = r.teamStats, mv = r.players.find(p => p.idx === r.mvp);
+  const stats: [string, [number, number]][] = [['Shots on target', ts.shots], ['Saves', ts.saves], ['Completed passes', ts.passes], ['Core touches', ts.touches]];
+  const how = [r.cup ? 'Fracture Cup' : r.mode, r.overtime && 'after overtime', r.shootout && `shoot-out ${sum(r.shootout[0])}–${sum(r.shootout[1])}`].filter(Boolean).join(', ');
+  const side = (t: 0 | 1) => <span className={`club t${t} ${mine === t ? 'mine' : ''}`}><Crest i={teams[t].crest}/><b>{teams[t].name}</b></span>;
+  return <main className="am am-page am-end" data-result={draw ? 'draw' : won ? 'win' : 'loss'} data-testid="ar-end">
+    <div className="am-bg" style={bg(arArt(`stad/${r.arena}.webp`))} aria-hidden="true"/>
+    {mv && <aside className={`am-best t${mv.team}`} style={tint(mv.hero)}><Figure h={mv.hero}/><div data-testid="ar-potm"><small>Player of the match</small><h2>{mv.name}</h2><p>{HEROES[mv.hero].name}, {pts(mv.contribution)} points</p>
+      <dl>{([['Goals', mv.stats.goals], ['Assists', mv.stats.assists], ['Saves', mv.stats.saves]] as const).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div></aside>}
+    <section className="am-full">
+      <header><small>{how}</small><h1>{draw ? 'Draw' : won ? 'Victory' : 'Defeat'}</h1><div className="line">{side(0)}<strong data-testid="ar-final"><Num value={r.score[0]} from={0}/><em>–</em><Num value={r.score[1]} from={0}/></strong>{side(1)}</div></header>
+      <div className="sheet"><div className="left">
+        <div className="duel">{stats.map(([l, [a, b]], i) => <div key={l} style={{ '--a': a || (b ? 0 : 1), '--b': b || (a ? 0 : 1), '--i': i } as CSSProperties}><b>{a}</b><small>{l}</small><b>{b}</b><i/><i/></div>)}</div>
+        <ol className="goals" aria-label="Goals">{r.goals.length ? r.goals.map((g, i) => <li key={i} className={`t${g.team}`} style={{ '--i': i } as CSSProperties}><time>{fmtClock(g.time)}</time><b>{r.players[g.scorer]?.name ?? '–'}{g.own ? ', own goal' : ''}</b>{g.assist >= 0 && <small>from {r.players[g.assist]?.name}</small>}</li>) : <li className="none">No goals scored.</li>}</ol></div>
+        <table><thead><tr><th>Player</th><th title="Goals">G</th><th title="Assists">A</th><th title="Saves">Sv</th><th title="Shots on target">SoT</th><th title="Passes">Ps</th><th title="3 per goal, 2 per assist or save, half per shot on target or completed pass, 2 less per own goal">Pts</th></tr></thead>
+          <tbody>{[...r.players].sort((a, b) => a.team - b.team || b.contribution - a.contribution).map((p, i) => <tr key={p.idx} className={`t${p.team}`} data-me={playerSeats.includes(p.idx) ? 1 : 0} style={{ '--i': i } as CSSProperties}><td><img src={portrait(p.hero)} alt=""/><span><b>{p.name}{p.idx === r.mvp && <Ic n="star" size={14}/>}</b>
+            <small>{HEROES[p.hero].name}</small></span></td><td>{p.stats.goals}</td><td>{p.stats.assists}</td><td>{p.stats.saves}</td><td>{p.stats.shotsOn}</td><td>{p.stats.passes}</td><td><strong>{pts(p.contribution)}</strong></td></tr>)}</tbody></table></div>
+      {earned.length > 0 && <ul className="won" aria-label="Milestones earned">{earned.map((id, i) => { const m = MILESTONE_BY_ID[id], c = m?.reward ? COSMETIC_BY_ID[m.reward] : null; return m && <li key={id} style={{ '--i': i } as CSSProperties}>{c && <i className={c.kind}
+         style={bg(arArt(`cosm/${c.kind === 'celebration' ? 'celeb' : c.kind}${c.index}.webp`))} aria-hidden="true"/>}<span><small>Milestone</small><b>{m.name}</b>{c && <em>{c.name} is yours</em>}</span></li>; })}</ul>}
+      {extra}
+      <footer><button type="button" className="kz-b primary am-go" onClick={onRematch} data-testid="ar-rematch" autoFocus>{rematchLabel}</button>{onSetup && <button type="button" className="kz-b" onClick={onSetup} data-testid="ar-setup-again">Change setup</button>}<button type="button" className="kz-b" onClick={onMenu} data-testid="ar-menu">Back to menu</button></footer>
+    </section></main>;
+}

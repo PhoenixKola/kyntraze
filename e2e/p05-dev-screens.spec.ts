@@ -33,6 +33,6 @@ for (const [w, h] of [[1280, 720], [854, 480], [640, 360]] as const) test(`conve
 });
 for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`arena records club card is not covered at ${w}x${h}`, async ({ page }) => {
   await open(page, 'arena', w, h); await page.getByTestId('ar-tile-records').click(); await expect(page.getByTestId('ar-records')).toBeVisible();
-  const o = await page.evaluate(() => { const a = document.querySelector('.ar-rec-hero')!.getBoundingClientRect(), b = document.querySelector('.ar-rec-hist')!.getBoundingClientRect(); const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return { overlap: ox > 0 && oy > 0, heroH: a.height }; });
+  const o = await page.evaluate(() => { const a = document.querySelector('.am-club')!.getBoundingClientRect(), b = document.querySelector('.am-hist')!.getBoundingClientRect(); const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return { overlap: ox > 0 && oy > 0, heroH: a.height }; });
   expect(o.overlap).toBe(false); expect(o.heroH).toBeGreaterThanOrEqual(60);
 });

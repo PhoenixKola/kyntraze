@@ -2,6 +2,7 @@
 import { useCalm } from '../../ui/feel';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../arena.css';
+import '../menus.css';
 import { buildLineup } from '../core/lineup';
 import { HERO_IDS, MODE_SIZE, type HeroId, type MatchCfg } from '../core/types';
 import type { MatchResult } from '../core/results';
@@ -12,9 +13,13 @@ import { applyMatch } from '../save/progress';
 import { isUnlockAll } from '../../core/profileStore';
 import { blankProfile, browserKV, clearProfile, fixtureProfile, loadProfile, writeProfile, type Profile, type Setup, type Settings } from '../save/save';
 import type { MatchCtx, ModeApi, Screen } from './api';
-import { Home, EndScreen, Setup as SetupScreen, type Dest } from './Home';
+import { EndScreen } from './End';
+import { HeroesScreen } from './Heroes';
+import { Home, type Dest } from './Home';
+import { SetupScreen } from './Setup';
 import { MatchScreen } from './MatchScreen';
-import { HeroesScreen, OptionsPanel, RecordsScreen } from './Screens';
+import { RecordsScreen } from './Records';
+import { OptionsPanel } from './Screens';
 import { useToasts } from './kit';
 import { useEscapeBack } from '../../ui/useEscapeBack';
 
@@ -55,7 +60,7 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
     };
     window.addEventListener('pointerdown', un); window.addEventListener('keydown', un); document.addEventListener('click', click, true); document.addEventListener('mouseover', hover);
     return () => { window.removeEventListener('pointerdown', un); window.removeEventListener('keydown', un); document.removeEventListener('click', click, true); document.removeEventListener('mouseover', hover); sessionRef.current?.dispose(); a.dispose(); }; }, []);
-  useEscapeBack(screen === 'setup' || screen === 'heroes' || screen === 'records' || screen === 'cosmetics', () => setScreen('home'));
+  useEscapeBack(screen === 'cup' || screen === 'train' || screen === 'setup' || screen === 'heroes' || screen === 'records' || screen === 'cosmetics', () => setScreen('home'));
   useEffect(() => { document.documentElement.dataset.arText = s.textLarge ? 'large' : ''; return () => { delete document.documentElement.dataset.arText; }; }, [s.textLarge]);
 
   const closeSession = useCallback(() => { sessionRef.current?.dispose(); sessionRef.current = null; setSession(null); audio.current?.stopMusic(); audio.current?.menuMusic(); }, []);
@@ -91,7 +96,7 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
   return (
     <div className="ar-root" ref={root} data-screen={screen} data-cb={s.colorblind ? 1 : 0} data-testid="ar-root" data-flow="">
       {screen === 'home' && <Home profile={profile} go={route} onBack={onExit} onQuick={() => setScreen('setup')} cupLabel={cupLabel}/>}
-      {screen === 'setup' && <SetupScreen setup={profile.setup} onChange={setup} onStart={startQuick} onBack={() => setScreen('home')} padCount={padsConnected().length} clubName={profile.setup.clubName}/>}
+      {screen === 'setup' && <SetupScreen setup={profile.setup} onChange={setup} onStart={startQuick} onBack={() => setScreen('home')} padCount={padsConnected().length}/>}
       {screen === 'match' && session && ctx && <MatchScreen key={ctx.id} session={session} arena={session.cfg.arena} settings={s} teams={ctx.teams} audio={audio.current} bindings={s.bindings} practice={ctx.practice} subtitle={ctx.subtitle} onSettings={() => setOptions(true)} onQuit={() => leave(ctx.back)} onFinish={onFinish}/>}
       {screen === 'end' && result && ctx && <EndScreen result={result} teams={ctx.teams} earned={earned} playerSeats={session?.localSeats ?? [0]} extra={ctx.extra} rematchLabel={ctx.rematchLabel} onRematch={() => { closeSession(); (ctx.again ?? (() => leave(ctx.back)))(); }} onSetup={ctx.setup ? () => leave('setup') : undefined} onMenu={() => leave(ctx.back === 'setup' ? 'home' : ctx.back)}/>}
       {screen === 'heroes' && <HeroesScreen onBack={() => setScreen('home')} onTry={h => { setup({ ...profile.setup, hero: h }); setScreen('train'); }}/>}

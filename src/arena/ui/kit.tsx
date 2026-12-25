@@ -1,6 +1,6 @@
 /** Fracture Arena UI primitives: crisp esports-broadcast look (indigo glass, gold rails, team colour accents). Each action looks like what it does: primary / secondary / quiet / destructive. */
 import { activeRegistry, portraitPath } from '../../characters/resolve';
-import { useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
 import { FORMS, formArtUrl, formIdOf } from '../../presentation/forms/forms';
 import { type HeroId } from '../core/types';
@@ -20,56 +20,12 @@ export const formArt = (h: HeroId, form: number, part: 'hero' | 'back') => { con
 export const crestArt = (i: number) => arArt(`crest/c${((i % 8) + 8) % 8}.webp`);
 export const fmtClock = (s: number) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
-type Kind = 'primary' | 'secondary' | 'quiet' | 'danger';
-export function Btn({ kind = 'secondary', className = '', children, icon, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: Kind; icon?: ReactNode }) {
-  return <button type="button" {...p} className={`ar-btn ${kind} ${className}`}>{icon && <span className="ar-ico" aria-hidden>{icon}</span>}<span>{children}</span></button>;
-}
 export function Back({ onClick, label = 'Back' }: { onClick: () => void; label?: string }) {
   return <button type="button" className="ar-back" onClick={onClick} data-testid="ar-back" aria-label={label}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg><span>{label}</span></button>;
-}
-export function Segmented<T extends string | number>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { v: T; label: ReactNode; hint?: string; disabled?: boolean }[]; label: string }) {
-  return <div className="ar-seg" role="radiogroup" aria-label={label}>{options.map(o => <button key={String(o.v)} type="button" role="radio" aria-checked={o.v === value} disabled={o.disabled} title={o.hint} className={o.v === value ? 'on' : ''} onClick={() => onChange(o.v)}>{o.label}</button>)}</div>;
 }
 export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   const id = useId(); return <div className="ar-toggle"><button id={id} type="button" role="switch" aria-checked={on} className={on ? 'on' : ''} onClick={() => onChange(!on)}><i/></button><label htmlFor={id}><b>{label}</b>{hint && <small>{hint}</small>}</label></div>;
 }
-export function Tabs<T extends string>({ value, onChange, tabs, label }: { value: T; onChange: (v: T) => void; tabs: { v: T; label: string; badge?: string | number }[]; label: string }) {
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  return (
-    <div
-      className="ar-tabs"
-      role="tablist"
-      aria-label={label}
-      onKeyDown={e => {
-        const i = tabs.findIndex(t => t.v === value);
-        const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
-        if (n >= 0 && n < tabs.length) {
-          e.preventDefault();
-          onChange(tabs[n].v);
-          refs.current[n]?.focus();
-        }
-      }}
-    >
-      {tabs.map((t, i) => (
-        <button
-          key={t.v}
-          ref={el => {
-            refs.current[i] = el;
-          }}
-          role="tab"
-          aria-selected={t.v === value}
-          tabIndex={t.v === value ? 0 : -1}
-          className={t.v === value ? 'on' : ''}
-          onClick={() => onChange(t.v)}
-        >
-          {t.label}
-          {t.badge !== undefined && <em>{t.badge}</em>}
-        </button>
-      ))}
-    </div>
-  );
-}
-export function Chip({ children, tone = '' }: { children: ReactNode; tone?: string }) { return <span className={`ar-chip ${tone}`}>{children}</span>; }
 export function Bars({ stats }: { stats: { power: number; speed: number; control: number; defense: number } }) {
   return <div className="ar-bars">{(Object.keys(stats) as (keyof typeof stats)[]).map(k => <div key={k}><small>{k}</small><span>{[1, 2, 3, 4, 5].map(i => <i key={i} data-on={i <= stats[k] ? 1 : 0}/>)}</span></div>)}</div>;
 }

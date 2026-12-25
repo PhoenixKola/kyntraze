@@ -38,11 +38,11 @@ test('arena online: a private room between two browsers', async ({ browser }) =>
   await expect(a.page.getByTestId('ar-server-badge')).toContainText(`127.0.0.1:${PORT}`);
   await a.page.getByTestId('ar-create').click(); await expect(a.page.getByTestId('ar-lobby')).toBeVisible({ timeout: 30000 });
   const code = (await a.page.getByTestId('ar-room-code').textContent())!.replace(/[^A-Z0-9]/g, '').slice(-6);
-  await b.page.getByRole('tab', { name: /join/i }).click().catch(() => undefined); await b.page.getByTestId('ar-code').fill(code); await b.page.getByTestId('ar-join').click();
+  await b.page.getByTestId('ar-code').fill(code); await b.page.getByTestId('ar-join').click();
   await expect(b.page.getByTestId('ar-lobby')).toBeVisible({ timeout: 30000 });
-  await a.page.getByRole('radio', { name: 'First to 3' }).click(); await a.page.getByRole('radio', { name: '2:00' }).click().catch(() => undefined);
-  // the guest moves to the other team (bots fill the rest)
-  await b.page.locator('.ar-team-col[data-t="1"] button').filter({ hasText: /join|move|switch/i }).first().click().catch(() => undefined);
+  await a.page.getByTestId('ar-rules').click(); await a.page.getByRole('radio', { name: 'First to 3' }).click(); await a.page.getByRole('radio', { name: '2:00' }).click(); await a.page.screenshot({ path: `${dir}/0-rules.png` }); await a.page.keyboard.press('Escape'); await expect(a.page.getByTestId('ar-rules-sheet')).toBeHidden();
+  // the guest is seated opposite the host; it crosses over and back (bots fill the rest)
+  await b.page.getByTestId('ar-team-0').click(); await b.page.getByTestId('ar-team-1').click(); await expect(b.page.getByTestId('ar-team-0')).toBeVisible();
   await a.page.screenshot({ path: `${dir}/1-lobby-host.png` }); await b.page.screenshot({ path: `${dir}/1-lobby-guest.png` });
   await b.page.getByTestId('ar-ready').click(); await expect(a.page.getByTestId('ar-start-online')).toBeEnabled({ timeout: 15000 }); await a.page.getByTestId('ar-start-online').click();
   await expect(a.page.getByTestId('ar-canvas')).toBeVisible({ timeout: 30000 }); await expect(b.page.getByTestId('ar-canvas')).toBeVisible({ timeout: 30000 });

@@ -11,9 +11,9 @@ const inside = async (page: Page, sel: string) => page.locator(sel).evaluateAll(
 
 test('Quick Play shows the chosen hero in full and fits every size', async ({ page }) => {
   for (const [width, height] of [[854, 480], [1024, 768], [1280, 720], [2560, 1080]]) {
-    await page.setViewportSize({ width, height }); await open(page); await page.getByTestId('ar-hero-ren').click(); await expect(page.locator('.ar-su-squad img[data-at="0"]')).toHaveAttribute('src', /star\/ren\.webp/);
-    await page.waitForTimeout(500); expect(await inside(page, '.ar-hcard, .ar-hcard b, [data-testid=ar-start], .ar-su-panel'), `${width}x${height}`).toBe(0);
-    expect(await page.locator('.ar-hcard').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).length), `names cut at ${width}`).toBe(0);
+    await page.setViewportSize({ width, height }); await open(page); await page.getByTestId('ar-hero-ren').click(); await expect(page.locator('.am-squad .am-fig.lead')).toHaveAttribute('src', /star\/ren\.webp/);
+    await page.waitForTimeout(500); expect(await inside(page, '[data-testid^=ar-hero-], [data-testid^=ar-hero-] b, [data-testid=ar-start], .am-plan'), `${width}x${height}`).toBe(0);
+    expect(await page.locator('[data-testid^=ar-hero-]').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).length), `names cut at ${width}`).toBe(0);
   }
   expect(errors).toEqual([]);
 });
