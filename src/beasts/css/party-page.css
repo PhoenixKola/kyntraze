@@ -87,6 +87,21 @@
   text-overflow: ellipsis;
   font: 800 1.3em / 1.1 var(--kz-font-title);
 }
+.bm-roster small i {
+  font-style: normal;
+}
+.bm-roster .team small svg {
+  position: absolute;
+  left: 0.4em;
+  bottom: 0.3em;
+  box-sizing: content-box;
+  padding: 1px;
+  border-radius: 50%;
+  background: #f3e3bd;
+}
+.bm-roster .team small svg + svg {
+  left: calc(0.4em + 18px);
+}
 .bm-roster .team .bs-bar {
   align-self: start;
   margin-top: 0.25em;

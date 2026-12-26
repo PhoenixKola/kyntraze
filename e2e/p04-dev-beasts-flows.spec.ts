@@ -79,7 +79,17 @@ test('fresh journey: binding, destination, evolution and save reload', async ({ 
   await page.getByTestId('bs-name').fill('Tester');
   await page.getByTestId('bs-next').click();
   await page.getByTestId('starter-cinderling').click();
-  await page.getByTestId('bs-start').click();
+  await expect(page.getByTestId('bs-start')).toBeEnabled();
+  // journey seed 2: the first seal breaks and the second holds; with a random seed 1 fight in 12 is lost before any seal holds
+  await page.evaluate(() => {
+    const { now } = Date,
+      { random } = Math;
+    Date.now = () => 2;
+    Math.random = () => 0;
+    document.querySelector<HTMLButtonElement>('[data-testid="bs-start"]')!.click();
+    Date.now = now;
+    Math.random = random;
+  });
   await settle(page);
   await shot('world');
   await qa(page, q => q.lead('cinderling', 10, ['quick']));
@@ -144,7 +154,7 @@ test('fresh journey: binding, destination, evolution and save reload', async ({ 
     await expect(page.getByTestId('stage-foe')).not.toHaveAttribute('data-bind', /.+/);
     await shot(`bind-free-${broke}`);
   }
-  expect(throws).toBeLessThan(8);
+  expect(broke).toBe(1);
   await expect(page.getByTestId('bs-line')).toContainText(/joins your team|sent to your storage/, { timeout: 10000 });
   await shot('bind-taken');
   await settle(page);

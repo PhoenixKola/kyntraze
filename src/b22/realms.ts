@@ -22,8 +22,6 @@ export const REALM_TABLE: Partial<Record<ArenaId, RealmSlot[]>> = {
     { kind: 'citadel_bulwark', intro: 420, weight: 0.05 },
   ],
 };
-/** Old enemies that keep appearing in the realms so the new problems arrive mixed with familiar ones. */
-export const REALM_BASE: MobKind[] = ['pursuer', 'flanker', 'ranged'];
 /** Endless escalation table: cycle index (0-based, per 300 s) -> extra kinds unlocked for the mix. Cycle 2 onward explicitly opts into the realm enemies. */
 const ENDLESS_MIX: { cycle: number; kinds: RealmSlot[] }[] = [
   {

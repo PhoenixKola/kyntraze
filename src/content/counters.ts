@@ -5,7 +5,6 @@ export const COUNTER = {
   vex: { len: 250, half: 32, mul: 1.3, echoAt: 0.3 },
   astra: { pull: 180, pullSpeed: 420, burst: 125, mul: 2.2, burstAt: 0.34 },
 } as const;
-export type CounterHero = keyof typeof COUNTER;
 export const COUNTER_INFO: Record<string, { name: string; text: string }> = {
   kai: { name: 'Breaker Counter', text: 'his next strike lands at once for triple damage.' },
   ren: { name: 'Reaping Circle', text: 'his next strike cuts a full circle and throws every foe back.' },

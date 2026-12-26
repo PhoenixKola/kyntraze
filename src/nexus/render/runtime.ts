@@ -80,7 +80,7 @@ export class CityRuntime {
   private last = 0;
   private time = 0;
   dead = false;
-  private loading = false;
+  loading = false;
   space!: SpaceDef;
   private nav!: NavGrid;
   avatar!: Avatar;
@@ -183,10 +183,12 @@ export class CityRuntime {
     };
     this.raf = requestAnimationFrame(loop);
   }
+  private goal: [SpaceId, string] = ['plaza', ''];
   /** Load a space and place the avatar on one of its named anchors (an unknown or unreachable anchor falls back to the nearest walkable point). */
   async enter(id: SpaceId, anchorId: string) {
     const gen = ++this.gen;
     this.loading = true;
+    this.goal = [id, anchorId];
     const sp = SPACES[id],
       hero = this.o.avatar,
       appearance = this.o.appearance,
@@ -322,7 +324,7 @@ export class CityRuntime {
   }
   /** The thing the E / A button would use right now. */
   interactTarget(): Target | null {
-    return this.near;
+    return this.loading ? null : this.near;
   }
   playMoment(id: MomentId, at: Pt) {
     this.fx.push({ kind: id, at, t: 0, dur: id === 'routemap' ? 3.2 : id === 'compass' ? 2.6 : 2.2, seed: this.fx.length + 1 });
@@ -341,7 +343,8 @@ export class CityRuntime {
   recenter(avatar?: AvatarId, appearance?: number) {
     if (avatar) this.o.avatar = avatar;
     if (appearance !== undefined) this.o.appearance = appearance;
-    void this.enter(this.space.id, this.nearestAnchor());
+    if (this.loading) void this.enter(...this.goal);
+    else void this.enter(this.space.id, this.nearestAnchor());
   }
 
   // ---- geometry ----------------------------------------------------------------------------------------------------------------------------------

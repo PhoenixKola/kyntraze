@@ -168,10 +168,11 @@
   }
   .cv-stage[data-compact="1"] .cv-offer .base {
     bottom: 10.5%;
-    padding-top: 0.3em;
+    padding: 0.3em 1px 0;
   }
   .cv-stage[data-compact="1"] .cv-offer .nm {
-    white-space: normal;
+    hyphens: manual;
+    letter-spacing: -0.04em;
     line-height: 1;
   }
 }

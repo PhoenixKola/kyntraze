@@ -1,4 +1,5 @@
 /** The shop: five painted cards in the metal of their tier, with copy pips toward the next star and a rich hover/focus card. It owns no rules: it reads the seat and calls back. */
+import { softName } from './softName';
 import { costOf, type SeatState, traitStates } from '../core/match';
 import { defOf } from '../content/units';
 import { activeTraits } from '../content/synergy';
@@ -120,7 +121,7 @@ export function ShopGallery({
                 )
               )}
               <span className="base">
-                <span className="nm">{d.name}</span>
+                <span className="nm">{softName(d.name)}</span>
                 <span className="cost" data-poor={need ? '1' : '0'}>
                   <Ico n="aether" />
                   <b>{costOf(def)}</b>

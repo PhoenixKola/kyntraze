@@ -243,8 +243,7 @@ export function TacticsRoot({ onExit, entry }: { onExit: () => void; entry?: str
     (s: TacticsSave) => {
       saveRef.current = s;
       setSave(s);
-      if (!writeSave(kv, s, key))
-        setNote('Could not write the Tactics save (storage blocked or full). You can keep playing; progress will not persist.');
+      writeSave(kv, s, key);
     },
     [kv, key],
   );

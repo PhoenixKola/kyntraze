@@ -402,10 +402,10 @@
   inset: 0;
   background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.22) 50%, transparent 62%);
   transform: translateX(-130%);
-  animation: nxSheen2 5.5s 0.6s ease-in-out infinite;
+  animation: nxSheen 5.5s 0.6s ease-in-out infinite;
   pointer-events: none;
 }
-@keyframes nxSheen2 {
+@keyframes nxSheen {
   40%,
   100% {
     transform: translateX(130%);

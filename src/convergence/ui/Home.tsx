@@ -14,7 +14,6 @@ interface HomeProps {
   tables: number;
   why?: string;
   failed: boolean;
-  note: string;
   unlockAll: boolean;
   exitLabel: string;
   onExit: () => void;
@@ -22,7 +21,7 @@ interface HomeProps {
   onOptions: () => void;
   children: ReactNode;
 }
-export function Home({ pr, tables, why, failed, note, unlockAll, exitLabel, onExit, onGo, onOptions, children }: HomeProps) {
+export function Home({ pr, tables, why, failed, unlockAll, exitLabel, onExit, onGo, onOptions, children }: HomeProps) {
   const st = lessonStatus(pr);
   useEscapeBack(true, onExit);
   const door = (id: Door, cls: string, testId: string, art: string, name: string, say: ReactNode, wait?: string) => (
@@ -106,10 +105,9 @@ export function Home({ pr, tables, why, failed, note, unlockAll, exitLabel, onEx
         {door('compendium', 'compendium', 'cv-compendium-btn', 'units/leviathan.webp', 'Compendium', `${UNITS.length} units, every relic`)}
         {door('records', 'records', 'cv-records-btn', 'records/hall.webp', 'Hall of Conductors', `${pr.badges.length} of 12 badges`)}
       </nav>
-      {(failed || note || unlockAll) && (
+      {(failed || unlockAll) && (
         <div className="cm-notes">
           {failed && <p role="alert">The battle art could not be loaded. Check your connection and re-enter this mode.</p>}
-          {note && <p role="status">{note}</p>}
           {unlockAll && <p>Unlock-all test save: cosmetics only, kept apart from your own.</p>}
         </div>
       )}

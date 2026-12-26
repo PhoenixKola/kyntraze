@@ -107,9 +107,9 @@ export function Party({
     >
       <CreatureImg id={x.species} />
       <span>
-        <b>{team ? nameOf(x) : nameOf(x).replace(/,.*| Echo$/, '')}</b>
+        <b>{nameOf(x).replace(/,.*| Echo$/, '')}</b>
         <small>
-          Level {x.level}
+          <i>Level</i> {x.level}
           {x.fav && <Icon n="star" size={14} />}
           {x.lock && <Icon n="lock" size={14} />}
         </small>

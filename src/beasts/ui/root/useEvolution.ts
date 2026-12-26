@@ -37,4 +37,3 @@ export function useEvolution({ journey }: { journey: Journey }) {
   );
   return { evoPair, onEvoCommit, onEvoChoice };
 }
-export type Evolving = ReturnType<typeof useEvolution>;

@@ -598,27 +598,6 @@
 }
 
 /* parts of a page arrive one after the other */
-.kz-rise > * {
-  animation: kz-up 0.34s calc(var(--n, 0) * 40ms) var(--kz-ease) both;
-}
-.kz-rise > :nth-child(2) {
-  --n: 1;
-}
-.kz-rise > :nth-child(3) {
-  --n: 2;
-}
-.kz-rise > :nth-child(4) {
-  --n: 3;
-}
-.kz-rise > :nth-child(5) {
-  --n: 4;
-}
-.kz-rise > :nth-child(6) {
-  --n: 5;
-}
-.kz-rise > :nth-child(n + 7) {
-  --n: 6;
-}
 
 @media (max-height: 560px) {
   .kz-pause-menu {
@@ -669,11 +648,11 @@
     font-size: 1.4em;
   }
 }
-:is(body[data-calm], body:has(.app[data-calm]), [data-bs-rm="1"]) :is(.kz-layer, .kz-layer *, .kz-scrim, .kz-sheet, .kz-rise > *) {
+:is(body[data-calm], body:has(.app[data-calm]), [data-bs-rm="1"]) :is(.kz-layer, .kz-layer *, .kz-scrim, .kz-sheet) {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.kz-layer, .kz-layer *, .kz-scrim, .kz-sheet, .kz-rise > *) {
+  :is(.kz-layer, .kz-layer *, .kz-scrim, .kz-sheet) {
     animation: none !important;
     transition: none !important;
   }

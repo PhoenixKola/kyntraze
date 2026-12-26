@@ -198,7 +198,7 @@ export function Tracker({
             <span className="words">TO AWAKEN</span>
           </>
         ) : (
-          'HIGHEST FORM'
+          'TOP FORM'
         )}
       </b>
       <span className="more">

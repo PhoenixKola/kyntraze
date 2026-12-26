@@ -81,7 +81,7 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
   const persist = (s: LegendsSave) => {
     saveRef.current = s;
     setSave(s);
-    if (!writeSave(kv, s, key)) setNote('Could not write the Legends save (storage blocked or full). You can keep playing.');
+    writeSave(kv, s, key);
   };
   const setSettings = (settings: Settings) => {
     const o = live.current?.options,

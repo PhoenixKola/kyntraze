@@ -435,7 +435,7 @@ export function HeroSelect({
               <span>
                 Run seed <small>leave empty for a random run</small>
               </span>
-              <input aria-label="Run seed" value={seed} onChange={e => onSeed(e.target.value)} placeholder="Random on start" />
+              <input aria-label="Run seed" value={seed} onChange={e => onSeed(e.target.value)} placeholder="Random" />
             </label>
           </div>
         ) : (

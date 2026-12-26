@@ -1,4 +1,5 @@
 /** Fracture Convergence online: connect, host or join a six-letter table, the celestial lobby with eight visible chairs, then the match itself. The server owns everything that matters; this file only asks it for things and shows what it answers, in plain words, with no browser alerts and no invented progress. */
+import { COPY_LABEL, useCopy } from '../../ui/useCopy';
 import { Ask } from '../../ui/Frame';
 import { isUnlockAll } from '../../core/profileStore';
 import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties } from 'react';
@@ -333,17 +334,8 @@ function Lobby({ net, arenaOpen, onLeave }: { net: ConvergenceNet; arenaOpen: Ar
   const room = net.room as RoomInfo,
     you = room.slots[room.you],
     host = room.you === room.host,
-    [copied, setCopied] = useState(false),
+    [copied, copy] = useCopy(),
     [confirm, setConfirm] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(room.code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setCopied(false);
-    }
-  };
   const humans = room.slots.filter(s => s.kind === 'human'),
     on = humans.filter(s => s.connected),
     waiting = on.filter(s => !s.host && !s.ready).length;
@@ -416,8 +408,8 @@ function Lobby({ net, arenaOpen, onLeave }: { net: ConvergenceNet; arenaOpen: Ar
           <b role="img" data-testid="cv-ol-room-code" aria-label={`Table code ${room.code.split('').join(' ')}`}>
             {room.code}
           </b>
-          <Act onClick={copy} data-testid="cv-ol-copy">
-            {copied ? 'Copied' : 'Copy'}
+          <Act onClick={() => copy(room.code)} data-testid="cv-ol-copy">
+            {COPY_LABEL[copied]}
           </Act>
         </div>
         {host ? (

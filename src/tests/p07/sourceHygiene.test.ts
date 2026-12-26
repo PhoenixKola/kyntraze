@@ -92,6 +92,25 @@ describe('source hygiene (P07)', () => {
     expect(big).toEqual([]);
   });
 
+  it('every animation a stylesheet plays exists', () => {
+    const css = walk('src')
+        .filter(f => f.endsWith('.css'))
+        .map(f => [f, readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')] as const),
+      made = new Set(css.flatMap(([, s]) => [...s.matchAll(/@keyframes ([\w-]+)/g)].map(m => m[1])));
+    // values in brackets, from the inside out: calc((1 - var(--d)) * 1s)
+    const bare = (v: string): string => (v.includes('(') ? bare(v.replace(/[\w-]*\([^()]*\)/g, ' ')) : v);
+    const word =
+      /^(?:ease(?:-in|-out|-in-out)?|linear|step-(?:start|end)|infinite|alternate(?:-reverse)?|reverse|normal|both|forwards|backwards|none|paused|running|inherit|initial|unset|!important|[\d.].*|-[\d.].*)$/;
+    const lost = css.flatMap(([f, s]) =>
+      [...s.matchAll(/[\s;{]animation(?:-name)?:([^;}]+)/g)].flatMap(m =>
+        bare(m[1])
+          .split(/[\s,]+/)
+          .filter(w => w && !word.test(w) && !made.has(w))
+          .map(w => `${f}: ${w}`),
+      ),
+    );
+    expect(lost).toEqual([]);
+  });
   it('no two source files need each other to load', () => {
     const files = new Set(game.filter(f => /\.tsx?$/.test(f))),
       graph = new Map([...files].map(f => [f, runtimeImports(f, files)]));

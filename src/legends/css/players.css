@@ -248,7 +248,8 @@
   position: absolute;
   z-index: 24;
   left: calc(158 * var(--u));
-  width: calc(152 * var(--u));
+  width: max-content;
+  min-width: calc(152 * var(--u));
   height: calc(42 * var(--u));
   display: grid;
   grid-template: auto auto / calc(34 * var(--u)) 1fr;
@@ -269,7 +270,7 @@
 }
 .lg-tracker.second {
   left: calc(314 * var(--u));
-  width: calc(118 * var(--u));
+  min-width: calc(118 * var(--u));
 }
 .lg-tracker.them.second {
   left: calc(344 * var(--u));
@@ -351,6 +352,11 @@
 .lg-tracker > b i + i + .words,
 .lg-tracker > b:has(i + i) .words {
   display: none;
+}
+@media (max-width: 1160px), (max-height: 650px) {
+  .lg-tracker.you:has(~ .you.second) .words {
+    display: none;
+  }
 }
 .lg-tracker .more {
   position: absolute;

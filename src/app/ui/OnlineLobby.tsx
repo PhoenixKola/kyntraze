@@ -1,5 +1,6 @@
 import { heroFace, heroPainting } from '../../presentation/forms/heroArt';
 import { useEffect, useState } from 'react';
+import { COPY_LABEL, useCopy } from '../../ui/useCopy';
 import { NetClient } from '../../net/RemoteSimulation';
 import { type HeroId, HERO_BY_ID, HERO_IDS } from '../../content/heroes';
 import { safeServerUrl } from '../../b22/save';
@@ -44,7 +45,8 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
     [ma, setMa] = useState(false),
     [ba, setBa] = useState(false),
     [entry, setEntry] = useState<'gloam' | 'ashen'>('gloam'),
-    [h, setH] = useState<HeroId>(hero);
+    [h, setH] = useState<HeroId>(hero),
+    [copied, copyCode] = useCopy();
   const [rival, setRival] = useState<RivalId>('vaelor'),
     [tier, setTier] = useState<Tier>('standard');
   const [net, setNet] = useState<NetClient | null>(initialNet ?? null),
@@ -493,13 +495,8 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
             <div className="lb-roomcode">
               <small>Room code</small>
               <b>{room.code}</b>
-              <button
-                type="button"
-                className="text-button"
-                onClick={() => void navigator.clipboard?.writeText(room.code)}
-                data-testid="copy-code"
-              >
-                Copy
+              <button type="button" className="text-button" onClick={() => copyCode(room.code)} data-testid="copy-code" aria-live="polite">
+                {COPY_LABEL[copied]}
               </button>
             </div>
             <p className="lb-note" data-testid="room-rules">

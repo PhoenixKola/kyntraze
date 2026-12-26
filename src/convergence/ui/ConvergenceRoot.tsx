@@ -55,8 +55,7 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
     [run, setRun] = useState(0),
     [art, setArt] = useState<ArtTables | null>(null),
     [failed, setFailed] = useState(false),
-    [options, setOptions] = useState(false),
-    [note, setNote] = useState('');
+    [options, setOptions] = useState(false);
   const [tour, setTour] = useState<Tournament | null>(null),
     [after, setAfter] = useState<After | null>(null),
     [toasts, setToasts] = useState<string[]>([]),
@@ -65,7 +64,7 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
     (p: ConvergenceProfile) => {
       pRef.current = p;
       setProfile(p);
-      if (!writeProfile(kv, p, key)) setNote('Could not save the Convergence profile (storage blocked or full). You can keep playing.');
+      writeProfile(kv, p, key);
     },
     [kv, key],
   );
@@ -266,7 +265,6 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
       tables={profile.online.length}
       why={why}
       failed={failed}
-      note={note}
       unlockAll={unlockAll}
       exitLabel={exitLabel}
       onExit={onExit}

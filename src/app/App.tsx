@@ -22,6 +22,7 @@ import { ProgressionScreen } from './ui/ProgressionScreen';
 import { ControllerBadge } from './ui/ControllerBadge';
 import { useControllerNav } from './ui/useControllerNav';
 import { PadContext } from './ui/Chrome';
+import { SaveNotice } from '../ui/SaveNotice';
 import { ModeBoundary } from '../ui/ModeBoundary';
 import { PortraitNotice } from '../ui/PortraitNotice';
 const TacticsRoot = lazy(() => import('../tactics/ui/TacticsRoot').then(m => ({ default: m.TacticsRoot })));
@@ -136,6 +137,7 @@ export default function App() {
     <PadContext.Provider value={pad.connected}>
       <div className="app" ref={appRoot} data-game={themeOf(view)} data-calm={save.settings.reducedEffects || undefined}>
         {pad.connected && <ControllerBadge />}
+        <SaveNotice />
         {view === 'title' && (
           <div className={`screen ${leaving ? 'leaving' : ''}`}>
             <UniversalTitle

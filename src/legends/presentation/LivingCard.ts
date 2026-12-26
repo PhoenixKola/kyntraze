@@ -12,7 +12,6 @@ import { CARD_H, CARD_W, TEAM, cardAt } from './layout';
 
 type Vec4 = [number, number, number, number];
 const FIT = FITS as unknown as Record<string, [number, number, number]>;
-export const LIVING = Object.keys(FIT);
 const rgb = (c: number): [number, number, number] => [((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255];
 
 /** This device's chosen companion bodies, read once per duel. Viewer-local: the card, its rules and what the opponent sees are unchanged. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STORES, type KV } from '../core/profileStore';
-import { saveSlot } from '../core/saveSlot';
+import { onSaveHealth, saveSlot, savesFailing } from '../core/saveSlot';
 import { isRecord, parseJson } from '../core/valid';
 
 const mem = (init: Record<string, string> = {}, refuse: (k: string) => boolean = () => false) => {
@@ -27,6 +27,23 @@ const slot = saveSlot<Doc>({ parse, limit: 60 });
 const doc = (n: number): Doc => ({ v: 1, n });
 
 describe('a save slot', () => {
+  it('says when a save cannot be kept, and stops saying it once it can; a missing backup alone is no alarm', () => {
+    let full = true,
+      calls = 0;
+    const off = onSaveHealth(() => calls++),
+      { kv } = mem({}, k => full && k === 'k');
+    slot.write(kv, doc(1), 'k');
+    slot.write(kv, doc(2), 'k');
+    expect([savesFailing(), calls]).toEqual([true, 1]);
+    full = false;
+    slot.write(kv, doc(3), 'k');
+    expect([savesFailing(), calls]).toEqual([false, 2]);
+    const noBackup = mem({}, k => k.endsWith('.bak')).kv;
+    slot.write(noBackup, doc(1), 'k');
+    slot.write(noBackup, doc(2), 'k');
+    expect(savesFailing()).toBe(false);
+    off();
+  });
   it('writes, reads back and keeps the replaced save as the backup', () => {
     const { kv, m } = mem();
     expect(slot.load(kv, 'k')).toEqual({ value: null, from: 'empty' });

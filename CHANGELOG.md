@@ -7,6 +7,10 @@
 - Nexus: Kai's "You are here" marker on the map shows his crest.
 - Legends: the turn and round banners no longer stay on screen when you act quickly.
 - Convergence: the "Eight each" practice fight starts again, with eight units on each side.
+- Every game now tells you when the browser refuses to save your progress; Rush and Arena said nothing before.
+- Nexus: greeting your familiar while the city is still loading no longer crashes it, returning to the centre during loading still takes you to the place you chose, and the launch button's shine is back.
+- Rush: copying a co-op room code says whether it worked, and no longer fails silently when the browser refuses.
+- Text that was cut off now shows in full: Legends form trackers, card targets and milestone rewards, unit names in the Convergence shop, creature names in the Beasts party, and the run seed box in Rush.
 - Under the hood: no file over 1,000 lines, no import loops, one shared place for saves, random numbers and the online connection, and automatic checks that keep it so. Rules, saves and the online protocol are unchanged.
 - Docs: `docs/project/CODE-AUDIT-STATUS.md`.
 

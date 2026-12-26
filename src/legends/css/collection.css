@@ -534,11 +534,6 @@
   font-style: normal;
   font-size: 0.84em;
   color: var(--kz-theme-hi);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
 }
 .lm-trophies .all {
   display: grid;

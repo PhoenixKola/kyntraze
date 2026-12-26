@@ -48,7 +48,7 @@ export function useJourney({ entry }: { entry: string | undefined }) {
     (j: Journal) => {
       jr.current = j;
       setJournal(j);
-      if (!writeJournal(kv, j, key)) setNote('Could not save the journal (storage blocked or full). You can keep playing.');
+      writeJournal(kv, j, key);
     },
     [kv, key],
   );

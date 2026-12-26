@@ -104,14 +104,6 @@ input:focus-visible {
     linear-gradient(0deg, rgba(5, 9, 16, 0.85), transparent 24%);
 }
 
-@keyframes idle-strip {
-  from {
-    background-position-x: 0%;
-  }
-  to {
-    background-position-x: 100%;
-  }
-}
 .title-content {
   position: absolute;
   z-index: 2;

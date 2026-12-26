@@ -14,6 +14,20 @@ export interface Loaded<T> {
   /** `lost`: something was stored, and neither it nor its backup could be read */
   from: 'main' | 'backup' | 'empty' | 'lost';
 }
+/** saves this page could not keep; empty again once each of them has been written */
+const failing = new Set<string>(),
+  watchers = new Set<() => void>();
+const report = (key: string, ok: boolean) => {
+  if (ok ? !failing.delete(key) : failing.has(key)) return ok;
+  if (!ok) failing.add(key);
+  for (const w of watchers) w();
+  return ok;
+};
+export const savesFailing = () => failing.size > 0;
+export const onSaveHealth = (cb: () => void) => {
+  watchers.add(cb);
+  return () => void watchers.delete(cb);
+};
 /** One save with its backup. Loading falls back to the backup and keeps unreadable data aside; writing keeps the replaced save as the backup only while that one is still readable, and reports true only when the text can be read back. */
 export function saveSlot<T extends object>({ parse, limit = Infinity, backup = '.bak', aside = '.quarantine' }: SlotSpec<T>) {
   const get = (kv: KV, key: string) => {
@@ -55,9 +69,9 @@ export function saveSlot<T extends object>({ parse, limit = Infinity, backup = '
           prev = get(kv, key);
         if (prev && check(prev) && (prev !== text || !check(get(kv, key + backup)))) tryDo(() => kv.setItem(key + backup, prev));
         kv.setItem(key, text);
-        return kv.getItem(key) === text;
+        return report(key, kv.getItem(key) === text);
       } catch {
-        return false;
+        return report(key, false);
       }
     },
     /** removes this save, its backup and the data kept aside, and nothing else */

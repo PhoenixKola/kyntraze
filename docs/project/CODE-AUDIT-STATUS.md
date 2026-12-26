@@ -20,10 +20,18 @@ A pass over the code of all six games, the hub and the server. Rules, saves and 
 - At 960x540 the button of an evolution card fell off the screen; at 640x360 the ultimate's name slid under the Transcendence badge.
 - The "Eight each" line-up in Convergence practice could not start a fight: its formula had outgrown the board. The line-ups are now data in `src/convergence/content/practice.ts`.
 
+Found in the last look over everything (2026-12-26), with a robot that clicked through all six games, the hub and the title at five window sizes, as a new player, with everything unlocked and with saving refused:
+
+- Greeting the familiar while the Nexus city was loading crashed it, and recentring during loading forgot the chosen place.
+- Rush and Arena said nothing when progress could not be saved. All games now share one notice (`src/ui/SaveNotice.tsx`), fed by `onSaveHealth` in `src/core/saveSlot.ts`.
+- The Rush co-op copy button threw an error when the browser refused. Copy buttons for room codes share `src/ui/useCopy.ts`.
+- The Nexus launch button played an animation that no longer existed.
+- Names and lists were cut off in Legends, Convergence, Beasts and Rush at small sizes.
+
 ## Checks that keep it this way
 
 - `npm run lint` and `npm run format` (Biome), also in the GitHub checks.
-- `src/tests/p07/sourceHygiene.test.ts`: file length, line length, import loops, style lists.
+- `src/tests/p07/sourceHygiene.test.ts`: file length, line length, import loops, style lists, and that every animation a stylesheet plays exists.
 - `src/tests/p07/roster-art.test.ts`: every hero has the pictures the shared screens ask for.
 - `src/tests/convergence/practice-lineups.test.ts`: every practice line-up fits the board and fights to a result.
 - Browser tests start their own game server from the current code on a free port (`e2e/gameServer.ts`). Before, a server left over from an earlier day could answer for the new code.

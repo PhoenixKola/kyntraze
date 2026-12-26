@@ -98,27 +98,10 @@
   margin: 0.25em 0 0;
   color: var(--tx-dim);
 }
-.nxa-fam {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
-  color: var(--tx) !important;
-}
 .nxa-opts {
   display: grid;
   gap: 0.6em;
   justify-items: start;
-}
-.nxa-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  cursor: pointer;
-}
-.nxa-toggle input {
-  width: 1.25em;
-  height: 1.25em;
-  accent-color: var(--ac);
 }
 .nxa-forms {
   display: flex;
@@ -262,17 +245,4 @@
   max-height: 96vh;
   overflow: auto;
   padding: 1em 1.2em 1.2em;
-}
-.nxp-list {
-  display: grid;
-  gap: 0.5em;
-  margin-top: 0.8em;
-}
-.nxp-sep {
-  height: 0.08em;
-  background: rgba(255, 255, 255, 0.14);
-  margin: 0.3em 0;
-}
-.nxp-list .nxa-toggle {
-  padding: 0.2em 0.3em;
 }

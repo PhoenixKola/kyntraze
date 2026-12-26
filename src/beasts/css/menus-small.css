@@ -97,6 +97,9 @@
   .bm-seals ul {
     padding-block: 0.5em;
   }
+  .bm-roster .team small i {
+    display: none;
+  }
   .bm-roster .bm-sift .gem {
     width: 1.7em;
     min-width: 24px;

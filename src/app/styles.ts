@@ -18,6 +18,7 @@ import '../ui/settingsGlobal.css';
 import './vault.css';
 import '../ui/modeBoundary.css';
 import '../ui/portraitNotice.css';
+import '../ui/saveNotice.css';
 import '../ui/fonts.css';
 import '../ui/tokens.css';
 import '../ui/themes.css';

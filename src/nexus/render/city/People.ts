@@ -49,7 +49,7 @@ export class People {
     });
   }
   greetFamiliar() {
-    if (this.city.o.hideFamiliar || dist(this.city.fam.pos, this.city.avatar.pos) > 190) return false;
+    if (this.city.loading || this.city.o.hideFamiliar || dist(this.city.fam.pos, this.city.avatar.pos) > 190) return false;
     this.city.fam.react();
     this.greetGesture();
     this.greetGesture();

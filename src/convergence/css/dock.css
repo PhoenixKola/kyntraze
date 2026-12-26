@@ -394,12 +394,10 @@
   background: linear-gradient(0deg, #0a0616f7 45%, #0a061600);
 }
 .cv-offer .nm {
+  hyphens: none;
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font: 700 max(12px, calc(20 * var(--cu))) / 1.2 var(--serif);
+  font: 700 max(12px, calc(20 * var(--cu))) / 1.1 var(--serif);
   color: #fff6e2;
   text-shadow: 0 1px 3px #000;
 }

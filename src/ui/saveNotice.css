@@ -1,0 +1,40 @@
+.kz-save {
+  position: fixed;
+  z-index: 70;
+  bottom: max(1.2em, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  width: max-content;
+  max-width: min(94vw, 44em);
+  padding: 0.8em 1em;
+  font: 500 var(--kz-fs) / 1.35 var(--kz-font);
+  color: var(--kz-text);
+  background: var(--kz-surface);
+  border: 1px solid var(--kz-warning);
+  border-radius: var(--kz-r-md);
+}
+.kz-save p {
+  margin: 0;
+}
+.kz-save b {
+  color: var(--kz-warning);
+}
+.kz-save button {
+  flex: none;
+  min-height: 2.4em;
+  padding: 0 1.1em;
+  font: 700 1em / 1 var(--kz-font);
+  color: var(--kz-text);
+  background: transparent;
+  border: 1px solid var(--kz-warning);
+  border-radius: var(--kz-r-md);
+  cursor: pointer;
+}
+.kz-save button:hover,
+.kz-save button:focus-visible {
+  color: var(--kz-surface);
+  background: var(--kz-warning);
+}

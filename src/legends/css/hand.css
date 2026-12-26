@@ -472,9 +472,8 @@
 .lg-stack b,
 .lg-stack small {
   display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
   font-size: max(10px, calc(12.5 * var(--u)));
 }
 .lg-stack small {
