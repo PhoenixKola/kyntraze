@@ -9,8 +9,7 @@ export interface PieceArt {
 export const PIECES = {
   'kai1-mantle': { w: 212, h: 191, frames: 8, ox: 0.8854, oy: 0.1107 },
   'kai2-wing': { w: 229, h: 224, frames: 8, ox: 0.9037, oy: 0.8375 },
-  'kai3-moon': { w: 214, h: 213, frames: 1, ox: 0.5, oy: 0.5 },
-  'kai3-ribbon': { w: 256, h: 73, frames: 8, ox: 0.9223, oy: 0.5 },
+  'kai3-wing': { w: 266, h: 181, frames: 8, ox: 0.9229, oy: 0.8646 },
   'ren1-tail': { w: 113, h: 187, frames: 8, ox: 0.5, oy: 0.9235 },
   'ren2-tail': { w: 114, h: 210, frames: 8, ox: 0.5, oy: 0.9343 },
   'ren2-eclipse': { w: 154, h: 153, frames: 1, ox: 0.5, oy: 0.5 },

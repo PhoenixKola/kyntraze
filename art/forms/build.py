@@ -13,7 +13,7 @@ def master(n):
     f = os.path.join(H, n + '.png'); return f if os.path.exists(f) else os.path.join(H, n + '.webp')
 # piece: long side in sheet px (a hero stands about 150), root in the picture (0..1), sway px at the tip, waves along the piece
 PIECES = {
- 'kai1-mantle': (190, (0.93, 0.06), 9, 1.3), 'kai2-wing': (215, (0.93, 0.86), 5, 0.6), 'kai3-moon': (210, (0.5, 0.5), 0, 0), 'kai3-ribbon': (230, (0.97, 0.5), 11, 1.3),
+ 'kai1-mantle': (190, (0.93, 0.06), 9, 1.3), 'kai2-wing': (215, (0.93, 0.86), 5, 0.6), 'kai3-wing': (250, (0.95, 0.9), 6, 0.6),
  'ren1-tail': (165, (0.5, 0.98), 9, 0.9), 'ren2-tail': (190, (0.5, 0.98), 8, 0.8), 'ren2-eclipse': (150, (0.5, 0.5), 0, 0), 'sora1-blade': (120, (0.5, 0.98), 0, 0),
  'sora2-wing': (235, (0.95, 0.73), 6, 0.6), 'vex1-claw': (215, (0.93, 0.08), 5, 0.7), 'vex2-cloak': (210, (0.93, 0.06), 10, 1.4), 'vex2-ring': (190, (0.5, 0.5), 0, 0),
  'astra1-ring': (210, (0.5, 0.5), 0, 0), 'astra1-crescent': (54, (0.5, 0.5), 0, 0), 'astra2-wheel': (240, (0.5, 0.5), 0, 0), 'astra2-panel': (130, (0.5, 0.98), 0, 0),

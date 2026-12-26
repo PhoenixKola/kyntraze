@@ -24,9 +24,8 @@ export const REGALIA: Record<FormId, readonly Part[]> = {
   kai1: [{ art: 'kai1-mantle', kind: 'wing', x: 12, y: -108, rot: 0.1, flap: 0.05, beat: 0.9, fold: 0.7 }],
   kai2: [{ art: 'kai2-wing', kind: 'wing', x: 12, y: -92, rot: 0.06, flap: 0.09, beat: 0.75, fold: -0.5 }],
   kai3: [
-    { art: 'kai3-moon', kind: 'disc', x: 0, y: -112, spin: 0.012 },
-    { art: 'kai3-ribbon', kind: 'wing', x: 10, y: -102, rot: 0.42, s: 0.9, flap: 0.06, beat: 0.28, fold: -0.3 },
-    { art: 'kai3-ribbon', kind: 'wing', x: 8, y: -74, rot: -0.12, s: 0.74, flap: 0.08, beat: 0.23, fold: -0.1 },
+    { art: 'kai3-wing', kind: 'wing', x: 8, y: -70, rot: -0.66, s: 0.62, flap: 0.08, beat: 0.42, fold: -0.2, dim: 0.16 },
+    { art: 'kai3-wing', kind: 'wing', x: 11, y: -92, rot: 0.14, flap: 0.11, beat: 0.42, fold: -0.5 },
   ],
   ren1: [{ art: 'ren1-tail', kind: 'fan', x: 0, y: -52, n: 5, spread: 1.18, flap: 0.07, beat: 0.6, dim: 0.26 }],
   ren2: [

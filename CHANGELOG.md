@@ -1,5 +1,9 @@
 # Changelog
 
+## Kai's third form
+
+- Stillfire Apex now spreads four silver dragon wings of white-blue flame instead of the moon ring and ribbons, in Rush, Arena and Tactics. It is the peak of his dragon forms, after the fire mantle and the golden wings.
+
 ## Code audit (one shared base for all six games)
 
 - Online: Arena and Beasts keep trying to reconnect instead of giving up after one attempt. Every online game says when it is reconnecting and offers a way back to the lobby when the seat is gone.
