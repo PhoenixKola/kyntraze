@@ -1,6 +1,7 @@
 import { UI_FONT } from '../../ui/fonts';
 import type Phaser from 'phaser';
 import type { GameState, Enemy } from '../../sim/GameState';
+import { streakMark } from '../../sim/Streak';
 import { ENEMIES, isBoss } from '../../content/enemies';
 
 /** B30: combat readability. Small health bars over enemies (always for elites and bosses, for ordinary enemies only while they are hurt and recently
@@ -38,7 +39,22 @@ export class CombatReadout {
   private readonly shown = new Map<number, number>();
   private lastImpact = 0;
   private clock = 0;
+  private readonly call: Phaser.GameObjects.Text;
+  private callAge = 99;
+  private mark = 0;
   constructor(scene: Phaser.Scene) {
+    this.call = scene.add
+      .text(0, 0, '', {
+        fontFamily: UI_FONT,
+        fontSize: '22px',
+        fontStyle: 'italic bold',
+        color: '#ffe3a0',
+        stroke: '#3a1d00',
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(12.1)
+      .setVisible(false);
     this.bars = scene.add.graphics().setDepth(11.8);
     for (let i = 0; i < MAX_NUMBERS; i++)
       this.nums.push({
@@ -151,6 +167,7 @@ export class CombatReadout {
         .setScale(pop)
         .setAlpha(u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4);
     }
+    this.streakCall(s, dtSec, reduced);
     const g = this.bars;
     g.clear();
     let drawn = 0;
@@ -199,8 +216,26 @@ export class CombatReadout {
   private elite(e: Enemy) {
     return (!isBoss(e.kind) && !!(ENEMIES as Record<string, { elite?: boolean }>)[e.kind]?.elite) || (isBoss(e.kind) && !e.part);
   }
+  /** the streak's mark, said once over the fighter while the crystals fly in */
+  private streakCall(s: GameState, dt: number, reduced: boolean) {
+    const m = s.streak && s.time <= s.streak.until ? streakMark(s.streak.n) : 0;
+    if (m > this.mark) {
+      this.call.setText(`${m} STREAK`);
+      this.callAge = 0;
+    }
+    this.mark = m;
+    this.callAge += dt;
+    const u = this.callAge / 1.1;
+    this.call.setVisible(u < 1);
+    if (u >= 1) return;
+    this.call
+      .setPosition(Math.round(s.player.x), Math.round(s.player.y - 80 - (reduced ? 0 : 14 * (1 - (1 - u) ** 3))))
+      .setScale(reduced ? 1 : u < 0.12 ? 1.6 - 5 * u : 1)
+      .setAlpha(u < 0.65 ? 1 : (1 - u) / 0.35);
+  }
   destroy() {
     this.bars.destroy();
+    this.call.destroy();
     for (const n of this.nums) n.t.destroy();
     this.live.clear();
   }

@@ -1,5 +1,5 @@
 /** Fracture Legends duel engine: createMatch and applyAction. Each call returns a new state and the ordered events that produced it; a rejected action changes nothing and consumes no randomness. Deterministic, replayable, no DOM, no clocks. */
-import { arrive, settle, draw, damageCore, unfuse, run, damageUnit } from './effects';
+import { answerCalls, spend, arrive, settle, draw, damageCore, unfuse, run, damageUnit } from './effects';
 import {
   type Ctx,
   nextGroup,
@@ -85,8 +85,11 @@ function startRound(c: Ctx, round: number) {
   settle(c);
   if ((s.phase as string) === 'over') return;
   if (round > 1) {
-    draw(c, 0, 1);
-    draw(c, 1, 1);
+    for (const side of [0, 1] as const) {
+      draw(c, side, 1);
+      // the second draw of the late rounds is a gift: it never empties a deck
+      if (round >= RULES.late && s.players[side].deck.length > 1) draw(c, side, 1);
+    }
     settle(c);
   }
   if (round >= RULES.surge && (s.phase as string) !== 'over') {
@@ -186,7 +189,7 @@ function resolveItem(c: Ctx, item: StackItem) {
     specs = specsOf(card),
     base = { side: item.side, item: item.id, card: card.id };
   nextGroup(c);
-  s.players[item.side].discard.push(item.inst);
+  spend(c, item.side, item.inst);
   // each chosen target is judged again; the ones that no longer qualify are dropped, keeping their positions
   const live = item.targets.map((t, i) => (targetsFor(s, item.side, specs[Math.min(i, specs.length - 1)]).includes(t) ? t : ''));
   if (specs.length && !live.some(Boolean)) {
@@ -368,7 +371,7 @@ function execute(c: Ctx, a: Action) {
         for (let i = 0; i < back.length; i++) q.hand.push(q.deck.pop()!);
         if (back.length) {
           const [rng, deck] = shuffle(s.rng, [...q.deck, ...back]);
-          s.rng = rng;
+          s.rng = callStars(rng, deck, q.hand, RULES.call - q.hand.length);
           q.deck = deck;
         }
         emit(c, { type: 'mulligan', side, count: back.length });
@@ -441,7 +444,26 @@ export function applyAction(state: State, action: Action): Result {
     if (e instanceof MatchError) return { ok: false, error: e.message };
     throw e;
   }
+  answerCalls(c.s);
   return { ok: true, state: c.s, events: c.events };
+}
+/** Each champion of a deck and its familiar lie among the next `n` cards of the deck, unless one is already in hand, so a deck's identity shows up in most duels. Changes `deck`, returns the random state. */
+function callStars(rng: number, deck: CardInst[], hand: readonly CardInst[], n: number): number {
+  const near = Math.max(0, deck.length - n),
+    star = (x: CardInst) => CARD[x.card].kind === 'champion' || CARD[x.card].kind === 'familiar',
+    names = [...new Set([...deck, ...hand].filter(star).map(x => x.card))].sort();
+  for (const id of names) {
+    if (hand.some(x => x.card === id) || deck.slice(near).some(x => x.card === id)) continue;
+    const i = deck.findIndex(x => x.card === id),
+      free: number[] = [];
+    for (let k = near; k < deck.length; k++) if (!star(deck[k])) free.push(k);
+    if (!free.length) break;
+    const [r, after] = nextRng(rng);
+    rng = after;
+    const j = free[Math.floor(r * free.length)];
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return rng;
 }
 /** `showcase` (the unlock-all demonstration duel only): that side opens with its champion and familiar, full energy, and no awakening conditions. */
 export interface Setup {
@@ -469,19 +491,7 @@ export function createMatch({ seed, decks, showcase, pve }: Setup): { state: Sta
       list.map(card => ({ iid: ++nextId, card })),
     );
     rng = after;
-    // Champion call: your champion and its familiar always lie within the first RULES.call cards you will see (the opening hand counts), so a deck's identity shows up in most duels
-    const star = (x: CardInst) => CARD[x.card].kind === 'champion' || CARD[x.card].kind === 'familiar',
-      near = Math.max(0, deck.length - RULES.call);
-    for (let i = 0; i < near; i++)
-      if (star(deck[i])) {
-        const free: number[] = [];
-        for (let k = near; k < deck.length; k++) if (!star(deck[k])) free.push(k);
-        if (!free.length) break;
-        const [r, after] = nextRng(rng);
-        rng = after;
-        const j = free[Math.floor(r * free.length)];
-        [deck[i], deck[j]] = [deck[j], deck[i]];
-      }
+    rng = callStars(rng, deck, [], RULES.call);
     if (showcase?.[side]) {
       const stars = deck.filter(x => CARD[x.card].kind === 'champion' || CARD[x.card].kind === 'familiar');
       deck.splice(0, deck.length, ...deck.filter(x => !stars.includes(x)), ...stars);

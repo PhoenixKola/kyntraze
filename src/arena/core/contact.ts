@@ -1,5 +1,5 @@
 /** Strikes, tackles, touches and what counts as a shot, a pass or a save. */
-import { hyp, T } from './units';
+import { aimOf, hyp, T } from './units';
 import { clamp } from '../../core/Math';
 import { TUNE, formMods } from '../content/kits';
 import { attackDir, goalX } from './geometry';
@@ -26,10 +26,22 @@ export function releaseStrike(p: PlayerS, strikeMod: number) {
   p.charge = 0;
   p.heldT = 0;
 }
+/** the core is rolling at this athlete and will be in reach within the next moment: an early swing keeps waiting for it */
+function coming(match: Match, p: PlayerS): boolean {
+  const c = match.core,
+    dx = p.x - c.x,
+    dy = p.y - c.y,
+    v = hyp(c.vx, c.vy);
+  if (v < 120) return false;
+  const along = (dx * c.vx + dy * c.vy) / v,
+    off = Math.abs(dx * c.vy - dy * c.vx) / v;
+  return along > 0 && (along - strikeReach(true, 0)) / v < 0.7 && off < strikeReach(true, 0);
+}
 export function contactWindow(match: Match, p: PlayerS) {
   if (p.contactT <= 0) return;
-  p.contactT--;
   const help = !!(p.inp.held & HELD.HELP);
+  if (!help || p.contactHit || !coming(match, p)) p.contactT--;
+  if (help && !p.contactHit) [p.strikeAx, p.strikeAy] = aimOf(p);
   if (
     !p.contactHit &&
     inReach(
@@ -44,8 +56,12 @@ export function contactWindow(match: Match, p: PlayerS) {
     p.contactHit = true;
     if (p.windKind === STRIKE_KIND.dash) p.recover = 0;
     send(match, p, help);
+    p.contactT = Math.min(p.contactT, 3);
   }
-  if (p.contactT === 0 && !p.contactHit) match.emit({ t: 'whiff', p: p.idx });
+  if (p.contactT === 0 && !p.contactHit) {
+    p.strikeCd = 0;
+    match.emit({ t: 'whiff', p: p.idx });
+  }
 }
 /** With aim help, a strike or pass that starts a step too far away carries the athlete to the core. */
 export function lungeAt(match: Match, p: PlayerS): [number, number] | null {
@@ -67,6 +83,9 @@ export function closeControl(match: Match) {
     by = match.players.filter(p => p.active && hyp(c.x - p.x, c.y - p.y) < near);
   if (!by.length || by.some(p => p.team !== by[0].team)) return;
   const p = by.reduce((a, b) => (hyp(c.x - b.x, c.y - b.y) < hyp(c.x - a.x, c.y - a.y) ? b : a));
+  const mine = last?.p === p.idx && match.tick - last.tick < T(1);
+  // boosting into a core that is not yours yet is a knock, not a touch
+  if (p.boosting && p.inp.held & HELD.HELP && !mine) return;
   if (p.stagger > 0 || p.dashT > 0 || p.abilT > 0 || hyp(c.vx - p.vx, c.vy - p.vy) > TUNE.controlSpeed) return;
   const m = hyp(p.inp.mx, p.inp.my),
     going = m > 0.1,
@@ -76,6 +95,21 @@ export function closeControl(match: Match) {
     k = p.boosting ? TUNE.controlBoost : TUNE.controlGrip;
   c.vx += (p.vx + tx * 6 - c.vx) * k;
   c.vy += (p.vy + ty * 6 - c.vy) * k;
+}
+/** A loose core met at full pace is knocked on: where the athlete runs, turned to the opening when that is close, never toward their own goal. */
+export function ram(match: Match, p: PlayerS, closing: number): boolean {
+  const c = match.core,
+    help = !!(p.inp.held & HELD.HELP),
+    v = hyp(p.vx, p.vy),
+    last = match.touches[match.touches.length - 1];
+  if (!help || !(p.boosting || p.dashT > 0) || p.abilT > 0 || closing < TUNE.ramSpeed || v < TUNE.baseSpeed) return false;
+  if (last && last.p === p.idx && match.tick - last.tick < T(0.5)) return false;
+  let ax = p.vx / v,
+    ay = p.vy / v;
+  if (ax * attackDir(p.team) < -0.25) return false;
+  [ax, ay] = helpAim(p.team, ax, ay, c);
+  hit(match, p, ax, ay, Math.max(TUNE.ramPower, v * TUNE.ramCarry), STRIKE_KIND.ram);
+  return true;
 }
 /** the strike or pass has met the core: a pass finds its teammate, a strike goes where it was aimed */
 export function send(match: Match, p: PlayerS, help: boolean) {
@@ -101,7 +135,7 @@ export function inReach(match: Match, p: PlayerS, ax: number, ay: number, arcCos
 /** the core leaves exactly along the aim; running into it adds speed, never a slice */
 export function hit(match: Match, p: PlayerS, ax: number, ay: number, power: number, kind: number) {
   const c = match.core,
-    run = kind === STRIKE_KIND.pass ? 0 : Math.max(0, p.vx * ax + p.vy * ay) * TUNE.carry,
+    run = kind === STRIKE_KIND.pass || kind === STRIKE_KIND.ram ? 0 : Math.max(0, p.vx * ax + p.vy * ay) * TUNE.carry,
     speed = Math.min(CORE_MAX, power * 1.12 + 120, power + run);
   c.vx = ax * speed;
   c.vy = ay * speed;

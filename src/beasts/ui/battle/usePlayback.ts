@@ -135,7 +135,7 @@ export function usePlayback({
               x.hp[e.side][x.active[e.side]] = e.hp;
             });
             setAnim({ side: e.side, kind: 'hurt' });
-            sfx(e.mul === 'advantage' ? 'crit' : 'hit');
+            sfx(e.crit || e.mul === 'advantage' ? 'crit' : e.mul === 'resisted' ? 'dull' : 'hit');
             {
               const lu = lastUse.current,
                 big = e.crit || e.mul === 'advantage';
@@ -146,7 +146,7 @@ export function usePlayback({
               if (big && !options.reducedMotion) addFx({ kind: 'bloom', aff: lu?.aff ?? 'neutral', ...spot(e.side) }, 600);
               kick(big ? 3 : e.mul === 'resisted' ? 1 : 2);
             }
-            pop(e.side, e.absorbed && !e.amount ? 'Warded' : `-${e.amount}`, e.crit ? 'crit' : 'dmg');
+            if (e.amount || e.absorbed) pop(e.side, e.absorbed && !e.amount ? 'Warded' : `-${e.amount}`, e.crit ? 'crit' : 'dmg');
             const t = [
               e.crit ? 'A critical hit!' : '',
               e.mul === 'advantage' ? 'It’s super effective!' : e.mul === 'resisted' ? 'It’s not very effective…' : '',
@@ -231,6 +231,16 @@ export function usePlayback({
             say(`${nameOf(after, e.side, d.active[e.side])} braces and catches its breath.`);
             await delay(0.7);
             break;
+          case 'hold': {
+            const nick = nameOf(after, e.side, d.active[e.side]);
+            await delay(0.55);
+            sfx('hold');
+            fam('surge', SPECIES_BY_ID[after.sides[e.side].fighters[d.active[e.side]].species].aff, e.side, e.side, 1300);
+            pop(e.side, 'Holds on', 'heal');
+            say(`${nick} holds on for you!`);
+            await delay(1.3);
+            break;
+          }
           case 'delay':
             say('The strike is still to come…');
             await delay(0.6);

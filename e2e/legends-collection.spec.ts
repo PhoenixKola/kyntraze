@@ -30,15 +30,15 @@ test('collection to deck to duel to reward', async ({ page }) => {
   });
   await hub(page);
   await page.getByTestId('lg-library-open').click();
-  await expect(page.getByTestId('lg-collected')).toHaveText('104'); // five starters since B66 (Astra's 24 joined the 80)
+  await expect(page.getByTestId('lg-collected')).toHaveText('108'); // the five starter decks
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SHOTS}/cards-1920.png` });
   // find an unowned card, inspect and craft it
   await page.getByTestId('lg-search').fill('Breaker Edge');
   await page.getByTestId('lg-card-n_edge').click();
-  await expect(page.getByTestId('lg-owned')).toContainText('0 of 2');
+  await expect(page.getByTestId('lg-owned')).toContainText('0 of 3');
   await page.getByTestId('lg-craft').click();
-  await expect(page.getByTestId('lg-owned')).toContainText('1 of 2');
+  await expect(page.getByTestId('lg-owned')).toContainText('1 of 3');
   await expect(page.getByTestId('lg-shards')).toContainText('80');
   await page.getByTestId('lg-inspector-x').click();
   await page.getByTestId('lg-f-reset').click();
@@ -54,9 +54,9 @@ test('collection to deck to duel to reward', async ({ page }) => {
   await page.getByTestId('lg-tab-decks').click();
   await page.getByTestId('lg-copy-kai').click();
   await page.getByTestId('lg-preset-edit').click();
-  await expect(page.getByTestId('lg-editor-status')).toContainText('30/30');
+  await expect(page.getByTestId('lg-editor-status')).toContainText('40/40');
   await page.getByTestId('lg-remove-n_aegis').click();
-  await expect(page.getByTestId('lg-editor-status')).toContainText('29/30');
+  await expect(page.getByTestId('lg-editor-status')).toContainText('39/40');
   await page.getByTestId('lg-add-n_edge').click();
   await expect(page.getByTestId('lg-editor-status')).toContainText('Ready to duel');
   await page.getByTestId('lg-side-ren').click();
@@ -152,7 +152,7 @@ test('collection to deck to duel to reward', async ({ page }) => {
   await page.getByTestId('legends-button').click();
   await page.getByTestId('lg-library-open').click();
   await expect(page.getByTestId('lg-shards')).toContainText('110');
-  await expect(page.getByTestId('lg-collected')).toHaveText('109'); // 104 starter + the crafted card + the First victory cards
+  await expect(page.getByTestId('lg-collected')).toHaveText('113'); // 108 starter + the crafted card + the First victory cards
   expect(await page.evaluate(() => [localStorage.getItem('kyntraze-b00-v1'), localStorage.getItem('kyntraze-tactics-v1')])).toEqual([
     'rush-bytes',
     'tactics-bytes',

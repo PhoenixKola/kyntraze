@@ -97,7 +97,7 @@ test('lobby: host, join by code, deck legality, errors, at five sizes', async ({
   test.setTimeout(120_000);
   const a = await seat(browser, 'Alpha'),
     b = await seat(browser, 'Beta');
-  await expect(a.page.getByTestId('lg-ol-legal')).toContainText('30/30');
+  await expect(a.page.getByTestId('lg-ol-legal')).toContainText('40 cards');
   await a.page.screenshot({ path: `${SHOTS}/lobby-connect-1920.png` });
   await a.page.getByTestId('lg-ol-server').fill('http://example.com');
   await a.page.getByTestId('lg-ol-host').click();
@@ -284,6 +284,6 @@ test('unlock=all opens the online lobby with a deck picker and its own save', as
   await page.getByTestId('legends-button').click();
   await page.getByTestId('lg-online-open').click();
   await expect(page.getByTestId('lg-online')).toBeVisible();
-  await expect(page.getByTestId('lg-ol-legal')).toContainText('30/30');
+  await expect(page.getByTestId('lg-ol-legal')).toContainText('40 cards');
   expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k === 'kyntraze-legends-v1'))).toEqual([]);
 });

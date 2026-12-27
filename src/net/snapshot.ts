@@ -14,6 +14,7 @@ export interface Snap {
   phase: string;
   arena: string;
   kills: number;
+  streak?: GameState['streak'];
   plan: {
     id: string;
     mode: string;
@@ -177,6 +178,7 @@ export function toSnapshot(s: GameState, tick: number, slot: number): Snap {
     phase: s.phase,
     arena: s.arenaId,
     kills: s.kills,
+    ...(s.streak ? { streak: { ...s.streak } } : {}),
     plan: {
       id: s.plan.id,
       mode: s.plan.mode,
@@ -322,6 +324,7 @@ export function applySnapshot(state: GameState, n: Snap, plan?: RunPlan): void {
   state.time = n.time;
   state.phase = n.phase as GameState['phase'];
   state.kills = n.kills;
+  state.streak = n.streak;
   state.announce = n.announce;
   state.plan = plan && plan.id === n.plan.id ? plan : ({ ...CLASSIC_PLAN, ...n.plan } as GameState['plan']);
   if (n.enc) {

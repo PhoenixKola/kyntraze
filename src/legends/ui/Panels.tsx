@@ -204,8 +204,9 @@ const PAGES: Record<Chapter, () => ReactNode> = {
       <section>
         <h3>Building a deck</h3>
         <p>
-          Decks have {RULES.deck} cards, at most {RULES.copies} of each and exactly one champion. Choose one or two allegiances; neutral
-          cards fit anywhere.
+          Decks have {RULES.deckMin} to {RULES.deck} cards, up to {RULES.copies} of each (familiars {RULES.familiars}) and at least one
+          champion. Choose one or two allegiances; neutral cards fit anywhere. While your champion is in play, its other copies in your hand
+          become its own Technique and return to your deck once used. From round {RULES.late} on, both sides draw 2 cards each round.
         </p>
       </section>
     </>

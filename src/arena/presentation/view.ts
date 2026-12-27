@@ -78,6 +78,7 @@ export class ArenaView {
   trail: Pt[] = [];
   lastHit: Team | -1 = -1;
   squash = 0;
+  private kick = 0;
   private shakeT = 0;
   private shakeMag = 0;
   clock = 0;
@@ -115,7 +116,7 @@ export class ArenaView {
     this.s = Math.min(this.safe.w / (FIELD.w + 250), this.safe.h / (FIELD.h + 26));
   }
   private get k() {
-    return this.s * this.zoom;
+    return this.s * this.zoom * (1 + this.kick);
   }
   private anchor() {
     return { x: this.safe.x + this.safe.w / 2, y: this.safe.y + this.safe.h / 2 };
@@ -192,6 +193,10 @@ export class ArenaView {
     this.shakeMag = Math.max(this.shakeMag, mag);
     this.shakeT = Math.max(this.shakeT, t);
   }
+  /** the camera leans in for a moment as a strike lands */
+  punch(k: number) {
+    if (this.opts.shake && !this.opts.reducedMotion && !this.opts.reducedFx) this.kick = Math.max(this.kick, k);
+  }
   clearFx() {
     this.parts = [];
     this.trail = [];
@@ -207,6 +212,7 @@ export class ArenaView {
       cb = this.opts.colorblind;
     this.clock += dt;
     this.goalAt += dt;
+    this.kick *= Math.exp(-dt * 11);
     this.camera(rv, dt, o);
     let sx = 0,
       sy = 0;

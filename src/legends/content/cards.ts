@@ -6,6 +6,7 @@ import { SORA } from './cards/sora';
 import { REN } from './cards/ren';
 import { KAI } from './cards/kai';
 import type { CardDef } from '../core/types';
+import { CALLS } from './calls';
 import { FORMS } from './champions';
 import { PASSIVES, upgradeOf } from './passives';
 
@@ -16,12 +17,19 @@ export const CARDS: CardDef[] = [...KAI, ...REN, ...SORA, ...VEX, ...ASTRA, ...N
 /** every definition by id, linked champion states included */
 /** adventure-only upgrade copies (`id+`) of every deckable card; not part of CARDS */
 export const UPGRADES: CardDef[] = CARDS.map(upgradeOf).filter((c): c is CardDef => !!c);
-export const CARD: Record<string, CardDef> = Object.fromEntries([...CARDS, ...FORMS, ...PASSIVES, ...UPGRADES].map(c => [c.id, c]));
+export const CARD: Record<string, CardDef> = Object.fromEntries(
+  [...CARDS, ...CALLS, ...FORMS, ...PASSIVES, ...UPGRADES].map(c => [c.id, c]),
+);
 /** playable from a hand in an adventure deck: any real card or its upgrade; never a linked state or an encounter passive */
-export const isDeckable = (c: CardDef) => c.kind !== 'form' && c.kind !== 'overdrive' && !c.id.startsWith('rule_');
+export const isDeckable = (c: CardDef) => c.kind !== 'form' && c.kind !== 'overdrive' && !c.recall && !c.id.startsWith('rule_');
 /** a card the standard game knows: the 120 core cards, never an adventure upgrade, an encounter rule or a linked state */
 export const isStandard = (id: string) =>
-  Object.hasOwn(CARD, id) && CARD[id].kind !== 'form' && CARD[id].kind !== 'overdrive' && !CARD[id].base && !id.startsWith('rule_');
+  Object.hasOwn(CARD, id) &&
+  CARD[id].kind !== 'form' &&
+  CARD[id].kind !== 'overdrive' &&
+  !CARD[id].base &&
+  !CARD[id].recall &&
+  !id.startsWith('rule_');
 export const baseId = (id: string) => CARD[id]?.base ?? id;
 export const isUnitCard = (c: CardDef) => c.kind === 'unit' || c.kind === 'champion' || c.kind === 'familiar';
 export const KEYWORDS: Record<

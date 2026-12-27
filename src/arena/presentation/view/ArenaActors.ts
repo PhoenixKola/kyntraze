@@ -13,6 +13,7 @@ import type { ArenaView, Pt, DrawOpts } from '../view';
 interface Anim {
   dir: Dir;
   strikeAt: number;
+  landed: boolean;
   cast: { clip: Clip; until: number } | null;
   winding: boolean;
   form: number;
@@ -43,6 +44,7 @@ export class ArenaActors {
       a = {
         dir: p.team === 0 ? 'east' : 'west',
         strikeAt: -9,
+        landed: false,
         cast: null,
         winding: false,
         form: 0,
@@ -55,6 +57,12 @@ export class ArenaActors {
       this.anims.set(p.idx, a);
     }
     return a;
+  }
+  /** the swing meets the core: the punch lands now, however long the arm was cocked */
+  struck(p: PV) {
+    const a = this.anim(p);
+    a.strikeAt = this.view.clock - 0.05;
+    a.landed = true;
   }
   private poseFor(p: PV, a: Anim, rv: RView): { clip: Clip; frame: number; loop: boolean } {
     const now = this.view.clock,
@@ -71,7 +79,8 @@ export class ArenaActors {
       return { clip: 'Dash', frame: Math.floor(since * 22), loop: false };
     if (a.cast && a.cast.until > now) return { clip: a.cast.clip, frame: Math.floor((0.5 - (a.cast.until - now)) * 40), loop: false };
     const swing: Clip = p.strikeKind === STRIKE_KIND.dash && pack && hasClip(pack, a.dir, 'Lunge') ? 'Lunge' : 'BasicPunch';
-    if (p.windT > 0 || p.contactT > 0 || (since < 0.3 && a.strikeAt > 0))
+    const waiting = p.contactT > 0 && !a.landed && since > 0.16;
+    if (!waiting && (p.windT > 0 || p.contactT > 0 || (since < 0.3 && a.strikeAt > 0)))
       return { clip: swing, frame: 2 + Math.floor(since * 38), loop: false };
     if (p.dashT > 0) return { clip: 'Dash', frame: Math.floor((8 - p.dashT) * 1.4), loop: false };
     if (p.charging) return { clip: 'TxWindup', frame: Math.floor(Math.min(1, p.charge / 0.7) * 7), loop: false };
@@ -115,7 +124,10 @@ export class ArenaActors {
         tc = TEAM_COL(p.team, cb),
         id = p.form > 0 ? formIdOf(p.hero, p.form) : null,
         winding = p.windT > 0 || p.contactT > 0;
-      if (winding && !a.winding) a.strikeAt = now;
+      if (winding && !a.winding) {
+        a.strikeAt = now;
+        a.landed = false;
+      }
       a.winding = winding;
       if (p.abilT > 0 && a.strikeAt < now - 0.4) a.strikeAt = now;
       if (a.cast && a.cast.until <= now) a.cast = null;
@@ -353,7 +365,7 @@ export class ArenaActors {
       last = this.view.trail[this.view.trail.length - 1];
     if (last && Math.hypot(q.x - last.x, q.y - last.y) > 190) this.view.trail = [];
     if (b.dt > 0) this.view.trail.push({ x: q.x, y: q.y });
-    while (this.view.trail.length > (sp > 120 ? 20 : 2)) this.view.trail.shift();
+    while (this.view.trail.length > (sp > 120 ? 20 + Math.min(14, Math.max(0, sp - 700) / 50) : 2)) this.view.trail.shift();
     this.view.squash = Math.max(0, this.view.squash - b.dt * 6.5);
     if (sp > 120) {
       const a = clamp((sp - 120) / 420, 0, 1);

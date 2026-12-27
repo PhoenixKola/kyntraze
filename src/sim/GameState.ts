@@ -209,6 +209,7 @@ export interface Pickup extends Vec {
   xp: number;
   age: number;
   tier?: 0 | 1 | 2 | 3;
+  /** called in by a streak mark: flies to the nearest fighter from any distance */ pull?: boolean;
 }
 export interface Impact extends Vec {
   id: number;
@@ -503,6 +504,7 @@ export interface GameState {
   time: number;
   phase: RunPhase;
   kills: number;
+  /** knockouts in quick succession (absent until the first one) */ streak?: import('./Streak').Streak;
   player: Fighter;
   enemies: Enemy[];
   pickups: Pickup[];

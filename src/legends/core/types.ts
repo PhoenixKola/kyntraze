@@ -3,10 +3,13 @@ export type Side = 0 | 1;
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
 
 export const RULES = {
-  version: 5,
+  version: 6,
   call: 8,
-  deck: 30,
-  copies: 2,
+  /** most and fewest cards in a deck */ deck: 40,
+  deckMin: 30,
+  copies: 3,
+  familiars: 2,
+  /** from this round on each side draws a second card */ late: 6,
   hand: 4,
   handMax: 8,
   core: 25,
@@ -151,6 +154,7 @@ export interface CardDef {
     effects: Effect[];
   };
   signature?: boolean;
+  /** a champion call: once spent, this champion card goes back into the deck */ recall?: string;
   /** an adventure upgrade variant: the standard card it was made from (never deckable in a standard duel) */ base?: string;
   /** the hologram that rises from a unit card */ actor?:
     | { kind: 'hero'; hero: HeroId }
@@ -415,6 +419,7 @@ export type EventBody =
   | { type: 'trigger'; unit: number | null; side: Side; card: string }
   | { type: 'death'; unit: number; side: Side; card: string }
   | { type: 'return'; unit: number; side: Side; card: string }
+  | { type: 'recall'; side: Side; card: string }
   | { type: 'reserve'; side: Side; amount: number }
   | { type: 'pass'; side: Side }
   | { type: 'bank'; side: Side; amount: number }

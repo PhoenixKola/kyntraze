@@ -1,7 +1,7 @@
 /** B50 The Fractured Paths: the pure run layer. Seeded maps, nodes, offers, the merchant, shrines, rests and fight settlement. Every function returns a new run; none reads a clock or Math.random. A run is a card adventure of its own: nothing here touches duel decks, the duel record or online play. */
 import { fnv1a, nextRng } from '../../core/random';
 import { CARD, CARDS, baseId } from '../content/cards';
-import { DECKS, deckCards } from '../content/decks';
+import { DECKS, coreCards } from '../content/decks';
 import type { HeroId } from '../core/types';
 import { BARGAINS, CHAPTERS, GLINT_PRICE, RELICS, RELIC_MAX, RELIC_PRICE, RUN, originOf, relicById, setupOf } from './data';
 import { ENCOUNTERS, bossById, encounterById, poolOf, type NodeKind } from './encounters';
@@ -258,7 +258,7 @@ export const blankStats = (): Stats => ({
 export const mapOf = (run: Pick<Run, 'seed' | 'chapter'>) => genMap(run.seed, run.chapter);
 const nodeOf = (run: Run, id: string) => mapOf(run).find(n => n.id === id)!;
 export function newRun(hero: HeroId, seed: number, ascension = 0): Run {
-  const deck = deckCards(DECKS.find(d => d.heroes[0] === hero)!),
+  const deck = coreCards(DECKS.find(d => d.heroes[0] === hero)!),
     o = originOf(hero);
   let run: Run = {
     v: 1,

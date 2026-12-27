@@ -121,6 +121,12 @@ export class ArenaAudio {
       this.voices--;
     };
   }
+  /** the weight under a hit: deeper, longer and louder the faster the core leaves */
+  thump(k: number) {
+    this.tone('sfx', 190 - 50 * k, 42, 0.12 + 0.2 * k, 'sine', 0.45 + 0.5 * k);
+    this.hiss('sfx', 0.03 + 0.03 * k, 0.3 + 0.35 * k, 5200, 1500);
+    if (k > 0.45) this.tone('sfx', 1250, 380, 0.09, 'square', 0.1 * k);
+  }
   sfx(name: string, v = 1) {
     switch (name) {
       case 'strike':

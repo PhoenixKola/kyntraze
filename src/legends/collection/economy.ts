@@ -1,8 +1,8 @@
 /** The offline collection: what is owned, what crafting costs, what a won duel pays and the one-time milestones. Pure: every function returns a new save. No money, no random packs. */
 import { capital } from '../../core/format';
 import { CARD, CARDS, isStandard } from '../content/cards';
-import { ALL_DECKS, DECKS, deckById, deckCards, deckProblem, type Deck } from '../content/decks';
-import { LEGENDS_HEROES, RULES, type HeroId } from '../core/types';
+import { ALL_DECKS, DECKS, deckById, deckCards, deckProblem, maxCopies, type Deck } from '../content/decks';
+import { LEGENDS_HEROES, type HeroId } from '../core/types';
 import type { LegendsSave, Preset } from '../save/save';
 
 export const HEROES: readonly HeroId[] = LEGENDS_HEROES;
@@ -18,12 +18,13 @@ export const PAY = {
   ledger: 200,
   presets: 20,
 } as const;
-export const cap = (id: string) => (CARD[id].kind === 'champion' || CARD[id].kind === 'familiar' ? 1 : RULES.copies);
+export const cap = maxCopies;
 export const price = (id: string) => PRICE[CARD[id].rarity];
 /** exactly enough copies to build all four starters */
 export function starterOwned(): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const d of DECKS) for (const [id, n] of d.list) out[id] = Math.max(out[id] ?? 0, n);
+  for (const d of DECKS)
+    for (const id of new Set(deckCards(d))) out[id] = Math.max(out[id] ?? 0, deckCards(d).filter(c => c === id).length);
   return out;
 }
 /** `everything` is the ?unlock=all store: all copies, nothing to earn */

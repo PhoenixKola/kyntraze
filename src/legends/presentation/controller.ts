@@ -99,6 +99,8 @@ export function describe(e: GameEvent, snap: Snap): string {
       return `${e.side === YOU ? 'Your' : 'The opponent’s'} deck is empty`;
     case 'play':
       return `${does(e.side, 'play')} ${CARD[e.inst.card].name}${at(e.targets)}`;
+    case 'recall':
+      return `${CARD[e.card].name} returns to ${e.side === YOU ? 'your' : 'the opponent’s'} deck`;
     case 'countered':
       return `${CARD[e.card].name} is countered`;
     case 'fizzle':

@@ -82,6 +82,7 @@ export class ConvScene extends Phaser.Scene {
   private guest: Actor | null = null;
   private ghost!: Phaser.GameObjects.Sprite;
   freeze = 0;
+  /** weight on a blow: real ms left in which the whole board runs slower, and how slow */ private heavy = { ms: 0, rate: 1, gap: 0 };
   revealUntil = -1;
   holds = 0;
   motes: Phaser.GameObjects.Graphics | null = null;
@@ -427,6 +428,7 @@ export class ConvScene extends Phaser.Scene {
   }
   skip() {
     this.freeze = 0;
+    this.heavy.ms = 0;
     formReveal.clear();
     if (this.pb) this.consume(this.pb.settle());
   }
@@ -479,6 +481,13 @@ export class ConvScene extends Phaser.Scene {
   }
 
   /* ---------------------------------------------------------------------------- events */
+  /** a blow that matters lands in slow motion; small ones keep a gap so a busy fight never stutters */
+  weigh(ms: number, rate: number, shake: number) {
+    if (this.opts.reducedMotion || !this.pb || this.pb.paused || (rate > 0.15 && this.heavy.ms > 0) || (ms < 200 && this.heavy.gap > 0))
+      return;
+    this.heavy = { ms, rate, gap: 900 };
+    if (shake) this.cameras.main.shake(Math.min(260, ms), shake);
+  }
   private consume(evs: BEvent[]) {
     for (const e of evs) this.replay.apply(e);
   }
@@ -486,7 +495,11 @@ export class ConvScene extends Phaser.Scene {
   /* ---------------------------------------------------------------------------- frame */
   update(_: number, deltaMs: number) {
     if (!this.proj || !this.ready) return;
-    const dt = Math.min(100, deltaMs);
+    const real = Math.min(100, deltaMs),
+      h = this.heavy;
+    h.gap -= real;
+    const dt = h.ms > 0 && !this.pb?.paused ? real * h.rate : real;
+    h.ms -= real;
     this.clock += dt / 1000 / DT;
     if (this.cam) {
       const c = this.cam,

@@ -177,3 +177,24 @@ describe('capture', () => {
     expect(bindChance(foe(0.5), 'rare', 'seal')).toBeLessThan(bindChance(foe(0.5), 'common', 'seal'));
   });
 });
+
+describe('a deep bond', () => {
+  const fight = (loyal: boolean) => {
+    const me = { ...fighterFromCreature({ ...mk('mossprig', 5, 'me'), hp: 1 }), ...(loyal ? { loyal: 1 as const } : {}) };
+    let s = newBattle({ ...side('A', []), fighters: [me] }, side('B', [mk('cinderling', 30, 'foe')]), defaultRules(), 4);
+    const evs: string[] = [];
+    for (let i = 0; i < 12 && s.phase !== 'over'; i++) {
+      const r = resolveTurn(s, [{ t: 'brace' }, chooseCommand(s, 1, i)]);
+      s = r.state;
+      evs.push(...r.events.map(e => e.k));
+    }
+    return { evs, s };
+  };
+  it('outlasts one felling blow, once, and never without the bond', () => {
+    const a = fight(true);
+    expect(a.evs.filter(k => k === 'hold')).toHaveLength(1);
+    expect(a.evs).toContain('faint');
+    expect(a.evs.indexOf('hold')).toBeLessThan(a.evs.indexOf('faint'));
+    expect(fight(false).evs).not.toContain('hold');
+  });
+});

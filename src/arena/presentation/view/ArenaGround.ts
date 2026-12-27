@@ -192,6 +192,13 @@ export class ArenaGround {
           c.arc(0, 0, R + 11, -TAU / 4, -TAU / 4 + f * TAU);
           glowLine(c, full ? 7 : 5, full ? '#ffffff' : '#ffd36a');
         }
+        if (p.contactT > 0 && !a.landed) {
+          // the swing is ready and waits for the core
+          c.globalAlpha = 1;
+          c.beginPath();
+          c.arc(0, 0, R + 11, -TAU / 4, -TAU / 4 + clamp(p.contactT / TUNE.armTicks, 0, 1) * TAU);
+          glowLine(c, 5, '#ffffff');
+        }
       } else if (p.charging && p.charge > 0) {
         c.beginPath();
         c.arc(0, 0, PLAYER_R + 13, -TAU / 4, -TAU / 4 + clamp(p.charge / TUNE.chargeMax, 0, 1) * TAU);

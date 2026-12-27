@@ -84,12 +84,21 @@ describe('the live set', () => {
     }
     const k = deckCards(DECKS[0]),
       spare = k.filter(id => id !== 'kai_champion' && id !== 'kai_beast');
-    expect(deckProblem(k.slice(1))).toMatch(/30/);
-    expect(deckProblem([...k.slice(0, -1), 'kai_champion'])).toMatch(/at most 1/);
-    expect(deckProblem([...k.slice(0, -1), 'kai_beast'])).toMatch(/at most 1/);
+    expect(deckProblem(k.slice(11))).toMatch(/30 to 40/);
+    expect(deckProblem([...k, 'n_walker'])).toMatch(/30 to 40/);
+    expect(deckProblem([...k.slice(0, -1), 'kai_champion'])).toMatch(/at most 3/);
+    expect(deckProblem([...k.slice(0, -1), 'kai_beast'])).toMatch(/at most 2/);
     expect(
-      deckProblem(['kai_champion', 'kai_beast', ...spare.filter(id => id !== 'n_walker').slice(0, 25), 'n_walker', 'n_walker', 'n_walker']),
-    ).toMatch(/at most 2/);
+      deckProblem([
+        'kai_champion',
+        'kai_beast',
+        ...spare.filter(id => id !== 'n_walker').slice(0, 25),
+        'n_walker',
+        'n_walker',
+        'n_walker',
+        'n_walker',
+      ]),
+    ).toMatch(/at most 3/);
     expect(deckProblem(k.map(id => (id === 'kai_champion' ? 'n_spark' : id)))).toMatch(/champion/);
     expect(deckProblem(k.map(id => (id === 'n_mend' ? 'kai_f1' : id)))).toMatch(/Unknown/);
   });
@@ -107,7 +116,7 @@ describe('opening and rounds', () => {
     expect(s.phase).toBe('main');
     expect(s.round).toBe(1);
     expect(s.players[0].hand.length).toBe(4);
-    expect(s.players[0].deck.length).toBe(26);
+    expect(s.players[0].deck.length).toBe(36);
     for (const id of back) {
       expect(s.players[0].hand.some(c => c.iid === id)).toBe(false);
       expect(s.players[0].deck.some(c => c.iid === id)).toBe(true);

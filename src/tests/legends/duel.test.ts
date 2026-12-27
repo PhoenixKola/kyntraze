@@ -136,9 +136,9 @@ describe('complete duels', () => {
   it('lets every hero reach its highest form and fuse in a real duel against the computer', () => {
     // found by searching seeds with the awakening-minded player on one side; no counters or positions are set by hand
     const NATURAL: [hero: number, seed: number, foe: number][] = [
-      [0, 5, 3],
-      [1, 18, 2],
-      [2, 6, 3],
+      [0, 35, 3],
+      [1, 7, 3],
+      [2, 21, 3],
       [3, 3, 0],
     ];
     for (const [d, seed, foe] of NATURAL) {

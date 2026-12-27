@@ -30,7 +30,7 @@ const BASE: Record<string, string> = {
   ren: 'ren|t2400|k21|hp130|x1183|y1330|e6|eh129|id309|lv3',
   sora: 'sora|t2400|k26|hp106|x1075|y1193|e6|eh76|id447|lv3',
   vex: 'vex|t2400|k13|hp106|x675|y798|e6|eh100|id181|lv2',
-  astra: 'astra|t2400|k28|hp120|x1242|y1316|e4|eh86|id513|lv3',
+  astra: 'astra|t2400|k28|hp120|x1242|y1316|e4|eh86|id514|lv3',
 };
 const MA = withMastery(CLASSIC_PLAN);
 const mob = (s: GameState, dx = 60, dy = 0, kind: keyof typeof ENEMIES = 'pursuer', hp = 500): Enemy =>

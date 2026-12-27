@@ -34,7 +34,8 @@ export class ArenaFx {
         const p = P(e.p);
         if (!p) break;
         this.view.lastHit = p.team;
-        this.impact(p, e.kind ?? (e.charged ? STRIKE_KIND.charged : STRIKE_KIND.quick), core);
+        this.view.actors.struck(p);
+        this.impact(p, e.kind ?? (e.charged ? STRIKE_KIND.charged : STRIKE_KIND.quick), core, e.speed);
         break;
       }
       case 'whiff': {
@@ -51,7 +52,8 @@ export class ArenaFx {
         this.view.squash = Math.max(this.view.squash, clamp(e.speed / 1100, 0, 1));
         if (e.speed > 380) {
           this.sparks(e.x, e.y, '#fff2c0', 7, 230);
-          this.ring(e.x, e.y, this.view.stage.rim, 60, 0.3);
+          this.ring(e.x, e.y, this.view.stage.rim, 60 + 60 * clamp((e.speed - 380) / 900, 0, 1), 0.3);
+          if (e.speed > 900) this.view.shake(3.5, 0.14);
         }
         break;
       case 'pad': {
@@ -144,13 +146,15 @@ export class ArenaFx {
     }
   }
   /** a strike meets the core: a flash at the contact, a crescent of the swing and sparks thrown along the shot */
-  private impact(p: PV, kind: number, core: Pt) {
+  private impact(p: PV, kind: number, core: Pt, speed: number) {
     const col = heroCol(p.hero),
-      big = kind === STRIKE_KIND.charged || kind === STRIKE_KIND.dash || kind === STRIKE_KIND.ability,
-      a = Math.atan2(p.aimY, p.aimX),
+      big = kind === STRIKE_KIND.charged || kind === STRIKE_KIND.dash || kind === STRIKE_KIND.ability || speed > 1000,
+      ram = kind === STRIKE_KIND.ram,
+      power = clamp((speed - 500) / 900, 0, 1),
+      a = ram ? Math.atan2(p.vy, p.vx) : Math.atan2(p.aimY, p.aimX),
       pass = kind === STRIKE_KIND.pass;
     this.view.squash = big ? 1 : 0.6;
-    this.slash(p, big ? 1 : 0.7);
+    if (!ram) this.slash(p, big ? 1 : 0.7);
     this.ring(core.x, core.y, pass ? '#ffffff' : col, big ? 120 : 62, big ? 0.38 : 0.26);
     this.bloom(core.x, core.y, col, big ? 150 : 80);
     if (!pass) this.accent(p, big ? 'heavy' : 'contact', core.x, core.y, big ? 190 : 105, big ? 0.42 : 0.28, a);
@@ -171,8 +175,13 @@ export class ArenaFx {
       }
     if (big) {
       this.ring(core.x, core.y, '#ffffff', 80, 0.22);
-      this.view.shake(6, 0.2);
-    } else if (!pass) this.view.shake(1.6, 0.1);
+    }
+    if (pass) return;
+    this.view.shake(2 + 6 * power, 0.12 + 0.12 * power);
+    if (!this.view.opts.localSeats.includes(p.idx)) return;
+    this.view.punch(0.02 + 0.05 * power);
+    // a hard shot of your own shows its pace
+    if (speed > 1000) this.word(core.x, core.y - 70, `${Math.round(speed / 10)} km/h`, '#ffffff', 26 + 10 * power);
   }
   private slash(p: PV, k: number) {
     this.add({

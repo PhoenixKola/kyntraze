@@ -282,7 +282,7 @@ describe('Legends online: schema', () => {
       { t: 'join', code: 'abc' },
       { t: 'join', code: 'ABCDEI' },
       { t: 'deck', cards: ['Bad Id'] },
-      { t: 'deck', cards: new Array(31).fill('n_walker') },
+      { t: 'deck', cards: new Array(41).fill('n_walker') },
       { t: 'ready', ready: 'yes' },
       { t: 'reward', shards: 5 },
       { t: 'setClock', ms: 1 },

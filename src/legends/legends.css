@@ -758,6 +758,19 @@
   font-variant-numeric: tabular-nums;
   color: #ffd98a;
 }
+.lg-pile em {
+  display: flex;
+  gap: 0.3em;
+}
+.lg-pile em u {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+}
+.lg-pile em u.on {
+  background: #ffd98a;
+}
 .lg-sheet .lg-pile-note {
   margin: 0.9em 0 0;
   color: rgba(255, 255, 255, 0.8);

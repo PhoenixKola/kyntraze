@@ -107,6 +107,7 @@ export class Presenter {
     switch (e.t) {
       case 'strike':
         a.sfx(e.charged ? 'charged' : 'strike');
+        a.thump(Math.min(1, Math.max(0, e.speed - 450) / 1000));
         break;
       case 'touch':
         if (e.speed > 140) a.sfx('touch', Math.min(1, e.speed / 600));

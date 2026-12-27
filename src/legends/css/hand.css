@@ -573,3 +573,25 @@
 .lg-stage:has(.lg-coach.lesson) .lg-actions {
   top: calc(150 * var(--u));
 }
+/* a spare champion has become its own Technique: a light runs over the card as it turns */
+.lg-held.called::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 0.6em;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 240, 200, 0.85) 50%, transparent 65%) 130% 0 / 260% 100% no-repeat;
+  animation: lg-called 0.8s ease-out both;
+}
+@keyframes lg-called {
+  to {
+    background-position: -40% 0;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-held.called::after {
+    display: none;
+  }
+}

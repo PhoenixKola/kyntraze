@@ -54,7 +54,7 @@ describe('B66 Arena: Astra, the gravity playmaker (production kit)', () => {
       expect(f.mods.strike).toBeLessThanOrEqual(1.1);
       expect(f.mods.cdRate).toBeLessThanOrEqual(1.15);
     }
-    expect(h.abilities.map(a => a.cd)).toEqual([9, 12, 25]);
+    expect(h.abilities.map(a => a.cd)).toEqual([7.5, 11, 25]);
     expect(h.abilities.every(a => a.cost >= 15 && a.cost <= 35)).toBe(true);
     for (const f of h.forms) expect(existsSync(`public/art/${f.art}/south/manifest.json`)).toBe(true);
   });
@@ -182,14 +182,14 @@ describe('B66 Arena: Astra, the gravity playmaker (production kit)', () => {
     expect(a.zones.length).toBeLessThanOrEqual(8);
     expect(a.fams.length).toBeLessThanOrEqual(8);
   });
-  it('seeded bot matches with Astra stay fair: across all pairings she is near the pack (measured about 60 % against the shipped four with Adept bots, Ren 57 %) and bots do cast her abilities', {
+  it('seeded bot matches with Astra stay fair: across all pairings she is near the pack (measured 42 % over 96 matches with Adept bots, as Sora) and bots do cast her abilities', {
     timeout: 120000,
   }, () => {
     let casts = 0,
       wins = 0,
       n = 0;
     for (const foe of ['kai', 'ren', 'sora', 'vex'] as const)
-      for (let seed = 1; seed <= 3; seed++) {
+      for (let seed = 1; seed <= 8; seed++) {
         const seats = [
           { team: 0, hero: 'astra', name: 'A', human: false, bot: 'adept' },
           { team: 1, hero: foe, name: 'B', human: false, bot: 'adept' },
@@ -211,8 +211,8 @@ describe('B66 Arena: Astra, the gravity playmaker (production kit)', () => {
         if (m.score[0] > m.score[1]) wins++;
         casts += m.players[0].stats.abilities;
       }
-    expect(wins / n).toBeLessThanOrEqual(0.85);
-    expect(wins / n).toBeGreaterThanOrEqual(0.15);
+    expect(wins / n).toBeLessThanOrEqual(0.75);
+    expect(wins / n).toBeGreaterThanOrEqual(0.25);
     expect(casts).toBeGreaterThan(n * 8);
   });
 });

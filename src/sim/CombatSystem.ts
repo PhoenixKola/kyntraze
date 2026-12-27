@@ -1,3 +1,4 @@
+import { countKill } from './Streak';
 import { installDamageRules } from './damage';
 import { kaiFinish } from './kaiFinish';
 import { noteHurt } from './toll';
@@ -220,6 +221,7 @@ export function damageEnemy(state: GameState, enemy: Enemy, damage: number, opts
     state.abilityEvents.push({ id: state.nextId++, kind: 'finisher', x: enemy.x, y: enemy.y, n: enemy.kind === 'seraph' ? 1 : 0 }); // B12: Kai delivered the boss's last blow in Cometheart
   if (enemy.kind !== 'halo_sigil') {
     state.kills++;
+    countKill(state);
     if (state.player.form === 0) state.player.drive = Math.min(100, state.player.drive + 8 * state.mods.driveGain);
   }
   if (boss) {

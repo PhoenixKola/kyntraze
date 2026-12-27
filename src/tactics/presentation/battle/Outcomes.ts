@@ -1,4 +1,4 @@
-import { extra } from './shared';
+import { extra, FONT } from './shared';
 import Phaser from 'phaser';
 import { ABILITIES, ENCOUNTERS, ENEMIES, HEROES, STATUSES } from '../../content';
 import type { BattleEvent } from '../../core/types';
@@ -7,7 +7,7 @@ import { CHOREO, EXTRA_FX, hitKey, SPEAR_FALL } from '../choreo';
 import { foeTone } from '../foeMoves';
 import type { DodgeEv, HitEv } from '../moves';
 import { MOMENT, REVEAL_SOUND, odSound } from '../sound';
-import type { EnemyView, HeroView } from '../views';
+import { type EnemyView, type HeroView, PX, PY, RES, SH, SW } from '../views';
 import type { BattleScene } from '../BattleScene';
 
 /** an echo strike wears its own hero's cut (each is in that hero's stage set, so it is loaded whoever else is in the party) */
@@ -78,6 +78,7 @@ export class Outcomes {
       color: h.immune ? '#a8e8ff' : color,
       size: h.immune ? 22 : size,
     });
+    if (foe && !h.dot && !h.immune && this.scene.heroes.has(h.source)) this.count(h.dmg);
     if (hero) this.scene.familiars.get(h.target)?.flinch();
     if (h.weak > 0) this.scene.screen.float(tp.x, tp.y - 62, 'WEAK', { color: '#8fe8ff', size: 15, ms: 800 });
     else if (h.weak < 0) this.scene.screen.float(tp.x, tp.y - 62, 'RESIST', { color: '#9aa7b0', size: 15, ms: 800 });
@@ -109,6 +110,50 @@ export class Outcomes {
       }
       this.scene.screen.shake(140, h.dmg > 50 ? 0.006 : 0.003);
     } else if (h.crit || h.dmg >= 60) this.scene.screen.shake(110, 0.0035);
+  }
+  private run: { n: number; sum: number; text: Phaser.GameObjects.Text } | null = null;
+  /** a flurry adds up in plain sight: from the second blow of one action, how many landed and what they came to */
+  private count(dmg: number) {
+    const sc = this.scene;
+    if (!this.run) {
+      const text = sc.add
+        .text(PX(SW * 0.5), PY(SH * 0.3), '', {
+          fontFamily: FONT,
+          resolution: RES,
+          fontStyle: '700',
+          fontSize: '34px',
+          color: '#ffe3a0',
+          stroke: '#1a1008',
+          strokeThickness: 7,
+        })
+        .setOrigin(0.5)
+        .setDepth(61)
+        .setScrollFactor(0)
+        .setVisible(false);
+      this.run = { n: 0, sum: 0, text };
+    }
+    const r = this.run;
+    r.n++;
+    r.sum += dmg;
+    if (r.n < 2) return;
+    sc.tweens.killTweensOf(r.text);
+    r.text.setText(`${r.n} HITS   ${r.sum}`).setVisible(true).setAlpha(1).setScale(1.22);
+    sc.tweens.add({ targets: r.text, scale: 1, duration: sc.T(150), ease: 'Back.easeOut' });
+  }
+  /** the action is over: its count lingers a moment, then goes */
+  endCount() {
+    const r = this.run;
+    this.run = null;
+    if (!r) return;
+    if (r.n < 2) r.text.destroy();
+    else
+      this.scene.tweens.add({
+        targets: r.text,
+        alpha: 0,
+        delay: this.scene.T(520),
+        duration: this.scene.T(260),
+        onComplete: () => r.text.destroy(),
+      });
   }
   async dodgeHop(h: HeroView) {
     if (this.scene.hopping.has(h.id)) return;
@@ -513,7 +558,12 @@ export class Outcomes {
       boss = f.boss;
     this.scene.say(boss ? MOMENT.bossDown : MOMENT.foeDown);
     f.shine(1);
-    this.scene.screen.hitstop(boss ? 220 : 60);
+    const last = ![...this.scene.foes.values()].some(x => !x.ko);
+    this.scene.screen.hitstop(boss ? 220 : last ? 190 : 90);
+    if (last && !boss) {
+      this.scene.screen.shake(260, 0.007);
+      void this.scene.screen.focus(f.x - 40, c.y, 1.1, 220);
+    }
     f.deathFrame(0);
     if (boss) await this.bossFall(f, id);
     else

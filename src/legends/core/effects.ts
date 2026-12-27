@@ -1,4 +1,6 @@
 /** Card effects: who they reach and what they do. */
+import { nextRng } from '../../core/random';
+import { CALL_OF } from '../content/calls';
 import {
   type Ctx,
   nextGroup,
@@ -15,7 +17,7 @@ import {
   enqueue,
   pendingOf,
 } from './context';
-import { RULES, type Side, type Allegiance, type Unit, other, type Effect, MARK_CAP, type CardInst } from './types';
+import { RULES, type Side, type Allegiance, type Unit, other, type Effect, MARK_CAP, type CardInst, type State } from './types';
 import { findUnit, refUnit, unitsOf, championOf, stats, allUnits, defId } from './board';
 import { CARD } from '../content/cards';
 
@@ -156,6 +158,28 @@ export function draw(c: Ctx, side: Side, n: number) {
     }
   }
 }
+/** A used Technique goes to the discard; a champion call is shuffled back into the deck as its champion. */
+export function spend(c: Ctx, side: Side, inst: CardInst) {
+  const p = c.s.players[side],
+    card = CARD[inst.card].recall;
+  if (!card) {
+    p.discard.push(inst);
+    return;
+  }
+  const [r, after] = nextRng(c.s.rng);
+  c.s.rng = after;
+  p.deck.splice(Math.floor(r * (p.deck.length + 1)), 0, { iid: inst.iid, card });
+  emit(c, { type: 'recall', side, card });
+}
+/** While a champion stands, its other copies in hand are its call; when it falls they are the champion again. */
+export function answerCalls(s: State) {
+  s.players.forEach((p, side) => {
+    for (const x of p.hand) {
+      const star = CARD[x.card].recall ?? x.card;
+      if (CALL_OF[star]) x.card = unitsOf(s, side as Side).some(u => u.card === star) ? CALL_OF[star] : star;
+    }
+  });
+}
 export function who(c: Ctx, e: { who: string }, sc: Scope): Unit[] {
   const pick = (refs: string[]) => refs.map(r => refUnit(c.s, r)).filter((u): u is Unit => !!u),
     one = (id: number | null) => {
@@ -213,7 +237,7 @@ export function run(c: Ctx, e: Effect, sc: Scope) {
       at = c.s.stack.findIndex(i => i.id === id);
     if (at < 0) return;
     const [item] = c.s.stack.splice(at, 1);
-    c.s.players[item.side].discard.push(item.inst);
+    spend(c, item.side, item.inst);
     if (c.facts) c.facts.changed = true;
     emit(c, { type: 'countered', side: item.side, item: item.id, card: item.inst.card });
   } else if (e.op === 'mimic') {

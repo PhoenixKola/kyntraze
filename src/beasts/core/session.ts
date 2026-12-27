@@ -7,6 +7,7 @@ import { OPPONENTS, opponentCreature, type Opponent } from '../content/opponents
 import { defaultRules, fighterFromCreature, newBattle, type BattleState, type Fighter, type Rules } from './battle';
 import {
   addBond,
+  bondTier,
   addItem,
   addToRoster,
   evolutionReady,
@@ -61,7 +62,7 @@ const makeCreatureTemp = (species: string, level: number, zone: ZoneId): Creatur
 };
 
 function playerSide(j: Journal) {
-  const fighters: Fighter[] = j.team.map(c => fighterFromCreature(c));
+  const fighters: Fighter[] = j.team.map(c => ({ ...fighterFromCreature(c), ...(bondTier(c.bond) >= 3 ? { loyal: 1 as const } : {}) }));
   return { name: j.keeper.name, fighters, items: { ...j.items }, kind: 'player' as const, skill: 0 };
 }
 export function wildBattle(j: Journal, foe: Creature, seed: number): BattleState {

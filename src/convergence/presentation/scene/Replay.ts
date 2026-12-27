@@ -193,7 +193,12 @@ export class Replay {
               e.ability ? 1.5 : 1.0,
             );
           const arc = a?.def.type === 'arcane';
-          if (e.ability) this.text(String(e.amount), tg.u.uid, '#ffd27a', T, 22, 1.3);
+          const share = e.amount / Math.max(1, tg.max);
+          if (e.ability && share >= 0.3) {
+            this.scene.weigh(90, 0.12, 0.0022);
+            if (!reduced) this.wave(tg, T, 1.4, 0xffd27a, 0.7);
+          }
+          if (e.ability) this.text(String(e.amount), tg.u.uid, share >= 0.3 ? '#ffb347' : '#ffd27a', T, 22, 1.15 + Math.min(0.75, share));
           else if (e.amount > 0) this.text(String(e.amount), tg.u.uid, arc ? '#d9b8ff' : '#fff4e0', T, 18, 0.74, 1, 'b', e.amount);
           if (!reduced) {
             this.scene.fx.burst(T, 8, tg.u.uid, arc ? 0xb48cff : 0xffe2a0, e.ability ? 10 : 6, e.ability ? 1.3 : 0.9);
@@ -321,11 +326,24 @@ export class Replay {
           a.hp = 0;
           a.setPose({ kind: 'dead', t0: T });
           this.scene.fx.burst(T, 14, a.u.uid, 0xffffff, 10, 1.6);
+          if (this.decides(e)) {
+            this.scene.weigh(720, 0.22, 0.004);
+            if (!reduced) {
+              this.wave(a, T, 3, 0xfff0c0, 1);
+              this.scene.fx.shock(T, 18, a.u.uid, 0xffe2a0, 2.2);
+              this.scene.fx.ring(T + 2, 16, a.u.uid, 0xffffff, 1.6, 4, 'chest');
+            }
+          }
         }
         break;
       case 'end':
         break;
     }
+  }
+  /** the fall that settles the fight: the last one of a battle ended by a wipe */
+  private decides(e: BEvent) {
+    const r = this.scene.pb!.result;
+    return r.reason === 'wipe' && r.events.filter(x => x.kind === 'death').at(-1) === e;
   }
   wave(a: Actor, t0: number, reach: number, col: number, power: number) {
     if (this.scene.waves.length < 16) this.scene.waves.push({ cell: a.cell, t0, col, reach, a: power });

@@ -57,6 +57,7 @@ export const SHARED_KEYS = [
   'time',
   'phase',
   'kills',
+  'streak',
   'enemies',
   'pickups',
   'impacts',

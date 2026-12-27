@@ -232,3 +232,58 @@ describe('Arena goals and labels', () => {
       });
   });
 });
+
+describe('Arena aim help on the ball', () => {
+  const HELP = HELD.HELP;
+  it('a swing thrown early waits for the core and still lands', () => {
+    const m = live(),
+      p = m.players[0];
+    Object.assign(p, { x: 640, y: 450 });
+    Object.assign(m.core, { x: 900, y: 450, vx: -620 });
+    const evs = step(m, { held: HELP, press: PRESS.STRIKE | PRESS.STRIKE_UP });
+    for (let i = 0; i < 30; i++) evs.push(...step(m, { held: HELP }));
+    expect(evs.filter(e => e.t === 'strike')).toHaveLength(1);
+    expect(m.core.vx).toBeGreaterThan(300);
+  });
+  it('a much earlier swing keeps waiting while the core rolls at you', () => {
+    const m = live(),
+      p = m.players[0];
+    Object.assign(p, { x: 520, y: 450 });
+    Object.assign(m.core, { x: 900, y: 450, vx: -480 });
+    const evs = step(m, { held: HELP, press: PRESS.STRIKE | PRESS.STRIKE_UP });
+    for (let i = 0; i < 70; i++) evs.push(...step(m, { held: HELP }));
+    expect(evs.filter(e => e.t === 'whiff')).toHaveLength(0);
+    expect(evs.filter(e => e.t === 'strike')).toHaveLength(1);
+  });
+  it('a swing at nothing costs no recovery with help on', () => {
+    const m = live(),
+      p = m.players[0];
+    Object.assign(p, { x: 200, y: 450 });
+    step(m, { held: HELP, press: PRESS.STRIKE | PRESS.STRIKE_UP });
+    for (let i = 0; i < 32; i++) step(m, { held: HELP });
+    expect(p.strikeCd).toBe(0);
+  });
+  it('boosting into a loose core knocks it on, and only with help on', () => {
+    const run = (held: number) => {
+      const m = live(),
+        p = m.players[0];
+      Object.assign(p, { x: 560, y: 450, boost: 100 });
+      let top = 0;
+      for (let i = 0; i < 60; i++) {
+        step(m, { mx: 1, held: held | HELD.BOOST });
+        top = Math.max(top, m.core.vx);
+      }
+      return top;
+    };
+    expect(run(HELP)).toBeGreaterThan(700);
+    expect(run(HELP)).toBeGreaterThan(run(0));
+  });
+  it('boosting toward your own goal never knocks the core into it', () => {
+    const m = live(),
+      p = m.players[0];
+    Object.assign(p, { x: 1000, y: 450, boost: 100 });
+    const evs = [];
+    for (let i = 0; i < 60; i++) evs.push(...step(m, { mx: -1, ax: -1, held: HELP | HELD.BOOST }));
+    expect(evs.filter(e => e.t === 'strike')).toHaveLength(0);
+  });
+});

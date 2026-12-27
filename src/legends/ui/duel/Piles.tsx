@@ -1,6 +1,7 @@
 /** The piles: which cards you can still draw, and what each side has used. The order of a deck is never shown. */
 import { useEffect, useState } from 'react';
 import { CARD } from '../../content/cards';
+import { maxCopies } from '../../content/decks';
 import { RULES } from '../../core/types';
 import { THEM, YOU } from '../../presentation/controller';
 import { CardArt } from '../Card';
@@ -30,7 +31,9 @@ export function Piles({ duel }: { duel: Duel }) {
     theirs: { label: 'They used', cards: view.players[THEM].discard.map(c => c.card), none: 'They have used no cards yet.' },
   };
   const now = lists[at],
-    star = at === 'left' && now.cards.find(c => CARD[c].kind === 'champion');
+    me = view.players[YOU],
+    met = [...me.hand, ...me.discard, ...me.units.flatMap(u => u ?? [])].some(c => CARD[c.card].kind === 'champion' || CARD[c.card].recall),
+    star = at === 'left' && !met && now.cards.find(c => CARD[c].kind === 'champion');
   return (
     <Dialog title="Decks" onClose={() => setPiles(null)} closeTestId="lg-piles-x" testId="lg-piles">
       <Tabs
@@ -45,6 +48,9 @@ export function Piles({ duel }: { duel: Duel }) {
           {CARD[star].name} always comes within the first {RULES.call} cards you see, counting your opening hand.
         </p>
       )}
+      {at === 'theirs' && now.cards.length > 0 && (
+        <p className="lg-pile-note">A used card can come again: the dots show how many copies a deck may hold.</p>
+      )}
       {now.cards.length ? (
         <ul className="lg-pile" data-testid="lg-pile-list">
           {counted(now.cards).map(([c, n]) => (
@@ -54,7 +60,15 @@ export function Piles({ duel }: { duel: Duel }) {
                 <CardArt card={c} />
               </span>
               <span className="nm">{CARD[c].name}</span>
-              <b>×{n}</b>
+              {at === 'theirs' ? (
+                <em role="img" aria-label={`${n} of up to ${maxCopies(c)} used`}>
+                  {Array.from({ length: maxCopies(c) }, (_, k) => (
+                    <u key={k} className={k < n ? 'on' : ''} />
+                  ))}
+                </em>
+              ) : (
+                <b>×{n}</b>
+              )}
             </li>
           ))}
         </ul>

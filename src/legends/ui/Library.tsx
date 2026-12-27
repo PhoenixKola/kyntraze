@@ -19,7 +19,7 @@ import {
 } from '../collection/economy';
 import { ART } from '../content/artList';
 import { CARD, CARDS, KEYWORDS } from '../content/cards';
-import { DECKS, deckProblem } from '../content/decks';
+import { DECKS, deckCards, deckProblem } from '../content/decks';
 import { LEGENDS_HEROES, RULES, type Allegiance, type CardDef, type HeroId } from '../core/types';
 import type { LegendsSave, Preset } from '../save/save';
 import { ALLEGIANCE, CardFace, SIGIL, keywordsIn, kindLabel } from './Card';
@@ -459,7 +459,7 @@ function Decks({ save, everything, onSave, onEdit }: Omit<Props, 'onBack'> & { o
           <span className="lm-boxart" aria-hidden="true" />
           <span className="lm-boxsay">
             <b>New deck</b>
-            <small>{full ? `${PAY.presets} decks is the most you can keep` : 'Pick a hero and choose 30 cards'}</small>
+            <small>{full ? `${PAY.presets} decks is the most you can keep` : 'Pick a hero and choose 30 to 40 cards'}</small>
           </span>
         </button>
         {save.decks.map(p => {
@@ -521,7 +521,11 @@ function Decks({ save, everything, onSave, onEdit }: Omit<Props, 'onBack'> & { o
             type="button"
             className="lm-box"
             disabled={full}
-            onClick={() => add(`${d.name} copy`, Object.fromEntries(d.list))}
+            onClick={() => {
+              const held: Record<string, number> = {};
+              for (const id of deckCards(d)) held[id] = (held[id] ?? 0) + 1;
+              add(`${d.name} copy`, held);
+            }}
             data-testid={`lg-copy-${d.id}`}
             title="Makes a copy you can edit. It does not give you cards you do not own."
           >

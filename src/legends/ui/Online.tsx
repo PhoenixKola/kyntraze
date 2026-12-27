@@ -370,7 +370,7 @@ export function Online({
           <h2>Your deck</h2>
           {deck && (
             <p data-testid="lg-ol-legal">
-              <b>{deckCards(deck).length}/30</b> cards. Any card is allowed here, owned or not.{' '}
+              <b>{deckCards(deck).length}</b> cards. Any card is allowed here, owned or not.{' '}
               <button type="button" className="lm-word" aria-expanded={list} onClick={() => setList(v => !v)} data-testid="lg-ol-cards">
                 {list ? 'Show the decks' : 'See its cards'}
               </button>

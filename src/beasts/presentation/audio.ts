@@ -1,6 +1,22 @@
 /** Original procedural audio for Fracture Beasts: short synthesised effects and a quiet generative music bed per mood. No samples, no external files. Silent until the first user gesture; fully stopped on unmount. */
 export type Sfx =
-  'ui' | 'strike' | 'cast' | 'hit' | 'crit' | 'heal' | 'faint' | 'switch' | 'bind' | 'miss' | 'level' | 'evolve' | 'step' | 'win' | 'seal';
+  | 'ui'
+  | 'strike'
+  | 'cast'
+  | 'hit'
+  | 'dull'
+  | 'hold'
+  | 'crit'
+  | 'heal'
+  | 'faint'
+  | 'switch'
+  | 'bind'
+  | 'miss'
+  | 'level'
+  | 'evolve'
+  | 'step'
+  | 'win'
+  | 'seal';
 let ctx: AudioContext | null = null,
   master: GainNode | null = null,
   musicGain: GainNode | null = null,
@@ -92,13 +108,24 @@ export function sfx(n: Sfx) {
       tone(660, t + 0.05, 0.4, 'triangle', 0.08, o, 1320);
       break;
     case 'hit':
-      noise(t, 0.18, 0.3, o, 1600);
-      tone(140, t, 0.18, 'square', 0.1, o, 60);
+      noise(t, 0.18, 0.3, o, 1500 + Math.random() * 400);
+      tone(130 + Math.random() * 24, t, 0.18, 'square', 0.1, o, 60);
+      tone(82, t, 0.16, 'sine', 0.3, o, 40);
+      break;
+    case 'dull':
+      noise(t, 0.12, 0.18, o, 620);
+      tone(100, t, 0.12, 'sine', 0.16, o, 60);
+      break;
+    case 'hold':
+      tone(62, t, 0.16, 'sine', 0.4, o, 44);
+      tone(62, t + 0.24, 0.16, 'sine', 0.4, o, 44);
+      [440, 554, 659].forEach((f, i) => tone(f, t + 0.42 + i * 0.07, 0.5, 'triangle', 0.11, o));
       break;
     case 'crit':
       noise(t, 0.28, 0.38, o, 3800);
       tone(300, t, 0.3, 'sawtooth', 0.14, o, 70);
       tone(900, t, 0.12, 'triangle', 0.1, o);
+      tone(74, t, 0.26, 'sine', 0.42, o, 34);
       break;
     case 'heal':
       [523, 659, 784].forEach((f, i) => tone(f, t + i * 0.07, 0.35, 'sine', 0.12, o));

@@ -3,7 +3,7 @@ import { releaseStrike, contactWindow, closeControl, lungeAt, inReach, hit, proj
 import { movePlayers, moveCore, pads_ } from './motion';
 import { afterGoal, periodEnd, endShootoutRound, nextShootoutRound, resetKickoff } from './flow';
 import { callFor } from './calls';
-import { hyp, T, unit } from './units';
+import { aimOf, hyp, T, unit } from './units';
 import { FNV_SEED, fnvStep } from '../../core/random';
 import { HEROES, TUNE, formMods } from '../content/kits';
 import { PADS, attackDir, slotFor } from './geometry';
@@ -256,7 +256,7 @@ export class Match {
   private aimOnly() {
     for (const p of this.players) {
       if (!p.active) continue;
-      const [ax, ay] = A.aimOf(p);
+      const [ax, ay] = aimOf(p);
       p.fx = ax;
       p.fy = ay;
       p.ax = ax;
@@ -316,7 +316,7 @@ export class Match {
         p.form = 0;
       }
     }
-    const [ax, ay] = A.aimOf(p);
+    const [ax, ay] = aimOf(p);
     if (hyp(i.ax, i.ay) > 0.01 || hyp(i.mx, i.my) > 0.01) {
       p.ax = ax;
       p.ay = ay;
@@ -401,10 +401,10 @@ export class Match {
       p.strikeArc = TUNE.arcCos;
     }
     if (p.windT > 0 && --p.windT === 0) {
-      const [sx, sy] = A.aimOf(p);
+      const [sx, sy] = aimOf(p);
       p.strikeAx = sx;
       p.strikeAy = sy;
-      p.contactT = TUNE.contactTicks;
+      p.contactT = i.held & HELD.HELP ? TUNE.armTicks : TUNE.contactTicks;
       p.contactHit = false;
     }
     const moving = hyp(i.mx, i.my) > 0.1;
@@ -434,7 +434,7 @@ export class Match {
       (p.boosting ? TUNE.boostSpeed : TUNE.baseSpeed) *
       M.speed *
       p.zoneSlow *
-      (p.charging ? TUNE.chargeSlow : 1) *
+      (p.charging ? (i.held & HELD.HELP ? TUNE.chargeSlowHelp : TUNE.chargeSlow) : 1) *
       (p.recover > 0 ? 0.55 : 1);
     if (p.stagger > 0) maxS = 0;
     const dx = i.mx * maxS,

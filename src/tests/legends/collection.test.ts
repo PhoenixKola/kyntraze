@@ -60,7 +60,7 @@ describe('a fresh collection', () => {
   it('can build all four starters exactly, but not the mixed decks, which practice allows', () => {
     const s = blankSave();
     expect(s.shards).toBe(100);
-    expect(collected(s)).toBe(104); // five starter decks
+    expect(collected(s)).toBe(108); // five starter decks
     for (const d of DECKS) expect(deployProblem(s, d), d.name).toBeNull();
     for (const d of MIXED.slice(0, 2)) {
       expect(deployProblem(s, d)).toMatch(/Missing/);
@@ -80,10 +80,11 @@ describe('crafting', () => {
     if (!once.ok) throw new Error(once.why);
     expect([once.save.shards, ownedCount(once.save, id)]).toEqual([80, 1]);
     expect(s.shards).toBe(100);
-    const full = craft({ ...once.save, owned: { ...once.save.owned, [id]: 2 } }, id);
+    const full = craft({ ...once.save, owned: { ...once.save.owned, [id]: 3 } }, id);
     expect(full.ok).toBe(false);
     expect(craft({ ...s, shards: 5 }, id)).toMatchObject({ ok: false });
     expect(craft(s, 'kai_champion')).toMatchObject({ ok: false });
+    expect(craft(s, 'kai_call')).toMatchObject({ ok: false });
     expect(craft(s, 'kai_f1')).toMatchObject({ ok: false });
     expect(craft(s, 'nope')).toMatchObject({ ok: false });
   });
@@ -142,7 +143,7 @@ describe('deck presets and codes', () => {
       code({ v: 1, n: 'x', c: [['nope', 1]] }),
       code({ v: 1, n: 'x', c: [['kai_f1', 1]] }),
       code({ v: 1, n: 'x', c: [['__proto__', 1]] }),
-      code({ v: 1, n: 'x', c: [['n_walker', 3]] }),
+      code({ v: 1, n: 'x', c: [['n_walker', 4]] }),
       code({
         v: 1,
         n: 'x',
@@ -161,7 +162,7 @@ describe('the profile', () => {
   it('carries a B44-B47 profile over, keeping settings and record', () => {
     const s = validate({ v: 1, settings: { speed: 'fast' }, deck: 'vex', opponent: 'kai', record: { wins: 4, losses: 1, draws: 0 } })!;
     expect([s.v, s.settings.speed, s.deck, s.opponent, s.record.wins, s.shards]).toEqual([4, 'fast', 'vex', 'kai', 4, 100]);
-    expect(collected(s)).toBe(104); // five starter decks
+    expect(collected(s)).toBe(108); // five starter decks
   });
   it('repairs hostile values and never loses the starter copies', () => {
     const s = validate({
@@ -177,8 +178,8 @@ describe('the profile', () => {
       claimed: [1, 'a'],
       ledger: 'x',
     })!;
-    expect([s.shards, s.owned.n_walker, s.owned.kai_champion, s.owned.junk, s.deck]).toEqual([0, 2, 1, undefined, 'kai']);
-    expect(s.decks).toEqual([{ id: 'pok', name: 'Deck', cards: { n_walker: 2 } }]);
+    expect([s.shards, s.owned.n_walker, s.owned.kai_champion, s.owned.junk, s.deck]).toEqual([0, 3, 3, undefined, 'kai']);
+    expect(s.decks).toEqual([{ id: 'pok', name: 'Deck', cards: { n_walker: 3 } }]);
     expect(s.claimed).toEqual(['a']);
     expect(CARDS.every(c => (s.owned[c.id] ?? 0) <= cap(c.id))).toBe(true);
   });

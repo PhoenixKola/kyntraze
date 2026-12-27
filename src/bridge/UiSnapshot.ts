@@ -19,6 +19,7 @@ export interface UiSnapshot {
   level: number;
   seconds: number;
   kills: number;
+  streak: { n: number; left: number } | null;
   enemies: number;
   dashCooldown: number;
   sigCd: number;
@@ -267,6 +268,7 @@ export const blankSnapshot: UiSnapshot = {
   level: 1,
   seconds: 0,
   kills: 0,
+  streak: null,
   enemies: 0,
   dashCooldown: 0,
   sigCd: 0,

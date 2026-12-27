@@ -10,7 +10,8 @@ import type { InputState } from '../../sim/GameState';
  * foes' paths around props; with that routing switched off the previous digests matched exactly (every other engine is unchanged). Re-captured again at
  * the feel pass (Classic Rush run rhythm, new Kai basics and perfect dodge): with the rhythm off only Kai differed. Sora and Vex re-captured when
  * every hero got the perfect dodge: with it limited to Kai all four matched exactly. All re-captured when transformations
- * were made to last longer (lower Drive drain). Normalised only by rounding to 3
+ * were made to last longer (lower Drive drain). Sora re-captured when a knockout
+ * streak began to call crystals in: with countKill switched off all four matched. Normalised only by rounding to 3
  * decimals. */
 const FILE = new URL('./legacy/pre-b64-rush-parity.json', import.meta.url);
 const r3 = (n: number) => Math.round(n * 1000) / 1000;

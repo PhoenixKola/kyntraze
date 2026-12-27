@@ -204,10 +204,10 @@ export class LocalSession implements Session {
         this.hold = Math.max(
           this.hold,
           e.kind === STRIKE_KIND.charged || e.kind === STRIKE_KIND.dash || e.kind === STRIKE_KIND.ability
-            ? 0.07
+            ? 0.06 + 0.03 * Math.min(1, e.speed / 1500)
             : e.kind === STRIKE_KIND.pass
               ? 0
-              : 0.032,
+              : 0.03 + 0.03 * Math.min(1, Math.max(0, e.speed - 600) / 700),
         );
       else if (e.t === 'ability' && e.kind.endsWith('_hit') && mine(e.p)) this.hold = Math.max(this.hold, 0.08);
       else if (e.t === 'save' && mine(e.p)) this.hold = Math.max(this.hold, 0.09);

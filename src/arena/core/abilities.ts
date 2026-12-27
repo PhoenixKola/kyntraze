@@ -1,17 +1,11 @@
 /** Hero abilities, familiars and fields. Presentation never decides outcomes: everything here changes only deterministic sim state. */
-import { T, hyp, unit } from './units';
+import { T, aimOf, hyp, unit } from './units';
 import { gain, hit } from './contact';
 import type { Match } from './sim';
 import { AB, HEROES, TUNE, formMods } from '../content/kits';
 import { strikeArc } from './aim';
 import { AIM_RANGE, CORE_R, DT, FIELD, HELD, PLAYER_R, type FamS, type FieldS, type PlayerS } from './types';
 
-export const aimOf = (p: PlayerS): [number, number] => {
-  const i = p.inp;
-  if (hyp(i.ax, i.ay) > 0.01) return unit(i.ax, i.ay);
-  if (hyp(i.mx, i.my) > 0.01) return unit(i.mx, i.my);
-  return [p.fx, p.fy];
-};
 /** Distance the pointer asked for, clamped to the ability's own range; pads and keyboards (no pointer) use the default. */
 const aimDist = (p: PlayerS, dflt: number, max: number, min = 50) => {
   const l = hyp(p.inp.ax, p.inp.ay);

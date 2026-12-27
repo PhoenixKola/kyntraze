@@ -204,7 +204,9 @@ export function Party({
               </div>
               <div>
                 <b>Bond {c.bond}</b>
-                <small>Tier {bondTier(c.bond)}</small>
+                <small>
+                  {bondTier(c.bond) >= 3 ? 'Outlasts one felling blow per battle' : 'At 75 it outlasts one felling blow per battle'}
+                </small>
                 <Bar value={c.bond} max={100} kind="bond" label="Bond" />
               </div>
             </div>

@@ -1,6 +1,6 @@
 /** Fracture Arena rules layer: plain data and constants only. No DOM, Phaser or clocks. Field units are logical (1600 x 900). */
 import { idsFor, type ModeCharacterId } from '../../characters/catalog';
-export const RULES_VERSION = 3;
+export const RULES_VERSION = 4;
 export const TICK_RATE = 60,
   DT = 1 / TICK_RATE;
 /** Pointer aim encodes the cursor distance in the aim vector length (1 = this many field units or more). */
@@ -28,7 +28,7 @@ export const PRESS = { STRIKE: 1, STRIKE_UP: 2, PASS: 4, DASH: 8, A: 16, B: 32, 
 export const HELD = { STRIKE: 1, BOOST: 2, HELP: 4 } as const;
 /** Presses that wait a moment when they come too early (TUNE.buffer). */
 export const BUFFERED = PRESS.STRIKE | PRESS.PASS | PRESS.DASH | PRESS.A | PRESS.B | PRESS.SIG | PRESS.FORM;
-export const STRIKE_KIND = { quick: 0, charged: 1, pass: 2, ability: 4, dash: 5 } as const;
+export const STRIKE_KIND = { quick: 0, charged: 1, pass: 2, ability: 4, dash: 5, ram: 6 } as const;
 export interface Input {
   mx: number;
   my: number;

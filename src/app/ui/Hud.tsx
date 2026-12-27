@@ -279,7 +279,14 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
         <div className="clock-row">
           <span role="img" className="clock-kills" aria-label={`${s.kills} defeated`}>
             <i /> {s.kills}
-            <small>defeated</small>
+            {s.streak ? (
+              <small className="clock-streak" data-testid="hud-streak">
+                streak <b key={s.streak.n}>{s.streak.n}</b>
+                <u style={{ transform: `scaleX(${s.streak.left.toFixed(2)})` }} />
+              </small>
+            ) : (
+              <small>defeated</small>
+            )}
           </span>
           {(s.run.objText || s.run.nextLabel) && (
             <>

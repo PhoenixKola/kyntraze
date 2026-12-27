@@ -1,5 +1,16 @@
 # Changelog
 
+## More satisfying to play, in every game
+
+- Legends: decks now hold up to 40 cards (30 is still enough) with up to three copies of a card, champions included, so a card you have seen can come back. You draw a second card each round from round 6, and your champion and its creature reach your hand early. While your champion is in play, spare copies of it become a champion call: a strong technique that shuffles back into the deck when used. The ready decks were filled up and brought closer together in strength.
+- Arena: a swing thrown early waits for the core while it rolls at you, and a swing at nothing costs no recovery. Boosting into a loose core knocks it on, never toward your own goal. Good hits have more weight: the punch lands with the core, the camera leans, the game holds for an instant, the sound deepens with speed, and hard shots show how fast they were.
+- Arena: Astra was the weakest athlete. Her cooldowns, costs and forms are now level with the others.
+- Rush: knockouts in quick succession build a streak, shown beside the count. At 15, 30, 60, 100 and every 50 after that, every crystal on the field flies to you.
+- Tactics: attacks with several blows count them and add up the damage. Heavy blows and the last enemy's fall hit harder.
+- Convergence: the blow that decides a fight lands in slow motion, and big abilities are felt on the whole board.
+- Beasts: a creature with a Bond of 75 or more outlasts one felling blow per battle. Not in online duels. Critical hits, resisted hits and normal hits now sound different.
+- Legends and Arena have new rules versions, so online matches need the updated game server. Saves are unchanged.
+
 ## Something new to read or use, in every game
 
 - Rush: the results screen says who brought you down, how to avoid that blow next time, and which foes took the most health from you over the run.

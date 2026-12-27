@@ -1,5 +1,5 @@
 /** Authored positions for lessons and practice scenarios. Each starts from a real match (so every rule applies as usual) and then places exactly the cards the lesson needs. */
-import { DECKS, deckCards } from '../content/decks';
+import { DECKS, coreCards } from '../content/decks';
 import { applyAction, createMatch } from '../core/engine';
 import { RULES, type Side, type State, type Unit } from '../core/types';
 import { CARD } from '../content/cards';
@@ -31,7 +31,7 @@ export interface Fixture {
 
 /** Builds a position with you to act (or the foe, if it holds the token) and every card an ordinary card. */
 export function stage(l: Layout = {}): Fixture {
-  const decks: [string[], string[]] = l.decks ?? [deckCards(DECKS[l.yourDeck ?? 0]), deckCards(DECKS[l.foeDeck ?? 1])];
+  const decks: [string[], string[]] = l.decks ?? [coreCards(DECKS[l.yourDeck ?? 0]), coreCards(DECKS[l.foeDeck ?? 1])];
   let s = createMatch({ seed: l.seed ?? 11, decks }).state;
   s.first = 0;
   s.token = 0;

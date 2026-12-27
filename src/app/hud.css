@@ -572,6 +572,29 @@
   font-weight: 600;
   color: var(--dim);
 }
+.clock-kills .clock-streak {
+  position: relative;
+  color: #ffd98a;
+  font-weight: 700;
+}
+.clock-streak b {
+  display: inline-block;
+  font-size: 1.12em;
+  animation: streak-tick 0.16s ease-out;
+}
+.clock-streak u {
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 2px;
+  background: #ffb347;
+  transform-origin: left;
+  transition: transform 0.12s linear;
+}
+@keyframes streak-tick {
+  from {
+    transform: scale(1.4);
+  }
+}
 .clock-sep {
   width: 1px;
   height: 1em;

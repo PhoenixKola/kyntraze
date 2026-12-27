@@ -8,7 +8,9 @@ export interface Deck {
   name: string;
   champion: string;
   blurb: string;
+  /** the 30 cards at the heart of the deck: what an adventure or a lesson starts from */
   list: [card: string, copies: number][];
+  /** the further copies that fill it up for a duel */ more?: [card: string, copies: number][];
 }
 export const DECKS: readonly Deck[] = [
   {
@@ -38,6 +40,17 @@ export const DECKS: readonly Deck[] = [
       ['n_aegis', 2],
       ['n_scribe', 2],
       ['n_mend', 2],
+    ],
+    more: [
+      ['kai_champion', 2],
+      ['kai_beast', 1],
+      ['kai_lancer', 1],
+      ['kai_bulwark', 1],
+      ['kai_guard', 1],
+      ['n_walker', 1],
+      ['n_aegis', 1],
+      ['n_scribe', 1],
+      ['kai_castellan', 1],
     ],
   },
   {
@@ -71,6 +84,16 @@ export const DECKS: readonly Deck[] = [
       ['n_ward', 2],
       ['n_plate', 1],
     ],
+    more: [
+      ['ren_champion', 2],
+      ['ren_beast', 1],
+      ['ren_hammer', 1],
+      ['ren_stalker', 1],
+      ['ren_break', 1],
+      ['n_walker', 1],
+      ['n_aegis', 2],
+      ['n_channeler', 1],
+    ],
   },
   {
     id: 'sora',
@@ -101,6 +124,17 @@ export const DECKS: readonly Deck[] = [
       ['n_insight', 1],
       ['n_ward', 1],
     ],
+    more: [
+      ['sora_champion', 2],
+      ['sora_beast', 1],
+      ['sora_harrier', 1],
+      ['sora_voice', 1],
+      ['sora_regent', 1],
+      ['sora_ring', 1],
+      ['sora_choir', 1],
+      ['n_aegis', 1],
+      ['n_walker', 1],
+    ],
   },
   {
     id: 'vex',
@@ -130,6 +164,17 @@ export const DECKS: readonly Deck[] = [
       ['n_storm', 1],
       ['n_plate', 1],
       ['n_sanctuary', 1],
+    ],
+    more: [
+      ['vex_champion', 2],
+      ['vex_beast', 1],
+      ['vex_husk', 1],
+      ['vex_mirror', 1],
+      ['vex_fang', 1],
+      ['vex_legion', 1],
+      ['vex_severance', 1],
+      ['vex_edge', 1],
+      ['vex_threshold', 1],
     ],
   },
   {
@@ -167,6 +212,16 @@ export const DECKS: readonly Deck[] = [
       ['n_aegis', 1],
       ['n_mend', 1],
       ['n_scribe', 1],
+    ],
+    more: [
+      ['astra_champion', 2],
+      ['astra_beast', 1],
+      ['astra_squire', 1],
+      ['astra_sentinel', 1],
+      ['astra_knight', 1],
+      ['astra_keeper', 1],
+      ['n_aegis', 2],
+      ['n_walker', 1],
     ],
   },
 ];
@@ -210,6 +265,18 @@ export const MIXED: readonly Deck[] = [
       ['n_walker', 1],
       ['n_aegis', 1],
     ],
+    more: [
+      ['kai_champion', 1],
+      ['ren_champion', 1],
+      ['kai_dragonfall', 1],
+      ['kai_comet', 1],
+      ['kai_guard', 1],
+      ['ren_chain', 1],
+      ['kai_core', 1],
+      ['ren_pelt', 1],
+      ['n_edge', 1],
+      ['n_vial', 1],
+    ],
   },
   {
     id: 'star_oath',
@@ -249,6 +316,18 @@ export const MIXED: readonly Deck[] = [
       ['n_scribe', 1],
       ['n_walker', 1],
     ],
+    more: [
+      ['sora_champion', 1],
+      ['vex_champion', 1],
+      ['sora_prison', 1],
+      ['vex_halo', 1],
+      ['vex_wager', 1],
+      ['sora_feather', 1],
+      ['sora_bow', 1],
+      ['vex_cloak', 1],
+      ['n_scribe', 1],
+      ['n_ember', 1],
+    ],
   },
   {
     id: 'dawn_pursuit',
@@ -266,10 +345,14 @@ export const MIXED: readonly Deck[] = [
       ['kai_lance', 2],
       ['kai_fang', 1],
       ['sora_harrier', 2],
-      ['sora_volley', 2],
-      ['sora_prison', 2],
-      ['sora_convergence', 2],
-      ['sora_descent', 2],
+      ['sora_volley', 1],
+      ['kai_castellan', 1],
+      ['sora_regent', 1],
+      ['sora_ring', 1],
+      ['sora_convergence', 1],
+      ['sora_voice', 1],
+      ['sora_descent', 1],
+      ['kai_seraph', 1],
       ['kai_step', 1],
       ['kai_circuit', 1],
       ['n_walker', 2],
@@ -277,6 +360,17 @@ export const MIXED: readonly Deck[] = [
       ['n_insight', 1],
       ['kai_core', 1],
       ['n_mend', 1],
+    ],
+    more: [
+      ['kai_champion', 1],
+      ['sora_champion', 1],
+      ['kai_beast', 1],
+      ['sora_beast', 1],
+      ['kai_lancer', 1],
+      ['sora_harrier', 1],
+      ['n_aegis', 2],
+      ['sora_voice', 1],
+      ['kai_bulwark', 1],
     ],
   },
   {
@@ -306,6 +400,18 @@ export const MIXED: readonly Deck[] = [
       ['n_aegis', 2],
       ['n_ward', 2],
     ],
+    more: [
+      ['ren_champion', 1],
+      ['vex_champion', 1],
+      ['ren_beast', 1],
+      ['vex_beast', 1],
+      ['ren_iron', 1],
+      ['vex_oathbind', 1],
+      ['ren_maul', 1],
+      ['vex_ruin', 1],
+      ['n_ward', 1],
+      ['ren_finisher', 1],
+    ],
   },
   {
     id: 'orbital_dawn',
@@ -322,34 +428,51 @@ export const MIXED: readonly Deck[] = [
       ['astra_duelist', 2],
       ['astra_shards', 2],
       ['astra_crush', 2],
-      ['astra_collapse', 2],
+      ['astra_collapse', 1],
+      ['kai_seraph', 1],
       ['astra_crown', 1],
       ['astra_imperial', 1],
       ['kai_lancer', 2],
-      ['kai_comet', 2],
+      ['kai_comet', 1],
+      ['astra_harbinger', 1],
       ['kai_lance', 2],
       ['kai_guard', 1],
-      ['kai_bloom', 1],
-      ['n_vial', 2],
-      ['n_spark', 2],
+      ['kai_castellan', 1],
+      ['astra_sentinel', 2],
+      ['kai_bulwark', 2],
       ['n_aegis', 1],
-      ['n_plate', 1],
+      ['n_scribe', 1],
+    ],
+    more: [
+      ['astra_champion', 1],
+      ['kai_champion', 1],
+      ['astra_beast', 1],
+      ['kai_beast', 1],
+      ['astra_knight', 1],
+      ['astra_keeper', 1],
+      ['n_aegis', 2],
+      ['n_walker', 2],
     ],
   },
 ];
 export const ALL_DECKS: readonly Deck[] = [...DECKS, ...MIXED];
 export const deckById = (id: string) => ALL_DECKS.find(d => d.id === id)!;
-export const deckCards = (d: Deck): string[] => d.list.flatMap(([id, n]) => Array<string>(n).fill(id));
+const spread = (list: Deck['list']) => list.flatMap(([id, n]) => Array<string>(n).fill(id));
+export const coreCards = (d: Deck): string[] => spread(d.list);
+export const deckCards = (d: Deck): string[] => spread([...d.list, ...(d.more ?? [])]);
+/** how many of one card a deck may hold */
+export const maxCopies = (id: string) => (CARD[id].kind === 'familiar' ? RULES.familiars : RULES.copies);
 /** Why a list cannot be played, or null. */
 export function deckProblem(cards: string[]): string | null {
-  if (cards.length !== RULES.deck) return `A deck has exactly ${RULES.deck} cards (this one has ${cards.length}).`;
+  if (cards.length < RULES.deckMin || cards.length > RULES.deck)
+    return `A deck has ${RULES.deckMin} to ${RULES.deck} cards (this one has ${cards.length}).`;
   const count = new Map<string, number>();
   for (const id of cards) {
     if (!isStandard(id)) return `Unknown card: ${id}`;
     count.set(id, (count.get(id) ?? 0) + 1);
   }
   for (const [id, n] of count) {
-    const max = CARD[id].kind === 'champion' || CARD[id].kind === 'familiar' ? 1 : RULES.copies;
+    const max = maxCopies(id);
     if (n > max) return `${CARD[id].name}: at most ${max}.`;
   }
   const sides = new Set(cards.map(id => CARD[id].allegiance).filter(a => a !== 'neutral'));

@@ -218,6 +218,7 @@ export class Actions {
     ctx.landAll();
     await gate?.done;
     await this.finishAux(ctx);
+    this.scene.outcomes.endCount();
     h.airY = null;
     if (!h.ko) {
       if (Math.abs(h.spr.x - h.bx) > 4 || Math.abs(h.spr.y - h.by) > 4) await retreat(this.scene, h);
@@ -249,6 +250,7 @@ export class Actions {
     await this.endFoe(e.actor);
   }
   private async endFoe(id: string) {
+    this.scene.outcomes.endCount();
     await enemyReset(this.scene, id);
     this.scene.fb.settle();
     this.scene.actingId = null;

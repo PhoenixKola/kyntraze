@@ -38,6 +38,7 @@ export interface Fighter {
   dazeImm: number;
   charging: MoveId | null;
   fainted: boolean;
+  /** a deep bond: outlasts one felling blow per battle (2 while that blow is still landing) */ loyal?: 1 | 2;
 }
 export interface Delayed {
   from: 0 | 1;
@@ -122,6 +123,7 @@ export type EvBody =
   | { k: 'bind'; side: 0 | 1; ok: boolean; p: number; seal: string }
   | { k: 'flee'; ok: boolean; p: number }
   | { k: 'brace'; side: 0 | 1 }
+  | { k: 'hold'; side: 0 | 1 }
   | { k: 'delay'; side: 0 | 1; move: MoveId }
   | { k: 'tick'; side: 0 | 1; status: StatusId; amount: number; hp: number }
   | { k: 'daze'; side: 0 | 1 }
@@ -410,13 +412,18 @@ function applyDamage(
     dmg -= absorbed;
     if (f.wardAmt <= 0) f.wardDur = 0;
   }
-  const dealt = Math.min(f.hp, dmg);
+  const held = !!f.loyal && dmg >= f.hp,
+    first = held && f.loyal === 1,
+    dealt = Math.min(held ? f.hp - 1 : f.hp, dmg);
+  if (held) f.loyal = 2;
+  if (f.loyal === 2 && n === of) delete f.loyal;
   f.hp -= dealt;
   if (hasStatus(f, 'exposed') && amount > 0) {
     delete f.st.exposed;
     c.ev({ k: 'status', side, status: 'exposed', on: false });
   }
   c.ev({ k: 'hit', side, amount: dealt, absorbed, hp: f.hp, max: f.max.hp, mul, crit, n, of, move });
+  if (first) c.ev({ k: 'hold', side });
   if (f.hp <= 0) {
     f.fainted = true;
     c.ev({ k: 'faint', side, idx: c.s.sides[side].active });

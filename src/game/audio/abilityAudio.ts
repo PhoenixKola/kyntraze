@@ -32,6 +32,7 @@ import {
   FEEL_MIX,
   COUNTER_VOICE,
 } from './soundCatalog';
+import { streakMark } from '../../sim/Streak';
 import type { GameState } from '../../sim/GameState';
 import { RunMusic } from './RunMusic';
 import { MusicDirector, STINGERS, type MusicCue } from './music';
@@ -351,6 +352,9 @@ export class AbilityAudio {
       if (s.phase === 'running' || (s.phase === 'victory' && (ev.kind === 'finisher' || ev.kind === 'kai_finish')))
         this.heroes.handle(ev, s.hero === 'kai' ? (s.cast?.form ?? s.sphere?.form ?? s.player.form) : s.player.form === 1 ? 1 : 0, s.hero);
     }
+    const mark = s.streak && s.time <= s.streak.until ? streakMark(s.streak.n) : 0;
+    if (mark > this.lastMark && s.phase === 'running') this.play('drive_ready', 'ui', 0.75, Math.min(1.5, 1.05 + mark * 0.003));
+    this.lastMark = mark;
     for (const ev of s.enemyEvents) {
       if (ev.id <= this.lastEnemyEvent) continue;
       this.lastEnemyEvent = ev.id;
@@ -361,6 +365,7 @@ export class AbilityAudio {
     }
     this.foes.b22Sync(s);
   }
+  private lastMark = 0;
   b22Cur = 0;
   b22Ab = 0;
   /** A synthesised accent the picture owns (a transformation's painting, landing and end), fired exactly when it shows. */
@@ -383,6 +388,7 @@ export class AbilityAudio {
     this.lastBosses = 0;
     this.victorySeen = -1;
     this.lastDrive = 0;
+    this.lastMark = 0;
     this.lastForm = 0;
     this.lastAnnounceAt = -1;
     this.lastIntensity = -1;

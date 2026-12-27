@@ -1,3 +1,4 @@
+import { liveStreak } from '../sim/Streak';
 import { sigCharge } from '../sim/KaiCombat';
 import { SIG } from '../content/kaiCombat';
 import { dashMax } from '../sim/MovementSystem';
@@ -278,6 +279,7 @@ export class GameBridge {
       level: p.level,
       seconds: s.time,
       kills: s.kills,
+      streak: liveStreak(s),
       enemies: s.enemies.length,
       dashCooldown: p.dashCooldown,
       sigCd: p.sigCd,

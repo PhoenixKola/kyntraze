@@ -218,7 +218,7 @@ export class Feedback {
       if (h.crit) {
         this.sc.fx.blip('tf/fx_perfect', tp.x, tp.y, { w: 170 }, 260);
         this.sc.screen.hitstop(70);
-      }
+      } else if (heavy && !h.dot) this.sc.screen.hitstop(45);
       if (this.opening && from && !h.dot) {
         this.opening = false;
         void this.sc.fx.pulse('tf/fx_perfect', tp.x, tp.y, { w0: 90, w1: 300, ms: 340, tint: GOLD });

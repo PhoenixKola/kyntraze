@@ -1,7 +1,7 @@
 /** Known positions for the practice lab: each drops you into the moment you want to rehearse, using your own deck and champion. */
 import { CARD } from '../content/cards';
 import { TOP } from '../content/champions';
-import { deckCards, type Deck } from '../content/decks';
+import { coreCards, type Deck } from '../content/decks';
 import type { HeroId } from '../core/types';
 import { stage, type Fixture, type Layout } from './fixtures';
 
@@ -31,7 +31,7 @@ const board = (d: Deck, n: number): string[] =>
     .map(([id]) => id)
     .filter(id => CARD[id].kind === 'unit')
     .slice(0, n);
-const layout = (you: Deck, foe: Deck, l: Layout): Fixture => stage({ decks: [deckCards(you), deckCards(foe)], ...l });
+const layout = (you: Deck, foe: Deck, l: Layout): Fixture => stage({ decks: [coreCards(you), coreCards(foe)], ...l });
 
 export const SCENARIOS: readonly Scenario[] = [
   { id: 'duel', name: 'A full duel', blurb: 'Start from the opening hand, as usual.' },

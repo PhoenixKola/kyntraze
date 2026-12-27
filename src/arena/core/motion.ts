@@ -6,7 +6,7 @@ import { CORE_WALLS, PLAYER_WALLS, POSTS, type Seg } from './geometry';
 import * as A from './abilities';
 import { CORE_MAX, CORE_R, DT, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_MASS, PLAYER_R, type PlayerS } from './types';
 import type { Match } from './sim';
-import { noteTouch } from './contact';
+import { noteTouch, ram } from './contact';
 import { scoreGoal } from './flow';
 
 // ------------------------------------------------------------------ movement
@@ -194,6 +194,7 @@ export function collideCore(match: Match) {
       }
       const vn = (c.vx - p.vx) * nx + (c.vy - p.vy) * ny;
       if (vn < 0) {
+        if (ram(match, p, -vn)) return;
         const j = (-(1 + TUNE.playerE) * vn) / (1 / TUNE.coreMass + 1 / PLAYER_MASS);
         c.vx += (nx * j) / TUNE.coreMass;
         c.vy += (ny * j) / TUNE.coreMass;
