@@ -26,6 +26,7 @@ export function useDuel({ ctl, online }: { ctl: DuelController; online: { sessio
     [swap, setSwap] = useState<number[]>([]),
     [chain, setChain] = useState<null | { side: Side; hero: HeroId }>(null),
     [history, setHistory] = useState(false),
+    [peek, setPeek] = useState(false),
     [risen, setRisen] = useState<[string | null, string | null]>([null, null]),
     [banner, setBanner] = useState<{ key: number; title: string; sub: string } | null>(null);
   const [held, setHeld] = useState<Pick<Grab, 'kind' | 'iid'> | null>(null),
@@ -72,6 +73,7 @@ export function useDuel({ ctl, online }: { ctl: DuelController; online: { sessio
   useEffect(() => {
     setSel(ctl.view.phase === 'block' && ctl.view.priority === YOU ? { kind: 'block', pairs: [], pick: null } : null);
     setInspect(null);
+    setPeek(false);
   }, [ctl, view.revision]);
   return {
     act,
@@ -91,6 +93,8 @@ export function useDuel({ ctl, online }: { ctl: DuelController; online: { sessio
     setMenu,
     menu,
     history,
+    peek,
+    setPeek,
     root,
     shown,
     dismissed,

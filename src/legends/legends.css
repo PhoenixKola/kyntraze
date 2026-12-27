@@ -670,16 +670,11 @@
 .lg-log {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4em;
-  width: min(44em, 84vw);
-  max-height: 64vh;
-  box-sizing: border-box;
-  margin: 0 auto;
-  padding: 0 0.8em 0.4em 0;
+  margin: 0;
+  padding: 0;
   list-style: none;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
 }
 .lg-log li {
   max-width: 62%;
@@ -702,10 +697,8 @@
   background: none;
 }
 .lg-log .round {
-  position: sticky;
-  z-index: 1;
-  bottom: 0;
   justify-self: center;
+  margin-bottom: 0.6em;
   padding: 0.25em 1.6em;
   font: 700 1.15em var(--kz-font-title);
   color: var(--kz-cta-ink);

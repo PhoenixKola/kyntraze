@@ -480,12 +480,8 @@ const L8: Lesson = {
   blurb: 'Fuse with your familiar for a short, powerful Overdrive, and see how it ends.',
   minutes: 3,
   art: 'lesson_8',
-  teaches: [
-    'Fusion needs the top form and your familiar',
-    'Overdrive lasts until the end of the next round',
-    'The familiar returns Exhausted',
-  ],
-  stage: () => stage({ round: 6, token: 0, you: { units: [['kai_champion', { form: 3 }], 'kai_beast'] }, foe: { units: ['ren_stalker'] } }),
+  teaches: ['Fusion needs the top form and your familiar', 'Overdrive lasts three more rounds', 'The familiar returns Exhausted'],
+  stage: () => stage({ round: 5, token: 0, you: { units: [['kai_champion', { form: 3 }], 'kai_beast'] }, foe: { units: ['ren_stalker'] } }),
   done: 'You fused, held the familiar’s slot, and watched Overdrive end with the familiar returning Exhausted.',
   steps: [
     {
@@ -508,18 +504,18 @@ const L8: Lesson = {
     read(
       'overdrive',
       'Overdrive',
-      'The familiar leaves the table and its slot is held for it. Kai gains its Overdrive form until the end of the next round. If Kai falls while fused, the familiar is lost with him.',
+      'The familiar leaves the table and its slot is held for it. Kai gains its Overdrive form for the rest of this round and three more. If Kai falls while fused, the familiar is lost with him.',
     ),
     passStep(
       'round1',
       'Pass to end this round.',
       'This round is almost over: pass, and the opponent passes too.',
-      (v, seen) => seen.actions.length > 0 && v.round >= 7,
+      (v, seen) => seen.actions.length > 0 && v.round >= 6,
     ),
     passStep(
       'round2',
-      'Pass again at the end of the next round.',
-      'Overdrive lasts through this whole next round. When it ends, the champion returns to his highest form.',
+      'Keep passing until the Overdrive ends.',
+      'Overdrive lasts through three more rounds; the small panel by your portrait counts them. When it ends, the champion returns to his highest form.',
       (_v, seen) => seen.events.some(e => e.type === 'revert'),
     ),
     read(

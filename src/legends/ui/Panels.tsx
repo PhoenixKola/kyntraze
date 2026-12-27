@@ -234,8 +234,8 @@ const PAGES: Record<Chapter, () => ReactNode> = {
           <h3>Fusion, {RULES.fusion} energy, once per duel</h3>
           <p>
             A champion at its highest form may fuse with its own living familiar. The familiar leaves the table and its slot is held. The
-            Overdrive lasts until the end of the next round; the familiar returns Exhausted. If the champion falls while fused, the familiar
-            is lost with it.
+            Overdrive lasts for the rest of that round and {RULES.overdrive} more; the familiar returns Exhausted. If the champion falls
+            while fused, the familiar is lost with it.
           </p>
         </section>
       </div>

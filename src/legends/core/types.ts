@@ -3,7 +3,7 @@ export type Side = 0 | 1;
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
 
 export const RULES = {
-  version: 4,
+  version: 5,
   call: 8,
   deck: 30,
   copies: 2,
@@ -18,6 +18,7 @@ export const RULES = {
   stack: 6,
   triggers: 64,
   fusion: 2,
+  /** an Overdrive ends with this many rounds after the one it began in */ overdrive: 3,
 } as const;
 
 import { idsFor, type ModeCharacterId } from '../../characters/catalog';

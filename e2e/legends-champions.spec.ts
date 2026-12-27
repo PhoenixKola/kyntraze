@@ -6,8 +6,8 @@ const ready = (page: Page) =>
   page.waitForSelector('[data-testid="lg-duel"][data-ready="1"], [data-testid="lg-result"]', { timeout: 90000 });
 const TOPS = { kai: 'kai_f3', ren: 'ren_f2', sora: 'sora_f2', vex: 'vex_f2' } as const;
 
-/** opponents whose decks hold nothing that returns a champion to hand */
-const OPPONENT = { kai: 'sora', ren: 'kai', sora: 'kai', vex: 'sora' } as const;
+/** opponents whose decks hold nothing that returns a champion to hand, and whom a player that never blocks outlives */
+const OPPONENT = { kai: 'sora', ren: 'sora', sora: 'kai', vex: 'sora' } as const;
 /** Plays a hand card into the first open slot (and a target if it asks). */
 async function deploy(page: Page, card: string): Promise<boolean> {
   const held = page.locator(`[data-testid="lg-hand-${card}"][data-playable="1"]`);

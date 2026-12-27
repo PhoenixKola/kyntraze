@@ -3,11 +3,11 @@ import type { CSSProperties } from 'react';
 import { CARD } from '../../content/cards';
 import { costOf } from '../../core/board';
 import { YOU, type DuelController } from '../../presentation/controller';
-import { HAND, deckAt } from '../../presentation/layout';
+import { HAND, SH, SW, cardAt, deckAt } from '../../presentation/layout';
 import { CardArt, CardFace, kindLabel } from '../Card';
 import { lgArt } from '../Kit';
 import { RoundAction, TurnButton } from '../TablePieces';
-import { fan } from '../tableMath';
+import { arrow, fan } from '../tableMath';
 import type { Duel } from './useDuel';
 import type { Choices } from './useChoices';
 import type { Reading } from './useReading';
@@ -88,40 +88,67 @@ export function Hand({
 }
 
 /** What waits to resolve. */
-export function StackView({ duel, choice }: { duel: Duel; choice: Choices }) {
-  const { shown, sel, setInspect, units } = duel;
+export function StackView({ duel, choice, low }: { duel: Duel; choice: Choices; low: boolean }) {
+  const { shown, sel, setInspect, units, inspect } = duel;
+  const nameOf = (t: string) => {
+    const x = units.find(y => t === `u:${y.iid}`);
+    return t.startsWith('s:') ? 'a Technique' : x ? `${x.owner === YOU ? 'your' : 'enemy'} ${CARD[x.def].name}` : 'gone';
+  };
+  const list = [...shown.stack].reverse(),
+    row = list.length > 3 ? 38 : 54,
+    read = list.findIndex(i => i.id === inspect?.item),
+    aimed = list[Math.max(0, read)];
   const { targetChoices, pickStack } = choice;
   return (
-    shown.stack.length > 0 && (
-      <ol className="lg-stack" aria-label="Waiting to resolve, newest first" data-testid="lg-stack">
-        {[...shown.stack].reverse().map(i => (
-          <li key={i.id}>
-            <button
-              type="button"
-              className={`${i.side === YOU ? 'you' : 'them'} ${targetChoices.includes(`s:${i.id}`) ? 'targetable' : ''} ${sel?.kind === 'card' && sel.targets.includes(`s:${i.id}`) ? 'targeted' : ''}`}
-              onClick={() => {
-                pickStack(i.id);
-                setInspect({ card: i.inst.card, at: 'stack' });
-              }}
-              data-drop={`s:${i.id}`}
-              onMouseEnter={() => setInspect({ card: i.inst.card, at: 'stack' })}
-              onMouseLeave={() => setInspect(null)}
-              data-testid={`lg-stack-${i.inst.card}`}
-            >
-              <CardArt card={i.inst.card} />
-              <span>
-                <b>{CARD[i.inst.card].name}</b>
-                <small>
-                  {i.side === YOU ? 'You' : 'Opponent'}
-                  {i.targets.length
-                    ? ` → ${i.targets.map(t => (t.startsWith('u:') ? (CARD[units.find(x => x.iid === Number(t.slice(2)))?.def ?? '']?.name ?? 'gone') : 'a Technique')).join(', ')}`
-                    : ''}
-                </small>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
+    list.length > 0 && (
+      <>
+        <svg className={`lg-aims ${aimed.side === YOU ? 'you' : 'them'}`} viewBox={`0 0 ${SW} ${SH}`} aria-hidden="true">
+          {aimed.targets.map(t => {
+            const x = units.find(y => t === `u:${y.iid}`);
+            if (!x) return null;
+            const to = cardAt(x.owner, x.slot);
+            return (
+              <path
+                key={`${aimed.id}${t}`}
+                d={arrow(
+                  { x: 1082, y: (low ? 112 : 62) + row * (Math.max(0, read) + 0.45) },
+                  { x: to.x + 14, y: to.y - 42 * to.scale },
+                  10,
+                  0.12,
+                )}
+              />
+            );
+          })}
+        </svg>
+        <ol className={`lg-stack ${list.length > 3 ? 'many' : ''}`} aria-label="Waiting to resolve, newest first" data-testid="lg-stack">
+          {list.map(i => (
+            <li key={i.id}>
+              <button
+                type="button"
+                className={`${i.side === YOU ? 'you' : 'them'} ${targetChoices.includes(`s:${i.id}`) ? 'targetable' : ''} ${sel?.kind === 'card' && sel.targets.includes(`s:${i.id}`) ? 'targeted' : ''}`}
+                onClick={() => {
+                  pickStack(i.id);
+                  setInspect({ card: i.inst.card, at: 'stack', item: i.id });
+                }}
+                data-drop={`s:${i.id}`}
+                onMouseEnter={() => setInspect({ card: i.inst.card, at: 'stack', item: i.id })}
+                onFocus={() => setInspect({ card: i.inst.card, at: 'stack', item: i.id })}
+                onMouseLeave={() => setInspect(null)}
+                data-testid={`lg-stack-${i.inst.card}`}
+              >
+                <CardArt card={i.inst.card} />
+                <span>
+                  <b>{CARD[i.inst.card].name}</b>
+                  <small>
+                    {i.side === YOU ? 'You' : 'Opponent'}
+                    {i.targets.length ? ` → ${i.targets.map(nameOf).join(', ')}` : ''}
+                  </small>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </>
     )
   );
 }
@@ -129,8 +156,8 @@ export function StackView({ duel, choice }: { duel: Duel; choice: Choices }) {
 /** Confirm, pass and what they would do. */
 export function ActionButtons({ choice, duel, reading, ctl }: { choice: Choices; duel: Duel; reading: Reading; ctl: DuelController }) {
   const { canAttack, ready, confirm, confirmAction, canPass, pass, cancel, awakening, fusion } = choice;
-  const { sel, setSel, act, view } = duel;
-  const { turn, passing } = reading;
+  const { sel, setSel, act, view, peek, setPeek } = duel;
+  const { turn, passing, ahead } = reading;
   return (
     <div className="lg-actions">
       {canAttack && !sel && (
@@ -165,6 +192,15 @@ export function ActionButtons({ choice, duel, reading, ctl }: { choice: Choices;
             onClick={cancel}
             testId="lg-cancel"
             cancel
+          />
+        )}
+        {act && ahead && (
+          <RoundAction
+            text={peek ? 'HIDE' : 'OUTCOME'}
+            hotkey="O"
+            tone={`peek ${peek ? 'on' : ''}`}
+            onClick={() => setPeek(p => !p)}
+            testId="lg-outcome"
           />
         )}
         {awakening && !sel && (

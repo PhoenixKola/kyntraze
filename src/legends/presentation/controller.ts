@@ -72,6 +72,18 @@ export function describe(e: GameEvent, snap: Snap): string {
       for (const u of p.units) if (u?.iid === iid) return `${u.owner === YOU ? 'Your' : 'Enemy'} ${CARD[u.card].name}`;
     return 'A unit';
   };
+  const at = (targets: string[]) => {
+    const names = targets.map(t => {
+      const id = Number(t.slice(2)),
+        waiting = snap.stack.find(i => i.id === id);
+      return t.startsWith('s:')
+        ? waiting
+          ? CARD[waiting.inst.card].name
+          : 'a Technique'
+        : name(id).replace(/^[YEA]/, c => c.toLowerCase());
+    });
+    return names.length ? ` on ${names.join(' and ')}` : '';
+  };
   switch (e.type) {
     case 'start':
       return `${e.first === YOU ? 'You hold' : 'The opponent holds'} the first attack`;
@@ -86,7 +98,7 @@ export function describe(e: GameEvent, snap: Snap): string {
     case 'deckout':
       return `${e.side === YOU ? 'Your' : 'The opponent’s'} deck is empty`;
     case 'play':
-      return `${does(e.side, 'play')} ${CARD[e.inst.card].name}`;
+      return `${does(e.side, 'play')} ${CARD[e.inst.card].name}${at(e.targets)}`;
     case 'countered':
       return `${CARD[e.card].name} is countered`;
     case 'fizzle':

@@ -547,11 +547,13 @@
 }
 /* attack, health and states on the card's lower edge; the scene moves them with the card and hides them while it is away */
 .lg-u > .lg-badge,
+.lg-u > .lg-aimed,
 .lg-u > .lg-tag {
   transform: translate(calc(var(--mx, 0) * var(--u)), calc(var(--my, 0) * var(--u)));
   transition: opacity 0.16s;
 }
 .lg-u.away > .lg-badge,
+.lg-u.away > .lg-aimed,
 .lg-u.away > .lg-tag {
   opacity: 0;
   transition: none;
@@ -653,6 +655,10 @@
 .lg-tag.safe em {
   background: linear-gradient(180deg, #7fa8d8, #2c4a78);
   border-color: #dcecff;
+}
+.lg-tag.gain em {
+  background: linear-gradient(180deg, #4fb36a, #14582c);
+  border-color: #d4ffe0;
 }
 @keyframes lgt-fore {
   from {

@@ -283,7 +283,7 @@ describe('fusion', () => {
       { units: [top(h, patch), [`${h}_beast`, beast], 'n_walker', 'n_walker', 'n_walker'], hand: ['n_walker', 'n_recall'] },
       { units: [['n_mimic', { hp: 20 }]] },
     );
-  it('merges each of the four, holds the slot on a full board, and reforms the familiar exhausted at the next round’s end', () => {
+  it('merges each of the four, holds the slot on a full board, and reforms the familiar exhausted three rounds later', () => {
     for (const h of HEROES) {
       let s = full(h, { damage: 1, exhausted: true }, { damage: 1, relic: { iid: 901, card: 'n_plate' } });
       const champ = unit(s, 0, 0)!.iid,
@@ -293,7 +293,7 @@ describe('fusion', () => {
         u = unit(s, 0, 0)!;
       expect([u.iid, defId(u), u.damage, u.exhausted, p.energy]).toEqual([champ, overdriveId(h), h === 'sora' ? 0 : 1, true, 8]);
       expect(unit(s, 0, 1)).toBeNull();
-      expect(p.fused).toMatchObject({ champion: champ, slot: 1, until: s.round + 1 });
+      expect(p.fused).toMatchObject({ champion: champ, slot: 1, until: s.round + RULES.overdrive });
       expect(p.fused!.beast.iid).toBe(beast);
       expect(p.fused!.beast.relic).toBeNull();
       expect(p.discard.some(c => c.iid === 901)).toBe(true);
@@ -302,10 +302,12 @@ describe('fusion', () => {
       expect(problem(s, { type: 'play', side: 0, card: held(s, 0, 'n_walker'), slot: 1 })).toMatch(/held/);
       expect(problem(s, { type: 'play', side: 0, card: held(s, 0, 'n_recall'), targets: [`u:${beast}`] })).toMatch(/target/);
       const round = s.round;
-      s = back(s);
-      expect(s.round).toBe(round + 1);
-      expect(unit(s, 0, 0)!.overdrive).toBe(true);
-      expect(unit(s, 0, 1)).toBeNull();
+      for (let i = 1; i <= RULES.overdrive; i++) {
+        s = back(s);
+        expect(s.round).toBe(round + i);
+        expect(unit(s, 0, 0)!.overdrive).toBe(true);
+        expect(unit(s, 0, 1)).toBeNull();
+      }
       s = back(s);
       const after = unit(s, 0, 0)!;
       expect([after.overdrive, defId(after), after.damage <= 1]).toEqual([false, formId(h, TOP[h]), true]);
@@ -318,7 +320,7 @@ describe('fusion', () => {
   it('returns the familiar exhausted, which the next round clears', () => {
     events.length = 0;
     let s = fuse(full('ren'), 0, 0, 1);
-    s = back(back(s));
+    for (let i = 0; i <= RULES.overdrive; i++) s = back(s);
     expect(events.find(e => e.type === 'reform')!.snap.players[0].units[1]!.exhausted).toBe(true);
     expect(unit(s, 0, 1)!.exhausted).toBe(false);
   });
@@ -363,7 +365,7 @@ describe('fusion', () => {
     let s = fuse(full('ren'), 0, 0, 1);
     s.players[0].units[0]!.damage = CARD.ren_f2.hp! + 1;
     const beast = s.players[0].fused!.beast.iid;
-    s = back(back(s));
+    for (let i = 0; i <= RULES.overdrive; i++) s = back(s);
     expect(unit(s, 0, 0)).toBeNull();
     expect(unit(s, 0, 1)).toBeNull();
     expect(s.players[0].discard.filter(c => c.iid === beast).length).toBe(1);

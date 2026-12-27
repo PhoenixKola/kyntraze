@@ -61,7 +61,7 @@ export function FormFacts({ hero, id, unit, waived }: { hero: HeroId; id: string
       ) : c.kind === 'overdrive' ? (
         <ul className="lm-goals">
           <li>Needs the highest form and a living {beast.name}</li>
-          <li>Lasts until the next round ends; once per duel</li>
+          <li>Lasts this round and {RULES.overdrive} more; once per duel</li>
         </ul>
       ) : c.goals && waived ? (
         <p className="lm-goal-note">No conditions in this duel: awaken as soon as you have the energy.</p>
@@ -170,7 +170,8 @@ export function Tracker({
 }) {
   const hero = CARD[unit.card].hero!,
     next = nextForm(unit),
-    goals = next && !waived ? goalsOf(unit) : [];
+    goals = next && !waived ? goalsOf(unit) : [],
+    left = fusedUntil === null ? 0 : Math.max(1, fusedUntil - round + 1);
   return (
     <button
       type="button"
@@ -192,7 +193,7 @@ export function Tracker({
       </span>
       <b>
         {unit.overdrive ? (
-          'OVERDRIVE'
+          `OVERDRIVE${left ? ` · ${left}` : ''}`
         ) : next && waived ? (
           <i className="done">READY</i>
         ) : next ? (
@@ -212,7 +213,7 @@ export function Tracker({
         <strong>{CARD[unit.def].name}</strong>
         {unit.overdrive ? (
           <small className="done">
-            {fusedUntil !== null && fusedUntil > round ? 'Overdrive ends next round' : 'Overdrive ends this round'}
+            {left > 1 ? `Overdrive lasts ${left} rounds, this one included` : 'Overdrive ends with this round'}
           </small>
         ) : next && waived ? (
           <small className="done">No conditions in this duel</small>

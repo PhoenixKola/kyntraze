@@ -215,3 +215,125 @@
     display: none;
   }
 }
+/* which units the waiting cards are aimed at */
+.lg-aims {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lg-aims path {
+  fill: #a78bff;
+  stroke: #f0eaff;
+  stroke-width: 1.5;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 calc(6 * var(--u)) rgba(130, 90, 255, 0.9));
+}
+.lg-aims.you path {
+  fill: #ffc45a;
+  stroke: #fff4dc;
+  filter: drop-shadow(0 0 calc(6 * var(--u)) rgba(255, 180, 70, 0.9));
+}
+.lg-stage.fight .lg-aims {
+  opacity: 0;
+}
+.lg-aimed {
+  position: absolute;
+  z-index: 27;
+  pointer-events: none;
+}
+.lg-aimed i {
+  float: left;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  margin: calc(-8 * var(--u)) calc(-6 * var(--u)) 0 calc(-2 * var(--u));
+  overflow: hidden;
+  background: #0b0a1c;
+  border: calc(2.5 * var(--u)) solid var(--foe);
+  border-radius: 50%;
+  box-shadow: 0 0 calc(10 * var(--u)) rgba(130, 90, 255, 0.95);
+}
+.lg-aimed i.you {
+  border-color: var(--you);
+  box-shadow: 0 0 calc(10 * var(--u)) rgba(255, 180, 70, 0.95);
+}
+.lg-aimed .lg-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  border-radius: 50%;
+}
+/* what confirming would do, in words */
+.lg-outcome {
+  position: absolute;
+  z-index: 44;
+  left: calc(8 * var(--u));
+  top: calc(200 * var(--u));
+  box-sizing: border-box;
+  width: calc(254 * var(--u));
+  max-height: calc(300 * var(--u));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: calc(10 * var(--u)) calc(12 * var(--u));
+  font-size: max(10px, calc(12.5 * var(--u)));
+  line-height: 1.28;
+  color: #e6e0f6;
+  background: rgba(9, 8, 24, 0.97);
+  border: calc(2 * var(--u)) solid #c99a52;
+  border-radius: calc(10 * var(--u));
+  box-shadow: 0 calc(8 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, 0.7);
+  animation: lg-in 0.14s ease-out both;
+}
+.lg-outcome h3 {
+  margin: 0 0 0.35em;
+  font-size: 1.15em;
+  line-height: 1.15;
+  color: #ffe2a0;
+}
+.lg-outcome p {
+  margin: 0 0 0.6em;
+}
+@media (max-height: 480px) {
+  .lg-outcome {
+    padding: calc(8 * var(--u));
+  }
+  .lg-outcome p {
+    display: none;
+  }
+}
+.lg-outcome ul {
+  display: grid;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lg-outcome li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 0.8em;
+  padding: 0.3em 0.6em;
+  background: rgba(150, 120, 230, 0.2);
+  border-radius: 0.5em;
+}
+.lg-outcome li.you {
+  background: rgba(224, 160, 70, 0.24);
+}
+.lg-outcome li.falls span {
+  font-weight: 800;
+  color: #ff9a80;
+}
+.lg-outcome li.saved span {
+  font-weight: 800;
+  color: #9fffc0;
+}
+.lg-outcome small {
+  display: block;
+  margin-top: 0.6em;
+  font-size: max(10px, 0.88em);
+  color: #b8b0d4;
+}

@@ -169,7 +169,7 @@ test('a fight is forecast on the cards before it happens: what each loses, what 
   await expect(page.getByTestId('lg-hp-0-0')).toHaveAttribute('data-after', '0');
   await expect(page.getByTestId('lg-hp-1-1')).toHaveAttribute('data-after', '1');
   await expect(page.locator('.lg-tag.falls')).toHaveCount(1);
-  expect(await page.locator('.lg-tag.falls img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  await expect.poll(() => page.locator('.lg-tag.falls img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
 });
 
 test("an awakening takes the screen, then lights the champion's half of the table", async ({ page }) => {
@@ -278,3 +278,78 @@ for (const [w, h] of [
     expect(card.y + card.height).toBeLessThanOrEqual(h + 1);
     expect(card.width).toBeGreaterThan(120);
   });
+
+for (const [w, h] of [
+  [1280, 720],
+  [640, 360],
+])
+  test(`a waiting card shows its targets, and OUTCOME says what an answer changes, at ${w}x${h}`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await table(page, w, h);
+    await load(page, {
+      hand: ['kai_echo'],
+      mine: ['kai_champion', 'n_aegis', null, null, null],
+      foes: ['n_aegis', null, null, null, null],
+    });
+    await page.evaluate(() => {
+      const c = (window as unknown as { __LG_QA__: Q }).__LG_QA__.ctl,
+        s = structuredClone(c.state);
+      s.players[0].units[0].damage = 4;
+      s.stack = [0, 1].map(i => ({
+        id: s.nextId + i,
+        side: 1,
+        inst: { iid: s.nextId + 10 + i, card: 'n_spark' },
+        targets: [`u:${s.players[0].units[i].iid}`],
+      }));
+      Object.assign(s, {
+        nextId: s.nextId + 20,
+        revision: s.revision + 1,
+        phase: 'window',
+        token: 1,
+        tokenUsed: true,
+        initiator: 1,
+        windowPasses: 0,
+      });
+      c.settings.autoPass = false;
+      c.load(s);
+    });
+    await expect(page.getByTestId('lg-aimed-0-0')).toBeVisible();
+    await expect(page.getByTestId('lg-aimed-0-1')).toBeVisible();
+    await expect(page.locator('.lg-aims path')).not.toHaveCount(0);
+    await page.getByTestId('lg-outcome').click();
+    await expect(page.getByTestId('lg-outcome-panel')).toContainText(/Your Kai, Kinetic Vanguard\s*falls/);
+    await page.getByTestId('lg-hand-kai_echo').click();
+    await page.getByTestId('lg-unit-0-0').click();
+    const show = page.getByTestId('lg-outcome');
+    if ((await show.innerText()).includes('OUTCOME')) await show.click();
+    await expect(page.getByTestId('lg-outcome-panel')).toContainText('If you play Silver Echo');
+    await expect(page.getByTestId('lg-outcome-panel')).toContainText(/Your Kai, Kinetic Vanguard\s*survives/);
+    for (const id of ['lg-outcome', 'lg-cancel', 'lg-outcome-panel']) {
+      const b = (await page.getByTestId(id).boundingBox())!;
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width).toBeLessThanOrEqual(w);
+      expect(b.y + b.height).toBeLessThanOrEqual(h);
+    }
+    const last = (await page.locator('.lg-stack li').last().boundingBox())!,
+      cast = (await page.getByTestId('lg-cancel').boundingBox())!;
+    expect(last.y + last.height).toBeLessThan(cast.y);
+    await show.click();
+    await expect(page.getByTestId('lg-outcome-panel')).toHaveCount(0);
+  });
+
+test('the Duel log keeps every line inside its window', async ({ page }) => {
+  test.setTimeout(240_000);
+  await table(page);
+  await page.evaluate(() => {
+    const c = (window as unknown as { __LG_QA__: { ctl: { log: string[]; touch: () => void } } }).__LG_QA__.ctl;
+    for (let i = 1; i < 9; i++)
+      c.log.push(`Round ${i}: the opponent’s attack`, 'You draw Citadel Bulwark', 'Opponent plays Crimson Break on your Aegis Shardbearer');
+    c.touch();
+  });
+  await page.getByTestId('lg-history-open').click();
+  const cut = await page.locator('.lg-log').evaluate(l => {
+    const b = l.closest('.kz-sheet-body')!.getBoundingClientRect();
+    return [...l.children].filter(x => x.getBoundingClientRect().right > b.right || x.getBoundingClientRect().left < b.left).length;
+  });
+  expect(cut).toBe(0);
+});

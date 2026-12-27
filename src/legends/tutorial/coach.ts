@@ -27,7 +27,7 @@ export function coachHint(v: View, opts: { opponentPassed?: boolean } = {}): Hin
   if (grow.some(a => a.type === 'awaken'))
     return { id: 'awaken', text: 'Your champion has met its condition. Press W (or AWAKEN) to grow stronger.' };
   if (grow.some(a => a.type === 'fuse'))
-    return { id: 'fuse', text: 'Fusion is ready: your champion and familiar can become an Overdrive for a round.' };
+    return { id: 'fuse', text: 'Fusion is ready: your champion and familiar can become an Overdrive that lasts three more rounds.' };
   const ready = unitsOf(v, 0).some(u => !u.exhausted),
     affordable = me.hand.filter(c => playsFor(v, 0, c.iid).length);
   if (opts.opponentPassed && v.phase === 'main') return { id: 'passed', text: 'The opponent passed. If you pass too, the round ends.' };

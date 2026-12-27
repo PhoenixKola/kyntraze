@@ -1,5 +1,13 @@
 # Changelog
 
+## Legends: clearer answers, longer Overdrive
+
+- The Duel log shows every line in full; lines on the right are no longer cut off and the round titles no longer cover the text.
+- While a card waits to resolve, arrows and small card pictures mark the units it is aimed at, and the waiting card and the log name them.
+- A new OUTCOME button (key O) says in words what happens if you play the chosen card or let things resolve: who survives, who falls, and what changes on each unit and Core. It uses only what you can see and assumes nobody answers.
+- Overdrive lasts two rounds longer. Its tracker counts the rounds left.
+- The Legends rules version went up, so online duels need the updated game server.
+
 ## Three small fixes
 
 - Slow connections: the home screen of every game and the Rush hero select stay covered by a loading ring until their pictures have arrived (six seconds at most), instead of showing half empty. Pictures already seen show at once.

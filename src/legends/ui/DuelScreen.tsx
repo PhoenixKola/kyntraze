@@ -2,6 +2,7 @@
 import { HistoryPanel, Mulligan, FocusCard, DuelResult, DuelPause } from './duel/Sheets';
 import { Lanes, TableSurface } from './duel/Table';
 import { StackView, ActionButtons, Hand } from './duel/Hand';
+import { Outcome } from './duel/Outcome';
 import { useDuelKeys } from './duel/useDuelKeys';
 import { useDuel } from './duel/useDuel';
 import { useDragging } from './duel/useDragging';
@@ -265,7 +266,8 @@ export function DuelScreen({
             <b key={shown.round}>{Math.max(1, shown.round)}</b>
             {shown.round >= RULES.surge && <em className="surge">SURGE {shown.round - RULES.surge + 1}</em>}
           </div>
-          <StackView duel={duel} choice={choice} />
+          <StackView duel={duel} choice={choice} low={!!online} />
+          <Outcome duel={duel} reading={reading} />
           <div className="lg-left">
             {adventure && <BossPanel ctl={ctl} onInspect={card => setInspect({ card, at: 'field' })} />}
             {!ctl.run && <History feed={ctl.feed} log={ctl.log} onOpen={() => setHistory(true)} />}

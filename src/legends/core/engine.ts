@@ -341,7 +341,7 @@ function fuse(c: Ctx, a: Extract<Action, { type: 'fuse' }>) {
   p.energy -= RULES.fusion;
   if (beast.relic) p.discard.push(beast.relic);
   p.units[beast.slot] = null;
-  p.fused = { champion: u.iid, beast: { ...beast, relic: null }, slot: beast.slot, until: s.round + 1 };
+  p.fused = { champion: u.iid, beast: { ...beast, relic: null }, slot: beast.slot, until: s.round + RULES.overdrive };
   u.overdrive = true;
   p.fusedOnce.push(u.card);
   emit(c, { type: 'fuse', side: a.side, unit: u.iid, card: defId(u), beast: beast.iid, beastCard: beast.card, slot: beast.slot });

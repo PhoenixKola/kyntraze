@@ -2,6 +2,7 @@ import { box } from './shared';
 import { CARD } from '../../content/cards';
 import { YOU } from '../../presentation/controller';
 import { CARD_H, CARD_W, cardAt } from '../../presentation/layout';
+import { CardArt } from '../Card';
 import { Ic } from '../Kit';
 import { tableArt } from '../TablePieces';
 import type { Duel } from './useDuel';
@@ -11,7 +12,7 @@ import type { Dragging } from './useDragging';
 /** A button, bars and marks over every figure on the table. */
 export function UnitPlates({ duel, reading, choice, dragging }: { duel: Duel; reading: Reading; choice: Choices; dragging: Dragging }) {
   const { units, sel, view, setInspect } = duel;
-  const { forecastNow, lanes, title, marksOf } = reading;
+  const { forecastNow, lanes, title, marksOf, aimedAt } = reading;
   const { targetChoices, ready, pickUnit } = choice;
   const { take } = dragging;
   return units.map(x => {
@@ -121,19 +122,43 @@ export function UnitPlates({ duel, reading, choice, dragging }: { duel: Duel; re
           <b
             className={`lg-hp ${x.health < x.maxHealth ? 'hurt' : ''} ${tag?.hurt ? 'will' : ''}`}
             data-testid={`lg-hp-${x.owner}-${x.slot}`}
-            data-after={tag?.hurt ? Math.max(0, x.health - tag.hurt) : undefined}
+            data-after={tag?.hurt ? Math.max(0, tag.after ?? x.health - tag.hurt) : undefined}
           >
             <span key={x.health}>{Math.max(0, x.health)}</span>
           </b>
         </span>
         {tag && (
           <span
-            className={`lg-tag ${tag.falls ? 'falls' : tag.hurt ? '' : 'safe'}`}
+            className={`lg-tag ${tag.falls ? 'falls' : tag.hurt > 0 ? '' : tag.hurt < 0 ? 'gain' : 'safe'}`}
             style={box(at.x, at.y, CARD_W * s, CARD_H * s)}
-            title={tag.falls ? 'Will be destroyed' : tag.hurt ? `Will lose ${tag.hurt} health` : 'Takes no damage'}
+            title={
+              tag.falls
+                ? 'Will be destroyed'
+                : tag.leaves
+                  ? 'Will leave the table'
+                  : tag.hurt > 0
+                    ? `Will lose ${tag.hurt} health`
+                    : tag.hurt < 0
+                      ? `Will gain ${-tag.hurt} health`
+                      : 'Takes no damage'
+            }
           >
             {tag.falls && <img src={tableArt('tb_skull')} alt="" draggable={false} />}
-            <em>{tag.hurt ? `−${tag.hurt}` : '0'}</em>
+            <em>{tag.leaves ? '↩' : tag.hurt > 0 ? `−${tag.hurt}` : tag.hurt < 0 ? `+${-tag.hurt}` : '0'}</em>
+          </span>
+        )}
+        {aimedAt(x).length > 0 && (
+          <span
+            className="lg-aimed"
+            style={box(at.x, at.y, CARD_W * s, CARD_H * s)}
+            aria-hidden="true"
+            data-testid={`lg-aimed-${x.owner}-${x.slot}`}
+          >
+            {aimedAt(x).map(i => (
+              <i key={i.id} className={i.side === YOU ? 'you' : 'them'}>
+                <CardArt card={i.inst.card} />
+              </i>
+            ))}
           </span>
         )}
       </div>

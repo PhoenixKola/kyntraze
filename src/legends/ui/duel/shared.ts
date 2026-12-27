@@ -17,6 +17,7 @@ export interface Inspect {
   at?: 'hand' | 'field' | 'stack';
   x?: number;
   iid?: number;
+  /** the waiting card being read, by its place in the stack */ item?: number;
 }
 export interface Grab {
   kind: 'card' | 'unit';

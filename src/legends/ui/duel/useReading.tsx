@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { CARD, KEYWORDS, isUnitCard } from '../../content/cards';
 import { deckById } from '../../content/decks';
-import { clashes, costOf, forecast, landed, nextForm, specsOf, stats, unitsOf } from '../../core/board';
+import { lookAhead } from '../../ai/lookAhead';
+import { costOf, forecast, nextForm, specsOf } from '../../core/board';
 import { RULES, type Side, type SnapUnit } from '../../core/types';
 import { YOU, THEM, type DuelController } from '../../presentation/controller';
 import { HAND, cardAt } from '../../presentation/layout';
@@ -27,14 +28,21 @@ export function useReading({
   online: { session: OnlineSession; onTable: () => void } | undefined;
   adventure: AdventureEnd | undefined;
 }) {
-  const { sel, view, units, shown, me, act, dismissed, root, inspect, setBanner, held } = duel;
+  const { sel, view, units, shown, me, act, dismissed, root, inspect, setBanner, held, peek } = duel;
   const { def, needSlot, targetChoices, confirmAction, champion, awakening, fusion, canAttack, playAction, ready, chosen } = choice;
   /* ------------------------------------------------------------------ predictions */
+  // the chosen card once it is ready to confirm; in a window also what already waits, card or no card
+  const trying = sel?.kind === 'card' && confirmAction?.type === 'play' ? confirmAction : null,
+    tryKey = trying ? JSON.stringify(trying) : '';
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the action is rebuilt on every render; its key says when it really changes
+  const ahead = useMemo(
+    () => ((view.phase === 'window' && !ctl.over) || trying ? lookAhead(view, trying) : null),
+    [view, tryKey, ctl.over],
+  );
   const forecastNow = useMemo(() => {
-    const tags = new Map<number, { hurt: number; falls: boolean }>();
-    let core = 0;
-    let side: Side = THEM;
+    const tags = new Map<number, { hurt: number; falls: boolean; after?: number; leaves?: boolean }>();
     const add = (iid: number, hurt: number, falls: boolean) => tags.set(iid, { hurt, falls });
+    const core: [number, number] = [0, 0];
     if (sel?.kind === 'attack' || (sel?.kind === 'block' && view.attack)) {
       const attackSide: Side = sel.kind === 'attack' ? YOU : THEM,
         f = forecast(
@@ -43,32 +51,25 @@ export function useReading({
           sel.kind === 'attack' ? sel.ids : view.attack!.lanes.map(l => l.attacker),
           sel.kind === 'block' ? sel.pairs : [],
         );
-      core = f.core;
-      side = attackSide === YOU ? THEM : YOU;
+      core[attackSide === YOU ? THEM : YOU] = f.core;
       for (const l of f.lanes)
         if (l.blocker !== null) {
           add(l.blocker, l.blockerHurt, l.blockerFalls);
           add(l.attacker, l.attackerHurt, l.attackerFalls);
         }
-    } else if (view.phase === 'window' && view.attack) {
-      side = view.attack.side === YOU ? THEM : YOU;
-      for (const c of clashes(view)) {
-        core += c.toCore;
-        if (c.blocker !== null)
-          for (const [id, amount] of [
-            [c.blocker, c.toBlocker],
-            [c.attacker, c.toAttacker],
-          ] as const) {
-            const x = unitsOf(view, 0)
-                .concat(unitsOf(view, 1))
-                .find(y => y.iid === id)!,
-              hurt = landed(x, amount);
-            add(id, hurt, hurt >= stats(view, x).health);
-          }
-      }
+    } else if (ahead && (view.phase === 'window' || peek)) {
+      core[YOU] = ahead.core[0];
+      core[THEM] = ahead.core[1];
+      for (const c of ahead.units)
+        tags.set(c.iid, {
+          hurt: c.fate === 'falls' ? Math.max(c.hurt, c.health[0]) : c.fate === 'leaves' ? 0 : c.health[0] - c.health[1],
+          falls: c.fate === 'falls',
+          leaves: c.fate === 'leaves',
+          after: c.health[1],
+        });
     } else return null;
-    return { tags, core, side, lethal: core >= view.players[side].core };
-  }, [sel, view]);
+    return { tags, core };
+  }, [sel, view, ahead, peek]);
 
   /* ------------------------------------------------------------------ board pieces */
   // each side's champion card as it first reached the board, for the result face-off (a destroyed champion is no longer on the final board)
@@ -86,12 +87,16 @@ export function useReading({
         ? view.attack.lanes.map(l => ({ attacker: l.attacker, blocker: sel.pairs.find(p => p[0] === l.attacker)?.[1] ?? null }))
         : (shown.attack?.lanes ?? []);
   const marksOf = (x: SnapUnit) => (['brand', 'trace', 'oath', 'weight'] as const).filter(m => x.marks[m]);
+  /** the waiting cards aimed at a unit, newest first */
+  const aimedAt = (x: SnapUnit) => [...shown.stack].reverse().filter(i => i.targets.includes(`u:${x.iid}`));
   const title = (x: SnapUnit) =>
     `${x.owner === YOU ? 'Your' : 'Enemy'} ${CARD[x.def].name}, ${x.attack} attack, ${x.health} health${Object.keys(x.keywords)
       .map(k => `, ${k}`)
       .join('')}${x.guard ? `, guard ${x.guard}` : ''}${marksOf(x)
       .map(m => `, ${KEYWORDS[m].name} ${x.marks[m]}`)
-      .join('')}${x.exhausted ? ', exhausted' : ''}`;
+      .join('')}${x.exhausted ? ', exhausted' : ''}${aimedAt(x)
+      .map(i => `, targeted by ${i.side === YOU ? 'your' : 'the opponent’s'} ${CARD[i.inst.card].name}`)
+      .join('')}`;
   const prompt = (() => {
     if (online && view.phase === 'mulligan' && me.mulliganed && !ctl.over)
       return `Waiting for ${online.session.foe} to choose an opening hand`;
@@ -115,7 +120,7 @@ export function useReading({
     if (sel?.kind === 'grow')
       return sel.action.type === 'awaken'
         ? `Awaken ${champion ? CARD[champion.card].name.split(',')[0] : ''} now? Progress starts again`
-        : 'Fuse now? Once per duel, until the next round ends';
+        : `Fuse now? Once per duel, for this round and ${RULES.overdrive} more`;
     if (view.phase === 'block') return 'Defend: pick an attacker, then your blocker';
     if (view.phase === 'window')
       return view.stack.length ? 'Answer with a Reactive Technique, or let it resolve' : 'Answer the attack, or let it resolve';
@@ -203,7 +208,7 @@ export function useReading({
     foeUnit = ctl.options.adventure?.pve.arrive?.unit.card ?? ctl.options.adventure?.pve.start?.[0]?.card ?? null,
     foeHero = boss ? null : (fieldHero(THEM) ?? (online || adventure ? null : (deckById(ctl.opponent)?.heroes[0] ?? null)));
   const seat = (side: Side) => {
-    const threat = forecastNow?.side === side ? forecastNow.core : 0;
+    const threat = Math.max(0, forecastNow?.core[side] ?? 0);
     return (
       <Medallion
         side={side}
@@ -212,7 +217,7 @@ export function useReading({
         face={side === YOU ? faceOf(ctl.deck.heroes[0]) : faceOf(foeHero, boss?.art, foeUnit)}
         token={shown.token === side ? (shown.tokenUsed ? 'spent' : 'ready') : null}
         threat={threat}
-        lethal={threat > 0 && forecastNow!.lethal}
+        lethal={threat > 0 && threat >= view.players[side].core}
       />
     );
   };
@@ -255,6 +260,9 @@ export function useReading({
     seat,
     lanes,
     forecastNow,
+    ahead,
+    trying,
+    aimedAt,
     title,
     marksOf,
     ghostCard,
