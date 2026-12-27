@@ -639,6 +639,34 @@ html[data-ar-text="large"] .ar-match {
 .arh-boost[data-low="1"] i {
   background: linear-gradient(90deg, #ff4f3a, #ff9b6a);
 }
+.arh-call {
+  position: absolute;
+  left: calc(100% + 1.1em);
+  bottom: 0.7em;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  white-space: nowrap;
+  font-size: max(11px, 0.86em);
+  font-weight: 700;
+  color: #fff;
+  text-shadow:
+    0 0 0.3em #000,
+    0 0 0.6em #000;
+  transition: opacity 0.15s;
+}
+.arh-dock .arh-call kbd {
+  position: static;
+  translate: none;
+}
+.arh-call[data-wait="1"] {
+  opacity: 0.35;
+}
+.arh-dock[data-side="right"] .arh-call {
+  right: calc(100% + 1.1em);
+  left: auto;
+  flex-direction: row-reverse;
+}
 .arh-lineup {
   position: absolute;
   inset: 0;

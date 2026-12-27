@@ -708,6 +708,60 @@
 .lg-log .hit {
   font-weight: 700;
 }
+/* ---------- the piles */
+.lg-pile {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(210px, 17em), 1fr));
+  gap: 0.4em 0.9em;
+  margin: 0.9em 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lg-pile li {
+  display: grid;
+  grid-template-columns: 1.9em 3.4em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.25em 0.8em 0.25em 0.35em;
+  border-radius: 0.5em;
+  background: rgba(150, 120, 230, 0.2);
+}
+.lg-pile i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-style: normal;
+  font-weight: 800;
+  color: #fff;
+  background: #3f6fd8;
+}
+.lg-pile .pic {
+  position: relative;
+  height: 2.5em;
+  overflow: hidden;
+  border-radius: 0.3em;
+}
+.lg-pile .pic > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+.lg-pile .nm {
+  font-weight: 600;
+  line-height: 1.15;
+}
+.lg-pile b {
+  font-variant-numeric: tabular-nums;
+  color: #ffd98a;
+}
+.lg-sheet .lg-pile-note {
+  margin: 0.9em 0 0;
+  color: rgba(255, 255, 255, 0.8);
+}
 .lg-duel.calm :is(.lg-lanes path, .lg-core.low, .lg-unit.targetable::before, .lg-slot, .lg-reveal) {
   animation: none;
 }

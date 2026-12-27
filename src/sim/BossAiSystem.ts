@@ -478,7 +478,8 @@ function strikeWarden(state: GameState, e: Enemy, ai: BossAi, dt: number) {
     y0 = e.y;
   slideMove(e, e.aimX * WARDEN.rush.speed, e.aimY * WARDEN.rush.speed, dt);
   // the rush hurts through the same ground contract as the lane telegraph: the boss's footprint (radius) sweeps along the lane
-  if (feetInCircle(state, e.x, e.y + groundDy(e.radius), e.radius)) damagePlayer(state, WARDEN.rush.damage, 'rush');
+  if (feetInCircle(state, e.x, e.y + groundDy(e.radius), e.radius))
+    damagePlayer(state, WARDEN.rush.damage, 'rush', undefined, undefined, e.id);
   if (Math.hypot(e.x - x0, e.y - y0) < WARDEN.rush.speed * dt * 0.4) {
     e.modeT = 0;
     ai.acc = 1;

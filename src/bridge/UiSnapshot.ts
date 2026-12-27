@@ -117,6 +117,9 @@ export interface UiSnapshot {
   reward: RunReward | null;
   /** B68: bond trials and growth earned by this finished run (empty until the run is finalised) */ bondNews: string[];
   /** B67: rival feats and unlocks earned by this finished duel */ nemesisNews: string[];
+  /** who hurt the player this run, worst first, and the blow that ended it (null while the run goes on or nobody landed a hit) */ toll:
+    | import('./tollView').TollView
+    | null;
   marks: number;
   crest: string | null;
   /** B69 Mastery Rules: the live chain / opening / cue view for this fighter (absent in Standard runs), the Dojo view and what a finished run earned */ mastery?: import('../sim/mastery/hooks').MasteryHud;
@@ -325,6 +328,7 @@ export const blankSnapshot: UiSnapshot = {
   reward: null,
   bondNews: [],
   nemesisNews: [],
+  toll: null,
   marks: 0,
   crest: null,
   lf: null,

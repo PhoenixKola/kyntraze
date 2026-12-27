@@ -30,6 +30,7 @@ export function viewFor(s: State, you: Side): View {
       showcase: p.showcase,
       handCount: p.hand.length,
       deckCount: p.deck.length,
+      ...(i === you ? { deckLeft: p.deck.map(c => c.card).sort() } : {}),
     };
     return v;
   }) as [ViewPlayer, ViewPlayer];

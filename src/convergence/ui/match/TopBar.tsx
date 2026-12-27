@@ -2,6 +2,7 @@ import { RULES } from '../../core/match';
 import { Btn, Ico } from '../kit';
 import { neutralIcon } from '../data';
 import { Face } from '../Standings';
+import { PracticeOdds } from './Practice';
 import type { TableState } from './useTableState';
 import type { TableView } from './useTableView';
 import type { Board } from './useBoard';
@@ -57,6 +58,7 @@ export function TopBar({ state, shown, board }: { state: TableState; shown: Tabl
                 <small>{versus.neutral ? 'ENCOUNTER' : phase === 'prep' ? 'NEXT OPPONENT' : 'OPPONENT'}</small>
                 <b>{versus.name}</b>
               </span>
+              {phase === 'prep' && !on && <PracticeOdds m={m} rival={versus.name.split(' ')[0]} fixed={!!versus.neutral} />}
             </>
           ) : (
             <span>

@@ -3,6 +3,7 @@ import { type BattleState, activeOf } from '../core/battle';
 import { useState, useEffect } from 'react';
 import { AFF_COLOR, AFF_NAME, AffIcon, Bar, STATUS_LABEL } from './kit';
 import { Num } from '../../ui/Num';
+import type { Threat } from '../core/read';
 
 export type Mood = 'meadow' | 'ember' | 'water' | 'storm' | 'stone' | 'rift';
 export const MOOD_OF: Record<string, Mood> = {
@@ -73,6 +74,8 @@ export function Plate({
   energy,
   cost = 0,
   hit,
+  first,
+  shown = [],
 }: {
   side: 0 | 1;
   name: string;
@@ -86,6 +89,8 @@ export function Plate({
   energy?: number;
   cost?: number;
   hit?: [number, number];
+  /** what to say about the order of this turn */ first?: string;
+  /** opponent: the attacks it has shown and what they would do to your creature */ shown?: Threat[];
 }) {
   const left = Math.max(0, hp),
     pc = (n: number) => `${(Math.max(0, n) / max) * 100}%`;
@@ -118,6 +123,11 @@ export function Plate({
         </div>
       )}
       <div className="bs-plate-foot">
+        {first && (
+          <span className="bs-first" data-testid={side ? 'foe-first' : 'me-first'}>
+            {first}
+          </span>
+        )}
         {team.length > 1 && (
           <span role="img" className="bs-pips" aria-label={side ? 'Opponent team' : 'Your team'}>
             {team.map(r => (
@@ -133,6 +143,19 @@ export function Plate({
           ))}
           {ward && !sts.includes('ward') && <i title="Ward">🛡 Ward</i>}
         </span>
+        {shown.length > 0 && (
+          <ul className="bs-shown" aria-label="Attacks it has shown, and what they would do to your creature" data-testid="foe-shown">
+            {shown.map(t => (
+              <li key={t.id} className={t.ko ? 'ko' : ''}>
+                {t.name}{' '}
+                <b>
+                  {t.min === t.max ? t.min : `${t.min}–${t.max}`}
+                  {t.ko && ' KO'}
+                </b>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

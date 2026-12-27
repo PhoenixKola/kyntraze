@@ -1,5 +1,14 @@
 # Changelog
 
+## Something new to read or use, in every game
+
+- Rush: the results screen says who brought you down, how to avoid that blow next time, and which foes took the most health from you over the run.
+- Tactics: press I (View on a gamepad) to study the chosen enemy: its health, its next move with the damage to each hero and whether you can dodge or parry it, how many turns until it acts, what it is weak to, how much Break is left, and what its conditions mean.
+- Arena: the team call (C, or the call button on a gamepad) now does something. The game picks the call that fits the moment, Pass to me, Shoot, Mine or Cover our goal, and computer teammates follow it and answer "On it". Online matches need the updated game server.
+- Convergence: beside your next opponent, a badge says Favoured, Even or Outmatched, from twelve practice fights between the two boards. Point at it to see their hardest hitter and which of your units falls first. Offline matches only.
+- Legends: click a deck, or press D, to see which cards are still in yours and what each side has used. The order of a deck is never shown.
+- Beasts: a mark says who acts first, the moves your opponent has shown stay listed with the damage they would do to you, and the Switch window says what those moves would do to each creature. Turn it off with battle hints in the options.
+
 ## Clearer and more forgiving, in every game
 
 - Arena: the core is much easier to reach and hit. With aim help on, you strike in any direction, step in for a near miss, and a loose core stays at your feet until someone challenges it. Your abilities steer toward a core that is close. Computer players use the same help.

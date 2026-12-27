@@ -170,6 +170,7 @@ export function Dock({
   count,
   tc,
   names,
+  call,
   ref,
 }: {
   p: PV;
@@ -178,6 +179,7 @@ export function Dock({
   count: number;
   tc: string;
   names: boolean;
+  /** what the call button would say now; null without teammates */ call: string | null;
   ref?: Ref<HTMLElement>;
 }) {
   const h = HEROES[p.hero],
@@ -264,6 +266,12 @@ export function Dock({
         <u />
         <u />
       </div>
+      {call && (
+        <div className="arh-call" data-wait={p.pingAge > 0 ? 1 : 0} data-testid="ar-call" title="Call to your teammates">
+          <kbd>{keys[4]}</kbd>
+          <span>{call}</span>
+        </div>
+      )}
     </section>
   );
 }

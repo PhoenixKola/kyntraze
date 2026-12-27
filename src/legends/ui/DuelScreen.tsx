@@ -1,4 +1,5 @@
 /** The duel: one Phaser canvas for the living cards between two layers of real HTML (the slots on the table below, every control and number above). */
+import { Piles } from './duel/Piles';
 import { HistoryPanel, Mulligan, FocusCard, DuelResult, DuelPause } from './duel/Sheets';
 import { Lanes, TableSurface } from './duel/Table';
 import { StackView, ActionButtons, Hand } from './duel/Hand';
@@ -77,6 +78,7 @@ export function DuelScreen({
     units,
     setChain,
     setHistory,
+    setPiles,
     setDismissed,
     ghost,
     banner,
@@ -162,14 +164,17 @@ export function DuelScreen({
           {([0, 1] as Side[]).map(side => {
             const at = deckAt(side);
             return (
-              <span
+              <button
                 key={`dn${side}`}
+                type="button"
                 className={`lg-deck-n ${side === YOU ? 'you' : 'them'}`}
                 style={{ left: u(at.x), top: u(at.y + 66 * at.scale) }}
-                title="Cards left in the deck"
+                title={side === YOU ? 'What is left in your deck, and the cards used so far (D)' : 'The cards your opponent has used'}
+                onClick={() => setPiles(side)}
+                data-testid={`lg-deck-${side}`}
               >
                 {shown.players[side].deckCount}
-              </span>
+              </button>
             );
           })}
           {([0, 1] as Side[]).map(side => {
@@ -293,6 +298,7 @@ export function DuelScreen({
             </div>
           )}
           <HistoryPanel duel={duel} ctl={ctl} />
+          <Piles duel={duel} />
           {online && <OnlineBar ctl={ctl} session={online.session} />}
           {online && !ctl.over && <LinkNotice net={online.session.net} onLeave={onLeave} />}
           {adventure && <CueOverlay ctl={ctl} />}

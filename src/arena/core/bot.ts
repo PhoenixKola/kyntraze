@@ -2,6 +2,7 @@
 import { clamp } from '../../core/Math';
 import { TUNE } from '../content/kits';
 import { CORE_WALLS, POSTS, attackDir, goalX, PADS } from './geometry';
+import { CALL, answers } from './calls';
 import { Rng } from './rng';
 import { abilityReady } from './abilities';
 import {
@@ -216,6 +217,11 @@ export class Bot {
         foeD = Math.min(...foes.map(dist), 9999);
       role = myD <= foeD * 1.15 || !coreInMyHalf ? 0 : 2;
     }
+    const caller = mates.find(q => q.human && q !== p && q.pingCd > 0),
+      call = caller && answers(m.players, m.core, caller, caller.lastPing) === p.idx ? caller.lastPing : -1;
+    if (call === CALL.PASS || call === CALL.SHOOT) role = 0;
+    else if (call === CALL.COVER) role = 2;
+    else if (call === CALL.MINE) role = threat ? 2 : 1;
     plan.role = role;
     plan.ability = -1;
     plan.dash = false;
@@ -229,7 +235,11 @@ export class Bot {
       let [sx, sy] = unit(shotX, shotY, dir, 0);
       const mate = rank.find(q => q !== p),
         onTargetOpen = !foes.some(q => hyp(q.x - tgt.x, q.y - tgt.y) < 130 && (q.x - tgt.x) * dir > 0);
-      if (
+      if (call === CALL.PASS) {
+        [sx, sy] = unit(caller!.x + caller!.vx * 0.3 - tgt.x, caller!.y + caller!.vy * 0.3 - tgt.y, dir, 0);
+        plan.pass = true;
+      } else if (
+        call !== CALL.SHOOT &&
         mate &&
         D.pass > 0 &&
         this.rng.chance(D.pass) &&

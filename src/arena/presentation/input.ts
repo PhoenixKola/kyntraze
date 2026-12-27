@@ -83,7 +83,7 @@ export const ACTION_LABEL: Record<Action, string> = {
   abilityB: 'Ability 2',
   signature: 'Signature',
   form: 'Awaken',
-  ping: 'Ping',
+  ping: 'Call to teammates',
   pause: 'Pause',
   skip: 'Skip replay',
 };
@@ -101,8 +101,8 @@ export const keyLabel = (code: string) =>
     .replace('Semicolon', ';')
     .replace('Quote', "'");
 
-/** what to press for the two abilities, the signature and the awakening */
-export type DockKeys = readonly [string, string, string, string];
+/** what to press for the two abilities, the signature, the awakening and the team call */
+export type DockKeys = readonly [string, string, string, string, string];
 export interface Device {
   id: string;
   kind: 'kbm' | 'pad';
@@ -118,7 +118,6 @@ export class KeyboardMouse implements Device {
   private down = new Set<string>();
   private press = 0;
   private mouse: { cx: number; cy: number; moved: boolean } = { cx: 0, cy: 0, moved: false };
-  private pingKind = 0;
   constructor(
     private target: HTMLElement,
     private bind: () => Bindings,
@@ -137,7 +136,7 @@ export class KeyboardMouse implements Device {
   }
   keys(): DockKeys {
     const b = this.bind();
-    return [keyLabel(b.abilityA[0]), keyLabel(b.abilityB[0]), keyLabel(b.signature[0]), keyLabel(b.form[0])];
+    return [keyLabel(b.abilityA[0]), keyLabel(b.abilityB[0]), keyLabel(b.signature[0]), keyLabel(b.form[0]), keyLabel(b.ping[0])];
   }
   private act(code: string, fn: (a: Action) => void) {
     const b = this.bind();
@@ -177,7 +176,6 @@ export class KeyboardMouse implements Device {
     this.act(e.code, a => {
       used = true;
       this.press |= this.bit(a, false);
-      if (a === 'ping') this.pingKind = (this.pingKind + 1) % 4;
       if (a === 'pause') this.onPause();
     });
     if (used && (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab')) e.preventDefault();
@@ -247,7 +245,7 @@ export class KeyboardMouse implements Device {
     const press = this.press;
     this.press = 0;
     const held = (this.held('strike') ? HELD.STRIKE : 0) | (this.held('boost') ? HELD.BOOST : 0);
-    return { mx, my, ax, ay, held, press, ping: this.pingKind };
+    return { mx, my, ax, ay, held, press };
   }
   /** Mouse is used for aim only once it has moved over the pitch, so keyboard-only play falls back to move/facing aim. */
   dispose() {
@@ -282,7 +280,7 @@ export class Pad implements Device {
     return !!this.pad()?.connected;
   }
   keys(): DockKeys {
-    return ['LB', 'RB', 'Y', 'LT'];
+    return ['LB', 'RB', 'Y', 'LT', '→'];
   }
   read(): Input {
     const g = this.pad();

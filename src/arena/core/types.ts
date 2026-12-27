@@ -36,7 +36,6 @@ export interface Input {
   ay: number;
   held: number;
   press: number;
-  ping?: number;
 }
 export const NO_INPUT: Input = { mx: 0, my: 0, ax: 0, ay: 0, held: 0, press: 0 };
 

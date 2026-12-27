@@ -1,7 +1,8 @@
 import { TEAM_COL, heroCol, CORE_COLS } from './colours';
 import { formIdOf } from '../../../presentation/forms/forms';
 import { UI_FONT } from '../../../ui/fonts';
-import { HEROES } from '../../content/kits';
+import { HEROES, TUNE } from '../../content/kits';
+import { CALLS, answers } from '../../core/calls';
 import { CORE_R, STRIKE_KIND, type HeroId, type Team } from '../../core/types';
 import { clipOf, hasClip, heroPack, loadFam, loadHeroPack, type Clip, type Dir, type FamSheet } from '../assets';
 import { TAU, clamp, glowLine, light, ribbon, type Brush } from '../paint';
@@ -27,6 +28,8 @@ const TRAIL_COLS = ['#ffe9a8', '#ff8a4a', '#6ff0e4', '#c79cff'];
 const BODY = 0.94;
 
 const STAGE_BODY = 1.08;
+
+const CALL_S = TUNE.pingCd;
 
 /** The heroes, their companions and the core. */
 export class ArenaActors {
@@ -198,6 +201,48 @@ export class ArenaActors {
       }
       c.restore();
     }
+  }
+  /** what your own side is calling, over whoever calls, and a tick over the computer teammate who heard it */
+  drawCalls(b: Brush, rv: RView) {
+    if (rv.phase !== 'live') return;
+    const team = rv.players[this.view.opts.localSeats[0]]?.team;
+    for (const p of rv.players) {
+      if (p.team !== team || !p.active || p.pingAge <= 0) continue;
+      const since = CALL_S - p.pingAge,
+        fade = Math.min(1, p.pingAge / 0.3),
+        pop = b.calm ? 1 : 1 + 0.25 * Math.max(0, 1 - since / 0.14),
+        to = rv.players[answers(rv.players, rv.core, p, p.lastPing)];
+      this.plate(b, p.x, p.y, CALLS[p.lastPing] ?? '', TEAM_COL(p.team, this.view.opts.colorblind), fade, pop);
+      if (to && !to.human && since > 0.25) this.plate(b, to.x, to.y, 'On it', '#ffffff', fade * 0.92, 1);
+    }
+  }
+  private plate(b: Brush, x: number, y: number, text: string, col: string, alpha: number, k: number) {
+    const { c, px } = b,
+      size = Math.max(19, 15 * px) * k;
+    c.save();
+    c.globalAlpha = alpha;
+    c.font = `800 ${size}px ${UI_FONT}`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    const w = c.measureText(text).width + size * 1.3,
+      h = size * 1.7,
+      top = y - 150 * BODY - Math.max(46, 34 * px) - h;
+    c.fillStyle = 'rgba(5,8,20,0.88)';
+    c.strokeStyle = col;
+    c.lineWidth = Math.max(2.5, 2 * px);
+    c.beginPath();
+    c.roundRect(x - w / 2, top, w, h, h * 0.3);
+    c.fill();
+    c.stroke();
+    c.beginPath();
+    c.moveTo(x - h * 0.22, top + h);
+    c.lineTo(x, top + h * 1.28);
+    c.lineTo(x + h * 0.22, top + h);
+    c.fillStyle = col;
+    c.fill();
+    c.fillStyle = '#ffffff';
+    c.fillText(text, x, top + h * 0.53);
+    c.restore();
   }
   /** the companion keeps to its hero's shoulder; the signature moves borrow it (drawFams) */
   private drawCompanion(b: Brush, p: PV, a: Anim) {

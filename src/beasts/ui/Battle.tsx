@@ -8,6 +8,7 @@ import { usePlayback } from './battle/usePlayback';
 import { type Mood, Countdown, Plate } from './battleDisplay';
 import { FxView, FX_COLOR } from './battleFx';
 import type { BattleState } from '../core/battle';
+import { firstToAct, threats } from '../core/read';
 import { SPECIES_BY_ID } from '../content/species';
 import { OPPONENTS } from '../content/opponents';
 import { motionOf } from '../content/motion';
@@ -68,12 +69,15 @@ export function Battle({
     line,
     logRef,
     log,
+    aim,
+    seen,
   } = stage;
 
   const playback = usePlayback({ stage, options, onDone, net, seed, onItemsChange });
 
   const commands = useCommands({ stage, playback });
   const { cam, theirs, reserve, ready, hint, mine } = commands;
+  const order = ready && options.battleHints ? firstToAct(st, aim) : null;
 
   return (
     <main
@@ -130,6 +134,8 @@ export function Battle({
           sts={disp.st[1]}
           ward={disp.ward[1]}
           team={reserve(1)}
+          first={order === 'them' ? 'Acts first' : undefined}
+          shown={ready && options.battleHints ? threats(st, seen) : undefined}
           hit={ready && hint?.use.ok && hint.fc.max > 0 ? [hint.fc.min, hint.fc.max] : undefined}
         />
         <div
@@ -206,6 +212,7 @@ export function Battle({
           sts={disp.st[0]}
           ward={disp.ward[0]}
           team={reserve(0)}
+          first={order === 'you' ? 'Acts first' : order === 'even' ? 'Same speed, either may act first' : undefined}
           energy={disp.energy[0]}
           cost={ready && hint?.use.ok ? hint.fc.cost : 0}
         />

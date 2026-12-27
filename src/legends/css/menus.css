@@ -304,11 +304,11 @@
     color 0.14s,
     background 0.14s;
 }
-.lm .lm-tabs button:not(.on):hover {
+:is(.lm, .lg-layer) .lm-tabs button:not(.on):hover {
   color: #fff;
   background: rgb(255 255 255 / 0.1);
 }
-.lm .lm-tabs button.on {
+:is(.lm, .lg-layer) .lm-tabs button.on {
   color: var(--kz-cta-ink);
   background: var(--kz-cta);
 }

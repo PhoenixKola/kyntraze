@@ -344,6 +344,24 @@
   background: rgba(8, 7, 20, 0.9);
   border: 1px solid var(--you);
   border-radius: 99px;
+  z-index: 24;
+  font-family: inherit;
+  cursor: pointer;
+}
+/* the whole pile above the number answers too */
+.lg-deck-n::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(74 * var(--u));
+  height: calc(104 * var(--u));
+  translate: -50% 0;
+}
+.lg-deck-n:is(:hover, :focus-visible) {
+  color: #1a1206;
+  background: var(--kz-cta);
+  outline: none;
 }
 .lg-deck-n.them {
   color: #e6dcff;

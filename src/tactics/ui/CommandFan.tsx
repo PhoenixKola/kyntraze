@@ -15,7 +15,7 @@ export interface Entry {
   tone?: 'gold' | 'violet' | 'fire';
   run: () => void;
 }
-const PAD_NAME: Record<string, string> = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT' };
+const PAD_NAME: Record<string, string> = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', view: 'View' };
 export const Key = ({ hot, pad, usingPad }: { hot?: string; pad?: string; usingPad: boolean }) =>
   usingPad && pad ? <kbd className={`tb-pad ${pad}`}>{PAD_NAME[pad]}</kbd> : hot ? <kbd className="tb-key">{hot}</kbd> : null;
 const u = (n: number) => `calc(${n.toFixed(1)} * var(--u))`;

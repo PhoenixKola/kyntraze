@@ -4,7 +4,7 @@ import type { Enemy, GameState } from './GameState';
 
 export interface DamageRules {
   damageEnemy(state: GameState, enemy: Enemy, damage: number, opts?: HitOpts): boolean;
-  damagePlayer(state: GameState, damage: number, src?: string, from?: { x: number; y: number }, owner?: number): boolean;
+  damagePlayer(state: GameState, damage: number, src?: string, from?: { x: number; y: number }, owner?: number, by?: number): boolean;
 }
 let rules: DamageRules | null = null;
 export const installDamageRules = (r: DamageRules) => {

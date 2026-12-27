@@ -40,7 +40,7 @@ function release(state: GameState, e: Enemy) {
   if (a.kind === 'slam') {
     pushEnemyEvent(state, 'enemy_slam', e, e.aimX, e.aimY);
     // the ring is centred on the sentinel's feet; Kai is hit only if his feet overlap the ring's visible edge
-    if (feetInCircle(state, e.x, e.y + groundDy(e.radius), a.radius)) damagePlayer(state, a.damage, 'slam');
+    if (feetInCircle(state, e.x, e.y + groundDy(e.radius), a.radius)) damagePlayer(state, a.damage, 'slam', undefined, undefined, e.id);
   } else if (a.kind === 'shot') {
     const n = a.fan?.count ?? 1,
       spread = a.fan?.spread ?? 0,
@@ -244,7 +244,7 @@ export function updateEnemyShots(state: GameState, dt: number) {
           onPerfectDodge(state);
         } // a dash through a shot is a perfect dodge
         if (p.invulnerable <= 0 && Math.hypot(p.x - s.x, p.y - s.y) < p.radius + s.radius - 2) {
-          damagePlayer(state, s.damage, s.kind ?? 'bolt', s, s.owner ?? 1);
+          damagePlayer(state, s.damage, s.kind ?? 'bolt', s, s.owner ?? 1, s.owner ?? -1);
           state.enemyEvents.push({
             id: state.nextId++,
             kind: 'enemy_shot_hit',

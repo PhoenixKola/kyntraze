@@ -4,6 +4,7 @@ import { systemReducedMotion } from '../../../core/format';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { activeOf, type BattleState } from '../../core/battle';
 import { ECHOES, SPECIES_BY_ID } from '../../content/species';
+import type { MoveId } from '../../core/types';
 import type { AnimKind, StageAnim } from '../stageAction';
 import { creatureUrl, paintingUrl, warmArt } from '../kit';
 import { prewarm } from '../../rig/RigCreature';
@@ -29,6 +30,7 @@ export function useBattleStage({ start, options, title }: { start: BattleState; 
     [menu, setMenu] = useState<null | 'switch' | 'bag' | 'bind'>(null),
     [bagItem, setBagItem] = useState<string | null>(null),
     [pops, setPops] = useState<Pop[]>([]),
+    [seen, setSeen] = useState<Record<string, MoveId[]>>({}),
     [anim, setAnimRaw] = useState<StageAnim | null>(null);
   const animSeq = useRef(0),
     lastBeat = useRef<[number, number]>([0, 0]),
@@ -90,6 +92,8 @@ export function useBattleStage({ start, options, title }: { start: BattleState; 
     setLine(t);
     setLog(l => [...l.slice(-30), t]);
   }, []);
+  /** the opponent just showed this technique */
+  const note = (uid: string, move: MoveId) => setSeen(x => (x[uid]?.includes(move) ? x : { ...x, [uid]: [...(x[uid] ?? []), move] }));
   const nameOf = (s: BattleState, side: 0 | 1, idx?: number) => {
     const f = s.sides[side].fighters[idx ?? s.sides[side].active];
     return side === 1 && s.rules.wild ? `The wild ${f.nick}` : f.nick;
@@ -186,6 +190,8 @@ export function useBattleStage({ start, options, title }: { start: BattleState; 
     log,
     setAim,
     bagItem,
+    seen: seen[foe.uid] ?? [],
+    note,
   };
 }
 export type BattleStage = ReturnType<typeof useBattleStage>;

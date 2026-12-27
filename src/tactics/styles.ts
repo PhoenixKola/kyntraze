@@ -2,6 +2,7 @@
 import './css/stage.css';
 import './css/exploration.css';
 import './css/battle-hud.css';
+import './css/study.css';
 import './css/menus.css';
 import './css/title.css';
 import './css/camp.css';

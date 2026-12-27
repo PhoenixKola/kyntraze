@@ -205,7 +205,7 @@ export function newBattle(
 export const activeOf = (s: BattleState, side: 0 | 1): Fighter => s.sides[side].fighters[s.sides[side].active];
 export const alive = (side: Side) => side.fighters.filter(f => !f.fainted).length;
 const hasStatus = (f: Fighter, id: StatusId) => (f.st[id] ?? 0) > 0;
-const effSpeed = (f: Fighter) => f.max.spd * Math.max(0.5, hasStatus(f, 'snare') ? SNARE_MUL : 1);
+export const effSpeed = (f: Fighter) => f.max.spd * Math.max(0.5, hasStatus(f, 'snare') ? SNARE_MUL : 1);
 const isSelfOnly = (m: MoveDef) =>
   m.cat === 'status' && !m.effects.some(e => (e.k === 'inflict' && e.to === 'foe') || (e.k === 'energy' && e.to === 'foe'));
 

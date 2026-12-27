@@ -279,6 +279,8 @@ const PAGES: Record<Chapter, () => ReactNode> = {
             [['W'], 'awaken'],
             [['F'], 'fuse'],
             [['P'], 'pass'],
+            [['O'], 'see the outcome'],
+            [['D'], 'decks and used cards'],
             [['S'], 'skip an animation'],
           ]}
         />

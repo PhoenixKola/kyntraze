@@ -367,6 +367,52 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.cv-odds {
+  padding: 0.24em 0.8em;
+  border: 0;
+  border-radius: 999px;
+  font: 800 max(11px, 0.78em) / 1.3 var(--sans);
+  white-space: nowrap;
+  color: #10131f;
+  background: #f3cf7a;
+  cursor: help;
+  transition:
+    background 0.2s,
+    opacity 0.2s;
+}
+.cv-odds[data-v="favoured"] {
+  background: #7fe3a8;
+}
+.cv-odds[data-v="behind"] {
+  background: #ff9d92;
+}
+.cv-odds[data-old="1"] {
+  opacity: 0.45;
+}
+.cv-odds:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.cv-stage[data-compact="1"] .cv-next:has(.cv-odds) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 0.5em;
+  justify-items: start;
+}
+.cv-stage[data-compact="1"] .cv-next:has(.cv-odds) > :first-child {
+  grid-row: 1 / 3;
+}
+.cv-stage[data-compact="1"] .cv-next:has(.cv-odds) small {
+  display: none;
+}
+.cv-stage[data-compact="1"] .cv-odds {
+  grid-column: 2;
+  padding-block: 0;
+  line-height: 1.2;
+}
+.cv-stage[data-compact="1"] .cv-next:has(.cv-odds) b {
+  line-height: 1.05;
+}
 /* ---- results board, replay, out */
 .cv-fights {
   list-style: none;

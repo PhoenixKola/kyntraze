@@ -658,6 +658,8 @@ test('exploration: arrival, walking, sanctuary, journal, party and storage, a wi
       const w = window as unknown as { __yield?: boolean };
       w.__yield = w.__yield ?? false;
       const s = document.querySelector('[data-testid=bs-team-strip]');
+      // the strip either sits on the side away from the exit, or fades while the keeper walks beneath it
+      if (s?.classList.contains('right')) w.__yield = true;
       if (s)
         new MutationObserver(() => {
           if (s.classList.contains('yield')) w.__yield = true;

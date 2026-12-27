@@ -2,8 +2,8 @@
 import { releaseStrike, contactWindow, closeControl, lungeAt, inReach, hit, projectShot, noteTouch } from './contact';
 import { movePlayers, moveCore, pads_ } from './motion';
 import { afterGoal, periodEnd, endShootoutRound, nextShootoutRound, resetKickoff } from './flow';
+import { callFor } from './calls';
 import { hyp, T, unit } from './units';
-import { clamp } from '../../core/Math';
 import { FNV_SEED, fnvStep } from '../../core/random';
 import { HEROES, TUNE, formMods } from '../content/kits';
 import { PADS, attackDir, slotFor } from './geometry';
@@ -50,7 +50,7 @@ function sanitize(i: Input | undefined): Input {
     ax /= a;
     ay /= a;
   }
-  return { mx, my, ax, ay, held: (fin(i.held) | 0) & 7, press: (fin(i.press) | 0) & 1023, ping: clamp(fin(i.ping) | 0, 0, 3) };
+  return { mx, my, ax, ay, held: (fin(i.held) | 0) & 7, press: (fin(i.press) | 0) & 1023 };
 }
 
 const CASTS = [
@@ -343,9 +343,12 @@ export class Match {
       this.emit({ t: 'form', p: p.idx, form: f, on: true });
     }
     if (press & PRESS.PING && p.pingCd <= 0) {
-      p.pingCd = TUNE.pingCd;
-      p.lastPing = i.ping ?? 0;
-      this.emit({ t: 'ping', p: p.idx, kind: i.ping ?? 0 });
+      const call = callFor(this.players, this.core, p);
+      if (call !== null) {
+        p.pingCd = TUNE.pingCd;
+        p.lastPing = call;
+        this.emit({ t: 'ping', p: p.idx, kind: call });
+      }
     }
     for (const [bit, slot] of CASTS) if (press & bit && A.cast(this, p, slot)) done(bit);
     if (press & PRESS.DASH && p.dashCd <= 0 && p.energy >= TUNE.dashCost && p.stagger <= 0 && p.abilT <= 0 && p.dashT <= 0) {

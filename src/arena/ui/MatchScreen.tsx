@@ -1,4 +1,5 @@
 /** The live match: pitch canvas plus broadcast HUD (scoreboard, local ability dock, announcements, feed, pause). Offline and online sessions share it through the Session interface. */
+import { callName } from '../core/calls';
 import { systemReducedMotion } from '../../core/format';
 import { Ic } from './icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -311,6 +312,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
                     count={local.length}
                     tc={tc(rv.players[seat].team)}
                     names={rv.phase === 'countdown'}
+                    call={rv.phase === 'live' || rv.phase === 'countdown' ? callName(rv, seat) : null}
                   />
                 ),
             )}

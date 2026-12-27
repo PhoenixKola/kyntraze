@@ -26,6 +26,7 @@ export function useDuel({ ctl, online }: { ctl: DuelController; online: { sessio
     [swap, setSwap] = useState<number[]>([]),
     [chain, setChain] = useState<null | { side: Side; hero: HeroId }>(null),
     [history, setHistory] = useState(false),
+    [piles, setPiles] = useState<Side | null>(null),
     [peek, setPeek] = useState(false),
     [risen, setRisen] = useState<[string | null, string | null]>([null, null]),
     [banner, setBanner] = useState<{ key: number; title: string; sub: string } | null>(null);
@@ -93,6 +94,8 @@ export function useDuel({ ctl, online }: { ctl: DuelController; online: { sessio
     setMenu,
     menu,
     history,
+    piles,
+    setPiles,
     peek,
     setPeek,
     root,

@@ -200,6 +200,24 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
                 </section>
               )}
               <div className="rx-side">
+                {s.toll && (
+                  <section className="rx-block rx-toll" data-testid="toll">
+                    <h3>
+                      {s.toll.last ? `Brought down by ${s.toll.last.name.replace(/^(The|A) /, w => w.toLowerCase())}` : 'What hurt you'}
+                    </h3>
+                    {s.toll.last && <p>{s.toll.last.tip}</p>}
+                    <ul>
+                      {s.toll.rows.map((r, i) => (
+                        <li key={r.id} style={{ '--i': i, '--p': r.part } as CSSProperties}>
+                          <i aria-hidden="true">{r.art && <img src={`${base}${r.art}`} alt="" draggable={false} />}</i>
+                          <span>{r.name}</span>
+                          <b>{r.dmg.toLocaleString('en-US')}</b>
+                          <u aria-hidden="true" />
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
                 {rw && (rw.newFeats.length > 0 || rw.unlocked.length > 0) && (
                   <section className="rx-block rx-new">
                     <h3>New</h3>

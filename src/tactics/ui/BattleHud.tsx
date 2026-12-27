@@ -13,6 +13,7 @@ import { portraitUrl } from '../presentation/views';
 import { Overlays } from './BattleFx';
 import { CommandFan, Key, type Entry } from './CommandFan';
 import { Party, Turns, cmdArt, ico } from './Plates';
+import { Study } from './Study';
 import { BATTLE_PAD, usePad } from './usePad';
 import { OptionsLayer } from './Options';
 import { PauseMenu } from '../../ui/Frame';
@@ -120,6 +121,7 @@ export function BattleHud({
     [pad, setPad] = useState(false),
     [paused, setPausedState] = useState(false),
     [opts, setOpts] = useState(false),
+    [study, setStudy] = useState(false),
     resumed = useRef(-1000);
   /** each hero's last technique, so the list opens on it */
   const last = useRef<Record<string, string>>({}),
@@ -410,6 +412,11 @@ export function BattleHud({
       return;
     }
     if (!commanding) return;
+    if (c('i', 'pad:view')) {
+      if (!e.repeat) setStudy(v => !v);
+      e.preventDefault();
+      return;
+    }
     const go = c('enter', ' ', 'z'),
       lr = c('arrowleft', 'a') ? -1 : c('arrowright', 'd') ? 1 : 0,
       ud = c('arrowup', 'w') ? -1 : c('arrowdown', 's') ? 1 : 0;
@@ -559,6 +566,15 @@ export function BattleHud({
           testId={inList ? (level === 'forms' ? 'tx-formlist' : `tx-${level}`) : 'tx-rail'}
           label={TITLE[level] ?? 'Commands'}
           onBack={home}
+        />
+      )}
+      {commanding && !paused && (
+        <Study
+          ctl={ctl}
+          id={isFoe(target) ? target : marks.includes(foe) ? foe : marks[0]}
+          open={study}
+          pad={pad}
+          onToggle={() => setStudy(v => !v)}
         />
       )}
       {commanding && (pv || form) && (

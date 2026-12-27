@@ -1,5 +1,6 @@
 import { installDamageRules } from './damage';
 import { kaiFinish } from './kaiFinish';
+import { noteHurt } from './toll';
 import { rivalHurt, nemesisDefeated, rivalDamage } from './Nemesis';
 import { masteryParry, masteryRefused } from './mastery/hooks';
 import type { Enemy, GameState } from './GameState';
@@ -29,7 +30,15 @@ import { downFighter, eachFighter, eachTarget } from './CoopSystem';
 import { odysseyFinaleDown, odysseyGuardianDown } from './OdysseySystem';
 
 /** `src` names what hurt Kai (contact, lunge, dash, ram, slam, bolt, orb, rupture, sweep, rush, prism, ...) so feedback and tests can tell a telegraphed ability from body contact. */
-export function damagePlayer(state: GameState, damage: number, src = 'contact', from?: { x: number; y: number }, owner?: number): boolean {
+/** `by`: the id of whoever really struck, where `owner` stands in for something else (a parry's view of an ownerless shot); only the results screen uses it. */
+export function damagePlayer(
+  state: GameState,
+  damage: number,
+  src = 'contact',
+  from?: { x: number; y: number },
+  owner?: number,
+  by = owner,
+): boolean {
   const p = state.player;
   if (p.invulnerable > 0 || state.phase !== 'running' || (state.party && p.hp <= 0)) {
     if (p.invulnerable > 0) {
@@ -66,6 +75,7 @@ export function damagePlayer(state: GameState, damage: number, src = 'contact', 
     }
     if (tryPerfectEvasion(state, from)) return false;
   }
+  const had = p.hp;
   p.hp = Math.max(
     0,
     p.hp -
@@ -79,6 +89,7 @@ export function damagePlayer(state: GameState, damage: number, src = 'contact', 
   p.invulnerable = RULES.contactInvulnerability;
   state.b22.bossHurt = true;
   state.lastHit = { src, t: state.time };
+  noteHurt(state, had - p.hp, src, by);
   if (state.nem) rivalHurt(state);
   state.impacts.push({ id: state.nextId++, kind: 'hurt', x: p.x, y: p.y, ttl: 0.4, life: 0.4, heavy: damage >= 20 });
   interruptOnHit(state);

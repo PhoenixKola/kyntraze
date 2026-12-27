@@ -32,6 +32,7 @@ const PAD_KEYS: readonly (readonly [string, string])[] = [
   ['LB RB', 'Abilities'],
   ['Y', 'Signature'],
   ['LT', 'Awaken'],
+  ['D-pad →', 'Call to teammates'],
   ['Start', 'Pause'],
 ];
 export function OptionsPanel({

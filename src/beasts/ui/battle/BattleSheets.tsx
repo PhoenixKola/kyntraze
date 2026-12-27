@@ -2,6 +2,7 @@ import { bindChance, type Command } from '../../core/battle';
 import { ITEM } from '../../content/items';
 import { SPECIES_BY_ID } from '../../content/species';
 import { BEATS } from '../../core/stats';
+import { threats } from '../../core/read';
 import type { Options } from '../../core/progress';
 import { AFF_NAME, AffChip, Bar, Btn, CreatureImg, Modal, bArt } from '../kit';
 import type { BattleStage } from './useBattleStage';
@@ -9,7 +10,7 @@ import type { Commands } from './useCommands';
 import type { Playback } from './usePlayback';
 /** Choose who fights next. */
 export function SwitchSheet({ stage, playback, options }: { stage: BattleStage; playback: Playback; options: Options }) {
-  const { menu, st, setMenu, disp, foeSp } = stage;
+  const { menu, st, setMenu, disp, foeSp, seen } = stage;
   const { replace, commit } = playback;
   return (
     menu === 'switch' && (
@@ -21,7 +22,8 @@ export function SwitchSheet({ stage, playback, options }: { stage: BattleStage; 
         <ul className="bs-pick">
           {st.sides[0].fighters.map((f, i) => {
             const down = f.fainted || disp.fainted[0][i],
-              cur = i === st.sides[0].active && st.phase !== 'replace';
+              cur = i === st.sides[0].active && st.phase !== 'replace',
+              worst = options.battleHints && !down ? threats(st, seen, i)[0] : undefined;
             return (
               <li key={f.uid}>
                 <button
@@ -44,6 +46,12 @@ export function SwitchSheet({ stage, playback, options }: { stage: BattleStage; 
                       )}
                     </small>
                     <Bar value={disp.hp[0][i] ?? f.hp} max={f.max.hp} kind="hp" />
+                    {worst && (
+                      <small className={`bs-worst ${worst.ko ? 'ko' : ''}`} data-testid={`worst-${i}`}>
+                        {worst.name} would do {worst.min === worst.max ? worst.min : `${worst.min}–${worst.max}`}
+                        {worst.ko && ' and end it'}
+                      </small>
+                    )}
                   </span>
                   <em>{down ? 'Fainted' : cur ? 'In battle' : `${disp.hp[0][i] ?? f.hp}/${f.max.hp}`}</em>
                 </button>

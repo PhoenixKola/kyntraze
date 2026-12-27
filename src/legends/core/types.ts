@@ -315,6 +315,7 @@ export interface State extends Board {
 export interface ViewPlayer extends BoardPlayer {
   handCount: number;
   deckCount: number;
+  /** your own side only: the cards still in your deck, sorted by id so that their order stays unknown */ deckLeft?: string[];
 }
 export interface View extends Board {
   pve?: SnapPve;

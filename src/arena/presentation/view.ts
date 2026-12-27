@@ -234,6 +234,7 @@ export class ArenaView {
     this.fx.drawRises(b);
     this.fx.drawFx(b);
     this.actors.drawCore(b, rv);
+    if (!o.replay) this.actors.drawCalls(b, rv);
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.vignette();
     if (!o.replay && rv.phase !== 'ended') this.drawEdge(rv);

@@ -561,6 +561,7 @@ export interface GameState {
   b22: B22State;
   /** B22.6: the two-fighter party (absent in solo) */ party?: Party;
   bossesDefeated: number;
+  /** who took health this run, for the results screen (absent until the first hit) */ toll?: import('./toll').Toll;
   lastHit: { src: string; t: number } | null /** B18 run configuration + per-run meta state */;
   run: RunState;
   /** B19: which runner this is, the state of its signature move, and whether its single transformation is unlocked in the save / was earned this run */ hero: HeroId;

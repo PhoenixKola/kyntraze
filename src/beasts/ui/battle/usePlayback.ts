@@ -56,6 +56,7 @@ export function usePlayback({
     anim,
     setAnimRaw,
     disp,
+    note,
   } = stage;
   // biome-ignore lint/correctness/useExhaustiveDependencies: rebuilt on every render through delay, so it always sees the current fighters
   const play = useCallback(
@@ -77,6 +78,7 @@ export function usePlayback({
             break;
           case 'use': {
             const mv = MOVE[e.move];
+            if (e.side === 1) note(after.sides[1].fighters[d.active[1]].uid, e.move);
             lastUse.current = { aff: mv.aff, cat: mv.cat, sig: !!mv.signature, side: e.side, move: e.move };
             if (mv.signature)
               await cutIn(
@@ -116,6 +118,7 @@ export function usePlayback({
             break;
           }
           case 'charge':
+            if (e.side === 1) note(after.sides[1].fighters[d.active[1]].uid, e.move);
             say(`${nameOf(after, e.side, d.active[e.side])} gathers power…`);
             setAnim({ side: e.side, kind: 'cast' });
             if (!options.reducedMotion) addFx({ kind: 'gather', aff: lastUse.current?.aff ?? 'neutral', ...spot(e.side) }, 1000);

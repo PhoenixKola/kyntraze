@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { Duel } from './useDuel';
 import type { Choices } from './useChoices';
-import type { DuelController } from '../../presentation/controller';
+import { YOU, type DuelController } from '../../presentation/controller';
 /** The keyboard of a duel. */
 export function useDuelKeys({ duel, choice, ctl }: { duel: Duel; choice: Choices; ctl: DuelController }) {
-  const { chain, setChain, sel, setMenu, menu, history, view, setSel, me, root } = duel;
+  const { chain, setChain, sel, setMenu, menu, history, piles, setPiles, view, setSel, me, root } = duel;
   const { cancel, confirm, pass, canAttack, ready, awakening, fusion, pickCard, confirmAction } = choice;
   /* ------------------------------------------------------------------ keyboard */
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
@@ -18,13 +18,14 @@ export function useDuelKeys({ duel, choice, ctl }: { duel: Duel; choice: Choices
       else if (!ctl.over) setMenu('pause');
       return;
     }
-    if (chain || menu || history || ctl.over || view.phase === 'mulligan') return;
+    if (chain || menu || history || piles !== null || ctl.over || view.phase === 'mulligan') return;
     const focused = document.activeElement instanceof HTMLButtonElement;
     if (k === 'enter' && !focused) {
       e.preventDefault();
       confirm();
     } else if (k === 'p') pass();
     else if (k === 's') ctl.skip();
+    else if (k === 'd') setPiles(YOU);
     else if (k === 'o') root.current?.querySelector<HTMLElement>('[data-testid="lg-outcome"]')?.click();
     else if (k === 'a' && canAttack) setSel({ kind: 'attack', ids: ready });
     else if (k === 'w' && awakening) setSel({ kind: 'grow', action: awakening });
