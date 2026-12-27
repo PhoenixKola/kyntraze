@@ -12,6 +12,7 @@ import { Options, OptionsLayer } from './Options';
 import { Sheet } from '../../ui/Frame';
 import { Back, bg, realmScene } from './Kit';
 import { art, icon } from './format';
+import { ArtCover } from '../../ui/ArtCover';
 import { useExitLabel } from '../../ui/exitLabel';
 
 interface Props {
@@ -239,6 +240,7 @@ export function TacticsTitle({
           <p className="later">Everything here can be changed later from the camp menu.</p>
         </Sheet>
       )}
+      <ArtCover />
     </main>
   );
 }

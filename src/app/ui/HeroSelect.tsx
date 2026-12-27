@@ -1,3 +1,4 @@
+import { ArtCover } from '../../ui/ArtCover';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MasteryCodex } from './MasteryUi';
 import { profileOf } from '../../sim/mastery/rules';
@@ -478,6 +479,7 @@ export function HeroSelect({
           </Cta>
         </div>
       </aside>
+      <ArtCover />
     </Frame>
   );
 }

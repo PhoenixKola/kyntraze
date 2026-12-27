@@ -221,7 +221,7 @@ export const SPACES: Record<SpaceId, SpaceDef> = {
         r: 80,
         label: 'Inspect the rift altar',
         moment: 'altar',
-        lines: ['The old Fracture Nexus rift. It still hums when a run is won.'],
+        lines: ['The old fracture rift. It still hums when a run is won.'],
       },
       {
         id: 'anchor',

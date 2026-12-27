@@ -244,6 +244,7 @@ export function DuelScreen({
                     index={i}
                     mine={side === YOU}
                     round={shown.round}
+                    waived={view.players[side].showcase}
                     fusedUntil={shown.players[side].fused?.champion === c.iid ? shown.players[side].fused!.until : null}
                     onOpen={() => setChain({ side, hero: CARD[c.card].hero! })}
                   />
@@ -332,6 +333,7 @@ export function DuelScreen({
               id={`${chain.hero}_champion`}
               onClose={() => setChain(null)}
               unit={units.find(x => x.owner === chain.side && CARD[x.card].kind === 'champion' && CARD[x.card].hero === chain.hero)}
+              waived={view.players[chain.side].showcase}
               testId="lg-chain-modal"
               closeTestId="lg-chain-x"
             />

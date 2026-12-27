@@ -19,6 +19,7 @@ import './vault.css';
 import '../ui/modeBoundary.css';
 import '../ui/portraitNotice.css';
 import '../ui/saveNotice.css';
+import '../ui/artCover.css';
 import '../ui/fonts.css';
 import '../ui/tokens.css';
 import '../ui/themes.css';

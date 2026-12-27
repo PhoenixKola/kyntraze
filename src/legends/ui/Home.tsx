@@ -1,6 +1,7 @@
 /** The Fracture Legends home: the duel waits with your deck's champion, the two journeys beside it, everything else on one shelf. */
 import type { CSSProperties } from 'react';
 import { isUnlockAll } from '../../core/profileStore';
+import { ArtCover } from '../../ui/ArtCover';
 import { useExitLabel } from '../../ui/exitLabel';
 import { findDeck } from '../collection/economy';
 import { LESSONS } from '../tutorial/lessons';
@@ -121,6 +122,7 @@ export function Home({
           </button>
         </p>
       )}
+      <ArtCover />
     </main>
   );
 }

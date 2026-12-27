@@ -13,11 +13,23 @@ interface Props {
   onId?: (id: string) => void;
   onClose: () => void;
   unit?: SnapUnit;
+  /** this duel asks nothing before an awakening */
+  waived?: boolean;
   foot?: ReactNode;
   testId?: string;
   closeTestId?: string;
 }
-export function Viewer({ id, list = [], onId, onClose, unit, foot, testId = 'lg-inspector', closeTestId = 'lg-inspector-x' }: Props) {
+export function Viewer({
+  id,
+  list = [],
+  onId,
+  onClose,
+  unit,
+  waived,
+  foot,
+  testId = 'lg-inspector',
+  closeTestId = 'lg-inspector-x',
+}: Props) {
   const base = CARD[id],
     hero = ['champion', 'familiar', 'form', 'overdrive'].includes(base.kind) ? (base.hero as HeroId) : null;
   const [form, setForm] = useState<string | null>(unit?.def ?? null),
@@ -72,7 +84,7 @@ export function Viewer({ id, list = [], onId, onClose, unit, foot, testId = 'lg-
         <h2>{c.name}</h2>
         <div data-testid="lg-rules-full">
           {hero ? (
-            <FormFacts hero={hero} id={shown} unit={unit} />
+            <FormFacts hero={hero} id={shown} unit={unit} waived={waived} />
           ) : (
             <>
               <p className="lm-costs">

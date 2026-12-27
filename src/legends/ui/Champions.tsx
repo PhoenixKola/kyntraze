@@ -38,7 +38,7 @@ export function FormStrip({ hero, at, onAt, unit }: { hero: HeroId; at: string; 
   );
 }
 /** What the state does, what it costs and what it asks before the next one. */
-export function FormFacts({ hero, id, unit }: { hero: HeroId; id: string; unit?: SnapUnit }) {
+export function FormFacts({ hero, id, unit, waived }: { hero: HeroId; id: string; unit?: SnapUnit; waived?: boolean }) {
   const c = CARD[id],
     stage = statesOf(hero).indexOf(id),
     beast = CARD[`${hero}_beast`],
@@ -63,6 +63,8 @@ export function FormFacts({ hero, id, unit }: { hero: HeroId; id: string; unit?:
           <li>Needs the highest form and a living {beast.name}</li>
           <li>Lasts until the next round ends; once per duel</li>
         </ul>
+      ) : c.goals && waived ? (
+        <p className="lm-goal-note">No conditions in this duel: awaken as soon as you have the energy.</p>
       ) : c.goals ? (
         <>
           <h3>To reach the next form</h3>
@@ -154,6 +156,7 @@ export function Tracker({
   mine,
   fusedUntil,
   round,
+  waived,
   onOpen,
 }: {
   unit: SnapUnit;
@@ -161,11 +164,13 @@ export function Tracker({
   mine: boolean;
   fusedUntil: number | null;
   round: number;
+  /** the showcase duel: this side awakens without conditions */
+  waived: boolean;
   onOpen: () => void;
 }) {
   const hero = CARD[unit.card].hero!,
     next = nextForm(unit),
-    goals = next ? goalsOf(unit) : [];
+    goals = next && !waived ? goalsOf(unit) : [];
   return (
     <button
       type="button"
@@ -188,6 +193,8 @@ export function Tracker({
       <b>
         {unit.overdrive ? (
           'OVERDRIVE'
+        ) : next && waived ? (
+          <i className="done">READY</i>
         ) : next ? (
           <>
             {goals.map(g => (
@@ -207,6 +214,8 @@ export function Tracker({
           <small className="done">
             {fusedUntil !== null && fusedUntil > round ? 'Overdrive ends next round' : 'Overdrive ends this round'}
           </small>
+        ) : next && waived ? (
+          <small className="done">No conditions in this duel</small>
         ) : next ? (
           goals.map(g => (
             <small key={g.on} className={g.done ? 'done' : ''}>

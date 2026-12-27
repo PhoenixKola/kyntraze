@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-/** Fracture Nexus: the front door after the title. Focused flow check at both target sizes; no console errors. */
+/** The Fracture Rush hub: the front door after the title. Focused flow check at both target sizes; no console errors. */
 for (const [w, h] of [
   [960, 540],
   [640, 360],
 ] as const) {
-  test(`Fracture Nexus hub flow at ${w}x${h}`, async ({ page }) => {
+  test(`Fracture Rush hub flow at ${w}x${h}`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(String(e)));
     page.on('console', m => {

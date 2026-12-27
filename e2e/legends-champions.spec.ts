@@ -58,6 +58,7 @@ for (const hero of ['kai', 'ren', 'sora', 'vex'] as const) {
       const form = (await champion.count()) ? await champion.getAttribute('data-form') : '';
       if (form && form !== shot) {
         shot = form;
+        if (form === `${hero}_champion`) await expect(page.getByTestId('lg-tracker-0').locator('> b')).toHaveText('READY');
         await page.screenshot({ path: `${SHOTS}/${hero}-${form}.png` });
       }
       if (merged && !(await fused.count())) {

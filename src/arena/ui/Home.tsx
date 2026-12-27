@@ -5,6 +5,7 @@ import { DIFFICULTY } from '../core/bot';
 import type { Profile } from '../save/save';
 import { Back, arArt, crestArt } from './kit';
 import { Ic } from './icons';
+import { ArtCover } from '../../ui/ArtCover';
 import { useExitLabel } from '../../ui/exitLabel';
 import { useEscapeBack } from '../../ui/useEscapeBack';
 
@@ -93,6 +94,7 @@ export function Home({
           </button>
         ))}
       </nav>
+      <ArtCover />
     </main>
   );
 }

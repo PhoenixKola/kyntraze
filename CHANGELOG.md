@@ -1,5 +1,11 @@
 # Changelog
 
+## Three small fixes
+
+- Slow connections: the home screen of every game and the Rush hero select stay covered by a loading ring until their pictures have arrived (six seconds at most), instead of showing half empty. Pictures already seen show at once.
+- Legends: in the "everything unlocked" showcase duel, where awakening has no conditions, the form tracker says READY instead of 0/2.
+- Rush: the hub is now titled Fracture Rush, so it is no longer mistaken for the Living Nexus city.
+
 ## Kai's third form
 
 - Stillfire Apex now spreads four silver dragon wings of white-blue flame instead of the moon ring and ribbons, in Rush, Arena and Tactics. It is the peak of his dragon forms, after the fire mantle and the golden wings.

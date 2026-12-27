@@ -4,6 +4,7 @@ import type { Progress } from '../core/progress';
 import { useEscapeBack } from '../../ui/useEscapeBack';
 import { UNITS } from '../content/units';
 import { lessonStatus } from './Academy';
+import { ArtCover } from '../../ui/ArtCover';
 import { cvArt } from './kit';
 import { BackBtn, bg } from './Page';
 import { ordinal } from './Standings';
@@ -112,6 +113,7 @@ export function Home({ pr, tables, why, failed, unlockAll, exitLabel, onExit, on
         </div>
       )}
       {children}
+      <ArtCover />
     </main>
   );
 }

@@ -6,6 +6,7 @@ import { completionPct, chapterOf } from '../core/session';
 import { ZONE_BY_ID } from '../content/campaign';
 import { bArt } from './kit';
 import { BackBtn, Standing, landOf, pic } from './Page';
+import { ArtCover } from '../../ui/ArtCover';
 import { useExitLabel } from '../../ui/exitLabel';
 import { useEscapeBack } from '../../ui/useEscapeBack';
 
@@ -121,6 +122,7 @@ export function Home({
           Unlock-all test journal, kept apart from your own.
         </p>
       )}
+      <ArtCover />
     </main>
   );
 }

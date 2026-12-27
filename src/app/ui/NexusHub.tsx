@@ -12,6 +12,7 @@ import { nice } from './b29/Kit';
 import { nexusLine } from '../../b31/nexusChatter';
 import { activeRegistry } from '../../characters/resolve';
 import { allArcsDone, arcDone, chronicleDone } from '../../b31/chronicles';
+import { ArtCover } from '../../ui/ArtCover';
 import { Emblem } from '../../ui/emblems';
 
 export type NexusDest =
@@ -279,10 +280,10 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
               Settings
             </button>
           </div>
-          <h1>Fracture Nexus</h1>
+          <h1>Fracture Rush</h1>
           <p className="nx-tag">Between runs, the broken world holds still.</p>
         </header>
-        <nav className="nx-nav" aria-label="Fracture Nexus destinations">
+        <nav className="nx-nav" aria-label="Fracture Rush destinations">
           {GROUPS.map((g, gi) => (
             <section key={g.name} className={`nx-group g${gi} ${g.kind}`} aria-label={g.name}>
               <h2>{g.name}</h2>
@@ -450,6 +451,7 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
         />
       </div>
       <div className="nx-flash" aria-hidden="true" />
+      <ArtCover />
     </main>
   );
 }
