@@ -38,3 +38,9 @@
   color: var(--kz-surface);
   background: var(--kz-warning);
 }
+.kz-save.pad {
+  top: max(1.2em, env(safe-area-inset-top));
+  bottom: auto;
+  z-index: 1600;
+  pointer-events: none;
+}

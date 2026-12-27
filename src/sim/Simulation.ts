@@ -139,6 +139,12 @@ function fighterTick(s: GameState, dt: number) {
   if (s.hero !== 'kai') updateHero(s, dt);
   updateFamiliar(s, dt);
 }
+/** The whole simulation as plain data. */
+export interface Frozen {
+  state: GameState;
+  rng: number;
+  edge: Edge;
+}
 registerAstra();
 registerBondArts(); // B65: a hero registered after B64 is in place before any run starts (browser, Electron and the authoritative server all load this module)
 export class Simulation {
@@ -158,6 +164,24 @@ export class Simulation {
   /** Binds this simulation's own arena collision. Every entry point calls it first, so two simulations (server rooms, or one transitioning between realms) never read each other's geometry. */
   enter() {
     setActiveArena(this.state.arenaId);
+  }
+  freeze(): Frozen {
+    return { state: this.state, rng: this.rng.state, edge: this.edge };
+  }
+  /** Puts a frozen run into this simulation and holds it on the pause screen. What was only there to be drawn or heard is let go, so nothing old plays again. */
+  thaw(f: Frozen) {
+    const s = this.state as unknown as Record<string, unknown>,
+      from = structuredClone(f);
+    for (const k of Object.keys(s)) delete s[k];
+    Object.assign(s, from.state);
+    Object.assign(this.edge, from.edge);
+    this.rng.state = from.rng;
+    this.state.impacts = [];
+    this.state.abilityEvents = [];
+    this.state.enemyEvents = [];
+    this.state.b22.ev = [];
+    this.forcePause();
+    this.enter();
   }
   /** B55 Odyssey commands: the one validated path by which the journey advances (the server calls exactly these). */
   odyDepart() {

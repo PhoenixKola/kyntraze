@@ -163,6 +163,12 @@ export function BenchAndShop({
           );
         })}
       </div>
+      {state.sale && phase === 'prep' && !drag && (
+        <button type="button" className="cv-undo" onClick={actions.doUndo} data-testid="cv-undo-sale">
+          <kbd>Z</kbd>
+          Take back {state.sale.name}
+        </button>
+      )}
       <div className="cv-shopwrap" data-sell="" data-sellable={drag ? '1' : '0'}>
         {drag && me.pieces[drag.uid] && (
           <div className="cv-selldrop" data-testid="cv-selldrop">

@@ -167,7 +167,9 @@ export function Inspector({
             </>
           ) : (
             <Btn v="quiet" className="cv-sellbtn" onClick={onSell} data-testid="cv-sell">
-              <span>SELL</span>
+              <span>
+                <kbd>S</kbd>SELL
+              </span>
               <b>
                 <Ico n="aether" />+{val}
               </b>

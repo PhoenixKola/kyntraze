@@ -76,6 +76,7 @@ export function EncounterCard({ e, run }: { e: Encounter; run: Run }) {
 }
 export function MapView({
   run,
+  kept,
   commit,
   enterFight,
   status,
@@ -83,6 +84,7 @@ export function MapView({
   abandon: quit,
 }: {
   run: Run;
+  /** the duel in progress was left half way and can go on */ kept: boolean;
   commit: Commit;
   enterFight: (run: Run, practice?: boolean) => void;
   status: ReactNode;
@@ -198,8 +200,9 @@ export function MapView({
               )}
               {run.stage === 'fight' && pick.id === run.node && (
                 <p className="again" data-testid="lg-ad-resume-note">
-                  You were in this duel. It starts again from its first turn, with the same opponent and shuffle; nothing from the
-                  unfinished duel was kept.
+                  {kept
+                    ? 'You were in this duel. It continues where you left it.'
+                    : 'You were in this duel. It starts again from its first turn, with the same opponent and shuffle; nothing from the unfinished duel was kept.'}
                 </p>
               )}
               {!open.has(pick.id) && run.stage === 'map' && stateOf(pick) !== 'cleared' && (

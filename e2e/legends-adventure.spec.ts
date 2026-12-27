@@ -132,7 +132,8 @@ test('a normal-speed encounter: preview, duel with its rule panel, win, reward, 
   await expect(page.getByTestId('lg-ad-resume')).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/resume-1920.png` });
   await page.getByTestId('lg-ad-resume').click();
-  await intoDuel(page);
+  await page.waitForSelector('[data-testid="lg-duel"][data-ready="1"]', { timeout: 60000 });
+  await expect(page.getByTestId('lg-mulligan-ok')).toHaveCount(0);
   await quickWin(page);
   await expect(page.getByTestId('lg-result')).toHaveAttribute('data-outcome', 'won', { timeout: 60000 });
   await page.waitForTimeout(600);

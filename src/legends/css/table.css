@@ -14,7 +14,7 @@
   aspect-ratio: 16 / 9;
   --u: calc(min(100cqw, 177.7778cqh) / 1280);
   overflow: clip;
-  font-size: max(10px, calc(14 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(14 * var(--u))));
 }
 .lg-bleed,
 .lg-clouds {
@@ -255,7 +255,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: max(10px, calc(14 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(14 * var(--u))));
   font-weight: 800;
   letter-spacing: 0.14em;
   color: #ffe2b0;
@@ -337,7 +337,7 @@
   position: absolute;
   translate: -50% -50%;
   padding: 0 0.6em;
-  font-size: max(10px, calc(14 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(14 * var(--u))));
   font-weight: 900;
   line-height: 1.5;
   color: #ffe9c0;
@@ -547,7 +547,7 @@
   padding: 0 0.6em;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: max(10px, calc(11 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   font-weight: 800;
   white-space: nowrap;
   color: #ffe9c0;
@@ -590,7 +590,7 @@
   place-items: center;
   width: max(19px, calc(34 * var(--u)));
   height: max(19px, calc(34 * var(--u)));
-  font-size: max(12px, calc(21 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(12px, calc(21 * var(--u))));
   font-weight: 900;
   line-height: 1;
   border-radius: 50%;
@@ -643,7 +643,7 @@
   filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px #000);
 }
 .lg-marks i b {
-  font-size: max(10px, calc(11 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   text-shadow:
     0 1px 2px #000,
     0 0 2px #000;
@@ -661,7 +661,7 @@
   padding: 0 0.3em;
   font-style: normal;
   font-weight: 900;
-  font-size: max(12px, calc(23 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(12px, calc(23 * var(--u))));
   line-height: 1.15;
   color: #fff;
   background: linear-gradient(180deg, #ff5a3c, #a5120c);

@@ -180,7 +180,7 @@ label.kz-row {
 }
 .kz-row-l small {
   display: none;
-  font-size: max(12px, 0.86em);
+  font-size: max(calc(12px * var(--kz-tx, 1)), 0.86em);
   color: rgb(255 255 255 / 0.7);
 }
 .kz-row-l strong {
@@ -798,4 +798,14 @@ label.kz-row {
   .kz-demo * {
     animation: none !important;
   }
+}
+.kz-d-sight {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6em;
+  width: 70%;
+}
+.kz-d-sight i {
+  aspect-ratio: 1.5;
+  border-radius: 0.3em;
 }

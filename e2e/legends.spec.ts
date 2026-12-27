@@ -207,9 +207,9 @@ test('?unlock=all shows its badge and writes only its own store', async ({ page 
   await page.getByTestId('lg-menu').click();
   await page.getByTestId('lg-leave').click();
   await expect(page.getByTestId('lg-unlocked')).toBeVisible();
-  expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('kyntraze-legends')))).toEqual([
-    'kyntraze-legends-v1-unlockall',
-  ]);
+  const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('kyntraze-legends')));
+  expect(keys).toContain('kyntraze-legends-v1-unlockall');
+  expect(keys.filter(k => !/-unlockall(\.bak)?$/.test(k))).toEqual([]);
 });
 
 test('the title shows all four champion chains with their conditions', async ({ page }) => {

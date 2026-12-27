@@ -4,6 +4,7 @@ import type { Board } from './useBoard';
 import type { TableState } from './useTableState';
 import type { Actions } from './useActions';
 import type { Fight } from './useFight';
+import { usePadLost } from '../../../ui/padLost';
 /** Pointer, touch and keyboard on the board. */
 export function useTableInput({ board, state, actions, bout }: { board: Board; state: TableState; actions: Actions; bout: Fight }) {
   const { live } = board;
@@ -32,8 +33,10 @@ export function useTableInput({ board, state, actions, bout }: { board: Board; s
     on,
     setPaused,
     setCursor,
+    hover,
+    confirmSell,
   } = state;
-  const { doPlace, doSell, doEquip, doBuy, doReroll, doXp, doLock } = actions;
+  const { doPlace, doSell, doEquip, doBuy, doReroll, doXp, doLock, doUndo } = actions;
   const { ready } = bout;
   /* ------------------------------------------------------------------ pointer: select, click-to-place, drag */
   const startDrag = (e: React.PointerEvent, uid: number) => {
@@ -177,10 +180,22 @@ export function useTableInput({ board, state, actions, bout }: { board: Board; s
       } else if (e.key === 'r' || e.key === 'R') doReroll();
       else if (e.key === 'e' || e.key === 'E') doXp();
       else if (e.key === 'l' || e.key === 'L') doLock();
-      else if (e.key === 'g' || e.key === 'G') ready();
+      else if (e.key === 'z' || e.key === 'Z') doUndo();
+      else if (e.key === 's' || e.key === 'S') {
+        const uid = sel ?? (hover >= 0 ? (me.board[hover] ?? null) : null);
+        if (uid === null) say('Select a unit to sell it.', true);
+        else if (!on || confirmSell) doSell(uid);
+        else {
+          setSel(uid);
+          setConfirmSell(true);
+        }
+      } else if (e.key === 'g' || e.key === 'G') ready();
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
+  });
+  usePadLost(() => {
+    if (!on && !menu && phase !== 'over') setMenu('pause');
   });
   // biome-ignore lint/correctness/useExhaustiveDependencies: a table is online or not for its whole life
   useEffect(() => {

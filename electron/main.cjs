@@ -195,8 +195,10 @@ function lockDownSession() {
     return { ok: true, url: v };
   });
   const ses = session.defaultSession;
-  ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
-  ses.setPermissionCheckHandler(() => false);
+  // fullscreen and keeping Esc for the pause menu; everything else is refused
+  const allowed = perm => perm === 'fullscreen' || perm === 'keyboardLock';
+  ses.setPermissionRequestHandler((_wc, perm, cb) => cb(allowed(perm)));
+  ses.setPermissionCheckHandler((_wc, perm) => allowed(perm));
   ses.webRequest.onBeforeRequest((details, cb) => {
     // nothing but the local game is ever fetched: no remote scripts, images, fonts or XHR
     const u = details.url;

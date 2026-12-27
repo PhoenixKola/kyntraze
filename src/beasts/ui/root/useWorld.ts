@@ -42,6 +42,7 @@ export function useWorld({ journey, battles }: { journey: Journey; battles: Batt
     chapterCard,
     screen,
     setMenu,
+    enterWorld,
   } = journey;
   const { startOpponent } = battles;
   // ---------- world interactions
@@ -260,6 +261,22 @@ export function useWorld({ journey, battles }: { journey: Journey; battles: Batt
     },
     [edit, flash, announce, posRef, setStart, jr],
   );
+  /** straight to an open realm from the map, arriving where its road begins */
+  const travel = useCallback(
+    (zone: Journal['zone']) => {
+      const j = jr.current!;
+      if (!zoneOpen(j, zone).open || zone === j.zone) return;
+      const { spawn } = areaOf(zone);
+      edit(x => {
+        x.zone = zone;
+        x.at = { ...spawn };
+      });
+      sfx('switch');
+      enterWorld(jr.current!);
+      announce(zone);
+    },
+    [edit, enterWorld, announce, jr],
+  );
   const onMove = useCallback(
     (p: Pt) => {
       posRef.current = p;
@@ -302,6 +319,6 @@ export function useWorld({ journey, battles }: { journey: Journey; battles: Batt
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [screen, worldPaused, openJournal, setScreen, setMenu]);
-  return { openJournal, backToWorld, goBack, spotVisible, spotDone, onSpot, onExitZone, onMove, worldPaused };
+  return { travel, openJournal, backToWorld, goBack, spotVisible, spotDone, onSpot, onExitZone, onMove, worldPaused };
 }
 export type WorldActions = ReturnType<typeof useWorld>;

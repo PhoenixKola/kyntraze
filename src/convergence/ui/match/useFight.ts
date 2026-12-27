@@ -52,8 +52,24 @@ export function useFight({ state, online, p }: { state: TableState; online: Onli
     setMenu,
     setReplay,
     replay,
+    setSale,
+    keep,
   } = state;
   const { onlineReady } = online;
+  // planning is kept as it goes: closing the page or hiding it is the last moment the page can write
+  useEffect(() => {
+    if (!keep || phase !== 'prep') return;
+    const save = () => keep(acc.current),
+      hide = () => document.visibilityState === 'hidden' && save();
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', hide);
+    save();
+    return () => {
+      window.removeEventListener('pagehide', save);
+      document.removeEventListener('visibilitychange', hide);
+      save();
+    };
+  }, [keep, phase, acc]);
   /* ------------------------------------------------------------------ the fight */
   const tally = (r: BattleResult, specs: ViewUnit[]) => {
     const mine = new Set(specs.filter(s => s.side === 0).map(s => s.uid)),
@@ -77,6 +93,7 @@ export function useFight({ state, online, p }: { state: TableState; online: Onli
   const startFight = useCallback(() => {
     if (phase !== 'prep' || !scene) return;
     setPhase('locked');
+    setSale(null);
     setSel(null);
     setScouting(null);
     setBanner('FORMATIONS LOCKED');
@@ -101,6 +118,7 @@ export function useFight({ state, online, p }: { state: TableState; online: Onli
     setFightLog({ round: m.round, seats: units });
     setTape({ key: Date.now(), r: res, seats: units });
     tally(res, units);
+    keep?.(acc.current);
     bump();
     setTimeout(
       () => {
@@ -181,6 +199,11 @@ export function useFight({ state, online, p }: { state: TableState; online: Onli
     setEnd(data);
     onEnd?.(rec, data);
   }, [t, me, settings.arena, onEnd, setPhase, setEnd, endSent, acc, recRef]);
+  // a tournament continued after its last fight goes straight to the final result
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, for the match this screen opened with
+  useEffect(() => {
+    if (!on && t && m.phase === 'over') finishMatch();
+  }, []);
   const record = (res: BattleResult | null) => {
     const L = m.last;
     if (!L || !res) return;
@@ -223,6 +246,7 @@ export function useFight({ state, online, p }: { state: TableState; online: Onli
             : `ROUND ${m.round}`,
       );
     }
+    keep?.(acc.current);
     bump();
   };
   /* eliminated: watch the rest or finish at once; every step is one real round of the bots */

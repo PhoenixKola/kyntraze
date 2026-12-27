@@ -6,6 +6,7 @@ import { DECKS, deckById, deckCards, type Deck } from '../content/decks';
 import { legalActions, problem } from '../core/board';
 import { applyAction, createMatch, type Record1 } from '../core/engine';
 import { snap as snapshot } from '../core/context';
+import { Deeds } from '../core/deeds';
 import { RULES, type Action, type GameEvent, type HeroId, type PveSetup, type Side, type Snap, type State, type View } from '../core/types';
 import { eventsFor, viewFor } from '../core/view';
 import type { ClockInfo, EndInfo } from '../net/protocol';
@@ -166,6 +167,8 @@ export interface Options {
   /** a practice scenario's starting position */ setup?: () => Fixture;
   autoplayDelay?: number;
   onOver?: (state: State) => void;
+  /** after every accepted action of a local duel */ onMove?: () => void;
+  /** a duel left half way: its actions are replayed before it is shown */ resume?: { record: Record1; matchId: string };
   /** the other side's deck; chosen from the seed when left out */ opponent?: string;
   /** the unlock-all demonstration duel */ showcase?: boolean;
   /** all cards, no rewards */ practice?: boolean;
@@ -212,6 +215,7 @@ export class DuelController {
   foeLink = true;
   streak = 0;
   readonly talk: TableTalk;
+  readonly deeds = new Deeds();
   constructor(
     readonly deck: Deck,
     readonly seed: number,
@@ -220,7 +224,8 @@ export class DuelController {
   ) {
     const rest = DECKS.filter(d => d.id !== deck.id);
     this.opponent = options.adventure?.id ?? options.opponent ?? rest[seed % rest.length].id; // a random opponent is always a starter deck
-    this.matchId = `m${Date.now().toString(36)}-${seed.toString(36)}-${Math.floor(Math.random() * 46656).toString(36)}`;
+    this.matchId =
+      options.resume?.matchId ?? `m${Date.now().toString(36)}-${seed.toString(36)}-${Math.floor(Math.random() * 46656).toString(36)}`;
     this.tier = options.tier ?? settings.tier ?? 'adept';
     this.talk = new TableTalk(
       () => this.touch(),
@@ -236,6 +241,7 @@ export class DuelController {
       this.view = st.view;
       this.shown = st.events[st.events.length - 1].snap;
       this.queue.push(...st.events);
+      this.deeds.feed(st.events);
     } else if (fixed) {
       // an authored position: shown as it stands, with no opening to play out
       this.state = fixed.state;
@@ -243,6 +249,22 @@ export class DuelController {
       this.shown = snapshot(fixed.state);
       this.view = viewFor(fixed.state, YOU);
       this.busy = false;
+    } else if (options.resume) {
+      const kept = options.resume.record,
+        m = createMatch(kept);
+      this.record = { ...kept, actions: [] };
+      this.state = m.state;
+      this.recall(m.events);
+      for (const a of kept.actions) {
+        const r = applyAction(this.state, a);
+        if (!r.ok) break;
+        this.state = r.state;
+        this.record.actions.push(a);
+        this.noteForms(r.events);
+        this.recall(eventsFor(r.events, YOU));
+      }
+      this.shown = snapshot(this.state);
+      this.view = viewFor(this.state, YOU);
     } else {
       const adv = options.adventure,
         decks: [string[], string[]] = [deckCards(deck), adv ? adv.foe : deckCards(deckById(this.opponent))],
@@ -261,8 +283,31 @@ export class DuelController {
       this.shown = m.events[m.events.length - 1].snap;
       this.view = viewFor(m.state, YOU);
       this.queue.push(...m.events);
+      this.deeds.feed(m.events);
     }
     this.run?.settle(this.view);
+  }
+  /** what already happened, without its pictures: the log, the history strip and the tally */
+  private recall(events: GameEvent[]) {
+    this.deeds.feed(events);
+    for (const e of events) {
+      this.note(e, describe(e, e.snap));
+      if (e.type === 'pass') this.lastPass = e.side;
+      else if (e.type === 'play' || e.type === 'attack' || e.type === 'round') this.lastPass = null;
+    }
+  }
+  private note(e: GameEvent, line: string) {
+    if (!line) return;
+    this.log.push(line);
+    if (this.log.length > 60) this.log.shift();
+    this.step(e, line);
+  }
+  private noteForms(events: GameEvent[]) {
+    for (const e of events)
+      if (e.type === 'awaken' && e.side === YOU) {
+        const c = CARD[e.card];
+        if (c.stage === TOP[c.hero!]) this.topped.add(c.hero!);
+      }
   }
   subscribe = (f: () => void) => {
     this.listeners.add(f);
@@ -400,6 +445,7 @@ export class DuelController {
     this.notice = '';
     if (clock) this.setClock(clock);
     this.queue.push(...events);
+    this.deeds.feed(events);
     this.busy = true;
     this.touch();
     if (this.playing && this.queue.length > 14) this.skip();
@@ -444,11 +490,8 @@ export class DuelController {
       this.touch();
       return r.error;
     }
-    for (const e of r.events)
-      if (e.type === 'awaken' && e.side === YOU) {
-        const c = CARD[e.card];
-        if (c.stage === TOP[c.hero!]) this.topped.add(c.hero!);
-      }
+    this.noteForms(r.events);
+    this.deeds.feed(r.events);
     this.run?.record(a, r.events, a.side === YOU);
     window.clearTimeout(this.timer);
     this.notice = '';
@@ -457,6 +500,7 @@ export class DuelController {
     this.view = viewFor(r.state, YOU);
     this.busy = true;
     this.queue.push(...eventsFor(r.events, YOU));
+    this.options.onMove?.();
     this.touch();
     void this.pump();
     return null;
@@ -526,11 +570,7 @@ export class DuelController {
       const e = this.queue.shift()!,
         before = this.shown,
         line = describe(e, e.type === 'death' || e.type === 'return' ? before : e.snap);
-      if (line) {
-        this.log.push(line);
-        if (this.log.length > 60) this.log.shift();
-        this.step(e, line);
-      }
+      this.note(e, line);
       if (e.type === 'pass') this.lastPass = e.side;
       else if (e.type === 'play' || e.type === 'attack' || e.type === 'round' || e.type === 'awaken' || e.type === 'fuse')
         this.lastPass = null;

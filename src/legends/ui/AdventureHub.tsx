@@ -16,12 +16,14 @@ export type View = 'hub' | 'hero' | 'run' | 'codex' | 'badges' | 'how' | 'credit
 /* ------------------------------------------------------------------ hub, hero choice, codex, badges, summary */
 export function Hub({
   save,
+  kept,
   onNew,
   onContinue,
   setView,
   onBack,
 }: {
   save: LegendsSave;
+  /** the duel in progress was left half way and can go on */ kept: boolean;
   onNew: () => void;
   onContinue: () => void;
   setView: (v: View) => void;
@@ -57,7 +59,7 @@ export function Hub({
               <b>Continue</b>
               <small>
                 {capital(run.hero)} in {ch!.name}, chapter {run.chapter} of {RUN.chapters}
-                {run.stage === 'fight' ? '. The duel starts again' : ''}
+                {run.stage !== 'fight' ? '' : kept ? '. The duel goes on' : '. The duel starts again'}
               </small>
               <span className="facts">
                 <span>
@@ -387,7 +389,7 @@ export function How({ onBack }: { onBack: () => void }) {
     [
       'elite',
       'You can stop any time',
-      'The run is saved after every stop. A duel you leave starts again from its first turn. Defeat ends the run; the next starts fresh.',
+      'The run is saved after every stop. A duel you leave goes on where you left it. Defeat ends the run; the next starts fresh.',
     ],
     [
       'shrine',

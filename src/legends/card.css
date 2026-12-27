@@ -87,7 +87,7 @@
 }
 .lg-art.pending em {
   font-style: normal;
-  font-size: max(6px, 6.4cqw);
+  font-size: calc(var(--kz-tx, 1) * max(6px, 6.4cqw));
   font-weight: 900;
   letter-spacing: 0.14em;
   opacity: 0.75;
@@ -134,7 +134,7 @@
   display: block;
   flex: none;
   margin-top: 0.8cqw;
-  font-size: max(6px, 5.2cqw);
+  font-size: calc(var(--kz-tx, 1) * max(6px, 5.2cqw));
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -147,7 +147,7 @@
   font-style: normal;
 }
 .lg-type.tight {
-  font-size: max(6px, 4.7cqw);
+  font-size: calc(var(--kz-tx, 1) * max(6px, 4.7cqw));
   letter-spacing: 0;
 }
 .lg-type.short .al {
@@ -164,7 +164,7 @@
   display: block;
   align-content: safe center;
   margin-top: 1cqw;
-  font-size: max(7px, 6.4cqw);
+  font-size: calc(var(--kz-tx, 1) * max(7px, 6.4cqw));
   font-weight: 500;
   line-height: 1.22;
   text-wrap: pretty;
@@ -217,7 +217,7 @@
   width: 20cqw;
   min-width: 15px;
   aspect-ratio: 1;
-  font-size: max(10px, 13.5cqw);
+  font-size: calc(var(--kz-tx, 1) * max(10px, 13.5cqw));
   font-weight: 900;
   line-height: 1;
   color: #fff;
@@ -235,7 +235,7 @@
   left: -1cqw;
   top: -1cqw;
   width: 22cqw;
-  font-size: max(11px, 15cqw);
+  font-size: calc(var(--kz-tx, 1) * max(11px, 15cqw));
   background: radial-gradient(circle at 40% 30%, #8fdcff, #2268c8 55%, #0c2c6a);
 }
 .lg-cost.cheaper {
@@ -317,12 +317,12 @@
 }
 .lg-card.hand .lg-cost {
   width: 26cqw;
-  font-size: max(12px, 18cqw);
+  font-size: calc(var(--kz-tx, 1) * max(12px, 18cqw));
 }
 .lg-card.hand .lg-atk,
 .lg-card.hand .lg-hp {
   width: 22cqw;
-  font-size: max(11px, 15cqw);
+  font-size: calc(var(--kz-tx, 1) * max(11px, 15cqw));
   top: calc(var(--line) - 18cqw);
 }
 .lg-card.hand .lg-hp {

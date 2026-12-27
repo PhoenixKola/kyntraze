@@ -22,6 +22,7 @@ import { ProgressionScreen } from './ui/ProgressionScreen';
 import { ControllerBadge } from './ui/ControllerBadge';
 import { useControllerNav } from './ui/useControllerNav';
 import { PadContext } from './ui/Chrome';
+import { PadNotice } from '../ui/PadNotice';
 import { SaveNotice } from '../ui/SaveNotice';
 import { ModeBoundary } from '../ui/ModeBoundary';
 import { PortraitNotice } from '../ui/PortraitNotice';
@@ -135,9 +136,15 @@ export default function App() {
   } = travel;
   return (
     <PadContext.Provider value={pad.connected}>
-      <div className="app" ref={appRoot} data-game={themeOf(view)} data-calm={save.settings.reducedEffects || undefined}>
+      <div
+        className="app"
+        ref={appRoot}
+        data-game={themeOf(view)}
+        data-calm={save.settings.reducedEffects || save.settings.effects <= 0 || undefined}
+      >
         {pad.connected && <ControllerBadge />}
         <SaveNotice />
+        <PadNotice connected={pad.connected} />
         {view === 'title' && (
           <div className={`screen ${leaving ? 'leaving' : ''}`}>
             <UniversalTitle
@@ -325,6 +332,8 @@ export default function App() {
                   modeName={modeName}
                   onHero={chooseHero}
                   onGo={nexusGo}
+                  kept={rush.kept}
+                  onContinue={rush.continueRun}
                   backLabel={backToOrigin}
                 />
               </div>

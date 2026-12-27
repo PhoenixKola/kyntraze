@@ -6,6 +6,8 @@ import { useExitLabel } from '../../ui/exitLabel';
 import { findDeck } from '../collection/economy';
 import { LESSONS } from '../tutorial/lessons';
 import type { LegendsSave } from '../save/save';
+import type { Kept } from '../save/suspended';
+import { deckById } from '../content/decks';
 import { Ic, Painting, bgOf, lgArt } from './Kit';
 
 export type Door = 'duel' | 'adventure' | 'online' | 'academy' | 'library' | 'lab' | 'champions' | 'rules' | 'options';
@@ -17,6 +19,8 @@ export function Home({
   onNote,
   onOpen,
   onExit,
+  kept,
+  onResume,
   rootRef,
 }: {
   save: LegendsSave;
@@ -25,6 +29,8 @@ export function Home({
   onNote: (s: string) => void;
   onOpen: (d: Door) => void;
   onExit: () => void;
+  /** an ordinary duel left half way */ kept: Kept | null;
+  onResume: () => void;
   rootRef: React.RefObject<HTMLElement | null>;
 }) {
   const exitLabel = useExitLabel(),
@@ -69,6 +75,14 @@ export function Home({
               </small>
             </span>
           </button>
+          {kept && (
+            <button type="button" className="kz-b primary lm-resume" onClick={onResume} data-testid="lg-resume-duel">
+              <b>Continue duel</b>
+              <small>
+                Round {kept.round} against {deckById(kept.opponent)?.name ?? 'the computer'}
+              </small>
+            </button>
+          )}
           <button
             type="button"
             className={`lm-door ${live ? 'live' : ''}`}

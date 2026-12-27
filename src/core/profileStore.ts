@@ -11,15 +11,19 @@ function storeKeys(normal: string): ProfileKeys {
 /** Every store the game has ever released. A new game adds one line here; a released name never changes, or players lose that save. */
 export const STORES = {
   rush: storeKeys('kyntraze-b00-v1'),
+  rushRun: storeKeys('kyntraze-rush-run-v1'),
   tactics: storeKeys('kyntraze-tactics-v1'),
   legends: storeKeys('kyntraze-legends-v1'),
+  legendsDuel: storeKeys('kyntraze-legends-duel-v1'),
   convergence: storeKeys('kyntraze-convergence-v1'),
+  convergenceRun: storeKeys('kyntraze-convergence-run-v1'),
   beasts: storeKeys('kyntraze-beasts-v1'),
   arena: storeKeys('kyntraze-arena-v1'),
   nexus: storeKeys('kyntraze-nexus-v1'),
   bonds: storeKeys('kyntraze-bonds-v1'),
   nemesis: storeKeys('kyntraze-nemesis-v1'),
   mastery: storeKeys('kyntraze-mastery-v1'),
+  access: storeKeys('kyntraze-access-v1'),
   legendsOnline: {
     normal: 'kyntraze-legends-online-record',
     unlockall: 'kyntraze-legends-online-record-unlock',

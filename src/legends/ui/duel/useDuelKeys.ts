@@ -1,11 +1,15 @@
 import { useEffect, useRef } from 'react';
+import { usePadLost } from '../../../ui/padLost';
 import type { Duel } from './useDuel';
 import type { Choices } from './useChoices';
 import { YOU, type DuelController } from '../../presentation/controller';
 /** The keyboard of a duel. */
-export function useDuelKeys({ duel, choice, ctl }: { duel: Duel; choice: Choices; ctl: DuelController }) {
+export function useDuelKeys({ duel, choice, ctl, online }: { duel: Duel; choice: Choices; ctl: DuelController; online: boolean }) {
   const { chain, setChain, sel, setMenu, menu, history, piles, setPiles, view, setSel, me, root } = duel;
   const { cancel, confirm, pass, canAttack, ready, awakening, fusion, pickCard, confirmAction } = choice;
+  usePadLost(() => {
+    if (!ctl.over && !menu && !online) setMenu('pause');
+  });
   /* ------------------------------------------------------------------ keyboard */
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
   keys.current = (e: KeyboardEvent) => {

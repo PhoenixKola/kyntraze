@@ -10,11 +10,11 @@
 .cv-stage .cv-sub,
 .cv-stage .cv-card p,
 .cv-stage .cv-card small {
-  font-size: max(13px, 1em);
+  font-size: max(calc(13px * var(--kz-tx, 1)), 1em);
   line-height: 1.4;
 }
 .cv-stage .cv-tip > .cv-note {
-  font-size: max(12px, 0.84em);
+  font-size: max(calc(12px * var(--kz-tx, 1)), 0.84em);
 }
 .cv-play > .cv-toast {
   top: calc(var(--cv-top, 64px) + 10px);

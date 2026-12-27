@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { padGone, padUsed } from '../../ui/padLost';
 import { PadTracker, browserPads, type NavDir, type PadLike } from '../../game/input/gamepadMap';
 
 const FOCUSABLE =
@@ -123,9 +124,13 @@ export function useControllerNav(getPads: () => ArrayLike<PadLike | null> = brow
         was = s.connected;
         setConnected(s.connected);
         html.classList.toggle('pad-connected', s.connected);
-        if (!s.connected) clearUsing();
+        if (!s.connected) {
+          clearUsing();
+          padGone();
+        }
       }
       const root = s.connected ? findPadRoot() : null;
+      if (s.held.size || s.move.x || s.move.y || s.aim.x || s.aim.y) padUsed();
       if (s.pressed.size || s.navPressed.size) html.classList.add('using-pad');
       if (!root) {
         lastRoot = null;

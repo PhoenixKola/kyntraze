@@ -1,6 +1,6 @@
 /* Loading a run: the arena fills the screen, the painted runner stands in front of it, and the little runner carries the progress along the rail. */
 .lz {
-  --rm: clamp(11px, min(1.04vw, 1.85vh), 26px);
+  --rm: calc(var(--kz-tx-l, 1) * clamp(11px, min(1.04vw, 1.85vh), 26px));
   position: absolute;
   inset: 0;
   z-index: 25;

@@ -40,12 +40,66 @@
   animation: bm-up 0.4s var(--kz-ease) both;
 }
 .bm-roster {
-  display: grid;
-  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   padding: 1em 0.9em 0.8em 1.1em;
   animation: bm-side 0.35s var(--kz-ease) both;
   --from: -2em;
+}
+.bm-roster > * {
+  flex: none;
+}
+.bm-roster > :last-child {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.bm .bm-roster .bm-mend {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.6em;
+  margin-top: 0.5em;
+  padding: 0.2em 0.8em;
+  text-align: left;
+  color: var(--ink);
+  background: rgb(74 45 16 / 0.12);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.bm-mend svg {
+  flex: none;
+  color: var(--red);
+}
+.bm-mend b {
+  font: 800 1.2em / 1 var(--kz-font-title);
+  white-space: nowrap;
+}
+.bm-roster .bm-mend small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bm-roster .bm-sift.order {
+  gap: 0.5em;
+  padding: 0.3em 0;
+}
+.bm-roster .bm-sift.order button {
+  padding-inline: 0.4em;
+  font-size: 1em;
+}
+.bm-sift.order input {
+  flex: 1 1 6em;
+  min-width: 0;
+  min-height: 2.2em;
+  padding: 0 0.6em;
+  font: 600 1em var(--kz-font);
+  color: var(--ink);
+  background: rgb(255 250 235 / 0.55);
+  border: 1px solid var(--rule);
+  border-radius: 0.2em;
+}
+.bm-sift.order input::placeholder {
+  color: var(--ink2);
 }
 .bm-roster .team {
   display: grid;

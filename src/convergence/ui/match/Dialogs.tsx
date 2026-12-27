@@ -99,7 +99,7 @@ export function Paused({ state, board }: { state: TableState; board: Board }) {
           {
             id: 'leave',
             label: t ? 'Leave tournament' : 'Leave lesson',
-            hint: on ? 'A bot takes your seat.' : t ? 'The tournament ends here and is not counted.' : 'Return to the Academy.',
+            hint: on ? 'A bot takes your seat.' : t ? 'Your place is kept. Continue from the Convergence menu.' : 'Return to the Academy.',
             tone: 'danger',
             testId: 'cv-pause-leave',
             run: () => setMenu('leave'),
@@ -150,7 +150,7 @@ export function LeaveAsk({ state }: { state: TableState }) {
         {on
           ? 'A bot plays your seat for the rest of the tournament and you cannot rejoin this table. Nothing is added to your records.'
           : t
-            ? 'It cannot be resumed after you leave, and it will not be counted or rewarded. Your records stay as they are.'
+            ? 'Your place is kept on this device, even if you close the game. A fight that has begun counts as fought. Starting a new tournament replaces this one.'
             : 'Your progress in this lesson is not kept. Completed lessons stay completed.'}
       </Ask>
     )

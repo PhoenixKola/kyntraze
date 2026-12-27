@@ -75,7 +75,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   const { onBattleDone, startWild } = battles;
 
   const world = useWorld({ journey, battles });
-  const { openJournal, backToWorld, goBack, spotVisible, spotDone, onSpot, onExitZone, onMove, worldPaused } = world;
+  const { openJournal, backToWorld, goBack, spotVisible, spotDone, onSpot, onExitZone, onMove, worldPaused, travel } = world;
 
   const evolving = useEvolution({ journey });
   const { evoPair, onEvoCommit, onEvoChoice } = evolving;
@@ -203,6 +203,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
       <JournalScreen
         journal={journal}
         tab={journalTab}
+        onTravel={journalBack.current === 'world' ? travel : undefined}
         onClose={() => goBack(journalBack.current === 'world' && (journal.records.battles || journal.team.length) ? 'world' : 'home')}
       />,
     );
@@ -275,6 +276,14 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
             setResult(null);
             a();
           }}
+          onRetry={
+            result.retry &&
+            (() => {
+              const again = result.retry!;
+              setResult(null);
+              again();
+            })
+          }
         />
       )}
       {evo && evoPair && (

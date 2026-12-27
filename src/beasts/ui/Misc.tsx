@@ -1,6 +1,7 @@
 /** Dialogue, evolution scene and options. */
 import { Num } from '../../ui/Num';
 import { Ask } from '../../ui/Frame';
+import { AccessRows, useAccess } from '../../ui/AccessRows';
 import {
   ActRow,
   ChoiceRow,
@@ -259,7 +260,8 @@ export function OptionsPanel({
   const [tab, setTab] = useState<OptTab>('sound'),
     [msg, setMsg] = useState(''),
     [confirm, setConfirm] = useState(false),
-    file = useRef<HTMLInputElement>(null);
+    file = useRef<HTMLInputElement>(null),
+    large = useAccess().largeText || o.textSize === 'large';
   const set = <K extends keyof Options>(k: K, v: Options[K]) => onChange({ ...o, [k]: v });
   return (
     <>
@@ -321,19 +323,13 @@ export function OptionsPanel({
               show={<DemoFlash calm={o.reducedMotion} />}
             />
             <SwitchRow
-              label="Large text"
-              note="Bigger lettering everywhere in the journey."
-              on={o.textSize === 'large'}
-              onChange={v => set('textSize', v ? 'large' : 'normal')}
-              show={<DemoText large={o.textSize === 'large'} strong={o.highContrast} />}
-            />
-            <SwitchRow
               label="High contrast"
               note="Stronger borders and darker panels behind text."
               on={o.highContrast}
               onChange={v => set('highContrast', v)}
-              show={<DemoText large={o.textSize === 'large'} strong={o.highContrast} />}
+              show={<DemoText large={large} strong={o.highContrast} />}
             />
+            <AccessRows own={o.textSize === 'large'} onOwn={() => set('textSize', 'normal')} />
           </>
         )}
         {tab === 'journal' && (

@@ -35,7 +35,7 @@
   box-shadow:
     inset 0 0 0 1px rgb(255 231 168 / 0.28),
     0 calc(8 * var(--u)) calc(26 * var(--u)) rgb(0 0 0 / 0.5);
-  font-size: max(11px, calc(14 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(14 * var(--u))));
   line-height: 1.35;
   color: #dbe6e8;
   pointer-events: auto;
@@ -61,7 +61,7 @@
   display: grid;
 }
 .tb-study header b {
-  font-size: max(13px, calc(19 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(13px, calc(19 * var(--u))));
   line-height: 1.1;
   color: #ffe7a8;
 }
@@ -84,7 +84,7 @@
   display: flex;
   align-items: center;
   gap: calc(7 * var(--u));
-  font-size: max(12px, calc(16 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(12px, calc(16 * var(--u))));
   color: #fff;
 }
 .tb-study h4 img {

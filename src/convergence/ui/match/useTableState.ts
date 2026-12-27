@@ -8,6 +8,8 @@ import type { ViewUnit } from '../../presentation/Actor';
 import { cvMusic, cvVolume } from '../../presentation/audio';
 import { useEased } from '../hooks';
 import { prepSeconds } from '../Trial';
+import { blankAcc } from '../../save/suspended';
+import type { SaleUndo } from '../../core/undo';
 import type { UiPhase } from '../../core/lessons';
 import type { EndData } from '../EndScreen';
 import type { StageApi } from '../Stage';
@@ -27,7 +29,7 @@ export function useTableState({ p, api }: { p: BodyProps; api: StageApi }) {
     (seat: number) => (seat === 0 ? 'You' : ids ? ids[seat].name : session.kind === 'lesson' ? session.foe : `Seat ${seat}`),
     [ids, session],
   );
-  const [phase, setPhase] = useState<UiPhase>('prep'),
+  const [phase, setPhase] = useState<UiPhase>(() => (m.phase === 'over' ? 'over' : t && me.eliminated ? 'out' : 'prep')),
     [sel, setSel] = useState<number | null>(null),
     [toast, setToast] = useState<{ text: string; bad: boolean; n: number } | null>(null),
     [menu, setMenu] = useState<null | 'pause' | 'options' | 'leave' | 'panels' | 'board'>(null),
@@ -40,6 +42,7 @@ export function useTableState({ p, api }: { p: BodyProps; api: StageApi }) {
   const [banner, setBanner] = useState<string | null>(p.banner ?? `ROUND 1 · ${neutralFor(1)?.name.toUpperCase() ?? ''}`),
     [result, setResult] = useState<BattleResult | null>(null),
     [confirmSell, setConfirmSell] = useState(false),
+    [sale, setSale] = useState<{ back: SaleUndo; name: string } | null>(null),
     [paused, setPaused] = useState(false),
     [speed, setSpeed] = useState<1 | 1.5 | 2>(settings.speed),
     [hidden, setHidden] = useState(typeof document !== 'undefined' && document.visibilityState === 'hidden');
@@ -54,7 +57,7 @@ export function useTableState({ p, api }: { p: BodyProps; api: StageApi }) {
     stageEl = api.host,
     endSent = useRef(false);
   const recRef = useRef<MatchRecord | null>(null),
-    acc = useRef<Acc>({ damage: 0, byDef: {}, forms: 0, fusions: 0, rank3: 0, hist: [] });
+    acc = useRef<Acc>(p.acc ?? blankAcc());
   const [end, setEnd] = useState<EndData | null>(null),
     [fightLog, setFightLog] = useState<{ round: number; seats: ViewUnit[] }>({ round: 0, seats: [] }),
     [watchBoard, setWatchBoard] = useState(false),
@@ -193,6 +196,9 @@ export function useTableState({ p, api }: { p: BodyProps; api: StageApi }) {
     end,
     onAgain,
     watchBoard,
+    sale,
+    setSale,
+    keep: p.keep,
   };
 }
 export type TableState = ReturnType<typeof useTableState>;

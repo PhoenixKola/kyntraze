@@ -23,11 +23,11 @@
 .cv-stage[data-compact="1"] .cv-incbtn {
   min-height: 24px;
   padding: 0.15em 0.6em;
-  font-size: 13px;
+  font-size: calc(13px * var(--kz-tx, 1));
 }
 .cv-stage[data-compact="1"] .cv-lvl .lv {
   width: 26px;
-  font-size: 13px;
+  font-size: calc(13px * var(--kz-tx, 1));
 }
 .cv-stage[data-compact="1"] .cv-xp {
   height: 15px;
@@ -41,10 +41,10 @@
   padding: 2px 3px;
 }
 .cv-stage[data-compact="1"] .cv-acts .cv-btn > span {
-  font-size: 12px;
+  font-size: calc(12px * var(--kz-tx, 1));
 }
 .cv-stage[data-compact="1"] .cv-acts .cv-btn em {
-  font-size: 12px;
+  font-size: calc(12px * var(--kz-tx, 1));
 }
 .cv-stage[data-compact="1"] .cv-acts kbd,
 .cv-stage[data-compact="1"] .cv-offer kbd {
@@ -66,7 +66,7 @@
   padding: 0.6em 3px 0;
 }
 .cv-stage[data-compact="1"] .cv-offer .nm {
-  font-size: 12px;
+  font-size: calc(12px * var(--kz-tx, 1));
   text-align: center;
 }
 .cv-stage[data-compact="1"] .cv-offer .cost {
@@ -76,7 +76,7 @@
   padding: 1px 5px 1px 2px;
   border-radius: 99px;
   background: #0a0616d9;
-  font-size: 14px;
+  font-size: calc(14px * var(--kz-tx, 1));
 }
 .cv-stage[data-compact="1"] .cv-offer .copies {
   top: 11%;
@@ -110,7 +110,7 @@
   padding: 0 8%;
 }
 .cv-stage[data-compact="1"] .cv-btn.cv-ready small {
-  font-size: 11px;
+  font-size: calc(11px * var(--kz-tx, 1));
 }
 .cv-stage[data-compact="1"] .cv-ready .fl {
   display: none;
@@ -125,7 +125,7 @@
 }
 .cv-stage[data-compact="1"] .cv-result header small,
 .cv-stage[data-compact="1"] .cv-result footer .loss {
-  font-size: 12px;
+  font-size: calc(12px * var(--kz-tx, 1));
 }
 .cv-stage[data-compact="1"] .cv-top .cv-btn svg {
   display: none;
@@ -135,12 +135,15 @@
   top: auto;
   bottom: calc(var(--bottom) + 8px);
   translate: 0 50%;
-  font-size: 14px;
+  font-size: calc(14px * var(--kz-tx, 1));
   border-radius: 8px;
 }
 @media (max-height: 519px) {
+  :has(.cv-undo) > .cv-coach {
+    display: none;
+  }
   .cv-stage[data-compact="1"] .cv-top {
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--kz-tx, 1));
   }
   .cv-stage[data-compact="1"] .cv-top > * {
     max-height: 34px;
@@ -148,7 +151,7 @@
   .cv-stage[data-compact="1"] .cv-play > .cv-toast {
     top: calc(var(--top) + 6px);
     padding: 0.4em 1em;
-    font-size: 14px;
+    font-size: calc(14px * var(--kz-tx, 1));
   }
 }
 @media (max-width: 800px) {
@@ -185,7 +188,7 @@
     height: 20px !important;
   }
   .cv-stand.rail b {
-    font-size: 12px;
+    font-size: calc(12px * var(--kz-tx, 1));
   }
 }
 .cv-panels .cv-sheet {

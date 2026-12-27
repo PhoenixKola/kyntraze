@@ -3,6 +3,8 @@ import { characters } from '../../characters/catalog';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { HEROES, type HeroId } from '../../content/heroes';
 import type { SaveV1 } from '../../sim/SaveSystem';
+import type { KeptRun } from '../../sim/keptRun';
+import { roundedTime } from '../../core/Math';
 import { MILESTONES } from '../../b22/mastery';
 import { hubAudio } from '../../game/audio/hubAudio';
 import { sharedAbilityAudio } from '../../game/audio/abilityAudio';
@@ -131,10 +133,12 @@ interface Props {
   modeName: string;
   onHero: (h: HeroId) => void;
   onGo: (d: NexusDest) => void;
+  /** a run left half way */ kept?: KeptRun | null;
+  onContinue?: () => void;
   backLabel?: string;
 }
 /** Fracture Nexus: the home hub between runs. Layered drifting sanctuary, a living rift gate that carries the selected runner into the arena, four hero shrines with the real animated sprites, a navigation rail, a synthesized ambience, and an attunement that grows with progression. Presentation over existing screens. */
-export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLabel = 'Back to the title' }: Props) {
+export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, kept, onContinue, backLabel = 'Back to the title' }: Props) {
   const root = useRef<HTMLElement | null>(null);
   const reduced = save.settings.reducedEffects || systemReducedMotion();
   const att = useMemo(() => attunement(save), [save]);
@@ -349,6 +353,14 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
               </small>
             </span>
           </button>
+          {kept && onContinue && (
+            <button type="button" className="kz-b nx-continue" onClick={onContinue} data-testid="nexus-continue">
+              <b>Continue run</b>
+              <small>
+                {HEROES.find(h => h.id === kept.show.hero)?.name}, {roundedTime(kept.show.time)}, level {kept.show.level}
+              </small>
+            </button>
+          )}
         </section>
         <section className="nx-heroes" aria-label="Runners">
           {HEROES.map((h, i) => {

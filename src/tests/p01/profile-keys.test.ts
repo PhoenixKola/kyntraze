@@ -1,4 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { accessKey } from '../../core/access';
+import { suspendedKey } from '../../convergence/save/suspended';
+import { keptKey } from '../../legends/save/suspended';
+import { STORES as KEYS, profileKey } from '../../core/profileStore';
 import { activeKey as arenaKey } from '../../arena/save/save';
 import { activeKey as beastsKey } from '../../beasts/save/save';
 import { activeKey as convergenceKey } from '../../convergence/save/save';
@@ -22,6 +26,10 @@ const STORES: [string, () => string, string][] = [
   ['nemesis', nemesisKey, 'kyntraze-nemesis-v1'],
   ['nexus', nexusKey, 'kyntraze-nexus-v1'],
   ['mastery', masteryKey, 'kyntraze-mastery-v1'],
+  ['access', accessKey, 'kyntraze-access-v1'],
+  ['rush run', () => profileKey(KEYS.rushRun), 'kyntraze-rush-run-v1'],
+  ['tournament', suspendedKey, 'kyntraze-convergence-run-v1'],
+  ['duel', keptKey, 'kyntraze-legends-duel-v1'],
 ];
 const at = (search: string) => vi.stubGlobal('location', { search });
 

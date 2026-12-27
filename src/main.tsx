@@ -3,9 +3,11 @@ import ReactDOM from 'react-dom/client';
 import App from './app/App';
 import { ModeBoundary } from './ui/ModeBoundary';
 import { loadFonts } from './ui/fonts';
+import { applyAccess } from './core/access';
 import { validateContent } from './content/validateContent';
 const issues = validateContent();
 if (issues.length) throw new Error(`Content validation failed: ${issues.join('; ')}`);
+applyAccess();
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ModeBoundary title="KYNTRAZE" backLabel="Reload the game" reloadOnly onExit={() => window.location.reload()}>

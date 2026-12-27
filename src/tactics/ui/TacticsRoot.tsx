@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import { makeGame } from '../../game/phaserGame';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { restore as restoreState } from '../core/save';
+import type { DrillMove } from '../core/drill';
 import type { BattleOptions } from '../core/actors';
 import type { BattleState } from '../core/types';
 import type { Difficulty } from '../content/contracts';
@@ -40,6 +41,7 @@ interface Run {
   options?: BattleOptions;
   restore?: string;
   bag?: Record<string, number>;
+  /** the timing trainer against one attack */ drill?: DrillMove;
   serial: number;
 }
 interface Pick {
@@ -125,7 +127,10 @@ function Battle({
       },
     };
     const restored = run.restore ? BattleController.fromSnapshot(run.restore, run.seed, settings, hooks) : null;
-    return restored ?? new BattleController(run.id, run.seed, settings, run.options ?? { training: run.training, party: run.party }, hooks);
+    return (
+      restored ??
+      new BattleController(run.id, run.seed, settings, run.options ?? { training: run.training, party: run.party, drill: run.drill }, hooks)
+    );
     // a battle is created once per run (serial); settings are applied live below
   }, [run.serial]);
   ctl.settings = settings;
@@ -199,7 +204,8 @@ function Battle({
           joined={contract && campaign ? roster(campaign) : undefined}
           note={note}
           endings={endings}
-          leaveLabels={contract ? ['Save and quit to title', 'Retreat'] : ['Save and leave', 'End practice']}
+          leaveLabels={contract ? ['Save and quit to title', 'Retreat'] : ['Save and leave', run.drill ? 'End training' : 'End practice']}
+          onRetry={onRetry}
           onSettings={onSettings}
           onSuspend={onSuspend}
           onLeave={onLeave}
@@ -351,6 +357,7 @@ export function TacticsRoot({ onExit, entry }: { onExit: () => void; entry?: str
         onRetry={() => start({ id: run.id, mode: run.mode, from: run.from, needs: run.needs }, run.party, run.training)}
         onSuspend={() => leaveRun(run.mode === 'practice' ? 'practice' : 'title')}
         onLeave={() => {
+          if (run.drill) return back();
           if (run.mode === 'contract' || saveRef.current.session?.mode !== 'contract') persist({ ...saveRef.current, session: null });
           back();
         }}
@@ -420,6 +427,18 @@ export function TacticsRoot({ onExit, entry }: { onExit: () => void; entry?: str
         onTraining={setTraining}
         onSettings={setSettings}
         onPick={id => setPicking({ id, mode: 'practice', from: 'archive' })}
+        onDrill={(id, drill) =>
+          setRun({
+            id,
+            seed: seedNow(),
+            training: false,
+            party: [save.party[0] ?? 'kai'],
+            mode: 'practice',
+            from: 'archive',
+            drill,
+            serial: ++serial.current,
+          })
+        }
         onResume={resume}
         onBack={() => setScreen('title')}
       />

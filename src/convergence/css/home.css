@@ -102,6 +102,26 @@
   width: calc(var(--s) * 4.91);
   height: calc(var(--s) * 2);
 }
+.cm-home .cm-resume {
+  position: absolute;
+  z-index: 5;
+  left: calc(var(--pad) + 13.5em);
+  top: 1.15em;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  white-space: nowrap;
+}
+.cm-resume small {
+  font: 600 0.88em / 1.2 var(--kz-font);
+  opacity: 0.85;
+}
+@media (max-width: 1000px) {
+  .cm-home .cm-resume small,
+  .cm-home:has(.cm-resume) .cm-tally {
+    display: none;
+  }
+}
 .cm-door {
   --k: 1;
   position: absolute;

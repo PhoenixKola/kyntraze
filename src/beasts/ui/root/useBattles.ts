@@ -111,8 +111,9 @@ export function useBattles({ journey }: { journey: Journey }) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: announce only touches a timer and setters
   const onBattleDone = useCallback(
     (final: BattleState) => {
-      const ctx = battle!;
-      const j = clone(jr.current!);
+      const ctx = battle!,
+        before = jr.current!;
+      const j = clone(before);
       const out = applyBattle(j, final, { zone: ctx.zone, opponent: ctx.opponent, wildFoe: ctx.wildFoe ?? undefined });
       if (out.won && ctx.opponent) {
         const o = ctx.opponent;
@@ -142,7 +143,23 @@ export function useBattles({ journey }: { journey: Journey }) {
           } else afterChange(jr.current!, goWorld);
         });
       };
-      setResult({ o: out, title: ctx.title, after: afterStory });
+      // the team, the bag and the coins go back to how they were; only the count of battles remembers the loss
+      const retry = () => {
+        const b = clone(before);
+        b.records.battles = j.records.battles;
+        b.records.turns = j.records.turns;
+        b.records.faints = j.records.faints;
+        b.records.playMs = jr.current!.records.playMs;
+        commit(b);
+        if (ctx.opponent) startOpponent(ctx.opponent);
+        else if (ctx.wildFoe) {
+          const seed = hash32(b.seed, b.records.battles, 7);
+          setBattle({ ...ctx, state: wildBattle(b, ctx.wildFoe, seed), seed });
+          setScreen('battle');
+          sfx('switch');
+        }
+      };
+      setResult({ o: out, title: ctx.title, after: afterStory, ...(out.blackout ? { retry } : {}) });
       setScreen('world');
       if (out.won) sfx('win');
       if (out.blackout) {
@@ -151,7 +168,7 @@ export function useBattles({ journey }: { journey: Journey }) {
         commit(jj);
       }
     },
-    [battle, commit, enterWorld, afterChange, say, winLines],
+    [battle, commit, enterWorld, afterChange, say, winLines, startOpponent],
   );
   return { startOpponent, onBattleDone, startWild };
 }

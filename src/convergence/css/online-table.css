@@ -17,7 +17,7 @@
   --sans: var(--kz-font);
   font-family: var(--sans);
   color: var(--text);
-  font-size: max(13px, calc(15 * var(--cu)));
+  font-size: calc(var(--kz-tx, 1) * max(13px, calc(15 * var(--cu))));
   position: fixed;
   inset: 0;
   overflow: hidden auto;
@@ -37,7 +37,7 @@
 }
 .cv-online h2 {
   margin: 0;
-  font: 700 max(10px, 0.8em) var(--sans);
+  font: 700 max(calc(10px * var(--kz-tx, 1)), 0.8em) var(--sans);
   letter-spacing: 0.26em;
   color: var(--brass);
 }
@@ -105,7 +105,7 @@
   border: 1px solid var(--gold);
   border-top-width: 2px;
   color: var(--text);
-  font: 600 max(12px, calc(14 * var(--cu))) / 1.35 var(--sans);
+  font: 600 calc(var(--kz-tx, 1) * max(12px, calc(14 * var(--cu)))) / 1.35 var(--sans);
   box-shadow: 0 6px 24px #000a;
   pointer-events: none;
 }
@@ -124,7 +124,7 @@
   border-width: 2px;
 }
 .cv-nextin {
-  font: 800 max(10px, 0.85em) var(--sans);
+  font: 800 max(calc(10px * var(--kz-tx, 1)), 0.85em) var(--sans);
   letter-spacing: 0.16em;
   color: var(--gold);
   padding: 0.5em 1em;
@@ -307,7 +307,7 @@
 }
 .cv-sellbtn span {
   letter-spacing: 0.16em;
-  font-size: max(10px, 0.85em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.85em);
 }
 .cv-sellbtn b {
   display: inline-flex;

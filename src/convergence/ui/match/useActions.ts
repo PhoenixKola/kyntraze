@@ -22,6 +22,7 @@ import {
   canEquip,
   canSell,
 } from '../../core/match';
+import { beforeSale, undoSale } from '../../core/undo';
 import { defOf } from '../../content/units';
 import { cvSfx } from '../../presentation/audio';
 import type { TableState } from './useTableState';
@@ -48,6 +49,8 @@ export function useActions({ state, online, board }: { state: TableState; online
     setConfirmSell,
     setRelicSel,
     setScouting,
+    sale,
+    setSale,
   } = state;
   const { readyOn, away, go } = online;
   const { scoutSeat } = board;
@@ -55,6 +58,7 @@ export function useActions({ state, online, board }: { state: TableState; online
   const act = useCallback(
     (r: Done, ok: string | null, sfx: Parameters<typeof cvSfx>[0] = 'place', tag = '') => {
       if (r.ok) {
+        setSale(null);
         if (ok) say(ok);
         cvSfx(sfx);
         if (tag) mark(tag);
@@ -65,7 +69,7 @@ export function useActions({ state, online, board }: { state: TableState; online
       bump();
       return r.ok;
     },
-    [say, mark, bump],
+    [say, mark, bump, setSale],
   );
   const locOfPiece = (uid: number): Loc | null => {
     const b = me.bench.indexOf(uid);
@@ -166,11 +170,20 @@ export function useActions({ state, online, board }: { state: TableState; online
       }
       return;
     }
-    const v = sellValueFor(me, pc);
+    const v = sellValueFor(me, pc),
+      back = beforeSale(m, 0);
     if (act(sell(m, 0, uid), `Sold ${defOf(pc.def).name} for ${v} Aether.`, 'sell', 'sell')) {
       setSel(null);
       setConfirmSell(false);
+      setSale({ back, name: defOf(pc.def).name });
     }
+  };
+  const doUndo = () => {
+    if (!sale || guard() || !undoSale(m, sale.back)) return;
+    setSale(null);
+    say(`${sale.name} is back.`);
+    cvSfx('place');
+    bump();
   };
   const doReroll = () => {
     if (guard()) return;
@@ -235,6 +248,7 @@ export function useActions({ state, online, board }: { state: TableState; online
       go({ type: 'shoplock', on: !me.locked }, null, null, 'lock', 'lock');
       return;
     }
+    setSale(null);
     setLock(m, 0, !me.locked);
     cvSfx('lock');
     mark('lock');
@@ -247,6 +261,6 @@ export function useActions({ state, online, board }: { state: TableState; online
     setSel(null);
     if (seat !== null) mark('scout');
   };
-  return { doPlace, doSell, doEquip, doBuy, doReroll, doXp, doLock, locOfPiece, doUnequip, scout, doPick };
+  return { doPlace, doSell, doUndo, doEquip, doBuy, doReroll, doXp, doLock, locOfPiece, doUnequip, scout, doPick };
 }
 export type Actions = ReturnType<typeof useActions>;

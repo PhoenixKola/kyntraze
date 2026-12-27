@@ -20,9 +20,11 @@ interface HomeProps {
   onExit: () => void;
   onGo: (d: Door) => void;
   onOptions: () => void;
+  /** a tournament that can be continued */ left: { round: number; integrity: number } | null;
+  onResume: () => void;
   children: ReactNode;
 }
-export function Home({ pr, tables, why, failed, unlockAll, exitLabel, onExit, onGo, onOptions, children }: HomeProps) {
+export function Home({ pr, tables, why, failed, unlockAll, exitLabel, onExit, onGo, onOptions, left, onResume, children }: HomeProps) {
   const st = lessonStatus(pr);
   useEscapeBack(true, onExit);
   const door = (id: Door, cls: string, testId: string, art: string, name: string, say: ReactNode, wait?: string) => (
@@ -106,6 +108,14 @@ export function Home({ pr, tables, why, failed, unlockAll, exitLabel, onExit, on
         {door('compendium', 'compendium', 'cv-compendium-btn', 'units/leviathan.webp', 'Compendium', `${UNITS.length} units, every relic`)}
         {door('records', 'records', 'cv-records-btn', 'records/hall.webp', 'Hall of Conductors', `${pr.badges.length} of 12 badges`)}
       </nav>
+      {left && !why && (
+        <button type="button" className="kz-b primary cm-resume" onClick={onResume} data-testid="cv-resume-run">
+          <b>Continue tournament</b>
+          <small>
+            Round {left.round}, {left.integrity} Integrity
+          </small>
+        </button>
+      )}
       {(failed || unlockAll) && (
         <div className="cm-notes">
           {failed && <p role="alert">The battle art could not be loaded. Check your connection and re-enter this mode.</p>}

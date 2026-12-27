@@ -101,6 +101,7 @@ export class ScreenGrade {
   private ctl: GradeController | null = null;
   private list: { add: (c: unknown) => void; remove: (c: unknown, force?: boolean) => void } | null = null;
   private cur: Grade = { ...NEUTRAL };
+  /** the player's effect strength, 0..1 */ strength = 1;
   readonly ripples: Ripple[] = [];
   private t = 0;
   constructor(
@@ -142,7 +143,7 @@ export class ScreenGrade {
       c.rings[o] = (r.x - wv.x) * sx;
       c.rings[o + 1] = this.cam.height - (r.y - wv.y) * sy;
       c.rings[o + 2] = a.rad * z;
-      c.rings[o + 3] = a.amp * z;
+      c.rings[o + 3] = a.amp * z * this.strength;
       c.ringW[k] = r.width * z;
     }
     c.g = this.cur;

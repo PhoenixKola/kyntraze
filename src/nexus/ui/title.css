@@ -8,7 +8,7 @@
   background: var(--kz-navy);
   color: var(--kz-parchment);
   font-family: var(--kz-font);
-  font-size: clamp(12px, 1.05vw + 0.35vh, 18px);
+  font-size: calc(var(--kz-tx, 1) * clamp(12px, 1.05vw + 0.35vh, 18px));
 }
 :where(.kt) button {
   font: inherit;
@@ -183,7 +183,7 @@
   min-width: 0;
 }
 .kt-label small {
-  font-size: max(10px, 0.82em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.82em);
   line-height: 1.25;
 }
 .kt-arrow {
@@ -379,7 +379,7 @@
   position: absolute;
   right: 1.4em;
   bottom: 1em;
-  font-size: max(10px, 0.78em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.78em);
   color: rgba(201, 212, 226, 0.6);
   letter-spacing: 0.06em;
 }
@@ -502,7 +502,7 @@
   overscroll-behavior: contain;
   padding: 2.4em 2.4em 1.6em;
   text-align: center;
-  font-size: clamp(12px, 1.6vmin + 4px, 26px);
+  font-size: calc(var(--kz-tx, 1) * clamp(12px, 1.6vmin + 4px, 26px));
 }
 .kt-credits-glow {
   position: absolute;
@@ -558,7 +558,7 @@
 }
 .kt-credits-list dt {
   color: var(--kz-gold);
-  font-size: max(10px, 0.78em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.78em);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -615,7 +615,7 @@
 }
 @media (max-height: 460px) {
   .kt {
-    font-size: clamp(11px, 2.6vh, 14px);
+    font-size: calc(var(--kz-tx, 1) * clamp(11px, 2.6vh, 14px));
   }
   .kt-panel {
     gap: 1em;

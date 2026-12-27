@@ -7,6 +7,9 @@
   background: linear-gradient(180deg, rgb(var(--kz-veil) / 0.72), rgb(var(--kz-veil) / 0.94));
   border-left: 3px solid var(--hc);
   clip-path: none;
+  max-height: calc(100vh - 6em);
+  overflow: hidden auto;
+  scrollbar-width: thin;
 }
 .pz-run header b {
   display: block;
@@ -54,6 +57,53 @@
   width: 2.7em;
   height: 2.7em;
 }
+.pz-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.15em 1.4em;
+  margin: 0;
+}
+.pz-sheet div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+.pz-sheet dt {
+  color: rgb(255 255 255 / 0.74);
+}
+.pz-sheet dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pz-sheet .up dd {
+  color: #7de8a6;
+}
+.pz-dealt {
+  display: grid;
+  gap: 0.3em;
+}
+.pz-dealt h3 {
+  margin: 0;
+  font: 700 1em var(--kz-font);
+}
+.pz-run .pz-dealt p {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr) 2.6em;
+  align-items: center;
+  gap: 0.7em;
+}
+.pz-dealt i {
+  order: 1;
+  height: 0.35em;
+  border-radius: 1em;
+  background: linear-gradient(90deg, #7ac6ff calc(var(--p) * 100%), rgb(255 255 255 / 0.12) 0);
+}
+.pz-dealt b {
+  order: 2;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 @media (max-height: 560px) {
   .pz-run {
     gap: 0.4em;
@@ -79,6 +129,12 @@
   }
 }
 @media (max-width: 760px) {
+  .pz-sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pz-run .pz-dealt p {
+    grid-template-columns: 6.5em minmax(0, 1fr) 2.6em;
+  }
   .pz-run .kz-facts {
     gap: 0.3em 1em;
   }

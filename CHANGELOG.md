@@ -1,5 +1,18 @@
 # Changelog
 
+## Leave when you like, and settings that hold everywhere
+
+- Rush, Convergence and Legends: leave a run, a tournament or a duel and continue it later exactly where it was. Fractured Paths fights too. A fight that had already begun in Convergence counts as fought.
+- Every game: full screen, larger text and colours for colour-blind players (weak red, green or blue), under Settings, Display and in the options of each game. Set it once and it holds in all six games.
+- Every game: if the controller you are playing with loses its connection, the game pauses and says so. Online matches keep running.
+- Rush: the pause screen lists all your fighter's numbers and marks what this run has improved. A slider sets how strong the effects are.
+- Tactics: a timing trainer. Pick a hero and an enemy attack, and practise the dodge or parry again and again while it tells you how many milliseconds early or late you were. Three gear sets for each hero, and Restart battle in the pause menu.
+- Arena: in training, Backspace (View on a gamepad) starts the drill again or puts the core back at once. In free practice, B saves the present spot so that you can repeat the same shot.
+- Convergence: sell the chosen unit with S and take the last sale back with Z. A relic in hand names the units of yours it suits best.
+- Legends: win rates for each deck and against each champion. The result screen shows your best cards and the hardest blow.
+- Beasts: travel to any realm you have visited from the atlas, heal the whole team with one button, and sort and search your stored creatures. After a lost battle you can try again.
+- Older saves keep working.
+
 ## Know more, and duels that talk back
 
 - Legends: champions speak. Press T, or the small button by your plate, for six short lines in your champion's own voice. Computer opponents greet you back and react to awakenings and heavy blows. Online, only these fixed lines can be sent, and you can silence the other side. Online duels need the updated game server.

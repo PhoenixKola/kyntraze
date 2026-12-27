@@ -15,6 +15,8 @@ import {
   type OptionTab,
 } from '../../ui/Options';
 
+import { AccessRows } from '../../ui/AccessRows';
+
 type Tab = 'audio' | 'graphics' | 'controls' | 'access';
 const TABS: readonly OptionTab<Tab>[] = [
   { id: 'audio', label: 'Audio' },
@@ -36,6 +38,8 @@ const KEYS: { t: string; rows: [string, string][] }[] = [
       ['R', 'Reroll the shop'],
       ['E', 'Train: buy XP'],
       ['L', 'Lock the shop'],
+      ['S', 'Sell the chosen unit'],
+      ['Z', 'Take back the last sale'],
       ['G', 'Ready for battle'],
     ],
   },
@@ -172,6 +176,7 @@ export function OptionsPanel({
               { value: 'off', label: 'Off', hint: 'Planning never ends on its own.' },
             ]}
           />
+          <AccessRows />
         </>
       )}
     </OptionsScreen>

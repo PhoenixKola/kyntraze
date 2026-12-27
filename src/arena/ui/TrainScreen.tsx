@@ -1,8 +1,9 @@
 /** Practice Academy: eight drills with medals plus a freeplay sandbox. */
 import { mmss } from '../../core/format';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { HEROES } from '../content/kits';
 import { DRILLS, Drill, drillConfig, type DrillDef } from '../core/drills';
+import { inFront, putSpot, takeSpot, type Spot } from '../core/spot';
 import type { HeroId } from '../core/types';
 import type { LocalSession } from '../presentation/controller';
 import { checkCounters } from '../save/progress';
@@ -27,8 +28,52 @@ function recordDrill(p: Profile, id: string, d: Drill): { profile: Profile; earn
   return { profile: next, earned };
 }
 
+/** What the free pitch remembers between frames; the session applies an order on its next step. */
+interface Bench {
+  session: LocalSession | null;
+  order: 'save' | 'reset' | null;
+  spot: Spot | null;
+}
+function useTrainKeys(on: { busy: () => boolean; reset: () => void; save?: () => void }) {
+  const now = useRef(on);
+  now.current = on;
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.repeat || now.current.busy()) return;
+      if (e.code === 'Backspace') {
+        e.preventDefault();
+        now.current.reset();
+      } else if (e.code === 'KeyB') now.current.save?.();
+    };
+    let held = true,
+      raf = 0;
+    const poll = () => {
+      const view = [...(navigator.getGamepads?.() ?? [])].some(g => g?.buttons[8]?.pressed);
+      if (view && !held && !now.current.busy()) now.current.reset();
+      held = view;
+      raf = requestAnimationFrame(poll);
+    };
+    raf = requestAnimationFrame(poll);
+    window.addEventListener('keydown', down);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', down);
+    };
+  }, []);
+}
+/** Never takes the focus: Space is the dash, and would press a focused button. */
+function PitchKey({ k, onUse, id, children }: { k: string; onUse: () => void; id: string; children: ReactNode }) {
+  return (
+    <button type="button" tabIndex={-1} onMouseDown={e => e.preventDefault()} onClick={onUse} data-testid={id}>
+      <kbd>{k}</kbd>
+      {children}
+    </button>
+  );
+}
+
 function DrillHud({
   drill,
+  bench,
   api,
   hero,
   retry,
@@ -36,6 +81,7 @@ function DrillHud({
   title,
 }: {
   drill: Drill | null;
+  bench: Bench;
   api: ModeApi;
   hero: HeroId;
   retry: () => void;
@@ -56,11 +102,31 @@ function DrillHud({
       api.commit(r.profile, r.earned);
     }
   }, [drill, drill?.state]);
+  const reset = () => {
+      if (drill) retry();
+      else bench.order = 'reset';
+    },
+    save = () => {
+      bench.order = 'save';
+    };
+  useTrainKeys({ busy: () => !!bench.session?.paused, reset, save: drill ? undefined : save });
   if (!drill)
     return (
       <div className="ar-drill free" data-testid="ar-drill">
         <b>{title}</b>
-        <small>Free practice. Nothing is recorded. Press Esc to leave.</small>
+        <small>
+          {bench.spot
+            ? 'Shot saved. Put it back as often as you like.'
+            : 'Nothing is recorded. Save a ball you like, then hit it again and again.'}
+        </small>
+        <div className="ar-drill-keys">
+          <PitchKey k="⌫" onUse={reset} id="ar-ball-back">
+            {bench.spot ? 'Repeat shot' : 'Ball to me'}
+          </PitchKey>
+          <PitchKey k="B" onUse={save} id="ar-ball-save">
+            {bench.spot ? 'Save new shot' : 'Save shot'}
+          </PitchKey>
+        </div>
       </div>
     );
   const over = drill.state === 'done' || drill.state === 'failed',
@@ -79,6 +145,11 @@ function DrillHud({
           <time data-warn={drill.left < 10 ? 1 : 0}>{mmss(drill.left)}</time>
         </div>
         <small>{drill.hint}</small>
+        <div className="ar-drill-keys">
+          <PitchKey k="⌫" onUse={retry} id="ar-drill-restart">
+            Restart
+          </PitchKey>
+        </div>
       </div>
       {over && (
         <div className="am am-drillend" role="alertdialog" aria-label="Drill result" data-state={drill.state} style={tint(hero)}>
@@ -133,6 +204,7 @@ export default function TrainScreen({ api }: { api: ModeApi }) {
   const run = (def: DrillDef | null) => {
     const seed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0,
       drill = def ? new Drill(def, seed) : null,
+      bench: Bench = { session: null, order: null, spot: null },
       cfg = drillConfig(def, hero, seed, profile.setup.arena),
       id = `p${seed}`;
     const ctx: MatchCtx = {
@@ -147,16 +219,28 @@ export default function TrainScreen({ api }: { api: ModeApi }) {
       ],
       init: s => {
         const ls = s as LocalSession;
+        bench.session = ls;
         ls.onStep = drill
           ? (m, evs) => {
               drill.step(m, evs);
               ls.markers = drill.markers;
             }
-          : null;
+          : m => {
+              if (bench.order === 'save') {
+                bench.spot = takeSpot(m) ?? bench.spot;
+                const c = bench.spot?.core;
+                ls.markers = c ? [{ x: c.x, y: c.y, r: 34, col: '#ffd36b', on: true }] : [];
+              } else if (bench.order === 'reset') {
+                const s = bench.spot ?? inFront(m);
+                if (s) putSpot(m, s);
+              }
+              bench.order = null;
+            };
       },
       practice: (
         <DrillHud
           drill={drill}
+          bench={bench}
           api={api}
           hero={hero}
           title={def ? def.name : 'Freeplay'}

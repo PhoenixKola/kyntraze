@@ -111,7 +111,7 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 1px calc(10 * var(--u));
-  font-size: max(10px, calc(9 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
   letter-spacing: 0.16em;
   font-weight: 900;
   color: var(--k-brass-hi);
@@ -164,7 +164,7 @@ button.hero-card:focus-visible {
     width: 24px;
   }
   button.hero-card .hero-copy small {
-    font-size: 8px;
+    font-size: calc(8px * var(--kz-tx, 1));
   }
   button.hero-card .hero-status {
     display: none;
@@ -256,7 +256,7 @@ button.hero-card:focus-visible {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-left: 3px solid var(--k-brass);
   border-radius: 2px;
-  font-size: max(10px, calc(9 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
   letter-spacing: 0.2em;
   color: var(--k-dim);
   box-shadow:
@@ -283,7 +283,7 @@ button.hero-card:focus-visible {
   letter-spacing: 0.02em;
 }
 .run-stats > div:last-child strong {
-  font-size: max(13px, calc(19 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(13px, calc(19 * var(--u))));
   letter-spacing: 0.06em;
   color: #cfd8de;
 }
@@ -310,7 +310,7 @@ button.hero-card:focus-visible {
   flex-direction: column;
   gap: 3px;
   text-align: left;
-  font-size: max(10px, calc(11 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   line-height: 1.35;
   font-weight: 500;
   letter-spacing: 0;
@@ -325,12 +325,12 @@ button.hero-card:focus-visible {
     transform 0.12s;
 }
 .slot-tip strong {
-  font-size: max(11px, calc(13 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(13 * var(--u))));
   color: #fff;
 }
 .slot-tip em {
   font-style: normal;
-  font-size: max(10px, calc(9 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
   letter-spacing: 0.14em;
   font-weight: 900;
   color: #e9c27a;
@@ -350,7 +350,7 @@ button.hero-card:focus-visible {
 }
 .slot-tip small {
   margin-top: 3px;
-  font-size: max(10px, calc(8 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(8 * var(--u))));
   letter-spacing: 0.16em;
   color: #6f8791;
 }
@@ -383,7 +383,7 @@ button.hero-card:focus-visible {
 .asc-note {
   text-align: center;
   color: var(--k-dim);
-  font-size: max(10px, calc(11 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   margin: calc(8 * var(--u)) auto;
   max-width: 60ch;
 }
@@ -393,7 +393,7 @@ button.hero-card:focus-visible {
 /* B22 Mode Select */
 
 .mode-index {
-  font-size: max(10px, calc(9 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
   color: #6f8791;
   letter-spacing: 0.2em;
 }
@@ -402,7 +402,7 @@ button.hero-card:focus-visible {
   margin-right: calc(8 * var(--u));
 }
 .mode-lock {
-  font-size: max(10px, calc(10 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
   letter-spacing: 0.12em;
   color: #e9c27a;
   margin-right: calc(8 * var(--u));
@@ -428,7 +428,7 @@ button.hero-card:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: max(10px, calc(10 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
   letter-spacing: 0.12em;
   color: #8fb4bf;
 }
@@ -437,7 +437,7 @@ button.hero-card:focus-visible {
   border: 1px solid #34505f;
   color: #fff;
   padding: calc(6 * var(--u));
-  font-size: max(11px, calc(13 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(13 * var(--u))));
 }
 .online-form ul {
   padding-left: 1em;
@@ -456,7 +456,7 @@ button.hero-card:focus-visible {
   height: calc(10 * var(--u));
   background: #0b1218;
   border: 1px solid #34505f;
-  font-size: 7px;
+  font-size: calc(7px * var(--kz-tx, 1));
   overflow: hidden;
 }
 .boss-parts .bp i {
@@ -477,7 +477,7 @@ button.hero-card:focus-visible {
 }
 .boss-parts u {
   text-decoration: none;
-  font-size: 8px;
+  font-size: calc(8px * var(--kz-tx, 1));
   letter-spacing: 0.14em;
   color: #9fe6ff;
   align-self: center;
@@ -490,7 +490,7 @@ button.hero-card:focus-visible {
   display: flex;
   align-items: center;
   gap: calc(6 * var(--u));
-  font-size: max(10px, calc(9 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
   letter-spacing: 0.1em;
   color: #cfdde2;
   pointer-events: none;
@@ -526,7 +526,7 @@ button.hero-card:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: max(10px, calc(9 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
   letter-spacing: 0.08em;
   color: #8fb4bf;
   pointer-events: none;

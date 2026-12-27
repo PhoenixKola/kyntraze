@@ -505,6 +505,11 @@
 .bm-realm > :not(.art) {
   padding-left: 0.6em;
 }
+.bm-realm > .kz-b {
+  flex: none;
+  align-self: flex-start;
+  margin-left: 0.6em;
+}
 .bm-realm header {
   display: flex;
   flex-direction: row-reverse;

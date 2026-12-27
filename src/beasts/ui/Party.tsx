@@ -21,12 +21,19 @@ import {
   swapTeamStorage,
   type Journal,
 } from '../core/progress';
+import { healPlan, healTeam, sortStorage, type StorageOrder } from '../core/care';
 import { maxHp, statsFor, xpToNext, LEVEL_CAP } from '../core/stats';
 import { AffIcon, AFF_NAME, Bar, Btn, CreatureImg, Icon, Modal, evoSceneUrl, nameOf, paintingUrl, type IconId } from './kit';
 import { Act, Page, affVar, walk } from './Page';
 import { ROLE_SAY, STAT_NAMES } from './words';
 import { sfx } from '../presentation/audio';
 
+const ORDERS: readonly (readonly [StorageOrder, string])[] = [
+  ['new', 'Newest'],
+  ['level', 'Level'],
+  ['bond', 'Bond'],
+  ['name', 'Name'],
+];
 const TALENT: Record<string, string> = {
   fracture: 'shatters cracked stone',
   mistguide: 'reads fog',
@@ -80,12 +87,16 @@ export function Party({
     [aff, setAff] = useState<Affinity | null>(null),
     [confirm, setConfirm] = useState(false),
     [rename, setRename] = useState(false),
-    [nick, setNick] = useState('');
+    [nick, setNick] = useState(''),
+    [order, setOrder] = useState<StorageOrder>('new'),
+    [find, setFind] = useState('');
   const c = all.find(x => x.uid === sel) ?? journal.team[0],
     sp = c ? SPECIES_BY_ID[c.species] : null,
     inTeam = !!c && journal.team.some(x => x.uid === c.uid),
     art = c ? paintingUrl(c.species) : null,
-    storage = journal.storage.filter(x => !aff || SPECIES_BY_ID[x.species].aff === aff);
+    storage = sortStorage(journal.storage, order, find).filter(x => !aff || SPECIES_BY_ID[x.species].aff === aff),
+    { count } = healPlan(journal),
+    doses = (['seed', 'draught', 'tonic'] as const).filter(k => count[k] > 0);
   const mut = (fn: (c: Creature, j: Journal) => void) =>
     edit(j => {
       const t = [...j.team, ...j.storage].find(x => x.uid === sel);
@@ -155,6 +166,21 @@ export function Party({
             </span>
           ))}
         </div>
+        {doses.length > 0 && (
+          <button
+            type="button"
+            className="bm-mend"
+            onClick={() => {
+              edit(healTeam);
+              sfx('heal');
+            }}
+            data-testid="heal-team"
+          >
+            <Icon n="potion" size={18} />
+            <b>Heal team</b>
+            <small>uses {doses.map(k => `${count[k]} ${ITEM[k].name}`).join(', ')}</small>
+          </button>
+        )}
         <div className="bm-sift">
           <b>Storage</b>
           <div role="group" aria-label="Affinity">
@@ -173,11 +199,39 @@ export function Party({
             ))}
           </div>
         </div>
+        {journal.storage.length > 1 && (
+          <div className="bm-sift order">
+            <input
+              type="search"
+              value={find}
+              maxLength={24}
+              onChange={e => setFind(e.target.value)}
+              placeholder="Find by name"
+              aria-label="Find a stored creature by name"
+              data-testid="storage-find"
+            />
+            <div role="radiogroup" aria-label="Order of the storage">
+              {ORDERS.map(([v, l]) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={order === v}
+                  className={order === v ? 'on' : ''}
+                  onClick={() => setOrder(v)}
+                  data-testid={`order-${v}`}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="store" data-testid="storage">
           {storage.length ? (
             storage.map(x => slot(x, false))
           ) : (
-            <p>{journal.storage.length ? 'None of that affinity.' : 'Creatures beyond four wait here.'}</p>
+            <p>{journal.storage.length ? 'Nothing here matches.' : 'Creatures beyond four wait here.'}</p>
           )}
         </div>
       </section>

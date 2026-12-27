@@ -1,6 +1,6 @@
 /* A story scene: the painting fills the screen, whoever speaks stands large at the side, the words run along the bottom. */
 .sc {
-  --sf: clamp(11px, min(1.1vw, 1.95vh), 27px);
+  --sf: calc(var(--kz-tx-l, 1) * clamp(11px, min(1.1vw, 1.95vh), 27px));
   position: fixed;
   inset: 0;
   z-index: 60;

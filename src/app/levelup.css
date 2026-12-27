@@ -1,6 +1,6 @@
 /* The moment between waves: the fight stays in view behind, three tall cards stand over it, nothing frames them. Sizes follow one font size. */
 .lu {
-  --lu: clamp(11px, min(1.15vw, 2vh), 27px);
+  --lu: calc(var(--kz-tx-l, 1) * clamp(11px, min(1.15vw, 2vh), 27px));
   display: block;
   padding: 0;
   font-size: var(--lu);
@@ -559,7 +559,7 @@
   pointer-events: none;
   opacity: 0;
   translate: -50% 0.3em;
-  font-size: max(12px, 1em);
+  font-size: max(calc(12px * var(--kz-tx, 1)), 1em);
   line-height: 1.38;
   color: rgb(255 255 255 / 0.86);
   background: #0b1520;
@@ -679,7 +679,7 @@
 }
 @media (max-height: 560px) {
   .lu {
-    --lu: clamp(11px, min(1.6vw, 2.75vh), 16px);
+    --lu: calc(var(--kz-tx-l, 1) * clamp(11px, min(1.6vw, 2.75vh), 16px));
   }
   .lu-in {
     gap: 0.75em;

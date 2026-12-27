@@ -8,6 +8,7 @@ export async function famModesThroughMerge(page: Page, start: () => Promise<void
     const look = () => {
       const mode = w.__KYNT_QA__.sim().fam?.mode ?? 'none';
       if ((seen.length || mode === 'merge') && seen[seen.length - 1] !== mode) seen.push(mode);
+      document.querySelector<HTMLElement>('[data-testid="level-up"] [data-testid^="upgrade-"]')?.click(); // an offer holds the run still
       if (!seen.includes('follow')) requestAnimationFrame(look);
     };
     look();

@@ -143,7 +143,7 @@
   border-radius: 99px;
 }
 .lg-round small {
-  font-size: max(10px, calc(11 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   font-weight: 800;
   letter-spacing: 0.2em;
   color: #d8b878;
@@ -156,7 +156,7 @@
 }
 .lg-round .surge {
   font-style: normal;
-  font-size: max(10px, calc(11 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   font-weight: 900;
   letter-spacing: 0.08em;
   color: #ff9a7a;
@@ -274,14 +274,14 @@
 }
 .lg-turn .words b {
   width: calc(92 * var(--u));
-  font-size: max(10px, calc(var(--fs) * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(var(--fs) * var(--u))));
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0.02em;
   color: #fff;
 }
 .lg-turn .words small {
-  font-size: max(10px, calc(13 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(13 * var(--u))));
   font-weight: 800;
   letter-spacing: 0.1em;
   color: #ffeedd;
@@ -291,7 +291,7 @@
   align-items: center;
   gap: 0.15em;
   font-style: normal;
-  font-size: max(12px, calc(24 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(12px, calc(24 * var(--u))));
   font-weight: 900;
   line-height: 1;
 }
@@ -305,7 +305,7 @@
   left: 50%;
   bottom: calc(5 * var(--u));
   translate: -50% 50%;
-  font-size: max(10px, calc(11 * var(--u))) !important;
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u)))) !important;
   font-weight: 800;
 }
 .lg-turn:not(:disabled):hover,
@@ -363,7 +363,7 @@
 }
 .lg-act span {
   padding: 0.1em 0.75em;
-  font-size: max(10px, calc(12 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
   font-weight: 900;
   letter-spacing: 0.1em;
   white-space: nowrap;
@@ -379,7 +379,7 @@
 }
 .lg-act:not(:has(img)) span {
   padding: 0.5em 1.3em;
-  font-size: max(10px, calc(13 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(13 * var(--u))));
   background: var(--plate);
 }
 .lg-act.attack {
@@ -482,10 +482,10 @@
   display: block;
   line-height: 1.15;
   overflow-wrap: anywhere;
-  font-size: max(10px, calc(12.5 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12.5 * var(--u))));
 }
 .lg-stack small {
-  font-size: max(10px, calc(11 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   color: #c4bee0;
 }
 .lg-stack.many button {
@@ -498,7 +498,7 @@
 .lg-stack.many b,
 .lg-stack.many small {
   overflow: hidden;
-  font-size: max(10px, calc(11 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -528,7 +528,7 @@
   margin: 0;
   padding: calc(12 * var(--u)) calc(14 * var(--u));
   pointer-events: auto;
-  font-size: max(10px, calc(13.5 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(13.5 * var(--u))));
   line-height: 1.32;
   color: #efe9dc;
   background: var(--plate);
@@ -562,7 +562,7 @@
   grid-column: 2;
   justify-self: start;
   padding: 0;
-  font-size: max(10px, 0.86em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.86em);
   color: #b0a9d0;
   text-decoration: underline;
 }

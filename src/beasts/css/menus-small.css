@@ -635,6 +635,29 @@
   .bm-roster .bm-sift b {
     display: none;
   }
+  .bm-roster .bm-sift.order {
+    flex-wrap: wrap;
+    padding: 0;
+  }
+  .bm-sift.order input {
+    flex-basis: 100%;
+    min-height: 1.8em;
+  }
+  .bm-sift.order > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .bm-roster .bm-sift.order button {
+    min-height: 24px;
+    padding-inline: 0.2em;
+  }
+  .bm .bm-roster .bm-mend {
+    min-height: 2.1em;
+    margin-top: 0.2em;
+  }
+  .bm-roster .bm-mend small {
+    display: none;
+  }
   .bm-roster .store {
     grid-auto-rows: 5.9em;
   }

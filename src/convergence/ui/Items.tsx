@@ -3,6 +3,8 @@ import { canEquip, locOf, modsOf, statsOf, type Match, type SeatState } from '..
 import { RELIC, INVENTORY, SLOTS_PER_UNIT } from '../content/relics';
 import { addMods, clampMods } from '../content/mods';
 import { defOf } from '../content/units';
+import { bestWearers } from '../core/fit';
+import { Portrait } from './kit';
 import { relicIcon } from './data';
 
 export function RelicIcon({ id, className = '' }: { id: string; className?: string }) {
@@ -39,6 +41,7 @@ export function ItemsPanel({
   const r = sel !== null && s.inventory.includes(sel) ? RELIC[m.relics[sel]] : null,
     can = r && unit !== null ? canEquip(m, s.id, sel!, unit) : null,
     pv = r && unit !== null && s.pieces[unit] ? previewStats(m, s, unit, sel) : null;
+  const fits = r ? bestWearers(m, s.id, sel!) : [];
   if (!s.inventory.length) return null;
   return (
     <section className="cv-items" data-testid="cv-items">
@@ -77,7 +80,28 @@ export function ItemsPanel({
             {r.rule && <em> {r.rule.text}</em>}
           </p>
           {unit === null ? (
-            <p className="cv-sub">Now choose a unit on the board or bench to equip it.</p>
+            <>
+              <p className="cv-sub">
+                {fits.length ? 'Suits these units of yours best:' : 'Now choose a unit on the board or bench to equip it.'}
+              </p>
+              {fits.length > 0 && (
+                <ul className="cv-fits" data-testid="cv-fits">
+                  {fits.map(p => (
+                    <li key={p.uid}>
+                      <button
+                        type="button"
+                        onClick={() => onEquip(sel!, p.uid)}
+                        title={`Equip ${defOf(p.def).name}`}
+                        data-testid={`cv-fit-${p.uid}`}
+                      >
+                        <Portrait def={p.def} />
+                        <span>{defOf(p.def).name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           ) : (
             <>
               <p className={`cv-eqres ${can?.ok ? 'ok' : 'bad'}`}>

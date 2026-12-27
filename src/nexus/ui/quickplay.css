@@ -7,7 +7,7 @@
   gap: 1em;
   padding: 1.5em 1.6em 1.6em;
   font-family: var(--kz-font);
-  font-size: clamp(12px, 0.9vw + 0.3vh, 16px);
+  font-size: calc(var(--kz-tx, 1) * clamp(12px, 0.9vw + 0.3vh, 16px));
 }
 :where(.kq) button {
   font: inherit;
@@ -132,7 +132,7 @@
   justify-self: end;
 }
 .kq-state .nxq-chip {
-  font-size: max(10px, 0.76em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.76em);
 }
 .kq-opening {
   display: inline-flex;

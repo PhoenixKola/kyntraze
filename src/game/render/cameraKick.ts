@@ -18,16 +18,18 @@ export const SHAKE_POLICY = { cap: 0.0075, maxMs: 450, light: 0.0022, lightGapMs
 export interface ShakeGate {
   reduced(): boolean;
   shared(): boolean;
+  /** the player's effect strength, 0..1 */ strength?(): number;
 }
 export function shakeDecision(
   prev: { until: number; k: number; lightAt: number },
   now: number,
   ms: number,
   intensity: number,
-  gate: { reduced: boolean; shared: boolean },
+  gate: { reduced: boolean; shared: boolean; strength?: number },
 ) {
-  if (gate.reduced) return null;
-  const k = Math.min(SHAKE_POLICY.cap, intensity * (gate.shared ? SHAKE_POLICY.coopScale : 1)),
+  const strength = gate.strength ?? 1;
+  if (gate.reduced || strength <= 0) return null;
+  const k = Math.min(SHAKE_POLICY.cap, intensity * (gate.shared ? SHAKE_POLICY.coopScale : 1)) * strength,
     d = Math.min(SHAKE_POLICY.maxMs, ms);
   if (now < prev.until && k < prev.k) return null;
   if (k < SHAKE_POLICY.light) {
@@ -49,7 +51,17 @@ export function installShakePolicy(cam: Phaser.Cameras.Scene2D.Camera, gate: Sha
     ctx?: unknown,
   ) => {
     const i = typeof intensity === 'number' ? intensity : intensity ? Math.max(intensity.x, intensity.y) : 0.005;
-    const d = shakeDecision(st, performance.now(), duration ?? 100, i, { reduced: gate.reduced(), shared: gate.shared() });
+    const d = shakeDecision(st, performance.now(), duration ?? 100, i, {
+      reduced: gate.reduced(),
+      shared: gate.shared(),
+      strength: gate.strength?.(),
+    });
     return d ? orig(d.ms, d.k, true, cb, ctx) : cam;
   }) as typeof cam.shake;
+  // a flash is drawn at full cover in its own colour, so a weaker one is a darker and shorter one
+  const flash = cam.flash.bind(cam);
+  (cam as unknown as { flash: typeof cam.flash }).flash = ((ms = 250, r = 255, g = 255, b = 255, ...rest: []) => {
+    const k = gate.reduced() ? 0 : (gate.strength?.() ?? 1);
+    return k > 0 ? flash(ms * (0.4 + 0.6 * k), r, g, b, ...rest) : cam;
+  }) as typeof cam.flash;
 }

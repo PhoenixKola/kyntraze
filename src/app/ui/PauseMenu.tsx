@@ -14,10 +14,11 @@ interface Props {
   modeLabel?: string;
   onResume: () => void;
   onHome: () => void;
+  /** leaves with the run kept, to go on later; absent where a run cannot be kept */ onLater?: () => void;
   onSettings: () => void;
 }
 /** Rush pause: the hero of this run in their present form, the way out on the left, and the run so far (place, rules, numbers, build) on the right. */
-export function PauseMenu({ s, online = false, modeLabel, onResume, onHome, onSettings }: Props) {
+export function PauseMenu({ s, online = false, modeLabel, onResume, onHome, onLater, onSettings }: Props) {
   const [ask, setAsk] = useState(false);
   const hero = HERO_BY_ID[s.hero],
     form = s.form > 0 ? hero?.forms[s.form] : null,
@@ -61,6 +62,17 @@ export function PauseMenu({ s, online = false, modeLabel, onResume, onHome, onSe
           run: onResume,
         },
         { id: 'settings', label: 'Settings', hint: 'Sound, screen effects and controls.', testId: 'pause-settings', run: onSettings },
+        ...(onLater
+          ? [
+              {
+                id: 'later',
+                label: 'Leave and continue later',
+                hint: 'The run is kept as it stands. Continue it from the Rush hub.',
+                testId: 'pause-later',
+                run: onLater,
+              },
+            ]
+          : []),
         { id: 'abandon', label: 'Abandon run', hint: loss, tone: 'danger', testId: 'pause-abandon', run: () => setAsk(true) },
       ]}
       art={heroPainting(s.hero, s.form)}
@@ -89,6 +101,28 @@ export function PauseMenu({ s, online = false, modeLabel, onResume, onHome, onSe
             ))}
           </dl>
           <BuildStrip owned={s.owned} title="Build" />
+          {s.sheet.length > 0 && (
+            <dl className="pz-sheet" data-testid="pause-stats">
+              {s.sheet.map(l => (
+                <div key={l.name} className={l.up ? 'up' : ''}>
+                  <dt>{l.name}</dt>
+                  <dd>{l.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {s.dealt.length > 0 && (
+            <section className="pz-dealt" data-testid="pause-dealt">
+              <h3>What your damage came from</h3>
+              {s.dealt.map(r => (
+                <p key={r.id} style={{ '--p': r.part } as CSSProperties}>
+                  <span>{r.name}</span>
+                  <b title={`${r.dmg.toLocaleString('en-US')} damage`}>{Math.round(r.part * 100)}%</b>
+                  <i aria-hidden="true" />
+                </p>
+              ))}
+            </section>
+          )}
         </div>
       }
     />

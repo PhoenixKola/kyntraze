@@ -13,7 +13,14 @@ import { CHRONICLE_BY_ID, type ChronicleId } from '../../b31/chronicles';
 import type { ProgressTab } from '../ui/ProgressionScreen';
 import { sharedAbilityAudio } from '../../game/audio/abilityAudio';
 import { installUiSounds } from '../uiSounds';
+import { dropKeptRun, loadKeptRun, type KeptRun } from '../../sim/keptRun';
 import type { Shell } from './useShell';
+/** what the menus need to show a run again after it was left */
+interface Menu {
+  mode: ModeChoice;
+  setup: Pick<RunSetup, 'plan' | 'odyssey' | 'challengeId' | 'startRelic' | 'hero'>;
+  chronId: ChronicleId | null;
+}
 /** What the player chose for Fracture Rush and the run built from it. */
 export function useRushRun({ shell }: { shell: Shell }) {
   const { save, editSave, setView, view, setSave, go, setHubEntry, setSettingsOpen } = shell;
@@ -21,12 +28,13 @@ export function useRushRun({ shell }: { shell: Shell }) {
   const [seedInput, setSeedInput] = useState(new URLSearchParams(window.location.search).get('seed') ?? '');
   const urlArena = new URLSearchParams(window.location.search).get('arena');
   const [arena, setArena] = useState<ArenaId>(isArenaId(urlArena) ? urlArena : (initialSave.arena ?? DEFAULT_ARENA));
-  const [run, setRun] = useState<{ seed: number; serial: number; arena: ArenaId; setup: RunSetup }>({
+  const [run, setRun] = useState<{ seed: number; serial: number; arena: ArenaId; setup: RunSetup; kept?: KeptRun }>({
     seed: 0,
     serial: 0,
     arena,
     setup: { plan: null },
   });
+  const [chronId, setChronId] = useState<ChronicleId | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: one bridge per run, built from the setup it started with
   const bridge = useMemo(() => {
     const base = run.serial === 0 ? save : loadSave();
@@ -40,6 +48,11 @@ export function useRushRun({ shell }: { shell: Shell }) {
         challengeId: run.setup.challengeId,
         hero: run.setup.hero,
       });
+    if (!run.setup.coop && !run.setup.net) {
+      const { plan, odyssey, challengeId, startRelic, hero } = run.setup;
+      b.setMenu({ mode, setup: { plan, odyssey, challengeId, startRelic, hero }, chronId } satisfies Menu);
+    }
+    if (run.kept) b.resume(run.kept);
     return b;
   }, [run.serial]); // intentionally new per run
   const allowedArenas = mode.id === 'classic' ? CLASSIC_ARENAS : mode.id === 'fracture_expedition' ? REALM_ARENAS : undefined;
@@ -51,7 +64,6 @@ export function useRushRun({ shell }: { shell: Shell }) {
         : mode.id.replace(/_/g, ' ').toUpperCase();
   const lockedHero = mode.id === 'vex_trial' ? ('vex' as HeroId) : null;
   const [story, setStory] = useState<StoryBeat | null>(null);
-  const [chronId, setChronId] = useState<ChronicleId | null>(null);
   const [scene, setScene] = useState<{ beat: StoryBeat; after?: () => void } | null>(null);
   const markSeen = (id: ChronicleId, part: 'intro' | 'outro') =>
     editSave(cur => {
@@ -94,13 +106,27 @@ export function useRushRun({ shell }: { shell: Shell }) {
       return;
     }
     if (same) {
-      setRun(s => ({ ...s, serial: s.serial + 1 }));
+      setRun(s => ({ ...s, serial: s.serial + 1, kept: undefined }));
       setView('game');
       return;
     }
     setChronId(null);
     const next = prepareRun(mode, arena, seedInput, Date.now());
     setRun(s => ({ seed: next.seed, serial: s.serial + 1, arena: next.arena, setup: next.setup }));
+    setView('game');
+  };
+  // read again whenever the player is back on a menu
+  const kept = useMemo(() => (view === 'nexus' ? loadKeptRun() : null), [view]);
+  const continueRun = () => {
+    if (!kept) return;
+    const m = kept.menu as Menu;
+    if (!m?.mode?.id || !m.setup) {
+      dropKeptRun();
+      return;
+    }
+    setMode(m.mode);
+    setChronId(m.chronId ?? null);
+    setRun(r => ({ seed: kept.seed, serial: r.serial + 1, arena: kept.arena, setup: m.setup, kept }));
     setView('game');
   };
   const outro = mode.id === 'vex_trial' ? chapterStory(mode.chapter ?? 1)?.outro : undefined;
@@ -158,6 +184,8 @@ export function useRushRun({ shell }: { shell: Shell }) {
     setSave(loadSave());
   };
   return {
+    kept,
+    continueRun,
     start,
     openProgress,
     setMode,

@@ -1,6 +1,6 @@
 /* The end of a run as one scene: the key art fills the screen, the hero stands on the left in the pose they earned, the tale of the run stands beside them without a box, and every way on is one row at the foot. */
 .rx {
-  --rx: clamp(11px, min(1.08vw, 1.95vh), 27px);
+  --rx: calc(var(--kz-tx-l, 1) * clamp(11px, min(1.08vw, 1.95vh), 27px));
   --ac: #ffcf86;
   --ac2: #ffe9bd;
   --stage: 33%;
@@ -582,7 +582,7 @@
 @media (max-width: 899px), (max-height: 519px) {
   .rx {
     --stage: 0%;
-    --rx: clamp(11px, min(1.5vw, 2.6vh), 16px);
+    --rx: calc(var(--kz-tx-l, 1) * clamp(11px, min(1.5vw, 2.6vh), 16px));
   }
   .rx-shade {
     background: rgb(3 6 11 / 0.8);

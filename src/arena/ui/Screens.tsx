@@ -1,7 +1,8 @@
 /** Options (sound, graphics, controls, accessibility, gameplay, data). */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Ask } from '../../ui/Frame';
-import { ActRow, DemoFlash, DemoSound, DemoText, KeyRows, OptionsScreen, SliderRow, SwitchRow, type OptionTab } from '../../ui/Options';
+import { AccessRows } from '../../ui/AccessRows';
+import { ActRow, DemoFlash, DemoSound, KeyRows, OptionsScreen, SliderRow, SwitchRow, type OptionTab } from '../../ui/Options';
 import { ACTION_LABEL, DEFAULT_BINDINGS, keyLabel, type Action, type Bindings } from '../presentation/input';
 import { exportProfile, importProfile, type Profile, type Settings } from '../save/save';
 import { Ic } from './icons';
@@ -85,7 +86,7 @@ export function OptionsPanel({
     />
   );
   const flip = (
-    k: 'shake' | 'reducedFx' | 'replays' | 'hideCosmetics' | 'colorblind' | 'reducedMotion' | 'hints' | 'aimHelp' | 'follow' | 'textLarge',
+    k: 'shake' | 'reducedFx' | 'replays' | 'hideCosmetics' | 'colorblind' | 'reducedMotion' | 'hints' | 'aimHelp' | 'follow',
     label: string,
     note: string,
     show?: ReactNode,
@@ -194,7 +195,7 @@ export function OptionsPanel({
               'A strike waits a moment for the core, reaches it on any side of you and bends a near miss into the goal. Boosting into a loose core knocks it on.',
             )}
             {flip('follow', 'Follow camera', 'Moves in on you and the core. Off shows the whole pitch.')}
-            {flip('textLarge', 'Larger interface text', 'Scales the menus and the match HUD.', <DemoText large={s.textLarge} />)}
+            <AccessRows own={s.textLarge} onOwn={() => onChange({ textLarge: false })} />
           </>
         )}
         {tab === 'data' && (

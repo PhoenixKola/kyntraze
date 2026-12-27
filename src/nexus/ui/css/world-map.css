@@ -72,13 +72,13 @@
   color: #3a2610;
 }
 .nxm-cartouche b {
-  font: 800 clamp(13px, 1.6em, 30px) / 1.05 var(--kz-font-title);
+  font: 800 clamp(calc(13px * var(--kz-tx, 1)), 1.6em, 30px) / 1.05 var(--kz-font-title);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-shadow: 0 0.05em 0 rgba(255, 244, 214, 0.7);
 }
 .nxm-cartouche span {
-  font-size: clamp(10px, 0.82em, 16px);
+  font-size: clamp(calc(10px * var(--kz-tx, 1)), 0.82em, 16px);
   font-weight: 700;
   letter-spacing: 0.12em;
   color: #6b4a22;

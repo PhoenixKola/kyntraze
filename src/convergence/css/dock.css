@@ -71,7 +71,7 @@
   cursor: help;
 }
 .cv-incbtn small {
-  font-size: max(11px, 0.66em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.66em);
   color: #d9c9a4;
   letter-spacing: 0.04em;
 }
@@ -113,7 +113,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font: 700 max(11px, calc(13 * var(--cu))) var(--sans);
+  font: 700 calc(var(--kz-tx, 1) * max(11px, calc(13 * var(--cu)))) var(--sans);
   text-shadow: 0 1px 2px #000;
 }
 .cv-lvl .units {
@@ -156,7 +156,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25em;
-  font: 800 max(13px, calc(18 * var(--cu))) / 1 var(--sans);
+  font: 800 calc(var(--kz-tx, 1) * max(13px, calc(18 * var(--cu)))) / 1 var(--sans);
   font-style: normal;
   color: var(--gold);
 }
@@ -168,7 +168,7 @@
   position: absolute;
   left: 5px;
   bottom: 5px;
-  font-size: max(10px, calc(11 * var(--cu)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--cu))));
   color: #cfc3e6;
 }
 .cv-acts .cv-btn:hover:not([aria-disabled="true"]) {
@@ -204,6 +204,41 @@
   gap: max(6px, calc(12 * var(--cu)));
   min-width: 0;
   min-height: 0;
+}
+.cv-undo {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(100% + max(6px, 10 * var(--cu)));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.3em;
+  padding: 0 1em;
+  font: 700 calc(var(--kz-tx, 1) * max(12px, calc(16 * var(--cu)))) / 1 var(--sans);
+  white-space: nowrap;
+  color: #f3e6c6;
+  background: rgb(16 14 26 / 0.94);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  cursor: pointer;
+  animation: cm-land 0.2s ease-out both;
+}
+.cv-undo:hover {
+  color: #14101c;
+  background: var(--gold);
+}
+.cv-undo kbd,
+.cv-sellbtn kbd {
+  padding: 0.15em 0.45em;
+  border-radius: 0.25em;
+  font: inherit;
+  font-size: 0.85em;
+  background: rgb(255 255 255 / 0.16);
+}
+.cv-sellbtn kbd {
+  margin-right: 0.5em;
 }
 .cv-dock.folded .cv-mid {
   grid-template-rows: max(44px, calc(84 * var(--cu)));
@@ -276,7 +311,7 @@
   left: 50%;
   bottom: 4px;
   transform: translateX(-50%);
-  font-size: max(11px, calc(18 * var(--cu)));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(18 * var(--cu))));
 }
 .cv-slot .gear {
   position: absolute;
@@ -397,7 +432,7 @@
   hyphens: none;
   flex: 1;
   min-width: 0;
-  font: 700 max(12px, calc(20 * var(--cu))) / 1.1 var(--serif);
+  font: 700 calc(var(--kz-tx, 1) * max(12px, calc(20 * var(--cu)))) / 1.1 var(--serif);
   color: #fff6e2;
   text-shadow: 0 1px 3px #000;
 }
@@ -432,7 +467,7 @@
   padding: 1px 0.6em 1px 1px;
   border-radius: 99px;
   background: #0a0616c4;
-  font: 600 max(11px, calc(14 * var(--cu))) / 1 var(--sans);
+  font: 600 calc(var(--kz-tx, 1) * max(11px, calc(14 * var(--cu)))) / 1 var(--sans);
 }
 .cv-offer .tr img {
   width: max(16px, calc(26 * var(--cu)));
@@ -449,7 +484,7 @@
   z-index: 1;
   right: 7%;
   top: 10%;
-  font-size: max(10px, calc(12 * var(--cu)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--cu))));
   opacity: 0.85;
 }
 .cv-plan {
@@ -507,7 +542,7 @@
   border-radius: 99px;
   background: #0a0616d9;
   box-shadow: 0 0 0 1px var(--gold);
-  font-size: max(13px, calc(21 * var(--cu)));
+  font-size: calc(var(--kz-tx, 1) * max(13px, calc(21 * var(--cu))));
 }
 .cv-offer.up3 .up {
   box-shadow:
@@ -607,7 +642,7 @@
   text-shadow: 0 1px 0 #ffeeb0aa;
 }
 .cv-btn.cv-ready small {
-  font: 700 max(11px, calc(14 * var(--cu))) / 1.15 var(--sans);
+  font: 700 calc(var(--kz-tx, 1) * max(11px, calc(14 * var(--cu)))) / 1.15 var(--sans);
   letter-spacing: 0;
   text-align: center;
 }

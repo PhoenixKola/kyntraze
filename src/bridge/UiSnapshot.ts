@@ -121,7 +121,8 @@ export interface UiSnapshot {
   /** who hurt the player this run, worst first, and the blow that ended it (null while the run goes on or nobody landed a hit) */ toll:
     | import('./tollView').TollView
     | null;
-  /** what the damage came from, biggest first (empty while the run goes on) */ dealt: import('./dealtView').DealtRow[];
+  /** what the damage came from, biggest first (empty while the fight goes on) */ dealt: import('./dealtView').DealtRow[];
+  /** the fighter's numbers, for the pause screen */ sheet: import('./statSheet').StatLine[];
   marks: number;
   crest: string | null;
   /** B69 Mastery Rules: the live chain / opening / cue view for this fighter (absent in Standard runs), the Dojo view and what a finished run earned */ mastery?: import('../sim/mastery/hooks').MasteryHud;
@@ -333,6 +334,7 @@ export const blankSnapshot: UiSnapshot = {
   nemesisNews: [],
   toll: null,
   dealt: [],
+  sheet: [],
   marks: 0,
   crest: null,
   lf: null,

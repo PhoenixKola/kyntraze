@@ -69,6 +69,7 @@ export function withEverythingUnlocked(save: SaveV1): SaveV1 {
 export interface GameSettings {
   mute: boolean;
   reducedEffects: boolean;
+  /** how strong camera shake, flashes and screen ripples are, 0..1; at 0 the calm presentation takes over */ effects: number;
   pauseOnBlur: boolean /** B23 local co-op: split the screen when the partners are too far apart for one view */;
   coopSplit: boolean /** B16 mix, each 0..1 */;
   master: number;
@@ -101,6 +102,7 @@ export interface SaveV1 {
 export const DEFAULT_SETTINGS: GameSettings = {
   mute: false,
   reducedEffects: false,
+  effects: 1,
   pauseOnBlur: true,
   coopSplit: true,
   master: 1,
@@ -115,6 +117,7 @@ export function migrateSave(raw: unknown): SaveV1 {
   const settings: GameSettings = {
     mute: st.mute === true,
     reducedEffects: st.reducedEffects === true,
+    effects: vol(st.effects, 1),
     pauseOnBlur: st.pauseOnBlur !== false,
     coopSplit: st.coopSplit !== false,
     master: vol(st.master, 1),

@@ -1,6 +1,7 @@
 /** The practice sandbox: every encounter in its realm, every form open at level 1, no rewards. */
 import { useEffect, useState } from 'react';
 import { ARENAS, ARENA_IDS, ENCOUNTERS, ENCOUNTER_IDS, ENEMIES } from '../content';
+import { drillMoves, type DrillMove } from '../core/drill';
 import type { TacticsSettings } from '../presentation/BattleController';
 import type { TacticsSave } from '../save/save';
 import { Fight, Page, bg, realmScene } from './Kit';
@@ -13,6 +14,7 @@ export function Practice({
   onTraining,
   onSettings,
   onPick,
+  onDrill,
   onResume,
   onBack,
 }: {
@@ -22,6 +24,7 @@ export function Practice({
   onTraining: (v: boolean) => void;
   onSettings: (s: TacticsSettings) => void;
   onPick: (id: string) => void;
+  onDrill: (id: string, move: DrillMove) => void;
   onResume: () => void;
   onBack: () => void;
 }) {
@@ -29,6 +32,7 @@ export function Practice({
     [sel, setSel] = useState(0),
     look = ARENA_IDS[arena],
     here = ENCOUNTER_IDS.filter(id => ENCOUNTERS[id].arena === look);
+  const moves = drillMoves(here[sel]);
   const toArena = (i: number) => {
     setArena((i + ARENA_IDS.length) % ARENA_IDS.length);
     setSel(0);
@@ -119,6 +123,12 @@ export function Practice({
         })}
       </section>
       <aside>
+        {moves.length > 0 && (
+          <button type="button" className="kz-b tm-drill" onClick={() => onDrill(here[sel], moves[0])} data-testid="tx-drill">
+            <b>Timing trainer</b>
+            <small>Dodge and parry {ENEMIES[moves[0].foe].name}, one attack over and over.</small>
+          </button>
+        )}
         <h2>How you train</h2>
         <Options explain={false} settings={save.settings} onSettings={onSettings} training={training} onTraining={onTraining} />
       </aside>

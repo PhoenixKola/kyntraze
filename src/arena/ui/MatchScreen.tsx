@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formIdOf } from '../../presentation/forms/forms';
 import { Ask, PauseMenu } from '../../ui/Frame';
 import { heroPainting } from '../../presentation/forms/heroArt';
+import { usePadLost } from '../../ui/padLost';
 import { LinkNotice } from '../../ui/LinkNotice';
 import { FormReveal } from '../../ui/FormReveal';
 import { formReveal, warmForms } from '../../ui/revealStore';
@@ -219,6 +220,9 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
     setPaused(true);
     audio?.sfx('ui');
   }, [session, audio]);
+  usePadLost(() => {
+    if (!session.online && !paused && !session.result) doPause();
+  });
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (bindings.pause.includes(e.code) && !e.repeat && !paused) doPause();

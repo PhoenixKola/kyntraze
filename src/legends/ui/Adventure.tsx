@@ -11,6 +11,7 @@ import type { HeroId } from '../core/types';
 import type { LegendsSave } from '../save/save';
 
 export interface AdventureProps {
+  /** the encounter in progress was left half way and can go on */ kept: boolean;
   /** coming back from a duel: land on the run, not the menu */ fromDuel?: boolean;
   /** the unlock-all store: every difficulty and codex entry is open */ everything: boolean;
   /** what the last duel paid (boss and badge notes), kept by the screen that ran it */ notes: string[];
@@ -23,7 +24,7 @@ export interface AdventureProps {
 }
 
 /* ------------------------------------------------------------------ the adventure */
-export function Adventure({ save, onSave, onFight, onBack, makeSeed, notes, onNotes, everything, fromDuel }: AdventureProps) {
+export function Adventure({ kept, save, onSave, onFight, onBack, makeSeed, notes, onNotes, everything, fromDuel }: AdventureProps) {
   const run = save.adventure.run;
   const [view, setView] = useState<View>(fromDuel && save.adventure.run ? 'run' : 'hub'),
     [modal, setModal] = useState<null | 'deck' | 'newrun' | 'abandon'>(null),
@@ -79,7 +80,7 @@ export function Adventure({ save, onSave, onFight, onBack, makeSeed, notes, onNo
   if (view === 'hub' || !run)
     return (
       <>
-        <Hub save={save} onNew={wantsNew} onContinue={() => setView('run')} setView={setView} onBack={onBack} />
+        <Hub kept={kept} save={save} onNew={wantsNew} onContinue={() => setView('run')} setView={setView} onBack={onBack} />
         {modal === 'newrun' &&
           dialog(
             'Replace your run?',
@@ -134,6 +135,7 @@ export function Adventure({ save, onSave, onFight, onBack, makeSeed, notes, onNo
         <MapView
           run={run}
           commit={commit}
+          kept={kept}
           enterFight={enterFight}
           status={status}
           leave={() => setView('hub')}

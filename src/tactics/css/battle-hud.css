@@ -285,7 +285,7 @@
   position: absolute;
   right: 0;
   bottom: -4px;
-  font: 800 max(10px, calc(12 * var(--u))) / 1 var(--kz-font);
+  font: 800 calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u)))) / 1 var(--kz-font);
   text-decoration: none;
   color: #fff;
   text-shadow:
@@ -534,14 +534,14 @@
   display: flex;
   align-items: baseline;
   gap: calc(8 * var(--u));
-  font-size: max(13px, calc(21 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(13px, calc(21 * var(--u))));
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: 0.03em;
   white-space: nowrap;
 }
 .tb-cmd b em {
-  font: 800 max(13px, calc(17 * var(--u))) / 1 var(--kz-font);
+  font: 800 calc(var(--kz-tx, 1) * max(13px, calc(17 * var(--u)))) / 1 var(--kz-font);
   color: #7fe9ef;
 }
 .tb-cmd b em::before {
@@ -612,7 +612,7 @@
   flex: none;
   min-width: max(16px, calc(23 * var(--u)));
   padding: 0 calc(5 * var(--u));
-  font: 700 max(10px, calc(13 * var(--u))) / max(16px, calc(22 * var(--u))) var(--kz-font);
+  font: 700 calc(var(--kz-tx, 1) * max(10px, calc(13 * var(--u)))) / max(16px, calc(22 * var(--u))) var(--kz-font);
   color: #fff0cb;
   background: rgba(4, 9, 14, 0.82);
   border: 1px solid #c9a35a;
@@ -741,7 +741,7 @@
 }
 .tb-note p {
   margin: calc(4 * var(--u)) 0 0;
-  font-size: max(11px, calc(14.5 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(14.5 * var(--u))));
   line-height: 1.35;
   color: #dbe6e8;
 }
@@ -899,4 +899,88 @@
 /* ---------- what the party is given: the thing itself, large, above its words */
 .tx-hud.held > * {
   opacity: 0;
+}
+.tb-drill {
+  position: absolute;
+  z-index: 4;
+  left: calc(26 * var(--u));
+  top: calc(96 * var(--u));
+  width: max(210px, calc(330 * var(--u)));
+  display: grid;
+  gap: calc(9 * var(--u));
+  padding: calc(14 * var(--u)) calc(16 * var(--u));
+  font-size: var(--fs-s);
+  color: #e9f2f5;
+  background: rgba(6, 13, 18, 0.84);
+  box-shadow: inset calc(3 * var(--u)) 0 0 #e2c078;
+}
+.tb-drill header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1em;
+}
+.tb-drill header span {
+  font-variant-numeric: tabular-nums;
+  color: #e2c078;
+}
+.tb-drill .line {
+  position: relative;
+  height: max(8px, calc(12 * var(--u)));
+  background: rgb(255 255 255 / 0.13);
+}
+.tb-drill .line :is(i, u) {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  translate: -50% 0;
+}
+.tb-drill .good {
+  left: 50%;
+  width: 66.7%;
+  background: rgb(120 200 230 / 0.35);
+}
+.tb-drill .gold {
+  left: 50%;
+  width: 26.7%;
+  background: #e2b34e;
+}
+.tb-drill u {
+  width: max(3px, calc(4 * var(--u)));
+  margin: calc(-4 * var(--u)) 0;
+  background: #fff;
+  box-shadow: 0 0 calc(8 * var(--u)) #fff;
+  animation: tb-in-l 0.2s ease-out both;
+}
+.tb-drill p {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tb-drill p.perfect {
+  color: #ffd97a;
+}
+.tb-drill p.miss {
+  color: #ffa08c;
+}
+.tb-drill .moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(6 * var(--u));
+}
+.tb-drill .moves button {
+  padding: calc(6 * var(--u)) calc(10 * var(--u));
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  background: rgb(255 255 255 / 0.12);
+}
+.tb-drill .moves button:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+.tb-drill .moves button.on {
+  font-weight: 800;
+  color: #161006;
+  background: #e2c078;
 }

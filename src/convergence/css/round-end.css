@@ -90,7 +90,7 @@
 }
 .cv-result footer .loss {
   color: #e2daf0;
-  font-size: max(13px, 1em);
+  font-size: max(calc(13px * var(--kz-tx, 1)), 1em);
   line-height: 1.35;
 }
 /* ------------------------------------------------------------------ three copies become one */

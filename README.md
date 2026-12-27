@@ -17,6 +17,10 @@
 
 Each game keeps its own progress: clearing or resetting one leaves the others untouched.
 
+**Leave and continue:** a Rush run, a Convergence tournament and a Legends duel (Fractured Paths too) can be left and continued later; Tactics and Beasts save as you go. Online matches cannot be left and continued this way. A kept run, tournament or duel is dropped when an update changes the rules it was played under.
+
+**Display settings:** full screen, larger text and colours for colour-blind players are chosen once, in Settings or in any game's options, and hold in all six games.
+
 **Everything unlocked:** add `?unlock=all` to the address for a play-for-fun mode in every game mode. It uses separate saves, so normal progress is never touched. In Tactics the story opens finished with every fight ready for a rematch, all four heroes at level 20, every form, Ultimate and item; New Game replays the story with all of it, and All Adventures reopens everything. Every future mode must support the same switch.
 
 ## Fracture Legends
@@ -48,6 +52,8 @@ A finite story of five chapters, set after Fracture Chronicles. Walk five realms
 | Dodge / Parry | Space / F | A / X |
 | Timed strike | Space | A |
 | Skip a sequence / pause | Tab / Esc | Y / Start |
+
+The Training ground has a **timing trainer** (one enemy attack again and again, with your error in milliseconds), and each hero can keep three gear sets.
 
 Status and what is still unverified: [B43-STATUS.md](docs/project/B43-STATUS.md).
 
@@ -122,7 +128,7 @@ Fracture Marks are earned at the end of every run (once per run, never duplicate
 | Level-up: pick / reroll / banish | click or 1-3; R rerolls; Shift+1-3 banishes (modules from the Armory) | D-pad + A |
 | Pause | Esc | Start |
 
-Settings (Master / Music / Effects / Interface volume, Mute, Reduced Effects, Pause on blur) are stored locally. Touch-screen play is **not** a supported input.
+Settings (Master / Music / Effects / Interface volume, Mute, Reduced Effects, Effect strength, Pause on blur) are stored locally. Touch-screen play is **not** a supported input.
 
 ## Requirements and running
 

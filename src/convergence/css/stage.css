@@ -39,7 +39,7 @@
   filter: drop-shadow(0 1px 2px #000a);
 }
 :where([class^="cv-"], [class*=" cv-"]) kbd {
-  font: 700 max(10px, 0.8em) var(--sans);
+  font: 700 max(calc(10px * var(--kz-tx, 1)), 0.8em) var(--sans);
   padding: 0 0.4em;
   border: 1px solid #ffffff44;
   border-bottom-width: 2px;
@@ -49,7 +49,7 @@
 /* ------------------------------------------------------------------ buttons and controls: each kind looks like what it does */
 .cv-btn {
   appearance: none;
-  font: 700 max(12px, calc(14 * var(--cu))) var(--sans);
+  font: 700 calc(var(--kz-tx, 1) * max(12px, calc(14 * var(--cu)))) var(--sans);
   letter-spacing: 0.12em;
   color: var(--text);
   cursor: pointer;
@@ -92,7 +92,7 @@
 }
 .cv-btn small {
   display: block;
-  font-size: max(10px, 0.72em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.72em);
   letter-spacing: 0.08em;
   opacity: 0.85;
   font-weight: 600;
@@ -145,7 +145,7 @@
   background: none;
   border: 0;
   color: var(--gold);
-  font: 700 max(10px, 0.85em) var(--sans);
+  font: 700 max(calc(10px * var(--kz-tx, 1)), 0.85em) var(--sans);
   letter-spacing: 0.12em;
   cursor: pointer;
   padding: 0.4em 0.2em;
@@ -163,7 +163,7 @@
   background: #1a1430;
   color: var(--mute);
   border: 0;
-  font: 700 max(10px, 0.85em) var(--sans);
+  font: 700 max(calc(10px * var(--kz-tx, 1)), 0.85em) var(--sans);
   letter-spacing: 0.1em;
   padding: 0.6em 1em;
   cursor: pointer;
@@ -188,7 +188,7 @@
   border: 0;
   border-bottom: 3px solid transparent;
   color: var(--mute);
-  font: 700 max(10px, 0.85em) var(--sans);
+  font: 700 max(calc(10px * var(--kz-tx, 1)), 0.85em) var(--sans);
   letter-spacing: 0.14em;
   padding: 0.8em 1.1em;
   cursor: pointer;
@@ -207,7 +207,7 @@
 .cv-stat small {
   color: var(--mute);
   letter-spacing: 0.12em;
-  font-size: max(10px, 0.72em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.72em);
   font-weight: 700;
   grid-column: 2;
 }
@@ -381,7 +381,7 @@
 }
 .cv-seat .who {
   letter-spacing: 0.18em;
-  font-size: max(10px, 0.8em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.8em);
   color: var(--mute);
 }
 .cv-seat b {
@@ -419,7 +419,7 @@
 .cv-phase small {
   letter-spacing: 0.14em;
   font-weight: 700;
-  font-size: max(10px, 0.78em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.78em);
 }
 .cv-phase small b {
   color: var(--text);
@@ -476,7 +476,7 @@
 }
 .cv-card h3 {
   margin: 0 0 0.5em;
-  font: 700 max(10px, 0.78em) var(--sans);
+  font: 700 max(calc(10px * var(--kz-tx, 1)), 0.78em) var(--sans);
   letter-spacing: 0.22em;
   color: var(--brass);
   display: flex;
@@ -489,7 +489,7 @@
 .cv-sub {
   margin: 0.4em 0 0;
   color: var(--mute);
-  font-size: max(10px, 0.88em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.88em);
   line-height: 1.4;
 }
 .cv-income {
@@ -498,7 +498,7 @@
   padding: 0;
   display: grid;
   gap: 0.35em;
-  font-size: max(10px, 0.9em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.9em);
 }
 .cv-income li {
   display: flex;
@@ -662,7 +662,7 @@
   color: var(--mute);
   letter-spacing: 0.2em;
   font-weight: 700;
-  font-size: max(10px, 0.85em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.85em);
   padding: 0.8em;
   border: 1px solid #ffffff22;
 }

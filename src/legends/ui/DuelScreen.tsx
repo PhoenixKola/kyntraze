@@ -93,7 +93,7 @@ export function DuelScreen({
 
   const dragging = useDragging({ duel, choice, ctl });
 
-  useDuelKeys({ duel, choice, ctl });
+  useDuelKeys({ duel, choice, ctl, online: !!online });
 
   const reading = useReading({ duel, choice, ctl, online, adventure });
   const { foeHero, seat, shownHint, aim, ghostCard, prompt, stood } = reading;

@@ -1,6 +1,6 @@
 /* B29 premium menu system: shared primitives. Screens add their own layout in b29-<screen>.css, never new colours or fonts. --u = 100dvh / 540. */
 .b29 {
-  --rm: clamp(11px, min(1.04vw, 1.85vh), 26px);
+  --rm: calc(var(--kz-tx-l, 1) * clamp(11px, min(1.04vw, 1.85vh), 26px));
   position: relative;
   height: 100%;
   width: 100%;
@@ -145,14 +145,14 @@
   flex: none;
   justify-content: center;
   margin-top: 0.7em;
-  font-size: max(10.5px, calc(var(--rm) * 0.92));
+  font-size: max(calc(10.5px * var(--kz-tx, 1)), calc(var(--rm) * 0.92));
   letter-spacing: 0;
   font-weight: 600;
 }
 .b29 .keycap {
   height: auto;
   min-height: 1.7em;
-  font-size: max(10px, calc(var(--rm) * 0.84));
+  font-size: max(calc(10px * var(--kz-tx, 1)), calc(var(--rm) * 0.84));
   letter-spacing: 0;
 }
 

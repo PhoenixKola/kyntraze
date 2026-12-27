@@ -1,6 +1,7 @@
 /** Glue between the pure engine and everything that shows it. Owns the battle, hands the presenter ordered events in batches, runs the timing windows on the presenter's monotonic clock (frame-driven, frozen by pause / blur), and keeps a *display* model that the scene advances as each event lands so the HUD never runs ahead of the animation. No Phaser, no DOM. */
 import { ABILITIES, STATUSES } from '../content';
 import { createBattle, preview, projectQueue, react, submit, type PreviewTarget } from '../core/engine';
+import { createDrill, nextBlow, type DrillMove } from '../core/drill';
 import { restore, serialize } from '../core/save';
 import { abilitiesOf, extraAbilities, needsTarget, whyNot } from '../core/options';
 import { blankTiming, noteTiming, type Timing } from './timing';
@@ -121,14 +122,19 @@ export class BattleController {
   private listeners = new Set<() => void>();
   private lastAt = 0;
   private overSent = false;
+  /** the timing trainer: which attack comes, and how the last answer fell */
+  drill: (DrillMove & { blows: number; beats: number; last: { ms: number; kind: ReactionKind; grade: Grade } | null }) | null = null;
   constructor(
     readonly encounter: string,
     readonly seed: number,
     public settings: TacticsSettings,
-    opts: BattleOptions & { restore?: BattleState } = {},
+    opts: BattleOptions & { restore?: BattleState; drill?: DrillMove } = {},
     private hooks: ControllerHooks = {},
   ) {
-    this.state = opts.restore ?? createBattle(encounter, seed, opts);
+    if (opts.drill) this.drill = { ...opts.drill, blows: 0, beats: 0, last: null };
+    this.state =
+      opts.restore ??
+      (opts.drill ? createDrill(encounter, seed, opts.party?.[0] ?? 'kai', opts.drill) : createBattle(encounter, seed, opts));
     if (opts.restore) this.cursor = this.state.evSeq;
     for (const a of this.state.actors) this.display.actors[a.id] = this.viewOf(a.id);
     this.display.link = this.state.link;
@@ -238,6 +244,12 @@ export class BattleController {
       this.touch();
       return;
     }
+    if (this.drill && s.phase === 'command') {
+      nextBlow(s, this.drill.ability);
+      for (const a of s.actors) this.display.actors[a.id] = this.viewOf(a.id);
+      this.touch();
+      return;
+    }
     this.display.queue = projectQueue(s);
     this.display.activeId = s.active;
     if (s.phase === 'reaction' && s.pending) {
@@ -277,7 +289,7 @@ export class BattleController {
     } // the cue played inside the batch that is still being shown
     const p = this.prompt;
     if ((this.mode !== 'reaction' && this.mode !== 'timing') || !p || p.live) return;
-    if (p.kind === 'reaction' && this.settings.timing === 'auto') {
+    if (p.kind === 'reaction' && this.settings.timing === 'auto' && !this.drill) {
       this.resolveReaction('standard', 'standard');
       return;
     }
@@ -331,6 +343,12 @@ export class BattleController {
     if (!p || p.answer) return;
     p.answer = a;
     noteTiming(this.timing, a);
+    if (this.drill) {
+      this.drill.blows++;
+      if (a.off === 'on') this.drill.beats++;
+      this.drill.last =
+        a.off === 'none' ? null : { ms: Math.round(this.elapsedNow() - p.centre), kind: a.kind as ReactionKind, grade: a.grade as Grade };
+    }
     this.onAnswer?.(a, p.targets);
     this.touch();
     if (p.met || !this.staged) this.settle(a);

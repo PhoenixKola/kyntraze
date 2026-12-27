@@ -3,6 +3,7 @@ import { CARD, KEYWORDS } from '../../content/cards';
 import { RULES } from '../../core/types';
 import { YOU, THEM, type DuelController } from '../../presentation/controller';
 import { CardFace, keywordsIn } from '../Card';
+import { Recap } from '../Recap';
 import { Verdict } from '../Verdict';
 import { Dialog } from '../Kit';
 import { PauseMenu } from '../../../ui/Frame';
@@ -212,8 +213,12 @@ export function DuelPause({
               : online
                 ? 'This forfeits the duel.'
                 : adventure
-                  ? 'The duel restarts when you return.'
-                  : 'The duel is not saved.',
+                  ? ctl.options.onMove
+                    ? 'Your place is kept: the duel continues when you return.'
+                    : 'This practice is not kept.'
+                  : ctl.options.onMove
+                    ? 'Your place is kept: continue from the Legends title.'
+                    : 'The duel is not saved.',
             testId: 'lg-leave',
             run: onLeave,
           },
@@ -311,6 +316,7 @@ export function DuelResult({
           </>
         }
       >
+        <Recap ctl={ctl} />
         {ctl.options.practice && <p className="quiet">Practice duel: no rewards.</p>}
       </Verdict>
     )

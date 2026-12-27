@@ -1,5 +1,6 @@
 /** Battle options, shared by the title, practice, the camp menu and the pause: what the fight asks of you, how it looks and what it teaches. */
 import { DemoFlash, DemoSpeed, DemoWindow, Options as Body, OptionsScreen, PickRow, SwitchRow } from '../../ui/Options';
+import { AccessRows } from '../../ui/AccessRows';
 import type { Choice } from '../../app/ui/Select';
 import { DIFFICULTY, type Difficulty } from '../content/contracts';
 import { paceOf, type BattlePace, type TacticsSettings } from '../presentation/BattleController';
@@ -115,5 +116,6 @@ export const OptionsLayer = ({
 }: Props & { onClose: () => void; kicker: string; doneTestId?: string }) => (
   <OptionsScreen kicker={kicker} onClose={onClose} doneTestId={doneTestId}>
     <Rows {...p} />
+    <AccessRows />
   </OptionsScreen>
 );

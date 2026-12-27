@@ -8,6 +8,7 @@ import { saveSlot } from '../../core/saveSlot';
 import { countOr0 as n, recordOr as obj } from '../../core/valid';
 export { browserKV, type KV } from '../../core/profileStore';
 import { TIERS, type Tier } from '../ai/brain';
+import { blankRates, validateRates, type Rates } from '../collection/rates';
 import { PAY, cap, starterOwned } from '../collection/economy';
 import { isStandard } from '../content/cards';
 import { ALL_DECKS } from '../content/decks';
@@ -57,6 +58,7 @@ export interface LegendsSave {
   deck: string;
   opponent: string;
   record: { wins: number; losses: number; draws: number };
+  rates: Rates;
   owned: Record<string, number>;
   shards: number;
   wins: Record<HeroId, number>;
@@ -82,6 +84,7 @@ export const blankSave = (): LegendsSave => ({
   deck: 'kai',
   opponent: 'random',
   record: { wins: 0, losses: 0, draws: 0 },
+  rates: blankRates(),
   owned: starterOwned(),
   shards: PAY.start,
   wins: heroes(() => 0),
@@ -140,6 +143,7 @@ export function validate(raw: unknown): LegendsSave | null {
     deck: known(o.deck) ? o.deck : 'kai',
     opponent: ALL_DECKS.some(d => d.id === o.opponent) ? (o.opponent as string) : 'random',
     record: { wins: n(rec.wins), losses: n(rec.losses), draws: n(rec.draws) },
+    rates: validateRates(o.rates),
     owned,
     shards: old ? base.shards : n(o.shards),
     wins: heroes(h => n(obj(o.wins)[h])),

@@ -7,7 +7,7 @@
 }
 .kx-eyebrow {
   margin: 0;
-  font-size: max(10px, 0.72em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.72em);
   font-weight: 800;
   letter-spacing: 0.22em;
   text-transform: uppercase;

@@ -137,7 +137,7 @@
   box-sizing: border-box;
   padding: 0.55rem 0.8rem;
   pointer-events: none;
-  font: 600 clamp(12.5px, 0.55vw + 7px, 17px) / 1.38 var(--kz-font);
+  font: 600 calc(var(--kz-tx, 1) * clamp(12.5px, 0.55vw + 7px, 17px)) / 1.38 var(--kz-font);
   letter-spacing: 0;
   text-align: left;
   text-transform: none;

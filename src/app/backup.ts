@@ -9,6 +9,7 @@ import * as tactics from '../tactics/save/save';
 import * as legends from '../legends/save/save';
 import * as convergence from '../convergence/save/save';
 import * as beasts from '../beasts/save/save';
+import { accessKey, parseAccess, saveAccess } from '../core/access';
 import * as arena from '../arena/save/save';
 
 const json = (t: string): unknown => {
@@ -58,6 +59,7 @@ export const PARTS: readonly Part[] = [
   ),
   part('convergence', 'Convergence', convergence.activeKey, convergence.importProfile, v => convergence.writeProfile(kv(), v)),
   part('beasts', 'Beasts', beasts.activeKey, beasts.importJournal, v => beasts.writeJournal(kv(), v)),
+  part('access', 'Text and colours', accessKey, parseAccess, v => saveAccess(v)),
   part('arena', 'Arena', arena.activeKey, arena.importProfile, v => arena.writeProfile(kv(), v)),
 ];
 const BACKUP_MAX = 4_000_000;

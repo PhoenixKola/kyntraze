@@ -1,7 +1,7 @@
 /* the end of a fight */
 .tm-result {
   z-index: 1300;
-  --kz-fs: clamp(12px, calc(0.48vw + 1vh), 32px);
+  --kz-fs: calc(var(--kz-tx-l, 1) * clamp(12px, calc(0.48vw + 1vh), 32px));
   font-size: var(--kz-fs);
 }
 .tm-result .tm-bg {

@@ -57,19 +57,25 @@ export function BattleResult({
   lead,
   journal,
   onClose,
+  onRetry,
 }: {
   outcome: Outcome;
   title: string;
   lead: string;
   journal: Journal;
   onClose: () => void;
+  onRetry?: () => void;
 }) {
   const tone: Tone = o.fled ? 'flee' : o.won ? 'win' : 'lose',
     stay = [...journal.team, ...journal.storage],
     learned = o.growth.flatMap(g => (g.k === 'learn' ? [g] : []));
   let i = 0;
   const say = o.blackout ? (
-    'Your team was overwhelmed. You are carried back to the Haven sanctuary and healed.'
+    onRetry ? (
+      'Your team was overwhelmed. Try again with your team, items and coins as they were, or be carried back to the Haven and healed.'
+    ) : (
+      'Your team was overwhelmed. You are carried back to the Haven sanctuary and healed.'
+    )
   ) : o.fled ? (
     `You slipped away from ${title} without a scratch.`
   ) : !o.won ? (
@@ -91,9 +97,16 @@ export function BattleResult({
       say={say}
       onClose={onClose}
       actions={
-        <Act main big onClick={onClose} data-pad-default="" data-testid="result-continue">
-          Continue
-        </Act>
+        <>
+          {onRetry && (
+            <Act main big onClick={onRetry} data-pad-default="" data-testid="result-retry">
+              Try again
+            </Act>
+          )}
+          <Act main={!onRetry} big onClick={onClose} {...(onRetry ? {} : { 'data-pad-default': '' })} data-testid="result-continue">
+            {onRetry ? 'Go to the Haven' : 'Continue'}
+          </Act>
+        </>
       }
     >
       {o.blackout && o.coins < 0 && (

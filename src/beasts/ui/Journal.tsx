@@ -12,12 +12,22 @@ import { dexCounts, type Journal } from '../core/progress';
 import { AFFINITIES, type Affinity, type ZoneId } from '../core/types';
 import { statsFor } from '../core/stats';
 import { AFF_NAME, AffIcon, Coin, CreatureImg, Painting, bArt, creatureUrl } from './kit';
-import { Book, Page, Ribbons, affVar, mapOf, pic, walk } from './Page';
+import { Act, Book, Page, Ribbons, affVar, mapOf, pic, walk } from './Page';
 import { ROLE_SAY, STAT_NAMES } from './words';
 
 type Tab = 'species' | 'quests' | 'secrets' | 'atlas' | 'milestones';
 const SEALS: Partial<Record<ZoneId, string>> = { canopy: 'seal_canopy', ashen: 'seal_ashen', basin: 'seal_basin', spire: 'seal_spire' };
-export function JournalScreen({ journal: j, tab: t0 = 'species', onClose }: { journal: Journal; tab?: Tab; onClose: () => void }) {
+export function JournalScreen({
+  journal: j,
+  tab: t0 = 'species',
+  onClose,
+  onTravel,
+}: {
+  journal: Journal;
+  tab?: Tab;
+  onClose: () => void /** absent when no journey is under way */;
+  onTravel?: (z: ZoneId) => void;
+}) {
   const [tab, setTab] = useState<Tab>(t0),
     cnt = dexCounts(j),
     of = (a: number, b: number) => `${a}/${b}`;
@@ -62,7 +72,7 @@ export function JournalScreen({ journal: j, tab: t0 = 'species', onClose }: { jo
       ) : tab === 'secrets' ? (
         <Secrets j={j} />
       ) : tab === 'atlas' ? (
-        <Atlas j={j} />
+        <Atlas j={j} onTravel={onTravel} />
       ) : (
         <Milestones j={j} />
       )}
@@ -346,7 +356,7 @@ function Secrets({ j }: { j: Journal }) {
     />
   );
 }
-function Atlas({ j }: { j: Journal }) {
+function Atlas({ j, onTravel }: { j: Journal; onTravel?: (z: ZoneId) => void }) {
   const [sel, setSel] = useState<ZoneId>(j.zone),
     z = ZONE_BY_ID[sel],
     o = zoneOpen(j, sel),
@@ -368,6 +378,11 @@ function Atlas({ j }: { j: Journal }) {
             <h2>{z.name}</h2>
           </header>
           <p className="lead">{z.blurb}</p>
+          {onTravel && o.open && sel !== j.zone && (
+            <Act main onClick={() => onTravel(sel)} data-testid="atlas-travel">
+              Travel here
+            </Act>
+          )}
           {o.open ? (
             <>
               <ul className="wild" aria-label="Creatures that live here">

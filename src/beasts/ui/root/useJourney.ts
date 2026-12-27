@@ -1,4 +1,5 @@
 import { type Screen, type BattleCtx, clone } from './shared';
+import { useAccess } from '../../../ui/AccessRows';
 import { useCalm } from '../../../ui/feel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { acquireRigs, hasRig, prewarm } from '../../rig/RigCreature';
@@ -29,7 +30,12 @@ export function useJourney({ entry }: { entry: string | undefined }) {
     [note, setNote] = useState(''),
     [dlg, setDlg] = useState<{ lines: Line[]; then?: () => void } | null>(null),
     [battle, setBattle] = useState<BattleCtx | null>(null);
-  const [result, setResult] = useState<{ o: Outcome; title: string; after: () => void } | null>(null),
+  const [result, setResult] = useState<{
+      o: Outcome;
+      title: string;
+      after: () => void /** a lost battle can be fought again as it began */;
+      retry?: () => void;
+    } | null>(null),
     [evo, setEvo] = useState<string | null>(null),
     [arrive, setArrive] = useState<{ zone: string; n: number } | null>(null),
     [shop, setShop] = useState(false),
@@ -72,14 +78,15 @@ export function useJourney({ entry }: { entry: string | undefined }) {
     window.setTimeout(() => setToast(x => (x === t ? '' : x)), 2600);
   }, []);
   useCalm(!!journal?.options.reducedMotion);
+  const { largeText } = useAccess();
   // biome-ignore lint/correctness/useExhaustiveDependencies: only the options matter here
   useEffect(() => {
     if (journal) {
       setVolumes(journal.options.music, journal.options.sfx);
-      document.documentElement.dataset.bsText = journal.options.textSize;
+      document.documentElement.dataset.bsText = largeText ? 'large' : journal.options.textSize;
       document.documentElement.dataset.bsRm = journal.options.reducedMotion ? '1' : '';
     }
-  }, [journal?.options]);
+  }, [journal?.options, largeText]);
   useEffect(() => {
     const team = jr.current?.team.map(c => c.species) ?? [],
       first = SPECIES.find(sp => hasRig(sp.id))?.id;

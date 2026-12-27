@@ -39,6 +39,8 @@ export interface Owned {
   item: string /** tempering steps, 0 to TEMPER_MAX */;
   plus?: number;
 }
+export type GearSet = Record<Slot, number | null>;
+export const SETS = 3;
 export interface Profile {
   heroes: Record<string, HeroProgress>;
   inventory: Owned[];
@@ -51,6 +53,7 @@ export interface Profile {
   bossWins: Record<string, string[]>;
   /** claimed rewards, newest last */ receipts: string[];
   difficulty: Difficulty;
+  /** saved gear sets per hero */ sets?: Record<string, (GearSet | null)[]>;
 }
 const RECEIPT_CAP = 200,
   SELL_SHARE = 0.4;
@@ -341,6 +344,26 @@ export function claimVictory(
   next.receipts = [...next.receipts, receipt].slice(-RECEIPT_CAP);
   return { profile: next, reward };
 }
+/** stored sets, field by field; a piece no longer owned becomes an empty slot */
+function cleanSets(raw: unknown, inventory: Owned[]): Profile['sets'] {
+  const out: NonNullable<Profile['sets']> = {};
+  for (const hero of HERO_IDS) {
+    const list = (raw as Record<string, unknown> | undefined)?.[hero];
+    if (!Array.isArray(list)) continue;
+    const kept = Array.from({ length: SETS }, (_, i): GearSet | null => {
+      const x = list[i];
+      if (!x || typeof x !== 'object') return null;
+      return Object.fromEntries(
+        SLOTS.map(s => {
+          const o = inventory.find(v => v.uid === x[s]);
+          return [s, o && ITEMS[o.item].slot === s ? o.uid : null];
+        }),
+      ) as GearSet;
+    });
+    if (kept.some(Boolean)) out[hero] = kept;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
 /** Validates stored data field by field; anything unknown is dropped, numbers are clamped, and one item instance is worn at most once. */
 export function sanitiseProfile(raw: unknown): Profile {
   const b = blankProfile();
@@ -385,7 +408,7 @@ export function sanitiseProfile(raw: unknown): Profile {
     const n = int(o.cleared?.[c.id], 0);
     if (n) cleared[c.id] = n;
   }
-  return {
+  const profile: Profile = {
     heroes,
     inventory,
     nextUid: Math.max(int(o.nextUid, b.nextUid), 1, ...inventory.map(x => x.uid + 1)),
@@ -398,4 +421,6 @@ export function sanitiseProfile(raw: unknown): Profile {
     receipts: strings(o.receipts).slice(-RECEIPT_CAP),
     difficulty: o.difficulty === 'story' || o.difficulty === 'challenging' ? o.difficulty : 'normal',
   };
+  const sets = cleanSets(o.sets, inventory);
+  return sets ? { ...profile, sets } : profile;
 }

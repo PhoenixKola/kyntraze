@@ -13,10 +13,12 @@ import { portraitUrl } from '../presentation/views';
 import { Overlays } from './BattleFx';
 import { CommandFan, Key, type Entry } from './CommandFan';
 import { Party, Turns, cmdArt, ico } from './Plates';
+import { Drill } from './Drill';
 import { Study } from './Study';
 import { BATTLE_PAD, usePad } from './usePad';
 import { OptionsLayer } from './Options';
 import { PauseMenu } from '../../ui/Frame';
+import { usePadLost } from '../../ui/padLost';
 import { heroPainting } from '../../presentation/forms/heroArt';
 import type { BattleController, TacticsSettings } from '../presentation/BattleController';
 
@@ -90,6 +92,7 @@ export function BattleHud({
   leaveLabels,
   joined,
   onSettings,
+  onRetry,
   onSuspend,
   onLeave,
 }: {
@@ -103,6 +106,7 @@ export function BattleHud({
   /** the ways out of the results screen, the first one primary */ endings: (outcome: 'won' | 'lost') => Ending[];
   leaveLabels: [suspend: string, abandon: string];
   onSettings: (s: TacticsSettings) => void;
+  onRetry: () => void;
   onSuspend: () => void;
   onLeave: () => void;
 }) {
@@ -475,6 +479,9 @@ export function BattleHud({
     'Escape',
     { names: BATTLE_PAD, release: name => up.current(name) },
   );
+  usePadLost(() => {
+    if (ctl.mode !== 'over' && !paused) setPause(true);
+  });
   useEffect(() => {
     const blur = () => {
       if (ctl.mode !== 'over') ctl.setPaused(true);
@@ -506,7 +513,7 @@ export function BattleHud({
       <div className="tb-top">
         <div className={`tb-enc ${enc.boss ? 'boss' : ''}`} data-testid="tx-enc">
           <b>{title ?? enc.name}</b>
-          <span key={s.stats.rounds ?? 1}>Round {Math.max(1, s.stats.rounds ?? 1)}</span>
+          <span key={s.stats.rounds ?? 1}>{ctl.drill ? 'Timing trainer' : `Round ${Math.max(1, s.stats.rounds ?? 1)}`}</span>
         </div>
         <Turns ctl={ctl} />
         <button
@@ -663,6 +670,7 @@ export function BattleHud({
         </div>
       )}
       <Overlays ctl={ctl} />
+      {ctl.drill && mode !== 'loading' && <Drill ctl={ctl} drill={ctl.drill} />}
       {(mode === 'presenting' || (mode === 'timing' && !p?.live)) && ctl.skippable && !ctl.skipping && (
         <button type="button" className="tb-skip" onClick={() => ctl.requestSkip()} data-testid="tx-skip">
           <i aria-hidden="true">▸▸</i>Skip <Key hot="Tab" pad="y" usingPad={pad} />
@@ -683,7 +691,7 @@ export function BattleHud({
         <PauseMenu
           testId="tx-pausemenu"
           closeTestId="tx-pause-close"
-          kicker={`Round ${Math.max(1, s.stats.rounds ?? 1)}`}
+          kicker={ctl.drill ? 'Timing trainer' : `Round ${Math.max(1, s.stats.rounds ?? 1)}`}
           note={title ?? enc.name}
           onClose={() => setPause(false)}
           entries={[
@@ -701,18 +709,35 @@ export function BattleHud({
               testId: 'tx-pause-options',
               run: () => setOpts(true),
             },
-            {
-              id: 'suspend',
-              label: leaveLabels[0],
-              hint: 'Your place in this battle is kept, so you can resume it.',
-              testId: 'tx-tomenu',
-              run: onSuspend,
-            },
+            ...(ctl.drill
+              ? []
+              : [
+                  {
+                    id: 'restart',
+                    label: 'Restart battle',
+                    hint: contract
+                      ? 'From the first turn, with the same party. Supplies used stay used.'
+                      : 'From the first turn, with the same party.',
+                    testId: 'tx-restart',
+                    run: onRetry,
+                  },
+                  {
+                    id: 'suspend',
+                    label: leaveLabels[0],
+                    hint: 'Your place in this battle is kept, so you can resume it.',
+                    testId: 'tx-tomenu',
+                    run: onSuspend,
+                  },
+                ]),
             {
               id: 'leave',
               label: leaveLabels[1],
               tone: 'danger',
-              hint: contract ? 'Gives up the battle: no reward, and supplies used stay used.' : 'Discards this practice battle.',
+              hint: ctl.drill
+                ? 'Back to the training ground.'
+                : contract
+                  ? 'Gives up the battle: no reward, and supplies used stay used.'
+                  : 'Discards this practice battle.',
               testId: 'tx-leave',
               run: onLeave,
             },

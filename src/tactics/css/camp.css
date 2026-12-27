@@ -328,6 +328,52 @@
   gap: 0.7em;
   width: 14.5em;
 }
+.tm-party .sets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 0.3em 0.45em;
+  justify-self: start;
+  padding: 0.35em 0.5em 0.5em;
+  background: rgb(var(--kz-veil) / 0.78);
+}
+.tm-party .sets > small {
+  flex-basis: 100%;
+  font-weight: 700;
+  color: var(--dim);
+}
+.tm-party .sets span {
+  display: grid;
+  gap: 0.2em;
+}
+.tm-party .sets button {
+  min-width: 2.6em;
+  height: 2.3em;
+  padding: 0 0.5em;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  color: #dfe9ee;
+  background: rgb(var(--kz-veil) / 0.82);
+  box-shadow: inset 0 -2px 0 rgb(255 255 255 / 0.22);
+  transition: background 0.15s;
+}
+.tm-party .sets .full > button:first-child {
+  box-shadow: inset 0 -2px 0 var(--h);
+}
+.tm-party .sets .on > button {
+  color: #071016;
+  background: var(--h);
+}
+.tm-party .sets button:is(:hover, :focus-visible):not([aria-pressed="true"]) {
+  background: rgb(255 255 255 / 0.2);
+}
+.tm-party .sets .keep {
+  height: 1.8em;
+  font-size: 0.8em;
+  color: var(--dim);
+}
 .tm-party .slot {
   display: grid;
   justify-items: start;

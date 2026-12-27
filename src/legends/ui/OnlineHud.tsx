@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { CLOCK_DEFAULT, type EndReason } from '../net/protocol';
 import type { OnlineSession } from '../net/session';
 import { THEM, YOU, type DuelController } from '../presentation/controller';
+import { Recap } from './Recap';
 import { Verdict } from './Verdict';
 
 const REASON: Record<EndReason, { won: string; lost: string; draw: string }> = {
@@ -181,6 +182,7 @@ export function OnlineResult({
         </>
       }
     >
+      <Recap ctl={ctl} />
       <p className="quiet" data-testid="lg-ol-unranked">
         Friendly duel: unranked, no Echo Shards, nothing added to your collection.
       </p>

@@ -125,7 +125,7 @@
   flex-wrap: wrap;
   gap: 0.3em 1.4em;
   margin: 0;
-  font-size: max(12px, 0.78em);
+  font-size: max(calc(12px * var(--kz-tx, 1)), 0.78em);
   color: rgb(255 255 255 / 0.6);
 }
 .kz-hints span {
@@ -317,7 +317,7 @@
   flex-direction: column-reverse;
 }
 .kz-facts dt {
-  font-size: max(12px, 0.8em);
+  font-size: max(calc(12px * var(--kz-tx, 1)), 0.8em);
   color: rgb(255 255 255 / 0.68);
 }
 .kz-facts dd {

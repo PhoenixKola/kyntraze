@@ -23,6 +23,7 @@ import {
   type Done,
   type Profile,
 } from '../progression/profile';
+import { saveSet, setsOf, wearSet, wearsSet } from '../progression/sets';
 import { Painting } from './Kit';
 import { icon, itemEffects } from './format';
 
@@ -153,6 +154,38 @@ export function Roster({
       <div className="stand">
         <Painting hero={hero} form={form} className={forms.includes(form) ? '' : 'sealed'} />
         <div className="slots">
+          <div className="sets" role="group" aria-label="Saved gear sets">
+            <small>Gear sets</small>
+            {setsOf(profile, hero).map((set, i) => {
+              const on = !!set && wearsSet(profile, hero, set);
+              return (
+                <span key={i} className={set ? (on ? 'on' : 'full') : ''}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    title={!set ? 'Save what is worn now' : on ? 'Worn now' : 'Put this set on'}
+                    aria-label={!set ? `Save the worn gear as set ${i + 1}` : on ? `Set ${i + 1}, worn` : `Wear set ${i + 1}`}
+                    onClick={() => !on && onApply(set ? wearSet(profile, hero, i) : saveSet(profile, hero, i))}
+                    data-testid={`tx-set-${i}`}
+                  >
+                    {set ? i + 1 : '+'}
+                  </button>
+                  {set && !on && (
+                    <button
+                      type="button"
+                      className="keep"
+                      title="Replace this set with what is worn now"
+                      aria-label={`Save the worn gear over set ${i + 1}`}
+                      onClick={() => onApply(saveSet(profile, hero, i))}
+                      data-testid={`tx-set-save-${i}`}
+                    >
+                      Save
+                    </button>
+                  )}
+                </span>
+              );
+            })}
+          </div>
           {SLOTS.map(s => {
             const o = ownedOf(profile, state.gear[s]),
               it = o ? ITEMS[o.item] : null,

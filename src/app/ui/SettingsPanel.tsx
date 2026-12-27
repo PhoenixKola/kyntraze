@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent } from 'react';
 import type { Backup } from '../backup';
 import type { GameSettings, SaveV1, VolumeKey } from '../../sim/SaveSystem';
+import { setAccess } from '../../core/access';
+import { FULL_KEY_NOTE, FULL_NOTE, SIGHT_CHOICES, SIGHT_NOTE, TEXT_NOTE, useAccess, useFullscreen } from '../../ui/AccessRows';
 import { ControllerMap } from './ControllerBadge';
 import { Emblem } from '../../ui/emblems';
 import '../../ui/settingsGlobal.css';
-type Tab = 'audio' | 'play' | 'controls' | 'data';
+type Tab = 'audio' | 'play' | 'access' | 'controls' | 'data';
 const TABS: [Tab, string, string, string][] = [
   ['audio', 'Audio', 'sound', 'Volume and mute'],
   ['play', 'Gameplay', 'play', 'Effects, pausing, co-op'],
+  ['access', 'Display', 'eye', 'Screen, text, colours'],
   ['controls', 'Controls', 'pad', 'Keyboard and controller'],
   ['data', 'Save data', 'archive', 'Back up or restore Rush'],
 ];
@@ -132,8 +135,34 @@ function SaveData({ save, inRun }: { save: SaveV1; inRun: boolean }) {
     </>
   );
 }
+const Switch = ({
+  name,
+  note,
+  on,
+  onChange,
+  testId,
+}: {
+  name: string;
+  note: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+  testId: string;
+}) => (
+  <label className="ks-row">
+    <span className="ks-text">
+      <b>{name}</b>
+      <small>{note}</small>
+    </span>
+    <em className={`ks-state ${on ? 'on' : ''}`} aria-hidden="true">
+      {on ? 'On' : 'Off'}
+    </em>
+    <input type="checkbox" role="switch" checked={on} aria-checked={on} onChange={() => onChange(!on)} data-testid={testId} />
+  </label>
+);
 export function SettingsPanel({ save, inRun = false, settings, onChange, onClose, context = 'rush' }: Props) {
-  const box = useRef<HTMLElement>(null);
+  const box = useRef<HTMLElement>(null),
+    full = useFullscreen(),
+    sight = useAccess();
   // focus moves into Settings and returns to whatever opened it (a title button, the hub pause, a game's pause menu) when it closes
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -168,13 +197,14 @@ export function SettingsPanel({ save, inRun = false, settings, onChange, onClose
   }, [onClose]);
   const toggle = (id: 'mute' | 'reducedEffects' | 'pauseOnBlur' | 'coopSplit') => onChange({ ...settings, [id]: !settings[id] });
   const scope = (s: string) => <b className="ks-scope">{s}</b>;
-  const slider = (id: VolumeKey, name: string, note: string) => {
+  const slider = (id: VolumeKey | 'effects', name: string, note: string, where?: string) => {
     const v = Math.round(settings[id] * 100);
     return (
       <label className="ks-row ks-vol">
         <span className="ks-text">
           <b>{name}</b>
           <small>{note}</small>
+          {where && scope(where)}
         </span>
         <input
           type="range"
@@ -182,7 +212,7 @@ export function SettingsPanel({ save, inRun = false, settings, onChange, onClose
           max={100}
           step={5}
           value={v}
-          aria-label={`${name} volume`}
+          aria-label={id === 'effects' ? name : `${name} volume`}
           style={{ '--p': `${v}%` } as CSSProperties}
           onChange={e => onChange({ ...settings, [id]: Number(e.target.value) / 100 })}
         />
@@ -280,9 +310,59 @@ export function SettingsPanel({ save, inRun = false, settings, onChange, onClose
             {tab === 'play' && (
               <div className="setting-options ks-list">
                 {row('reducedEffects', 'Reduced visual effects', 'Removes flashes, halo and camera shake', SCOPE.nexusRush)}
+                {!settings.reducedEffects &&
+                  slider('effects', 'Effect strength', 'Camera shake, flashes and screen ripples; 0 is the same as reduced', SCOPE.rush)}
                 {row('pauseOnBlur', 'Pause on focus loss', 'Prevents damage while alt-tabbed', SCOPE.rush)}
                 {row('coopSplit', 'Co-op split screen', 'Local co-op: splits the view when the partners are far apart', SCOPE.rush)}
               </div>
+            )}
+            {tab === 'access' && (
+              <>
+                <p className="ks-note">
+                  {scope('All six games')} These hold everywhere at once. Each game has them in its own options too.
+                </p>
+                <div className="setting-options ks-list">
+                  {full.can && (
+                    <Switch
+                      name="Fullscreen"
+                      note={full.byKey ? FULL_KEY_NOTE : FULL_NOTE}
+                      on={full.on}
+                      onChange={on => void full.set(on)}
+                      testId="opt-fullscreen"
+                    />
+                  )}
+                  <Switch
+                    name="Larger text"
+                    note={TEXT_NOTE}
+                    on={sight.largeText}
+                    onChange={largeText => setAccess({ largeText })}
+                    testId="opt-large-text"
+                  />
+                  <div className="ks-row ks-pick">
+                    <span className="ks-text">
+                      <b id="ks-sight">Colour-blind colours</b>
+                      <small>
+                        {SIGHT_NOTE} {SIGHT_CHOICES.find(c => c.value === sight.sight)?.hint}
+                      </small>
+                    </span>
+                    <span role="radiogroup" aria-labelledby="ks-sight" data-testid="opt-sight" data-value={sight.sight}>
+                      {SIGHT_CHOICES.map(c => (
+                        <button
+                          key={c.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={c.value === sight.sight}
+                          className={c.value === sight.sight ? 'on' : ''}
+                          onClick={() => setAccess({ sight: c.value })}
+                          data-testid={`opt-sight-${c.value}`}
+                        >
+                          {c.label}
+                        </button>
+                      ))}
+                    </span>
+                  </div>
+                </div>
+              </>
             )}
             {tab === 'controls' && (
               <>

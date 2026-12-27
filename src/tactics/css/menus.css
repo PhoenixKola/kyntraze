@@ -540,6 +540,18 @@
   background: var(--plate);
   scrollbar-width: thin;
 }
+.tm-train .tm-drill {
+  display: grid;
+  gap: 0.15em;
+  width: 100%;
+  margin-bottom: 1em;
+  padding: 0.7em 1em;
+  text-align: left;
+}
+.tm-train .tm-drill small {
+  font-weight: 500;
+  opacity: 0.85;
+}
 .tm-train aside h2 {
   margin-bottom: 0.4em;
   font-size: 1.5em;

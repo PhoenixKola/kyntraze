@@ -7,6 +7,7 @@ import { BOSS_DOWN } from '../adventure/story';
 import { RULES } from '../core/types';
 import { THEM, YOU, type DuelController } from '../presentation/controller';
 import { artUrl } from './Kit';
+import { Recap } from './Recap';
 import { Verdict } from './Verdict';
 
 const bossOf = (id: string) => BOSSES.find(b => b.id === id) ?? null;
@@ -148,6 +149,8 @@ export function AdventureResult({ ctl, end, hero }: { ctl: DuelController; end: 
           )}
         </>
       }
-    />
+    >
+      <Recap ctl={ctl} />
+    </Verdict>
   );
 }

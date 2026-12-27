@@ -1,4 +1,3 @@
-import { systemReducedMotion } from '../../core/format';
 import { artFor } from '../../bonds/runtime';
 import { installShakePolicy } from '../render/cameraKick';
 import { MasteryFx } from '../render/masteryFx';
@@ -106,7 +105,7 @@ export class ArenaScene extends Phaser.Scene {
   private ultCur = 0;
   /** Reduced Effects setting OR the OS-level prefers-reduced-motion request: both calm the presentation (never the simulation). */
   private get reduced() {
-    return this.bridge.getSettings().reducedEffects || systemReducedMotion();
+    return this.bridge.calm();
   }
   private lastPtrX = NaN;
   private lastPtrY = NaN;
@@ -129,6 +128,7 @@ export class ArenaScene extends Phaser.Scene {
           !!this.bridge.getUnlocks().stillfire,
           this.bridge.getRunConfig(),
         );
+    this.bridge.putBack(this.simulation);
     const applyZoom = () => this.cameras.main.setZoom(fitZoom(this.scale.width, this.scale.height));
     applyZoom();
     this.scale.on(Phaser.Scale.Events.RESIZE, applyZoom);
@@ -138,6 +138,7 @@ export class ArenaScene extends Phaser.Scene {
         const st = this.simulation.state as unknown as { party?: unknown; partner?: unknown };
         return !!st.party || !!st.partner;
       },
+      strength: () => this.bridge.getSettings().effects,
     });
     this.time.delayedCall(1500, () => {
       const later = (this.registry.get(P03_DEFERRED) ?? []) as [string, string][];
@@ -533,6 +534,7 @@ export class ArenaScene extends Phaser.Scene {
     } else this.victoryClock = -1;
     this.debug?.draw(s);
     this.fx.render(s, this.reduced);
+    if (this.worldFeel) this.worldFeel.grade.strength = this.bridge.getSettings().effects;
     this.worldFeel?.update(
       s,
       Math.min(0.05, (simDelta === 0 && s.phase === 'running' ? 0 : delta) / 1000),

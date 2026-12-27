@@ -3,7 +3,8 @@ import type { NetClient } from '../net/RemoteSimulation';
 import type { StoryBeat } from '../b22/story';
 import type { GameBridge } from '../bridge/GameBridge';
 import { type ArenaId, ARENAS } from '../content/arenas';
-import { useState, useSyncExternalStore, useEffect } from 'react';
+import { useRef, useState, useSyncExternalStore, useEffect } from 'react';
+import { usePadLost } from '../ui/padLost';
 import { warmForms } from '../ui/revealStore';
 import { type ChronResult, ResultsScreen, type OnlineResultView } from './ui/ResultsScreen';
 import { loadSave } from '../sim/SaveSystem';
@@ -79,6 +80,28 @@ export function GameStage({
       }
     });
   }); // a rematch: the same connection and room go back to the lobby
+  usePadLost(() => bridge.pause());
+  const leaving = useRef(false);
+  useEffect(() => {
+    const keep = () => {
+      if (!leaving.current) bridge.keep();
+    };
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') keep();
+    };
+    const timer = window.setInterval(keep, 20_000);
+    window.addEventListener('pagehide', keep);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('pagehide', keep);
+      document.removeEventListener('visibilitychange', hidden);
+    };
+  }, [bridge]);
+  // a pick or a pause is the natural place to be put back to
+  useEffect(() => {
+    if (!leaving.current && (snapshot.phase === 'upgrade' || snapshot.phase === 'paused')) bridge.keep();
+  }, [snapshot.phase, bridge]);
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -142,13 +165,13 @@ export function GameStage({
           s={snapshot}
           pad={pad}
           onPause={() => bridge.togglePause()}
-          reduced={bridge.getSettings().reducedEffects}
+          reduced={bridge.calm()}
           onForm={(f, go) => bridge.pickForm(f, go)}
           onKey={code => bridge.pressKey(code)}
         />
       )}
       {ready && <FormReveal />}
-      {ready && snapshot.mastery && <MasteryCue m={snapshot.mastery} reduced={bridge.getSettings().reducedEffects} />}
+      {ready && snapshot.mastery && <MasteryCue m={snapshot.mastery} reduced={bridge.calm()} />}
       {ready && snapshot.dojo && snapshot.phase === 'running' && (
         <DojoPanel d={snapshot.dojo} onCmd={c => bridge.dojo(c)} onExit={onHome} />
       )}
@@ -245,7 +268,20 @@ export function GameStage({
           online={!!bridge.getNet()}
           modeLabel={bridge.getNet() ? undefined : snapshot.dojo ? 'MASTERY DOJO' : modeLabel}
           onResume={() => bridge.togglePause()}
-          onHome={onHome}
+          onLater={
+            bridge.keeps()
+              ? () => {
+                  bridge.keep();
+                  leaving.current = true;
+                  onHome();
+                }
+              : undefined
+          }
+          onHome={() => {
+            leaving.current = true;
+            bridge.forget();
+            onHome();
+          }}
           onSettings={onSettings}
         />
       )}

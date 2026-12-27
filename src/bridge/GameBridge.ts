@@ -23,6 +23,9 @@ import { abilityView } from './abilityView';
 import { CooldownPeaks } from './cooldownPeaks';
 import { runHud } from './runHud';
 import { dealtView } from './dealtView';
+import { statSheet } from './statSheet';
+import { systemReducedMotion } from '../core/format';
+import { canKeep, dropKeptRun, storeKeptRun, type KeptRun } from '../sim/keptRun';
 import { tollView } from './tollView';
 import { artFor } from '../bonds/runtime';
 import { masteryHud } from '../sim/mastery/hooks';
@@ -59,7 +62,7 @@ export class GameBridge {
   private deathShown = false;
   private victoryShown = false;
   /** B18: one identity per run (never derived from the seed, so retrying the same seed is a new run); its reward is granted at most once. */
-  readonly runId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  runId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   private reward: RunReward | null = null;
   private finalized = false;
   private bondNews: string[] = [];
@@ -139,6 +142,52 @@ export class GameBridge {
   /** The loadout this run was deployed with (frozen at construction). */
   getRunConfig(): RunConfig {
     return this.config ?? NO_CONFIG;
+  }
+  private kept: KeptRun | null = null;
+  private menu: unknown = null;
+  /** The run left half way goes on under its own identity, so whatever it earns is still paid once. */
+  resume(k: KeptRun) {
+    this.kept = k;
+    this.runId = k.runId;
+    this.config = k.config;
+    this.challengeId = k.challengeId;
+    this.endlessLeg = this.finalized = k.endlessLeg;
+  }
+  putBack(sim: Simulation) {
+    if (this.kept) sim.thaw(this.kept.sim);
+  }
+  /** what the menus need to show this run again later; without it nothing is kept */
+  setMenu(menu: unknown) {
+    this.menu = menu;
+  }
+  /** Can this run be left and continued? */
+  keeps() {
+    return !!this.menu && !this.net && !this.partner && !!this.sim && canKeep(this.sim.state);
+  }
+  keep(): boolean {
+    const s = this.sim?.state;
+    if (!s || !this.keeps()) return false;
+    return storeKeptRun(
+      {
+        runId: this.runId,
+        seed: s.seed,
+        arena: s.arenaId,
+        config: this.config,
+        challengeId: this.challengeId,
+        endlessLeg: this.endlessLeg,
+        menu: this.menu,
+      },
+      this.sim!,
+    );
+  }
+  /** a finished or abandoned run is not one to continue */
+  forget() {
+    if (this.menu && !this.net && !this.partner) dropKeptRun();
+  }
+  /** the calm presentation: chosen here, asked for by the system, or effects turned all the way down */
+  calm() {
+    const g = this.save.settings;
+    return g.reducedEffects || g.effects <= 0 || systemReducedMotion();
   }
   bind(sim: Simulation) {
     this.sim = sim;
@@ -345,7 +394,8 @@ export class GameBridge {
       bondNews: this.bondNews,
       nemesisNews: this.nemesisNews,
       toll: s.phase === 'dead' || s.phase === 'victory' ? tollView(s) : null,
-      dealt: s.phase === 'dead' || s.phase === 'victory' ? dealtView(s) : [],
+      dealt: s.phase === 'dead' || s.phase === 'victory' || s.phase === 'paused' ? dealtView(s) : [],
+      sheet: s.phase === 'paused' ? statSheet(s) : [],
       lf: lfHud(s),
       ody: odyHud(s),
       marks: this.save.meta.marks,
@@ -358,6 +408,7 @@ export class GameBridge {
     if ((s.phase === 'dead' || s.phase === 'victory') && phaseChanged) {
       const stats = this.sim!.stats();
       this.finalizeMeta(s);
+      this.forget();
       if (!this.save.best || stats.score > this.save.best.score) {
         this.save.best = { ...stats, hero: s.hero };
         storeSave(this.save);

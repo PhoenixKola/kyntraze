@@ -67,7 +67,7 @@ input:focus-visible {
   position: relative;
 }
 .eyebrow {
-  font-size: max(10px, calc(12 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
   font-weight: 800;
   letter-spacing: 0.22em;
   color: var(--amber);
@@ -126,7 +126,7 @@ input:focus-visible {
   letter-spacing: 0.15em;
   margin: calc(24 * var(--u)) 0 calc(24 * var(--u));
   color: #b9cbd6;
-  font-size: max(10px, calc(12 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
 }
 .title-buttons {
   display: flex;
@@ -140,7 +140,7 @@ input:focus-visible {
   border: 0;
   color: #b1c5cb;
   padding: 7px 2px;
-  font-size: max(10px, calc(11 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   letter-spacing: 0.15em;
   font-weight: 800;
   text-align: left;
@@ -165,7 +165,7 @@ input:focus-visible {
   border-radius: 4px;
   background: #101b28;
   color: #dce8ec;
-  font-size: max(10px, calc(10 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
   font-weight: 900;
   letter-spacing: 0.06em;
 }
@@ -183,7 +183,7 @@ input:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   margin-top: calc(18 * var(--u));
-  font-size: max(10px, calc(10 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
   letter-spacing: 0.12em;
   font-weight: 800;
   color: var(--dim);
@@ -213,7 +213,7 @@ input:focus-visible {
 .hero-card-index {
   padding: calc(12 * var(--u)) calc(15 * var(--u));
   letter-spacing: 0.13em;
-  font-size: max(10px, calc(10 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
   color: #9fb4c0;
   font-weight: 800;
 }
@@ -237,20 +237,20 @@ input:focus-visible {
   margin: 0 0 3px;
 }
 .hero-copy p {
-  font-size: max(10px, calc(12 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
   color: #bdcdd5;
   margin: 0 0 8px;
 }
 .hero-copy small {
   letter-spacing: 0.1em;
-  font-size: max(10px, calc(10 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
   color: var(--amber-hi);
 }
 .hero-status {
   padding: calc(9 * var(--u)) calc(15 * var(--u));
   background: #172a3a;
   color: #bfe6df;
-  font-size: max(10px, calc(9 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
   font-weight: 900;
   letter-spacing: 0.1em;
   margin-top: auto;
@@ -366,13 +366,13 @@ input:focus-visible {
   font-weight: 900;
 }
 .modal p {
-  font-size: max(10px, calc(12 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
   color: #b6c6cc;
   margin: calc(8 * var(--u)) 0 calc(12 * var(--u));
 }
 .modal .eyebrow {
   color: var(--amber);
-  font-size: max(10px, calc(11 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   margin: 0 0 calc(6 * var(--u));
 }
 
@@ -394,14 +394,14 @@ input:focus-visible {
   display: flex;
   flex-direction: column;
   color: #8fa8b6;
-  font-size: max(10px, calc(9 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
   letter-spacing: 0.13em;
   font-weight: 900;
 }
 .run-stats strong,
 .result-grid strong {
   color: #f0f3ef;
-  font-size: max(12px, calc(18 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(12px, calc(18 * var(--u))));
   margin-top: calc(4 * var(--u));
   word-break: break-all;
   font-variant-numeric: tabular-nums;
@@ -434,7 +434,7 @@ input:focus-visible {
   padding: 2px 8px;
   border: 1px solid #3f7480;
   background: rgba(6, 18, 26, 0.85);
-  font-size: max(10px, calc(8 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(8 * var(--u))));
   letter-spacing: 0.12em;
   color: #8ff0ea;
   white-space: nowrap;
@@ -541,7 +541,7 @@ input:focus-visible {
   display: flex;
   align-items: baseline;
   gap: calc(8 * var(--u));
-  font-size: max(10px, calc(11 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   letter-spacing: 0.16em;
   font-weight: 800;
   white-space: nowrap;
@@ -629,7 +629,7 @@ input:focus-visible {
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
 }
 .boss-warning span {
-  font-size: max(10px, calc(13 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(13 * var(--u))));
   letter-spacing: 0.24em;
   color: #ffd6e0;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
@@ -704,7 +704,7 @@ input:focus-visible {
 }
 .finale-banner b {
   display: block;
-  font-size: max(12px, calc(20 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(12px, calc(20 * var(--u))));
   letter-spacing: 0.24em;
   font-weight: 900;
   color: #ffd9dc;
@@ -713,7 +713,7 @@ input:focus-visible {
 .finale-banner span {
   display: block;
   margin-top: 2px;
-  font-size: max(10px, calc(11 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   letter-spacing: 0.18em;
   color: #ff9aa0;
   font-weight: 700;
@@ -753,7 +753,7 @@ input:focus-visible {
 }
 .victory-banner span {
   margin-top: calc(6 * var(--u));
-  font-size: max(10px, calc(16 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(16 * var(--u))));
   letter-spacing: 0.34em;
   color: #bff3f0;
   font-weight: 800;
@@ -882,7 +882,7 @@ input:focus-visible {
   border-radius: 999px;
   background: rgba(12, 16, 24, 0.9);
   color: #ffe3b0;
-  font-size: max(11px, calc(13 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(13 * var(--u))));
   letter-spacing: 0.04em;
   text-align: center;
   pointer-events: none;

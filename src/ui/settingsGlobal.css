@@ -14,7 +14,7 @@
   width: min(58.7em, 94vw);
   height: min(41.4em, 92vh);
   padding: 22px 24px 0;
-  font: clamp(15px, 1.75vmin, 26px) / 1.4 var(--kz-font);
+  font: calc(var(--kz-tx-l, 1) * clamp(15px, 1.75vmin, 26px)) / 1.4 var(--kz-font);
   color: #dfe6ee;
   overflow: hidden;
 }
@@ -176,7 +176,7 @@
   max-width: 100%;
   padding: 2px 9px;
   border-radius: 99px;
-  font-size: max(10px, 0.78em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.78em);
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #dfeaf3;
@@ -316,6 +316,27 @@
   background: var(--kz-parchment);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ks-ac) 70%, transparent);
 }
+.ks-pick > [role="radiogroup"] {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.ks-pick button {
+  min-width: 3.6em;
+  min-height: 2.3em;
+  padding: 0 0.7em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+}
+.ks-pick button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.ks-pick button.on {
+  color: #10161f;
+  font-weight: 700;
+  background: var(--ks-ac);
+  border-color: var(--ks-ac);
+}
 .ks-num {
   font-style: normal;
   font-weight: 700;
@@ -420,7 +441,7 @@
   .ks {
     width: 96vw;
     padding: 16px 16px 0;
-    font-size: 14px;
+    font-size: calc(14px * var(--kz-tx, 1));
   }
   .ks-body {
     grid-template-columns: 1fr;
@@ -459,7 +480,7 @@
   .ks {
     height: 96vh;
     padding-top: 12px;
-    font-size: 13px;
+    font-size: calc(13px * var(--kz-tx, 1));
   }
   .ks-mark {
     display: none;

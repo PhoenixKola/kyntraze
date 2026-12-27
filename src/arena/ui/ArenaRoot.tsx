@@ -29,6 +29,7 @@ import { SetupScreen } from './Setup';
 import { MatchScreen } from './MatchScreen';
 import { RecordsScreen } from './Records';
 import { OptionsPanel } from './Screens';
+import { useAccess } from '../../ui/AccessRows';
 import { useToasts } from './kit';
 import { useEscapeBack } from '../../ui/useEscapeBack';
 
@@ -51,7 +52,8 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
     sessionRef = useRef<Session | null>(null),
     toasts = useToasts();
   profileRef.current = profile;
-  const s = profile.settings;
+  const s = profile.settings,
+    { largeText } = useAccess();
   if (!audio.current) audio.current = new ArenaAudio();
 
   const commit = useCallback((next: Profile, got: string[] = []) => {
@@ -111,11 +113,11 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
     () => setScreen('home'),
   );
   useEffect(() => {
-    document.documentElement.dataset.arText = s.textLarge ? 'large' : '';
+    document.documentElement.dataset.arText = s.textLarge || largeText ? 'large' : '';
     return () => {
       delete document.documentElement.dataset.arText;
     };
-  }, [s.textLarge]);
+  }, [s.textLarge, largeText]);
 
   const closeSession = useCallback(() => {
     sessionRef.current?.dispose();

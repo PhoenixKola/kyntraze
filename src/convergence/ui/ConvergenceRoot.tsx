@@ -33,6 +33,8 @@ import { Setup } from './Setup';
 import { OnlineRoot } from './Online';
 import { Records } from './Records';
 import { MatchScreen } from './MatchScreen';
+import { blankAcc, dropSuspended, loadSuspended, settle, suspend, type Acc } from '../save/suspended';
+import { neutralFor } from '../content/neutrals';
 import type { After, EndData } from './EndScreen';
 import { useExitLabel } from '../../ui/exitLabel';
 
@@ -57,6 +59,8 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
     [failed, setFailed] = useState(false),
     [options, setOptions] = useState(false);
   const [tour, setTour] = useState<Tournament | null>(null),
+    [acc, setAcc] = useState<Acc>(blankAcc),
+    [left, setLeft] = useState(() => loadSuspended(kv)),
     [after, setAfter] = useState<After | null>(null),
     [toasts, setToasts] = useState<string[]>([]),
     cfg = useRef<{ d: Difficulty; a: ArenaId; seed: number | null }>({ d: 'adept', a: 'aether', seed: null });
@@ -109,13 +113,30 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
     setAfter(null);
     const ns = { ...pRef.current.settings, arena: a };
     persist({ ...pRef.current, settings: ns, progress: { ...pRef.current.progress, difficulty: d } });
+    dropSuspended(kv);
+    setAcc(blankAcc());
     setTour(newTournament(seed ?? freshSeed(), d, a));
+    setRun(r => r + 1);
+    setScreen('tournament');
+  };
+  const keep = useCallback((x: Acc) => tour && suspend(kv, tour, pRef.current.settings.arena, x), [kv, tour]);
+  const resume = () => {
+    const x = loadSuspended(kv);
+    setLeft(x);
+    if (!x) return;
+    const on = settle(x, (seat, round) => (seat === null ? (neutralFor(round)?.name ?? 'Neutral') : x.t.ids[seat].name));
+    cfg.current = { d: on.t.difficulty, a: on.arena, seed: on.t.seed };
+    setAfter(null);
+    setAcc(on.acc);
+    persist({ ...pRef.current, settings: { ...pRef.current.settings, arena: on.arena } });
+    setTour(on.t);
     setRun(r => r + 1);
     setScreen('tournament');
   };
   const again = () => begin(cfg.current.d, arenaOk, null);
   const onEnd = useCallback(
     (rec: MatchRecord, data: EndData) => {
+      dropSuspended(kv);
       const before = pRef.current,
         r = awardMatch(before.progress, rec);
       let p = r.progress;
@@ -138,7 +159,7 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
       });
       queue(r.earned);
     },
-    [persist, queue],
+    [persist, queue, kv],
   );
   /** a friend table leaves one private, unranked note per match id: no milestone, unlock or leaderboard entry */
   const onOnline = useCallback(
@@ -174,6 +195,8 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
   };
   const resetNow = () => {
     clearProfile(kv, key);
+    dropSuspended(kv);
+    setLeft(null);
     const b = blankProfile();
     pRef.current = b;
     setProfile(b);
@@ -201,15 +224,19 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
             settings={{ ...s, arena: arenaOk }}
             onSettings={setSettings}
             session={{ kind: 'tournament', t: tour }}
+            keep={keep}
+            acc={acc}
             onExit={() => {
               setScreen('menu');
               setTour(null);
+              setLeft(loadSuspended(kv));
             }}
             onEnd={onEnd}
             after={after ? { ...after, crest: pr.crest } : null}
             onAgain={again}
             onSetup={() => {
               setTour(null);
+              setLeft(null);
               setScreen('setup');
             }}
           />
@@ -270,6 +297,8 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
       exitLabel={exitLabel}
       onExit={onExit}
       onGo={setScreen}
+      left={left && { round: left.t.match.round, integrity: left.t.match.seats[0].integrity }}
+      onResume={resume}
       onOptions={() => setOptions(true)}
     >
       {toast}

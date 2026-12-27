@@ -8,7 +8,7 @@
   margin: 0;
   padding: calc(3 * var(--u)) calc(44 * var(--u));
   white-space: nowrap;
-  font-size: max(10px, calc(16 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(16 * var(--u))));
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #ffeec8;
@@ -48,7 +48,7 @@
     0 calc(3 * var(--u)) 0 #000;
 }
 .lg-announce small {
-  font-size: max(10px, calc(17 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(17 * var(--u))));
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #e6e0fa;
@@ -119,7 +119,7 @@
 }
 .lg-inspect li {
   padding: calc(5 * var(--u)) calc(9 * var(--u));
-  font-size: max(10px, calc(12 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
   line-height: 1.28;
   color: #ddd6f0;
   background: rgba(9, 8, 24, 0.97);
@@ -278,7 +278,7 @@
   overflow-y: auto;
   scrollbar-width: thin;
   padding: calc(10 * var(--u)) calc(12 * var(--u));
-  font-size: max(10px, calc(12.5 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12.5 * var(--u))));
   line-height: 1.28;
   color: #e6e0f6;
   background: rgba(9, 8, 24, 0.97);
@@ -334,6 +334,6 @@
 .lg-outcome small {
   display: block;
   margin-top: 0.6em;
-  font-size: max(10px, 0.88em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.88em);
   color: #b8b0d4;
 }

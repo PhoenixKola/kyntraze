@@ -29,7 +29,7 @@
   display: grid;
   gap: 0.6em;
   justify-items: center;
-  font-size: clamp(12px, 1.6vmin, 20px);
+  font-size: calc(var(--kz-tx, 1) * clamp(12px, 1.6vmin, 20px));
 }
 .bs-boot-card small {
   letter-spacing: 0.5em;

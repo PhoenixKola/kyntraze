@@ -68,8 +68,8 @@
   width: min(100cqw, 177.7778cqh);
   aspect-ratio: 16 / 9;
   --u: calc(min(100cqw, 177.7778cqh) / 1280);
-  --fs: max(11px, calc(15 * var(--u)));
-  --fs-s: max(10px, calc(12.5 * var(--u)));
+  --fs: calc(var(--kz-tx, 1) * max(11px, calc(15 * var(--u))));
+  --fs-s: calc(var(--kz-tx, 1) * max(10px, calc(12.5 * var(--u))));
   --fs-l: max(14px, calc(21 * var(--u)));
   overflow: hidden;
   background: #070d12;
@@ -288,7 +288,7 @@
   letter-spacing: 0.34em;
   text-transform: uppercase;
   color: #dcefff;
-  font-size: max(10px, calc(15 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(15 * var(--u))));
 }
 .tx-cutin b {
   font-size: max(20px, calc(48 * var(--u)));
@@ -367,7 +367,7 @@
 }
 .tx-stamp small {
   position: relative;
-  font-size: max(10px, calc(15 * var(--u)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(15 * var(--u))));
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #fff;
@@ -557,7 +557,7 @@
 }
 .tx-link-btn {
   font: inherit;
-  font-size: max(10px, 0.82em);
+  font-size: max(calc(10px * var(--kz-tx, 1)), 0.82em);
   letter-spacing: 0.12em;
   color: #b9d6dc;
   background: none;

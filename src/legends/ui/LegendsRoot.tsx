@@ -24,6 +24,9 @@ import {
   type LegendsSave,
   type Settings,
 } from '../save/save';
+import { checked, dropDuel, keepDuel, loadKept, type KeptKind } from '../save/suspended';
+import { noteDuel } from '../collection/rates';
+import { deckById } from '../content/decks';
 import { LESSONS, lessonById } from '../tutorial/lessons';
 import { finishLesson, graduate } from '../tutorial/rewards';
 import { scenarioById } from '../tutorial/scenarios';
@@ -54,6 +57,7 @@ interface Mode {
   graduation?: boolean;
   lab?: boolean;
   speed?: Settings['speed'];
+  resume?: Options['resume'];
 }
 
 export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: string }) {
@@ -105,6 +109,20 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
       online.touch();
     }
   };
+  // read again whenever a duel ends or is left
+  const kept = useMemo(() => (duel ? {} : loadKept(kv)), [kv, duel]);
+  const keep = (kind: KeptKind, ctl: DuelController, fight?: string) =>
+    keepDuel(kv, kind, {
+      matchId: ctl.matchId,
+      record: ctl.record,
+      deck: ctl.deck,
+      opponent: ctl.opponent,
+      tier: ctl.tier,
+      practice: ctl.options.practice,
+      showcase: ctl.options.showcase,
+      fight,
+      round: ctl.state.round,
+    });
   const end = () => {
     live.current?.dispose();
     live.current = null;
@@ -138,11 +156,15 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
   };
   const begin = (deck: Deck, mode: Mode = { showcase, practice }) => {
     if (!prepare(deck, mode)) return;
+    // an authored position or the graduation duel is a lesson, not a duel to come back to
+    const keeps = !mode.setup && !mode.lab && !mode.graduation;
     const foe = mode.opponent ?? (saveRef.current.opponent === 'random' ? undefined : saveRef.current.opponent),
       saved = saveRef.current.settings;
     const settings: Settings = { ...saved, coach: mode.graduation ? false : saved.coach, speed: mode.speed ?? saved.speed };
-    const ctl: DuelController = new DuelController(deck, seedFrom(), settings, {
+    const ctl: DuelController = new DuelController(deck, mode.resume?.record.seed ?? seedFrom(), settings, {
       opponent: foe,
+      resume: mode.resume,
+      onMove: keeps ? () => keep('duel', ctl) : undefined,
       showcase: mode.showcase,
       practice: mode.practice,
       tier: mode.tier ?? saved.tier,
@@ -150,14 +172,17 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
       graduation: mode.graduation,
       lab: mode.lab,
       onOver: s => {
-        if (mode.showcase || mode.practice) return;
+        if (mode.showcase || mode.practice) {
+          if (keeps) dropDuel(kv, 'duel');
+          return;
+        }
         const r = { ...saveRef.current.record },
           w = s.outcome!.winner;
         if (w === null) r.draws++;
         else if (w === YOU) r.wins++;
         else r.losses++;
         let paid = settle(
-          { ...saveRef.current, record: r },
+          { ...saveRef.current, record: r, rates: noteDuel(saveRef.current.rates, deck, deckById(ctl.opponent).heroes, w === YOU) },
           {
             matchId: ctl.matchId,
             won: w === YOU,
@@ -174,9 +199,19 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
         }
         ctl.rewards = paid.rewards;
         persist(paid.save);
+        if (keeps) dropDuel(kv, 'duel');
       },
     });
     start(ctl);
+  };
+  const resumeDuel = () => {
+    const k = checked(kept.duel);
+    if (!k || saveRef.current.ledger.includes(k.matchId) || !deckById(k.opponent)) {
+      dropDuel(kv, 'duel');
+      setNote('That duel can no longer be continued. Start a new one.');
+      return;
+    }
+    begin(k.deck, { opponent: k.opponent, tier: k.tier, practice: k.practice, showcase: k.showcase, resume: k });
   };
   const beginLesson = (id: string) => {
     const lesson = lessonById(id);
@@ -235,6 +270,7 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
       list: [...counts],
     };
     const saved = saveRef.current.settings,
+      left = practice || kept.path?.fight !== fight.id ? null : checked(kept.path),
       tier = run.ascension >= 2 && enc.kind !== 'duel' ? 'ascendant' : enc.tier;
     const ctl: DuelController = new DuelController(
       deck,
@@ -244,6 +280,8 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
         tier,
         adventure: { pve: fightSetup(fight, run.ascension), foe: enc.deck, id: enc.id, name: enc.name },
         practice,
+        resume: left ?? undefined,
+        onMove: practice ? undefined : () => keep('path', ctl, fight.id),
         onOver: s => {
           if (practice) return;
           const r0 = saveRef.current.adventure.run,
@@ -268,6 +306,7 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
           }
           setAdvNotes(notes);
           persist(save);
+          dropDuel(kv, 'path');
         },
       },
     );
@@ -393,6 +432,7 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
       <Adventure
         key={advBack ? 'back' : 'open'}
         fromDuel={advBack}
+        kept={!!kept.path && kept.path.fight === save.adventure.run?.fight?.id}
         save={save}
         onSave={persist}
         onFight={beginFight}
@@ -474,7 +514,17 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
     );
   return (
     <>
-      <Home save={save} everything={everything} note={note} onNote={setNote} onOpen={open} onExit={onExit} rootRef={root} />
+      <Home
+        save={save}
+        everything={everything}
+        note={note}
+        onNote={setNote}
+        onOpen={open}
+        onExit={onExit}
+        kept={kept.duel ?? null}
+        onResume={resumeDuel}
+        rootRef={root}
+      />
       {panel === 'options' && (
         <OptionsScreen
           kicker="Fracture Legends"

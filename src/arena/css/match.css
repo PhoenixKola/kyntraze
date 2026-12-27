@@ -505,6 +505,43 @@ html[data-ar-text="large"] .ar-match {
   justify-content: space-between;
   font-variant-numeric: tabular-nums;
 }
+.ar-drill-keys {
+  display: flex;
+  gap: 0.4em;
+  margin-top: 0.2em;
+}
+.ar-drill-keys button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 2.1em;
+  padding: 0.2em 0.4em;
+  border: 1px solid var(--edge2);
+  border-radius: 0.5em;
+  font: inherit;
+  font-size: 0.85em;
+  white-space: nowrap;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background 0.15s;
+}
+.ar-drill-keys button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.ar-drill-keys button:active {
+  translate: 0 1px;
+}
+.ar-drill-keys kbd {
+  min-width: 1.6em;
+  padding: 0 0.3em;
+  border-radius: 0.3em;
+  font: 700 0.9em var(--body, inherit);
+  background: rgba(255, 255, 255, 0.16);
+}
 .ar-drill time[data-warn="1"] {
   color: var(--bad);
   font-weight: 800;

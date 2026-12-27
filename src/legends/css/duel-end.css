@@ -150,6 +150,45 @@
   height: 1.7em;
   background: url(/art/legends/b53/rs_shard.webp) center / contain no-repeat;
 }
+.lm-recap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.7em 1.2em;
+  max-width: 34em;
+}
+.lm-recap .lg-card {
+  width: 7.2em;
+}
+.lm-recap .deeds {
+  display: grid;
+  gap: 0.4em;
+}
+.lm-recap :is(h3, p) {
+  margin: 0;
+}
+.lm-recap h3 {
+  font: 700 1.1em var(--kz-font);
+  color: var(--dim);
+}
+.lm-recap .deeds p {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1em 0.8em;
+  font-weight: 600;
+}
+.lm-recap .deeds b {
+  font-variant-numeric: tabular-nums;
+}
+.lm-recap .deeds i {
+  grid-column: 1 / -1;
+  height: 0.28em;
+  border-radius: 1em;
+  background: linear-gradient(90deg, var(--kz-theme-hi) calc(var(--p) * 100%), rgb(255 255 255 / 0.14) 0);
+}
+.lm-recap .turn {
+  grid-column: 1 / -1;
+}
 .lm-verdict .quiet {
   color: var(--dim);
 }
@@ -210,7 +249,7 @@
   justify-items: center;
   gap: calc(14 * var(--u));
   width: 100%;
-  font: 500 max(12px, calc(17 * var(--u))) / 1.4 var(--kz-font);
+  font: 500 calc(var(--kz-tx, 1) * max(12px, calc(17 * var(--u)))) / 1.4 var(--kz-font);
   text-align: center;
 }
 .lm-hand h2 {

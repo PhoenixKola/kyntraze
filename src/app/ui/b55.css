@@ -40,13 +40,13 @@
   min-width: 0;
 }
 .ody-chap {
-  font-size: max(10px, calc(9 * var(--u, 1px)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u, 1px))));
   letter-spacing: 0.16em;
   color: var(--gold);
   white-space: nowrap;
 }
 .ody-hud header b {
-  font-size: max(12px, calc(13 * var(--u, 1px)));
+  font-size: calc(var(--kz-tx, 1) * max(12px, calc(13 * var(--u, 1px))));
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -54,7 +54,7 @@
   white-space: nowrap;
 }
 .ody-risk {
-  font-size: max(10px, calc(9 * var(--u, 1px)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u, 1px))));
   padding: 1px 6px;
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.08);
@@ -84,7 +84,7 @@
 }
 .ody-obj p {
   margin: 0 0 3px;
-  font-size: max(11px, calc(12 * var(--u, 1px)));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--u, 1px))));
   line-height: 1.2;
   color: #dfeaff;
   overflow-wrap: anywhere;
@@ -147,12 +147,12 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--kz-tx, 1));
   color: #d9c4ff;
 }
 .ody-mod {
   font-style: normal;
-  font-size: max(10px, calc(9 * var(--u, 1px)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u, 1px))));
   color: #fff2c4;
   border: 1px solid rgba(255, 233, 160, 0.5);
   border-radius: 99px;
@@ -207,7 +207,7 @@
   margin: 0;
   color: var(--gold);
   letter-spacing: 0.2em;
-  font-size: max(10px, calc(10 * var(--u, 1px)));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u, 1px))));
 }
 .ody-card header {
   display: flex;
@@ -225,7 +225,7 @@
 .ody-lede {
   margin: 0;
   color: #b8c8de;
-  font-size: max(12px, calc(13 * var(--u, 1px)));
+  font-size: calc(var(--kz-tx, 1) * max(12px, calc(13 * var(--u, 1px))));
 }
 .ody-wait {
   margin: 0;
@@ -287,7 +287,7 @@
 .ody-choice kbd,
 .ody-dest kbd {
   margin-left: 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--kz-tx, 1));
   opacity: 0.75;
   border: 1px solid currentColor;
   border-radius: 4px;
@@ -309,7 +309,7 @@
 }
 .ody-slot h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--kz-tx, 1));
   color: var(--gold);
 }
 .ody-slot h3 small {
@@ -356,12 +356,12 @@
 }
 .ody-choice b {
   display: block;
-  font-size: 14px;
+  font-size: calc(14px * var(--kz-tx, 1));
 }
 .ody-choice small {
   display: block;
   color: #a9bad0;
-  font-size: 12px;
+  font-size: calc(12px * var(--kz-tx, 1));
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -420,7 +420,7 @@
 }
 .ody-dest-t small {
   color: #aebfd6;
-  font-size: 12px;
+  font-size: calc(12px * var(--kz-tx, 1));
   line-height: 1.3;
 }
 .ody-dest kbd {
@@ -438,7 +438,7 @@
 }
 .ody-votes i {
   font-style: normal;
-  font-size: 11px;
+  font-size: calc(11px * var(--kz-tx, 1));
   font-weight: 700;
   background: var(--cy);
   color: #04121a;
@@ -450,7 +450,7 @@
   align-items: center;
   gap: 8px;
   color: #a9bad0;
-  font-size: 12px;
+  font-size: calc(12px * var(--kz-tx, 1));
 }
 .ody-foot img {
   width: 24px;
@@ -504,7 +504,7 @@
 .ody-arrive .eyebrow {
   color: var(--gold);
   letter-spacing: 0.22em;
-  font-size: 12px;
+  font-size: calc(12px * var(--kz-tx, 1));
 }
 .ody-load {
   display: block;
@@ -544,7 +544,7 @@
 }
 .ody-journey h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--kz-tx, 1));
   letter-spacing: 0.14em;
   color: var(--gold);
 }
@@ -578,15 +578,15 @@
 }
 .ody-journey li b {
   display: block;
-  font-size: 13px;
+  font-size: calc(13px * var(--kz-tx, 1));
 }
 .ody-journey li small {
   color: #a9bad0;
-  font-size: 11px;
+  font-size: calc(11px * var(--kz-tx, 1));
 }
 .ody-sum {
   margin: 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--kz-tx, 1));
   color: #cfe0f5;
 }
 @media (max-width: 960px) {
@@ -598,7 +598,7 @@
   }
   .ody-choice small,
   .ody-dest-t small {
-    font-size: 11px;
+    font-size: calc(11px * var(--kz-tx, 1));
   }
 }
 @media (max-width: 640px) {

@@ -2,10 +2,12 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { CardFace } from './Card';
 import { Ic, Medal, artUrl, statesOf } from './Kit';
+import { AccessRows } from '../../ui/AccessRows';
 import { ChoiceRow, DemoFlash, DemoSound, DemoSpeed, SwitchRow } from '../../ui/Options';
 import { TIERS, TIER_INFO } from '../ai/brain';
 import { CARD, KEYWORDS, CARDS } from '../content/cards';
-import { RULES } from '../core/types';
+import { LEGENDS_HEROES, RULES } from '../core/types';
+import { percent, type Rate } from '../collection/rates';
 import { type LegendsSave, type Settings, type Speed, blankSave, parseProfile } from '../save/save';
 import { MILESTONES, collected } from '../collection/economy';
 
@@ -394,11 +396,22 @@ export function LegendsOptions({ settings, onSettings }: { settings: Settings; o
         onChange={coach => set({ coach })}
         testId="lg-opt-coach"
       />
+      <AccessRows />
     </>
   );
 }
 
 /** The Legends profile: your record and collection at a glance, plus export, import and reset. Rush and Tactics are never touched. */
+const RateRow = ({ name, rate }: { name: string; rate: Rate }) => (
+  <p style={{ '--p': percent(rate) / 100 } as CSSProperties}>
+    <span>{name}</span>
+    <b>{percent(rate)}%</b>
+    <small>
+      {rate.won} of {rate.played} won
+    </small>
+    <i aria-hidden="true" />
+  </p>
+);
 export function Profile({ save, onSave }: { save: LegendsSave; onSave: (s: LegendsSave) => void }) {
   const [text, setText] = useState(''),
     [said, setSaid] = useState(''),
@@ -406,6 +419,7 @@ export function Profile({ save, onSave }: { save: LegendsSave; onSave: (s: Legen
   const r = save.record,
     games = r.wins + r.losses + r.draws,
     rate = games ? Math.round((r.wins / games) * 100) : 0;
+  const decks = Object.entries(save.rates.decks).reverse().slice(0, 6);
   const facts: [string, ReactNode][] = [
     ['Wins', r.wins],
     ['Losses', r.losses],
@@ -431,6 +445,23 @@ export function Profile({ save, onSave }: { save: LegendsSave; onSave: (s: Legen
           ))}
         </dl>
       </section>
+      {decks.length > 0 && (
+        <section className="rates" data-testid="lg-rates">
+          <div>
+            <h3>By deck</h3>
+            {decks.map(([id, d]) => (
+              <RateRow key={id} name={d.name} rate={d} />
+            ))}
+          </div>
+          <div>
+            <h3>Against each champion</h3>
+            {LEGENDS_HEROES.flatMap(h => {
+              const d = save.rates.foes[h];
+              return d ? [<RateRow key={h} name={CARD[`${h}_champion`]?.name ?? h} rate={d} />] : [];
+            })}
+          </div>
+        </section>
+      )}
       <section className="keep">
         <h3>Backup</h3>
         <p>Only your Legends progress. The other games are never touched.</p>

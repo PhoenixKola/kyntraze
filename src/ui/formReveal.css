@@ -89,7 +89,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.8em;
-  font: 700 clamp(12px, 2.5vh, 30px) / 1 var(--kz-font);
+  font: 700 calc(var(--kz-tx, 1) * clamp(12px, 2.5vh, 30px)) / 1 var(--kz-font);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--hot);
@@ -128,7 +128,7 @@
 }
 .fr-words p {
   margin: 0;
-  font: 600 clamp(12px, 2.7vh, 32px) / 1.2 var(--kz-font);
+  font: 600 calc(var(--kz-tx, 1) * clamp(12px, 2.7vh, 32px)) / 1.2 var(--kz-font);
   color: #fff;
   text-shadow:
     0 0 1.4vh var(--deep),
@@ -237,7 +237,7 @@
   display: none;
 }
 .fr.slim .fr-words small {
-  font-size: clamp(11px, 2vh, 22px);
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, 2vh, 22px));
 }
 .fr:is(.band, .slim) .fr-edge {
   display: block;
