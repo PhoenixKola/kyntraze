@@ -14,7 +14,7 @@ import type { StageApi } from '../Stage';
 /** The state of a match on screen: what is shown, chosen, open and announced. */
 export function useTableState({ p, api }: { p: BodyProps; api: StageApi }) {
   const { settings, onSettings, session, onExit, onEnd, onAgain } = p,
-    { scene, proj, layout } = api,
+    { scene, proj, layout, ready: boardReady } = api,
     [, bump] = useReducer((n: number) => n + 1, 0);
   const t = session.kind === 'tournament' ? session.t : null,
     m = session.kind === 'tournament' ? session.t.match : session.m,
@@ -91,10 +91,10 @@ export function useTableState({ p, api }: { p: BodyProps; api: StageApi }) {
     return () => cvMusic(false);
   }, [settings.mute, settings.music]);
   useEffect(() => {
-    if (!banner) return;
+    if (!banner || !boardReady) return;
     const x = setTimeout(() => setBanner(null), reduced ? 900 : 1500);
     return () => clearTimeout(x);
-  }, [banner, reduced]);
+  }, [banner, reduced, boardReady]);
   useEffect(() => {
     const v = () => setHidden(document.visibilityState === 'hidden');
     document.addEventListener('visibilitychange', v);
@@ -112,6 +112,7 @@ export function useTableState({ p, api }: { p: BodyProps; api: StageApi }) {
     [m],
   );
   return {
+    boardReady,
     view,
     on,
     net,

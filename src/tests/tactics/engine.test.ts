@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ABILITIES, ENCOUNTER_IDS, ENEMIES, STATUSES, validateContent } from '../../tactics/content';
-import { createBattle, preview, projectQueue, react, submit } from '../../tactics/core/engine';
+import { createBattle, forecast, preview, projectQueue, react, submit } from '../../tactics/core/engine';
 import { restore, serialize } from '../../tactics/core/save';
 import { advance, calcHit } from '../../tactics/core/turns';
 import { legalTargets, whyNot } from '../../tactics/core/options';
@@ -633,5 +633,28 @@ describe('Tactics seeded simulations', () => {
     expect(p.wins).toBeGreaterThan(0.85);
     expect(basicBoss.wins).toBeLessThan(0.5);
     expect(w.wins).toBeGreaterThan(0.5);
+  });
+});
+
+describe('Forecast of announced attacks', () => {
+  it.each(['guard', 'charge'])('names exactly the damage that lands on a hero who chose %s and dodges nothing', command => {
+    let checked = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const s = createBattle('patrol', seed);
+      for (let turn = 0; turn < 8 && !s.outcome; turn++) {
+        if (!submit(s, { ability: command }).ok) break;
+        while (s.phase === 'reaction' && s.pending) {
+          const { actor, crit } = s.pending,
+            [said] = forecast(s, actor),
+            from = s.events.length;
+          react(s, { kind: 'none', grade: 'none' });
+          if (crit || !said || said.lethal) continue;
+          const landed = s.events.slice(from).filter(e => e.t === 'hit' && e.source === actor && e.target === said.id);
+          expect(landed.reduce((n, e) => n + (e.t === 'hit' ? e.dmg : 0), 0)).toBe(said.total);
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(20);
   });
 });

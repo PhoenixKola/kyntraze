@@ -39,7 +39,7 @@ async function step(r: Run, s: Step) {
     return;
   }
   if (s.do === 'name') {
-    sc.screen.banner(c.ab.name.toUpperCase(), `#${glow(h).toString(16).padStart(6, '0')}`, '', 34);
+    sc.screen.banner(c.ab.name.toUpperCase(), `#${glow(h).toString(16).padStart(6, '0')}`, '', 34, 104);
     return;
   }
   if (s.do === 'cutin') {

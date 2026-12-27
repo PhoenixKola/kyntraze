@@ -55,7 +55,7 @@ export class Replay {
     if (!tx) tx = this.scene.add.text(0, 0, '', { fontFamily: UI_FONT, fontStyle: '800' }).setOrigin(0.5).setDepth(60);
     tx.setText(msg + suffix)
       .setColor(color)
-      .setFontSize(Math.round(Math.max(14, Math.min(26, (this.scene.proj.cw / this.scene.dpr) * 0.165)) * size * this.scene.dpr))
+      .setFontSize(Math.round(Math.max(18, Math.min(30, (this.scene.proj.cw / this.scene.dpr) * 0.2)) * size * this.scene.dpr))
       .setStroke('#05060c', Math.round(4 * this.scene.dpr))
       .setVisible(true)
       .setAlpha(1);
@@ -76,6 +76,7 @@ export class Replay {
     switch (e.kind) {
       case 'spawn':
         if (a) {
+          a.max = e.amount;
           a.hp = e.hp;
           a.energy = e.energy;
         }

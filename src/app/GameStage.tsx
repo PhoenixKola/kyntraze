@@ -156,6 +156,7 @@ export function GameStage({
         <LoadingScreen
           objective={chronId ? CHRONICLE_BY_ID[chronId].objective : undefined}
           progress={progress}
+          classic={!modeLabel || modeLabel === 'CLASSIC'}
           arena={ARENAS[arena].name}
           arenaId={arena}
           hero={bridge.loadingHeroes().hero}

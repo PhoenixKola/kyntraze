@@ -3,7 +3,7 @@ import { hyp, T } from './units';
 import { clamp } from '../../core/Math';
 import { TUNE, formMods } from '../content/kits';
 import { attackDir, goalX } from './geometry';
-import { helpAim, passShot, passTarget } from './aim';
+import { helpAim, passShot, passTarget, strikeArc, strikeReach } from './aim';
 import { CORE_MAX, CORE_R, DT, GOAL_BOT, GOAL_TOP, HELD, PLAYER_R, STRIKE_KIND, type PlayerS, type Team } from './types';
 import type { Match } from './sim';
 
@@ -37,8 +37,8 @@ export function contactWindow(match: Match, p: PlayerS) {
       p,
       p.strikeAx,
       p.strikeAy,
-      help ? Math.min(p.strikeArc, TUNE.helpArc) : p.strikeArc,
-      TUNE.reach + formMods(p.hero, p.formT > 0 ? p.form : 0).reach,
+      strikeArc(help, p.strikeArc),
+      strikeReach(help, formMods(p.hero, p.formT > 0 ? p.form : 0).reach) - PLAYER_R - CORE_R,
     )
   ) {
     p.contactHit = true;
@@ -46,6 +46,36 @@ export function contactWindow(match: Match, p: PlayerS) {
     send(match, p, help);
   }
   if (p.contactT === 0 && !p.contactHit) match.emit({ t: 'whiff', p: p.idx });
+}
+/** With aim help, a strike or pass that starts a step too far away carries the athlete to the core. */
+export function lungeAt(match: Match, p: PlayerS): [number, number] | null {
+  const swinging = p.windT > 0 || (p.contactT > 0 && !p.contactHit);
+  if (!swinging || p.windKind > STRIKE_KIND.pass || !(p.inp.held & HELD.HELP)) return null;
+  const c = match.core,
+    dx = c.x + c.vx * DT * 3 - p.x,
+    dy = c.y + c.vy * DT * 3 - p.y,
+    d = hyp(dx, dy),
+    near = PLAYER_R + CORE_R + 8;
+  return d > near && d <= strikeReach(true, 0) + TUNE.lungeReach ? [dx / d, dy / d] : null;
+}
+/** Close control: a core that rolls loose at an athlete's feet stays with them until it is struck, boosted away from or contested. */
+export function closeControl(match: Match) {
+  const c = match.core,
+    last = match.touches[match.touches.length - 1];
+  if (last && last.kind === 1 && match.tick - last.tick < 14) return;
+  const near = PLAYER_R + CORE_R + TUNE.controlReach,
+    by = match.players.filter(p => p.active && hyp(c.x - p.x, c.y - p.y) < near);
+  if (!by.length || by.some(p => p.team !== by[0].team)) return;
+  const p = by.reduce((a, b) => (hyp(c.x - b.x, c.y - b.y) < hyp(c.x - a.x, c.y - a.y) ? b : a));
+  if (p.stagger > 0 || p.dashT > 0 || p.abilT > 0 || hyp(c.vx - p.vx, c.vy - p.vy) > TUNE.controlSpeed) return;
+  const m = hyp(p.inp.mx, p.inp.my),
+    going = m > 0.1,
+    ahead = PLAYER_R + CORE_R + 6,
+    tx = going ? p.x + (p.inp.mx / m) * ahead - c.x : 0,
+    ty = going ? p.y + (p.inp.my / m) * ahead - c.y : 0,
+    k = p.boosting ? TUNE.controlBoost : TUNE.controlGrip;
+  c.vx += (p.vx + tx * 6 - c.vx) * k;
+  c.vy += (p.vy + ty * 6 - c.vy) * k;
 }
 /** the strike or pass has met the core: a pass finds its teammate, a strike goes where it was aimed */
 export function send(match: Match, p: PlayerS, help: boolean) {

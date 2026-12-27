@@ -159,9 +159,10 @@ export class BattleScreen {
     });
     return t;
   }
-  banner(text: string, color = '#ffd98a', sub = '', size = 46) {
+  /** `y`: the names of moves go right under the turn order, clear of the life bars */
+  banner(text: string, color = '#ffd98a', sub = '', size = 46, y = 196) {
     const t = this.scene.add
-      .text(PX(SW / 2), PY(196), text, {
+      .text(PX(SW / 2), PY(y), text, {
         fontFamily: FONT,
         resolution: RES,
         fontStyle: '700',

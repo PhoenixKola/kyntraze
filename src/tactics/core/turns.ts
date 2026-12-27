@@ -174,6 +174,15 @@ export function enemyTurn(s: BattleState, a: Actor): boolean {
   finishAction(s, a, ab);
   return true;
 }
+/** how much harder a mimic's blow lands for copying the last thing it saw (1 = an ordinary move) */
+export const echoScale = (s: BattleState, ab: AbilityDef) =>
+  ab.mimic && s.echo
+    ? Math.min(RULES.mimicCap, s.echo.coef * ab.mimic) /
+      Math.max(
+        0.01,
+        ab.hits.reduce((t, h) => t + h.coef, 0),
+      )
+    : 1;
 export function resolveEnemy(s: BattleState, a: Actor, ab: AbilityDef, targets: string[], crit: boolean, r: ReactionInput) {
   const eligible = r.kind === 'standard' || r.kind === 'none' || (ab.reaction ?? []).includes(r.kind);
   const kind = eligible ? r.kind : 'none',
@@ -200,14 +209,7 @@ export function resolveEnemy(s: BattleState, a: Actor, ab: AbilityDef, targets: 
     guarded = new Set<string>(),
     reached = new Set<string>();
   // a mimic strikes with what it just watched
-  const copied =
-      ab.mimic && s.echo
-        ? Math.min(RULES.mimicCap, s.echo.coef * ab.mimic) /
-          Math.max(
-            0.01,
-            ab.hits.reduce((t, h) => t + h.coef, 0),
-          )
-        : 1,
+  const copied = echoScale(s, ab),
     used: AbilityDef = ab.mimic && s.echo ? { ...ab, element: s.echo.element } : ab;
   ab.hits.forEach((h, i) => {
     for (const t of tgts) {

@@ -3,7 +3,8 @@ import { ASSET_BASE } from '../../../app/assetBase';
 import { accentLook, beatKeys, coreKey, coreUrl, type Beat } from '../../../presentation/accents';
 import { formIdOf } from '../../../presentation/forms/forms';
 import { UI_FONT } from '../../../ui/fonts';
-import { PADS } from '../../core/geometry';
+import { strikeReach } from '../../core/aim';
+import { PADS, goalX } from '../../core/geometry';
 import { FIELD, PLAYER_R, STRIKE_KIND, type Ev, type Team } from '../../core/types';
 import { imgNow, loadImg } from '../assets';
 import { TAU, clamp, glowLine, light, type Brush } from '../paint';
@@ -38,7 +39,12 @@ export class ArenaFx {
       }
       case 'whiff': {
         const p = P(e.p);
-        if (p) this.slash(p, 0.35);
+        if (!p) break;
+        this.slash(p, 0.35);
+        if (this.view.opts.localSeats.includes(e.p)) {
+          const far = Math.hypot(core.x - p.x, core.y - p.y) > strikeReach(this.view.opts.aimHelp, 0);
+          this.word(p.x, p.y - 150, far ? 'TOO FAR' : 'AIM AT THE CORE', '#ffd9a0', 24);
+        }
         break;
       }
       case 'wall':
@@ -123,7 +129,8 @@ export class ArenaFx {
         this.ring(core.x, core.y, col, 120, 0.45);
         this.ring(core.x, core.y, '#ffffff', 80, 0.3);
         this.sparks(core.x, core.y, col, 16, 340);
-        this.word(p.x, p.y - 150, 'SAVE', col);
+        // blocks in midfield count as saves in the statistics; only one near the goal earns the word
+        if (Math.abs(p.x - goalX(p.team)) < 460) this.word(p.x, p.y - 150, 'SAVE', col);
         this.view.stage.rouse(0.4, col);
         break;
       }
@@ -334,8 +341,17 @@ export class ArenaFx {
   private bloom(x: number, y: number, col: string, size: number) {
     this.add({ x, y, life: 0.32, size, col, kind: 'bloom' });
   }
-  private word(x: number, y: number, text: string, col: string) {
-    this.add({ x, y: Math.max(40, y), vy: -34, life: 0.95, size: 34, col, kind: 'word', text });
+  private word(x: number, y: number, text: string, col: string, size = 34) {
+    this.add({
+      x: clamp(x, 130, FIELD.w - 130),
+      y: Math.max(this.view.clearTop() + 30, y),
+      vy: -30,
+      life: 0.95,
+      size,
+      col,
+      kind: 'word',
+      text,
+    });
   }
   private sparks(x: number, y: number, col: string, n: number, sp: number) {
     if (this.view.opts.reducedFx) return;

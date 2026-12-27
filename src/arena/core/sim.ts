@@ -1,5 +1,5 @@
 /** The deterministic match. Pure: step(inputs) advances exactly one 60 Hz tick and returns the ordered domain events. No DOM, no timers, no randomness in physics. */
-import { releaseStrike, contactWindow, inReach, hit, projectShot, noteTouch } from './contact';
+import { releaseStrike, contactWindow, closeControl, lungeAt, inReach, hit, projectShot, noteTouch } from './contact';
 import { movePlayers, moveCore, pads_ } from './motion';
 import { afterGoal, periodEnd, endShootoutRound, nextShootoutRound, resetKickoff } from './flow';
 import { hyp, T, unit } from './units';
@@ -276,6 +276,7 @@ export class Match {
       }
     A.tickObjects(this);
     A.zoneCore(this);
+    closeControl(this);
     moveCore(this);
     if (this.phase !== 'live' && this.phase !== 'so_live') return;
     pads_(this);
@@ -420,6 +421,12 @@ export class Match {
       return;
     }
     if (p.abilT > 0) return;
+    const lunge = lungeAt(this, p);
+    if (lunge) {
+      p.vx = lunge[0] * TUNE.lungeSpeed;
+      p.vy = lunge[1] * TUNE.lungeSpeed;
+      return;
+    }
     let maxS =
       (p.boosting ? TUNE.boostSpeed : TUNE.baseSpeed) *
       M.speed *

@@ -13,16 +13,16 @@
   left: 50%;
   top: calc(76 * var(--u, 1px));
   transform: translateX(-50%);
-  width: min(calc(430 * var(--u, 1px)), 88vw);
+  width: min(calc(390 * var(--u, 1px)), 88vw);
   pointer-events: none;
   color: #eef5ff;
-  background: linear-gradient(180deg, rgba(8, 13, 24, 0.86), rgba(8, 13, 24, 0.68));
+  background: linear-gradient(180deg, rgba(8, 13, 24, 0.82), rgba(8, 13, 24, 0.56));
   border: 1px solid rgba(255, 217, 138, 0.45);
   border-radius: calc(6 * var(--u, 1px));
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
-  padding: calc(6 * var(--u, 1px)) calc(10 * var(--u, 1px));
+  padding: calc(4 * var(--u, 1px)) calc(9 * var(--u, 1px)) calc(5 * var(--u, 1px));
   display: grid;
-  gap: calc(4 * var(--u, 1px));
+  gap: calc(2 * var(--u, 1px));
 }
 .ody-hud.finale {
   border-color: rgba(255, 240, 184, 0.9);
@@ -35,7 +35,7 @@
 }
 .ody-hud header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: calc(8 * var(--u, 1px));
   min-width: 0;
 }
@@ -107,6 +107,10 @@
   align-items: center;
   gap: calc(10 * var(--u, 1px));
   min-height: max(14px, calc(16 * var(--u, 1px)));
+}
+/* announcements come in under the plaque, never over it */
+.ody-hud ~ .finale-banner {
+  top: max(calc(172 * var(--u, 1px)), 128px);
 }
 .ody-pips {
   display: flex;
@@ -587,7 +591,7 @@
 }
 @media (max-width: 960px) {
   .ody-hud {
-    top: calc(58 * var(--u, 1px));
+    top: max(calc(76 * var(--u, 1px)), 66px);
   }
   .ody-card {
     padding: 14px;
@@ -600,7 +604,7 @@
 @media (max-width: 640px) {
   .ody-hud {
     width: 94vw;
-    top: 52px;
+    top: 66px;
   }
   .ody-hud footer {
     flex-wrap: wrap;

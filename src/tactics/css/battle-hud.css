@@ -524,6 +524,9 @@
 }
 .tb-cmd .tx {
   display: grid;
+  margin-left: calc(-5 * var(--u));
+  padding: calc(3 * var(--u)) calc(22 * var(--u)) calc(3 * var(--u)) calc(5 * var(--u));
+  background: linear-gradient(90deg, rgba(4, 9, 14, 0.78) calc(100% - 26 * var(--u)), rgba(4, 9, 14, 0));
   text-shadow: var(--edge);
   transition: transform 0.13s ease-out;
 }
@@ -538,7 +541,7 @@
   white-space: nowrap;
 }
 .tb-cmd b em {
-  font: 800 var(--fs-s) / 1 var(--kz-font);
+  font: 800 max(13px, calc(17 * var(--u))) / 1 var(--kz-font);
   color: #7fe9ef;
 }
 .tb-cmd b em::before {

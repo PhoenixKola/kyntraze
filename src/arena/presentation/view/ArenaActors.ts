@@ -163,12 +163,12 @@ export class ArenaActors {
           kind: 'spark',
         });
       const y = p.y - 150 * k - (b.calm || !local ? 0 : 3 * Math.sin(now * 4)),
-        z = Math.max(local ? 11 : 7, px * (local ? 8 : 5));
+        z = Math.max(local ? 17 : 7, px * (local ? 12 : 5));
       c.save();
       c.translate(p.x, y);
-      c.fillStyle = tc;
-      c.strokeStyle = 'rgba(4,6,18,0.8)';
-      c.lineWidth = Math.max(2.5, px * 2);
+      c.fillStyle = local ? '#ffffff' : tc;
+      c.strokeStyle = local ? tc : 'rgba(4,6,18,0.8)';
+      c.lineWidth = Math.max(local ? 6 : 2.5, px * (local ? 4 : 2));
       c.lineJoin = 'round';
       c.globalAlpha = local ? 1 : 0.85;
       c.beginPath();
@@ -186,13 +186,15 @@ export class ArenaActors {
       c.closePath();
       c.stroke();
       c.fill();
-      if (this.view.opts.localSeats.length > 1 && local) {
+      if (local) {
+        const mark = this.view.opts.localSeats.length > 1 ? `P${this.view.opts.localSeats.indexOf(p.idx) + 1}` : 'YOU';
         c.font = `800 ${Math.max(17, 13 * px)}px ${UI_FONT}`;
         c.textAlign = 'center';
         c.lineWidth = 5;
-        c.strokeText(`P${this.view.opts.localSeats.indexOf(p.idx) + 1}`, 0, -z - 4);
+        c.strokeStyle = 'rgba(4,6,18,0.85)';
+        c.strokeText(mark, 0, -z + 1);
         c.fillStyle = '#fff';
-        c.fillText(`P${this.view.opts.localSeats.indexOf(p.idx) + 1}`, 0, -z - 4);
+        c.fillText(mark, 0, -z + 1);
       }
       c.restore();
     }

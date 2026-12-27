@@ -27,15 +27,25 @@ const unit = (x: number, y: number, fx = 1, fy = 0): [number, number] => {
 
 export const DIFFICULTY: Record<
   Difficulty,
-  { reaction: number; aimErr: number; boost: number; pass: number; charge: number; ability: number; speed: number; name: string }
+  {
+    reaction: number;
+    aimErr: number;
+    boost: number;
+    pass: number;
+    charge: number;
+    ability: number;
+    speed: number;
+    name: string;
+    help: boolean;
+  }
 > = {
-  initiate: { reaction: 21, aimErr: 0.2, boost: 0.5, pass: 0.1, charge: 0.1, ability: 0.45, speed: 0.92, name: 'Initiate' },
-  adept: { reaction: 11, aimErr: 0.09, boost: 0.8, pass: 0.3, charge: 0.4, ability: 0.75, speed: 1, name: 'Adept' },
-  ascendant: { reaction: 7, aimErr: 0.035, boost: 1, pass: 0.45, charge: 0.7, ability: 1, speed: 1, name: 'Ascendant' },
+  initiate: { reaction: 21, aimErr: 0.2, boost: 0.5, pass: 0.1, charge: 0.1, ability: 0.45, speed: 0.92, name: 'Initiate', help: true },
+  adept: { reaction: 11, aimErr: 0.09, boost: 0.8, pass: 0.3, charge: 0.4, ability: 0.75, speed: 1, name: 'Adept', help: true },
+  ascendant: { reaction: 7, aimErr: 0.035, boost: 1, pass: 0.45, charge: 0.7, ability: 1, speed: 1, name: 'Ascendant', help: true },
 };
 
 /** Path samples every `every` seconds up to `seconds`, from one integration pass. */
-function predictSamples(
+export function predictSamples(
   x: number,
   y: number,
   vx: number,
@@ -185,7 +195,8 @@ export class Bot {
       tgt = { x: pr.x, y: pr.y, t };
       if (hyp(pr.x - p.x, pr.y - p.y) / spd <= t) break;
     }
-    const dist = (q: PlayerS) => hyp(q.x - tgt.x, q.y - tgt.y);
+    // a person running for the core gets it: their computer teammates look for space instead
+    const dist = (q: PlayerS) => hyp(q.x - tgt.x, q.y - tgt.y) * (q.human && q.team === team && hyp(q.vx, q.vy) > 90 ? 0.6 : 1);
     const rank = [...mates].sort((a, b) => dist(a) - dist(b) || a.idx - b.idx),
       myRank = rank.indexOf(p);
     const ownGoalX = goalX(team),
@@ -369,7 +380,7 @@ export class Bot {
     const D = DIFFICULTY[this.diff],
       plan = this.plan;
     let press = 0,
-      held = 0;
+      held = D.help ? HELD.HELP : 0;
     const dx = plan.tx - p.x,
       dy = plan.ty - p.y,
       d = hyp(dx, dy);
@@ -409,7 +420,7 @@ export class Bot {
       rd = hyp(rx, ry),
       reach = PLAYER_R + CORE_R + TUNE.reach * 0.9;
     if (this.striking === 0 && p.strikeCd <= 0 && p.stagger <= 0 && p.abilT <= 0 && p.dashT <= 0 && p.windT <= 0 && p.contactT <= 0) {
-      const inArc = rd < reach && (rx * ax + ry * ay) / Math.max(rd, 1) > 0.55;
+      const inArc = rd < reach && (D.help || (rx * ax + ry * ay) / Math.max(rd, 1) > 0.55);
       const defendClear = plan.role === 2 && rd < reach && (c.vx * attackDir(p.team) < 0 || hyp(c.vx, c.vy) < 120);
       if (inArc || (defendClear && (rx * ax + ry * ay) / Math.max(rd, 1) > 0.5)) {
         if (plan.pass) {

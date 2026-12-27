@@ -301,7 +301,8 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
   };
   const sc = depthScale(pos.y, 1.1, 0.8),
     z = ZONE_BY_ID[area.zone],
-    lead = journal.team.find(c => c.hp > 0) ?? journal.team[0];
+    lead = journal.team.find(c => c.hp > 0) ?? journal.team[0],
+    exitAtLeft = area.exits.some(e => e.at.x < MAP_W * 0.35 && e.at.y > MAP_H * 0.85);
   const arrow = (at: Pt) => {
     const l = at.x,
       rr = MAP_W - at.x,
@@ -442,7 +443,7 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
       )}
       <aside
         ref={stripRef}
-        className={`bs-team-strip ${under ? 'yield' : ''} ${paused ? 'away' : ''}`}
+        className={`bs-team-strip ${exitAtLeft ? 'right' : ''} ${under ? 'yield' : ''} ${paused ? 'away' : ''}`}
         aria-label="Team"
         data-testid="bs-team-strip"
       >

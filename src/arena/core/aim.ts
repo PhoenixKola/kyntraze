@@ -2,7 +2,7 @@
 import { clamp } from '../../core/Math';
 import { TUNE } from '../content/kits';
 import { goalX } from './geometry';
-import { FIELD, GOAL_BOT, GOAL_TOP, type Team } from './types';
+import { CORE_R, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_R, type Team } from './types';
 const hyp = Math.hypot;
 interface Mate {
   idx: number;
@@ -18,6 +18,10 @@ interface Pt {
   y: number;
 }
 
+/** how far from the athlete's centre a strike still meets the core */
+export const strikeReach = (help: boolean, formReach: number) => PLAYER_R + CORE_R + TUNE.reach + formReach + (help ? TUNE.helpReach : 0);
+/** the narrowest angle (as a cosine) between aim and core; with aim help the core may be anywhere around the athlete */
+export const strikeArc = (help: boolean, arcCos: number) => (help ? -2 : arcCos);
 /** the teammate a pass along (ax, ay) goes to, or -1 when nobody stands near that line */
 export function passTarget(players: readonly Mate[], me: Mate, ax: number, ay: number, from: Pt): number {
   let best = -1,

@@ -211,7 +211,7 @@ export async function foeWindup(sc: BattleScene, c: Ctx) {
     own ? 1.08 : c.targets.length > 1 ? 1.02 : 1.06,
     300,
   );
-  sc.screen.banner(ABILITIES[c.ab.id].name.toUpperCase(), `#${k.color.toString(16).padStart(6, '0')}`, '', 28);
+  sc.screen.banner(ABILITIES[c.ab.id].name.toUpperCase(), `#${k.color.toString(16).padStart(6, '0')}`, '', 32, 104);
   v.windup(mv.pose);
   const head = { x: v.center.x, y: v.y - v.cfg.hpTop * 0.8 },
     from = mouth(v);

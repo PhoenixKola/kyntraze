@@ -163,8 +163,11 @@ export function collideCore(match: Match) {
       }
     }
     let touched = false;
+    const struck = match.touches[match.touches.length - 1],
+      through = struck && struck.kind === 1 && match.tick - struck.tick < 14 ? struck.p : -1;
     for (const p of match.players) {
-      if (!p.active) continue;
+      // a core struck from behind passes its own striker instead of bouncing off them
+      if (!p.active || p.idx === through) continue;
       const dx = c.x - p.x,
         dy = c.y - p.y,
         min = CORE_R + PLAYER_R;

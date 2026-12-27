@@ -1,7 +1,7 @@
 /** Fracture Tactics battle engine. Commands -> validated state transition -> ordered typed events. No Phaser, DOM, clocks or Math.random: the same seed and the same commands always give the same battle, and a snapshot restores it exactly. Animation never decides anything; the presenter only plays the events returned here. */
 import { perform } from './heroTurn';
 import { NO_SCALE } from './save';
-import { advance, resolveEnemy, finishAction, guardFactor, PLAIN, calcHit } from './turns';
+import { advance, resolveEnemy, finishAction, guardFactor, PLAIN, calcHit, echoScale } from './turns';
 import { addParts, chooseIntent, weakness } from './effects';
 import { enemyDef, whyNot, needsTarget, resolveTargets, hitPlan, legalTargets } from './options';
 import {
@@ -198,6 +198,20 @@ export function preview(s: BattleState, actorId: string, abilityId: string, targ
     targets: out,
     status: (ab.status ?? []).map(x => ({ name: STATUSES[x.id].name, text: STATUSES[x.id].text })),
   };
+}
+/** What a foe's announced move would do to each hero it is aimed at, before any dodge or parry. */
+export function forecast(s: BattleState, foeId: string): { id: string; total: number; lethal: boolean }[] {
+  const a = actorOf(s, foeId),
+    ab = a.intent && ABILITIES[a.intent.ability];
+  if (!a.intent || !ab || ab.friendly || a.stagger || !ab.hits.length || (ab.mimic && !s.echo)) return [];
+  const scale = echoScale(s, ab),
+    used = ab.mimic && s.echo ? { ...ab, element: s.echo.element } : ab;
+  return a.intent.targets.flatMap(id => {
+    const t = actorOf(s, id);
+    if (t.ko || t.side === a.side) return [];
+    const total = ab.hits.reduce((sum, h) => sum + calcHit(a, t, used, h.coef * scale, { ...PLAIN, guard: t.guard }), 0);
+    return [{ id, total, lethal: total >= t.hp }];
+  });
 }
 /** The next `n` actors the clock will reach, assuming ordinary delays (an estimate: a heavy move or a speed change reorders it). */
 export function projectQueue(s: BattleState, n: number = RULES.queueLen): { actor: string; tick: number }[] {

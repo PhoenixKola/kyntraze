@@ -16,6 +16,7 @@ import type { BodyProps } from './shared';
 /** From a locked formation to the result, and watching on after an elimination. */
 export function useFight({ state, online, p }: { state: TableState; online: OnlineTable; p: BodyProps }) {
   const {
+    boardReady,
     acc,
     me,
     phase,
@@ -125,7 +126,7 @@ export function useFight({ state, online, p }: { state: TableState; online: Onli
     );
   }, [phase, scene, m, t, speed, reduced]);
   const ready = on ? onlineReady : startFight;
-  const pausedClock = !!menu || hidden;
+  const pausedClock = !!menu || hidden || !boardReady;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a table is online or not for its whole life
   useEffect(() => {
     if (on || phase !== 'prep' || !prepSeconds(settings) || pausedClock) return;

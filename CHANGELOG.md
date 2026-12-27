@@ -1,5 +1,18 @@
 # Changelog
 
+## Clearer and more forgiving, in every game
+
+- Arena: the core is much easier to reach and hit. With aim help on, you strike in any direction, step in for a near miss, and a loose core stays at your feet until someone challenges it. Your abilities steer toward a core that is close. Computer players use the same help.
+- Arena: a dotted line shows where the core will roll and a gold ring where you can meet it. Brackets appear on the core when you can hit it, a big marker says which player is you, and a miss says why (too far, or aimed away). Boost drains more slowly and refills faster.
+- Arena: the rules version went up, so online matches need the updated game server.
+- Tactics: during your turn, each hero shows how much damage the announced attacks will do to them if nothing is dodged, and says KO when it would knock them out. The lines from enemies to their targets are easier to see.
+- Tactics: attack names and the HIT / PARRY / DODGE verdict no longer cover the enemies' health and next move. Commands are readable in front of large enemies, and energy costs are bigger.
+- Convergence: the board waits behind a loading cover instead of showing black, and the round clock waits with it (offline).
+- Convergence: health bars now start full. Units whose health was raised or lowered by rules showed a wrong bar before. Damage numbers are larger.
+- Odyssey: the objective box is smaller and announcements appear below it instead of on top of it.
+- Rush: cooldown numbers are no longer crossed by the icon behind them, the wall corners of the Gloam Circuit fit together, and the loading tip about boss times appears only in Classic.
+- Beasts: the team portraits no longer cover the exit sign in Keeper's Haven, the goal's place name is readable, and the SUPER badge no longer covers a move's name in small windows.
+
 ## Legends: clearer answers, longer Overdrive
 
 - The Duel log shows every line in full; lines on the right are no longer cut off and the round titles no longer cover the text.

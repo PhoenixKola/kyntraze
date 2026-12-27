@@ -112,7 +112,7 @@ test('buy, place, swap, move back, sell; reroll; insufficient currency; click ou
   // keyboard: focus a near cell and move the cursor with arrows
   await page.getByTestId('cv-cell-38').focus();
   await page.keyboard.press('ArrowRight');
-  expect(await page.evaluate(() => (document.activeElement as HTMLElement)?.dataset.cell)).toBe('39');
+  await expect.poll(() => page.evaluate(() => (document.activeElement as HTMLElement)?.dataset.cell)).toBe('39');
   // buying by number key
   const a2 = await aether(page);
   await page.keyboard.press('2');

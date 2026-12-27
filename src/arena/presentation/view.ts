@@ -129,6 +129,10 @@ export class ArenaView {
       a = this.anchor();
     return { x: (cx - r.left - a.x) / this.k + this.camX, y: (cy - r.top - a.y) / this.k + this.camY };
   }
+  /** the highest field line words may use without going under the scoreboard */
+  clearTop() {
+    return (this.safe.y + 30 - this.anchor().y) / this.k + this.camY;
+  }
   /** As close as keeps every local athlete and the core comfortably inside the safe area; out quickly, in slowly, so it never pumps. */
   private camera(rv: RView, dt: number, o: DrawOpts) {
     let z = 1,

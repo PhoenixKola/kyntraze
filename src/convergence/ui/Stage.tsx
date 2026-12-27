@@ -47,6 +47,37 @@ export interface StageApi {
   dpr: number;
   host: HTMLDivElement | null;
   setFight: (on: boolean) => void;
+  /** the board can be seen: the art has arrived */ ready: boolean;
+}
+
+/** Stands over the empty board until its art is here, with how far it has come. */
+function BoardCover({ scene, ready, insets }: { scene: ConvScene | null; ready: boolean; insets: Insets }) {
+  const [k, setK] = useState(0),
+    [gone, setGone] = useState(false);
+  useEffect(() => {
+    if (ready) {
+      const x = window.setTimeout(() => setGone(true), 420);
+      return () => window.clearTimeout(x);
+    }
+    setGone(false);
+    const x = window.setInterval(() => setK(scene?.loaded() ?? 0), 120);
+    return () => window.clearInterval(x);
+  }, [ready, scene]);
+  if (gone) return null;
+  return (
+    <div
+      className={`cv-boardcover ${ready ? 'fade' : ''}`}
+      style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
+      role="status"
+      data-testid="cv-board-loading"
+    >
+      <i aria-hidden="true" />
+      <b>Preparing the board</b>
+      <span aria-hidden="true">
+        <u style={{ transform: `scaleX(${ready ? 1 : k})` }} />
+      </span>
+    </div>
+  );
 }
 
 export function Stage({
@@ -75,6 +106,7 @@ export function Stage({
     [size, setSize] = useState({ w: 1280, h: 720 }),
     [dpr, setDpr] = useState(() => Math.min(2, window.devicePixelRatio || 1));
   const [scene, setScene] = useState<ConvScene | null>(null),
+    [ready, setReady] = useState(false),
     gameRef = useRef<Phaser.Game | null>(null);
   const [fight, setFight] = useState(false),
     layout = useMemo(() => layoutFor(size.w, size.h, fight, slim), [size.w, size.h, fight, slim]),
@@ -125,10 +157,13 @@ export function Stage({
       audio: { noAudio: true },
     });
     gameRef.current = game;
+    setReady(false);
+    const stopWaiting = sc.onReady(() => setReady(true));
     setScene(sc);
     onScene?.(sc);
     if (import.meta.env.DEV) (window as unknown as { __CV_QA__?: unknown }).__CV_QA__ = { game, scene: sc };
     return () => {
+      stopWaiting();
       onScene?.(null);
       setScene(null);
       sc.shutdown();
@@ -166,8 +201,9 @@ export function Stage({
       data-compact={layout.compact ? '1' : '0'}
     >
       <div className="cv-canvas" ref={canvas} aria-hidden="true" />
+      <BoardCover scene={scene} ready={ready} insets={layout.insets} />
       <FormReveal />
-      {children({ scene, proj, size, layout, dpr, host: root.current, setFight })}
+      {children({ scene, proj, size, layout, dpr, host: root.current, setFight, ready })}
     </div>
   );
 }

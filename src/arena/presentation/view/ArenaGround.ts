@@ -2,8 +2,9 @@ import { TEAM_COL, heroCol, CORE_COLS } from './colours';
 import { formIdOf } from '../../../presentation/forms/forms';
 import { UI_FONT } from '../../../ui/fonts';
 import { TUNE, formMods } from '../../content/kits';
-import { helpAim, passTarget } from '../../core/aim';
-import { CORE_R, PLAYER_R } from '../../core/types';
+import { helpAim, passTarget, strikeArc, strikeReach } from '../../core/aim';
+import { predictSamples } from '../../core/bot';
+import { CORE_R, FIELD, PLAYER_R } from '../../core/types';
 import { imgNow } from '../assets';
 import { TAU, clamp, glowLine, light, ribbon, type Brush } from '../paint';
 import type { PV, RView } from '../snapshot';
@@ -107,6 +108,7 @@ export class ArenaGround {
       cb = this.view.opts.colorblind,
       live = rv.phase === 'live' || rv.phase === 'so_live',
       me = rv.players[this.view.opts.localSeats[0]];
+    if (me?.active && live && this.view.opts.showHints) this.drawCorePath(b, rv, me);
     for (const p of rv.players) {
       if (!p.active) continue;
       const a = this.view.actors.anim(p),
@@ -141,7 +143,7 @@ export class ArenaGround {
           c.drawImage(im, p.x - w / 2, p.y - w / 4, w, w / 2);
           c.restore();
         }
-      } else light(c, p.x, p.y, local ? 115 : 90, tc, local ? 0.32 : 0.2, 0.75);
+      } else light(c, p.x, p.y, local ? 150 : 90, tc, local ? 0.55 : 0.2, 0.75);
       c.save();
       c.globalAlpha = 0.42;
       c.fillStyle = '#000';
@@ -208,6 +210,40 @@ export class ArenaGround {
       }
     }
   }
+  /** where a moving core will roll, and the first place on that line you can reach in time */
+  private drawCorePath({ c, px, now, calm }: Brush, rv: RView, me: PV) {
+    const q = rv.core;
+    if (Math.hypot(q.vx, q.vy) < 170 || Math.hypot(q.x - me.x, q.y - me.y) < 90) return;
+    const path = predictSamples(q.x, q.y, q.vx, q.vy, 0.05, 1.1),
+      run = me.energy > 10 ? TUNE.boostSpeed : TUNE.baseSpeed,
+      meet = path.findIndex((s, i) => i > 1 && Math.hypot(s.x - me.x, s.y - me.y) - PLAYER_R - CORE_R <= run * i * 0.05);
+    c.save();
+    c.fillStyle = '#fff1b8';
+    const shift = calm ? 0 : (now * 5) % 1;
+    for (let i = 1; i < path.length - 1; i++) {
+      if (meet > 0 && i > meet) break;
+      const s = path[i],
+        n = path[i + 1];
+      c.globalAlpha = 0.62 * (1 - i / path.length);
+      c.beginPath();
+      c.arc(s.x + (n.x - s.x) * shift, s.y + (n.y - s.y) * shift, Math.max(4.5, 2.4 * px), 0, TAU);
+      c.fill();
+    }
+    if (meet > 0 && path[meet].x > 0 && path[meet].x < FIELD.w) {
+      const s = path[meet],
+        r = 30 + (calm ? 0 : 3 * Math.sin(now * 9));
+      c.translate(s.x, s.y + 3);
+      c.scale(1, 0.78);
+      c.globalAlpha = 0.95;
+      c.beginPath();
+      c.arc(0, 0, r, 0, TAU);
+      glowLine(c, Math.max(3, px * 2), '#ffd36a');
+      c.globalAlpha = 0.16;
+      c.fillStyle = '#ffd36a';
+      c.fill();
+    }
+    c.restore();
+  }
   /** where you aim, how far a held strike has grown, and, once the core is in reach, exactly where it would go and who a pass would find */
   private drawAim(b: Brush, rv: RView, p: PV, aim: Pt, tc: string) {
     const { c, px } = b,
@@ -219,8 +255,8 @@ export class ArenaGround {
       dy = core.y - p.y,
       gap = Math.hypot(dx, dy),
       near =
-        gap <= PLAYER_R + CORE_R + TUNE.reach + formMods(p.hero, p.form).reach &&
-        (dx * ax + dy * ay) / (gap || 1) >= (this.view.opts.aimHelp ? TUNE.helpArc : TUNE.arcCos),
+        gap <= strikeReach(this.view.opts.aimHelp, formMods(p.hero, p.form).reach) &&
+        (dx * ax + dy * ay) / (gap || 1) >= strikeArc(this.view.opts.aimHelp, TUNE.arcCos),
       hot = p.charging ? clamp(p.charge / TUNE.chargeMax, 0, 1) : 0;
     const beam = (x: number, y: number, ux: number, uy: number, from: number, len: number, w: number, col: string, a: number) => {
       const g = c.createLinearGradient(x + ux * from, y + uy * from, x + ux * (from + len), y + uy * (from + len));
@@ -274,13 +310,39 @@ export class ArenaGround {
       }
       c.restore();
     }
-    if (!near) return;
+    if (!near) {
+      const reach = strikeReach(this.view.opts.aimHelp, formMods(p.hero, p.form).reach) - CORE_R;
+      if (gap < reach + 190) {
+        c.save();
+        c.translate(p.x, p.y + 3);
+        c.scale(1, 0.86);
+        c.globalAlpha = 0.5 * clamp((reach + 190 - gap) / 120, 0, 1);
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = Math.max(2, px * 1.3);
+        c.setLineDash([9, 11]);
+        c.beginPath();
+        c.arc(0, 0, reach, 0, TAU);
+        c.stroke();
+        c.restore();
+      }
+      return;
+    }
     const [ux, uy] = this.view.opts.aimHelp ? helpAim(p.team, ax, ay, core) : [ax, ay];
     beam(core.x, core.y, ux, uy, CORE_R + 6, 330 + hot * 260, 8, '#fff1b8', 0.6);
     c.save();
     c.beginPath();
     c.arc(core.x, core.y, CORE_R + 11, 0, TAU);
-    glowLine(c, 3, '#fff1b8');
+    glowLine(c, 4, '#fff1b8');
+    c.translate(core.x, core.y);
+    c.rotate(b.calm ? TAU / 8 : b.now * 2.4);
+    c.strokeStyle = '#ffffff';
+    c.lineCap = 'round';
+    c.lineWidth = Math.max(4, px * 2.4);
+    for (let i = 0; i < 4; i++) {
+      c.beginPath();
+      c.arc(0, 0, CORE_R + 21, (i * TAU) / 4 - 0.3, (i * TAU) / 4 + 0.3);
+      c.stroke();
+    }
     c.restore();
   }
   drawCoreGround(b: Brush, rv: RView) {

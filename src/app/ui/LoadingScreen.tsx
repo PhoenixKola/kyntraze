@@ -5,6 +5,7 @@ import { ASSET_BASE } from '../assetBase';
 import { nice } from './b29/Kit';
 import type { ArenaId } from '../../content/arenas';
 import { UNLOCK_BY_ID, CONTRACT_BY_ID, type BoonId, type ContractId, type UnlockId } from '../../content/meta';
+const CLASSIC_TIP = 'The Fracture Warden arrives at 8:00. The Null Seraph waits at 15:00.';
 const TIPS = [
   'Keep moving: your fists fire on their own when something is in range.',
   'Fill the DRIVE bar to 65 % and press F to transform.',
@@ -12,7 +13,7 @@ const TIPS = [
   'Pick up the teal shards: they are your experience.',
   'Press Left Alt once to fly (Ctrl in co-op) while transformed; press it again to land with a slam.',
   'Elites wear a gold health bar. Break their guard, then punish the recovery.',
-  'The Fracture Warden arrives at 8:00. The Null Seraph waits at 15:00.',
+  CLASSIC_TIP,
   'Overdrive fills while you fight transformed. Press G when it is ready.',
   'Lore: the Nexus holds still between runs, but the world outside never does.',
 ];
@@ -61,7 +62,9 @@ export function LoadingScreen({
   seed = 0,
   partner = null,
   objective,
+  classic = true,
 }: {
+  /** the campaign run, whose bosses come at fixed times */ classic?: boolean;
   objective?: string;
   progress: number;
   arena?: string;
@@ -95,7 +98,8 @@ export function LoadingScreen({
     return () => cancelAnimationFrame(raf);
   }, [progress]);
   const pct = Math.round(Math.min(1, shown) * 100),
-    tip = TIPS[ti],
+    tips = classic ? TIPS : TIPS.filter(t => t !== CLASSIC_TIP),
+    tip = tips[ti % tips.length],
     p = Math.min(1, shown);
   const cast = [hero, ...(partner ? [partner] : [])],
     tone = (h: string) => HEROES.find(x => x.id === h)?.accent ?? '#5fe6e0';

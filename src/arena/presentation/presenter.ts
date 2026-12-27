@@ -111,6 +111,9 @@ export class Presenter {
       case 'touch':
         if (e.speed > 140) a.sfx('touch', Math.min(1, e.speed / 600));
         break;
+      case 'whiff':
+        a.sfx('whiff');
+        break;
       case 'wall':
         a.sfx('wall', Math.min(1, e.speed / 900));
         break;

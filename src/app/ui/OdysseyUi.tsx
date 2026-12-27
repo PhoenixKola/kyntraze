@@ -28,6 +28,15 @@ export function OdysseyHud({ o }: { o: OdyHud }) {
           {o.kind === 'secret' ? 'HIDDEN' : o.kind === 'finale' ? 'FINALE' : `CHAPTER ${ROMAN[o.chapter + 1] ?? o.chapter + 1}`}
         </span>
         <b>{o.name}</b>
+        <span role="img" className="ody-pips" aria-label="Journey progress">
+          {o.journey.map((j, i) => (
+            <u
+              key={i}
+              className={`${j.guardianDown ? 'done' : ''} ${j.live ? 'live' : ''} ${j.arena === 'archive' ? 'secret' : ''}`}
+              title={`${j.name}${j.guardianDown ? ' (cleared)' : ''}`}
+            />
+          ))}
+        </span>
         <span className={`ody-risk ${o.risk}`} title={o.riskNote}>
           {o.riskName}
         </span>
@@ -50,39 +59,32 @@ export function OdysseyHud({ o }: { o: OdyHud }) {
           </div>
         </div>
       )}
-      <footer>
-        <span role="img" className="ody-pips" aria-label="Journey progress">
-          {o.journey.map((j, i) => (
-            <u
-              key={i}
-              className={`${j.guardianDown ? 'done' : ''} ${j.live ? 'live' : ''} ${j.arena === 'archive' ? 'secret' : ''}`}
-              title={`${j.name}${j.guardianDown ? ' (cleared)' : ''}`}
-            />
-          ))}
-        </span>
-        <span role="img" className="ody-res" aria-label={`Resonance ${o.resonance.length}`}>
-          {o.resonance.map(t => (
-            <img
-              key={t}
-              src={img(odyArt.icon(TOKEN_ICON[t] ?? 'res_star'))}
-              alt=""
-              title={`${t.replace('res_', '')} resonance`}
-              draggable={false}
-            />
-          ))}
-          {o.fragments > 0 && (
-            <span className="ody-frag" title="Resonance fragments attuned">
-              <img src={img(odyArt.icon('fragment'))} alt="" draggable={false} />
-              {o.fragments}
-            </span>
+      {(o.resonance.length > 0 || o.fragments > 0 || o.mod) && (
+        <footer>
+          <span role="img" className="ody-res" aria-label={`Resonance ${o.resonance.length}`}>
+            {o.resonance.map(t => (
+              <img
+                key={t}
+                src={img(odyArt.icon(TOKEN_ICON[t] ?? 'res_star'))}
+                alt=""
+                title={`${t.replace('res_', '')} resonance`}
+                draggable={false}
+              />
+            ))}
+            {o.fragments > 0 && (
+              <span className="ody-frag" title="Resonance fragments attuned">
+                <img src={img(odyArt.icon('fragment'))} alt="" draggable={false} />
+                {o.fragments}
+              </span>
+            )}
+          </span>
+          {o.mod && (
+            <em className="ody-mod" title="Finale modifier">
+              {o.modName}
+            </em>
           )}
-        </span>
-        {o.mod && (
-          <em className="ody-mod" title="Finale modifier">
-            {o.modName}
-          </em>
-        )}
-      </footer>
+        </footer>
+      )}
     </aside>
   );
 }

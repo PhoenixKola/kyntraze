@@ -637,7 +637,7 @@
 .bs-move-tag {
   position: absolute;
   right: 0.7em;
-  top: -0.75em;
+  bottom: calc(100% - 0.65em);
   padding: 0.12em 0.75em;
   border-radius: 1em;
   font: 800 max(10px, 0.74em) / 1.4 var(--sans);

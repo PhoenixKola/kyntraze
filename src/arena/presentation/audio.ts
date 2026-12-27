@@ -135,6 +135,9 @@ export class ArenaAudio {
       case 'touch':
         this.tone('sfx', 300, 180, 0.06, 'sine', 0.18 * v);
         break;
+      case 'whiff':
+        this.hiss('sfx', 0.12, 0.14 * v, 900, 2200, 0, 2);
+        break;
       case 'wall':
         this.tone('sfx', 140, 90, 0.07, 'square', 0.1 * v);
         this.hiss('sfx', 0.05, 0.12 * v, 1800, 800);

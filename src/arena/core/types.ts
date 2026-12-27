@@ -1,6 +1,6 @@
 /** Fracture Arena rules layer: plain data and constants only. No DOM, Phaser or clocks. Field units are logical (1600 x 900). */
 import { idsFor, type ModeCharacterId } from '../../characters/catalog';
-export const RULES_VERSION = 2;
+export const RULES_VERSION = 3;
 export const TICK_RATE = 60,
   DT = 1 / TICK_RATE;
 /** Pointer aim encodes the cursor distance in the aim vector length (1 = this many field units or more). */

@@ -89,7 +89,7 @@
 }
 .hud-slots .slot.cooling .slot-ico {
   background: #8ea3b0;
-  opacity: 0.7;
+  opacity: 0.22;
 }
 .hud-slots .slot.locked {
   --edge: #1b252c;
@@ -123,8 +123,8 @@
   background: linear-gradient(
     to top,
     rgba(3, 7, 12, 0.84) calc(var(--r, 0) * 100% - 2px),
-    rgba(150, 225, 230, 0.9) calc(var(--r, 0) * 100% - 2px),
-    rgba(150, 225, 230, 0.9) calc(var(--r, 0) * 100%),
+    rgba(150, 225, 230, 0.32) calc(var(--r, 0) * 100% - 2px),
+    rgba(150, 225, 230, 0.32) calc(var(--r, 0) * 100%),
     transparent calc(var(--r, 0) * 100%)
   );
 }

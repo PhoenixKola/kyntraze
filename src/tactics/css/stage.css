@@ -340,8 +340,8 @@
 }
 .tx-stamp {
   position: absolute;
-  left: 37%;
-  top: calc(214 * var(--u));
+  left: 24%;
+  top: calc(118 * var(--u));
   transform: translateX(-50%);
   display: grid;
   justify-items: center;

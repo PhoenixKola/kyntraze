@@ -156,6 +156,58 @@ describe('Arena aim help', () => {
     expect(shot(HELD.HELP)).toBeLessThan(plain - 0.01);
   });
 });
+describe('Arena ball handling', () => {
+  const tap = (m: Match, more: Partial<Input> = {}) => {
+    step(m, { held: HELD.HELP, press: PRESS.STRIKE, ...more });
+    const seen = step(m, { held: HELD.HELP, press: PRESS.STRIKE_UP, ...more });
+    for (let i = 0; i < 16; i++) seen.push(...step(m, { held: HELD.HELP, ...more }));
+    return seen;
+  };
+  it('with aim help a core behind or beside you is struck along the aim, and passes you instead of bouncing off', () => {
+    for (const [dx, dy] of [
+      [-70, 0],
+      [0, 70],
+      [-50, -50],
+    ]) {
+      const m = live();
+      Object.assign(m.players[0], { x: 800, y: 450 });
+      Object.assign(m.core, { x: 800 + dx, y: 450 + dy });
+      expect(tap(m).filter(e => e.t === 'strike').length, `${dx},${dy}`).toBe(1);
+      expect(m.core.vx).toBeGreaterThan(300);
+      expect(Math.abs(m.core.vy / m.core.vx)).toBeLessThan(0.05);
+    }
+  });
+  it('steps in for a core just out of reach, and never for one far away or without aim help', () => {
+    const at = (gap: number, help = true) => {
+      const m = live();
+      Object.assign(m.players[0], { x: 800 - gap, y: 450 });
+      return tap(m, help ? {} : { held: 0 }).filter(e => e.t === 'strike').length;
+    };
+    expect(at(135)).toBe(1);
+    expect(at(135, false)).toBe(0);
+    expect(at(260)).toBe(0);
+  });
+  it('a loose core stays at the feet of a running athlete, but not while an opponent contests it', () => {
+    const m = live(),
+      [p, foe] = m.players;
+    Object.assign(p, { x: 740, y: 450 });
+    for (let i = 0; i < 45; i++) step(m, { mx: 0.7, my: -0.7 });
+    expect(Math.hypot(m.core.x - p.x, m.core.y - p.y)).toBeLessThan(80);
+    Object.assign(p, { x: 700, y: 450, vx: 0, vy: 0 });
+    Object.assign(m.core, { x: 765, y: 450, vx: 0, vy: 0 });
+    Object.assign(foe, { x: 830, y: 450, vx: 0, vy: 0 });
+    step(m, { my: -1 });
+    expect(speed(m)).toBe(0);
+  });
+  it("Kai's Comet Feint takes the core along", () => {
+    const m = live();
+    Object.assign(m.players[0], { x: 740, y: 450, energy: 100 });
+    step(m, { my: 1, held: HELD.HELP, press: PRESS.B });
+    for (let i = 0; i < 9; i++) step(m, { held: HELD.HELP });
+    expect(Math.abs(m.core.y - 450)).toBeGreaterThan(80);
+    expect(Math.hypot(m.core.x - m.players[0].x, m.core.y - m.players[0].y)).toBeLessThan(110);
+  });
+});
 describe('Arena goals and labels', () => {
   it('a shot that brushes a defender on the way in belongs to the shooter', () => {
     const m = live(2);

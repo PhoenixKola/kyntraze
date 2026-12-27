@@ -188,6 +188,17 @@ export class ConvScene extends Phaser.Scene {
     this.pending = [];
   }
   /* ---------------------------------------------------------------------------- API (React side) */
+  /** calls back once the board and every figure can be drawn; returns the way to stop waiting */
+  onReady(f: () => void) {
+    this.whenReady(f);
+    return () => {
+      this.pending = this.pending.filter(x => x !== f);
+    };
+  }
+  /** how much of the art has arrived, 0..1 */
+  loaded() {
+    return this.ready ? 1 : (this.load?.progress ?? 0);
+  }
   private whenReady(f: () => void) {
     if (this.ready) f();
     else this.pending.push(f);

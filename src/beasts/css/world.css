@@ -580,7 +580,7 @@
   text-align: left;
   color: var(--cream);
   font: 600 max(10px, 0.92em) var(--sans);
-  background: linear-gradient(90deg, rgba(20, 13, 7, 0.88) 60%, rgba(20, 13, 7, 0));
+  background: linear-gradient(90deg, rgba(20, 13, 7, 0.9) calc(100% - 1.6em), rgba(20, 13, 7, 0));
   border-left: 0.18em solid #ffc94a;
 }
 .bs-goal i {
@@ -685,6 +685,11 @@
   transition:
     opacity 0.25s,
     transform 0.3s;
+}
+.bs-team-strip.right {
+  left: auto;
+  right: 1.3em;
+  flex-direction: row-reverse;
 }
 .bs-team-strip.yield {
   opacity: 0.18;

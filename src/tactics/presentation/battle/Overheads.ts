@@ -1,6 +1,7 @@
 import { FONT } from './shared';
 import type Phaser from 'phaser';
 import { ABILITIES, STATUSES } from '../../content';
+import { forecast } from '../../core/engine';
 import { guardFactor } from '../../core/turns';
 import { STATUS_FX } from '../choreo';
 import { MOMENT } from '../sound';
@@ -15,6 +16,7 @@ const RED = 0xff5a4a;
 export class Overheads {
   constructor(private readonly scene: BattleScene) {}
 
+  /** the harm on its way to each hero, over their heads */ private readonly incoming = new Map<string, Phaser.GameObjects.Text>();
   private readonly reticles = new Map<string, Phaser.GameObjects.Sprite>();
 
   /* ------------------------------------------------------------------ overhead UI for foes */
@@ -97,7 +99,8 @@ export class Overheads {
       hover = this.scene.ctl.hoverTargets,
       picking = this.scene.ctl.mode === 'command',
       calm = this.scene.ctl.settings.reduced,
-      tt = this.scene.time.now / 1000;
+      tt = this.scene.time.now / 1000,
+      due = new Map<string, number>();
     for (const [id, v] of this.scene.foes) {
       const a = disp[id],
         o = this.scene.overhead.get(id)!,
@@ -191,9 +194,11 @@ export class Overheads {
       if (picking)
         for (const t of it.targets) {
           const hv = this.scene.heroes.get(t);
-          if (hv && !hv.ko) this.drawThread({ x: x - r - 3, y: iy }, { x: hv.x + 14, y: hv.y - 160 }, c, on ? 0.95 : 0.34, tt);
+          if (hv && !hv.ko) this.drawThread({ x: x - r - 3, y: iy }, { x: hv.x + 14, y: hv.y - 160 }, c, on ? 0.95 : 0.55, tt);
         }
+      if (picking) for (const f of forecast(this.scene.ctl.state, id)) due.set(f.id, (due.get(f.id) ?? 0) + f.total);
     }
+    this.drawIncoming(due);
     this.drawReticles(hover, tt);
     // spots are on-screen stage positions: a focused (panned and zoomed) camera moves the fighters, so the pickers must follow it
     const fz = this.scene.screen.focusP.z,
@@ -219,6 +224,33 @@ export class Overheads {
         .setAlpha(0.6 + 0.25 * Math.sin(tt * 6))
         .setScale(k, k * 0.27);
     } else this.scene.marker.setVisible(false);
+  }
+  /** what the announced attacks add up to on each hero if nothing is dodged; gold turns red when it would knock them out */
+  private drawIncoming(due: Map<string, number>) {
+    for (const [id, t] of this.incoming) if (!due.has(id)) t.setVisible(false);
+    for (const [id, total] of due) {
+      const h = this.scene.heroes.get(id);
+      if (!h || h.ko) continue;
+      let t = this.incoming.get(id);
+      if (!t) {
+        t = this.scene.add
+          .text(0, 0, '', { fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: '19px', stroke: '#0a0f14', strokeThickness: 4 })
+          .setOrigin(0.5)
+          .setDepth(43);
+        this.incoming.set(id, t);
+      }
+      const ko = total >= this.scene.ctl.display.actors[id].hp,
+        x = h.x + 14,
+        y = h.y - 184,
+        c = ko ? RED : GOLD;
+      t.setText(ko ? `-${total}  KO` : `-${total}`)
+        .setColor(ko ? '#ff8d7f' : '#ffe9b0')
+        .setPosition(x, y)
+        .setVisible(true);
+      const w = t.width + 20;
+      this.scene.uiG.fillStyle(0x070b11, 0.88).fillRoundedRect(x - w / 2, y - 14, w, 28, 6);
+      this.scene.uiG.lineStyle(2, c, 1).strokeRoundedRect(x - w / 2, y - 14, w, 28, 6);
+    }
   }
   /** the aimed-at foes (or ally) stand in a ring on the floor */
   private drawReticles(hover: string[], tt: number) {

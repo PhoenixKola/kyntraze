@@ -187,7 +187,11 @@ export function OptionsPanel({
               <DemoFlash calm={s.reducedMotion} />,
             )}
             {flip('hints', 'Aim and pass hints', 'Shows the aim arrow and the best pass target.')}
-            {flip('aimHelp', 'Light aim help', 'Turns a strike that would just miss into the goal mouth.')}
+            {flip(
+              'aimHelp',
+              'Light aim help',
+              'Strikes reach a core on any side of you, step in when it is just out of reach, and turn a near miss into the goal mouth.',
+            )}
             {flip('follow', 'Follow camera', 'Moves in on you and the core. Off shows the whole pitch.')}
             {flip('textLarge', 'Larger interface text', 'Scales the menus and the match HUD.', <DemoText large={s.textLarge} />)}
           </>

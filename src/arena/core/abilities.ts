@@ -3,7 +3,8 @@ import { T, hyp, unit } from './units';
 import { gain, hit } from './contact';
 import type { Match } from './sim';
 import { AB, HEROES, TUNE, formMods } from '../content/kits';
-import { AIM_RANGE, CORE_R, DT, FIELD, PLAYER_R, type FamS, type FieldS, type PlayerS } from './types';
+import { strikeArc } from './aim';
+import { AIM_RANGE, CORE_R, DT, FIELD, HELD, PLAYER_R, type FamS, type FieldS, type PlayerS } from './types';
 
 export const aimOf = (p: PlayerS): [number, number] => {
   const i = p.inp;
@@ -314,6 +315,14 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
   return true;
 }
 
+const helped = (p: PlayerS) => (p.inp.held & HELD.HELP) !== 0;
+/** With aim help a drive runs at a core close by and sends it along the aim; otherwise it runs straight along the aim. */
+function driveTo(m: Match, p: PlayerS): [number, number] {
+  const dx = m.core.x - p.x,
+    dy = m.core.y - p.y,
+    d = hyp(dx, dy);
+  return helped(p) && !p.abilHit && d > 1 && d < 230 ? [dx / d, dy / d] : [p.abilDx, p.abilDy];
+}
 function start(p: PlayerS, kind: string, dx: number, dy: number, ticks: number, power: number, arc: number, reach: number) {
   p.abilKind = kind;
   p.abilT = ticks;
@@ -352,11 +361,13 @@ export function tickAction(m: Match, p: PlayerS) {
   const k = p.abilKind;
   if (k === 'solar_drive' || k === 'ember_pounce') {
     const sp = k === 'solar_drive' ? AB.solar_drive.speed : AB.ember_pounce.speed;
-    p.vx = p.abilDx * sp * mods(p).speed;
-    p.vy = p.abilDy * sp * mods(p).speed;
+    const [gx, gy] = driveTo(m, p);
+    p.vx = gx * sp * mods(p).speed;
+    p.vy = gy * sp * mods(p).speed;
     p.fx = p.abilDx;
     p.fy = p.abilDy;
-    if (!p.abilHit && m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, p.abilArc, p.abilReach, 4)) p.abilHit = true;
+    if (!p.abilHit && m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, strikeArc(helped(p), p.abilArc), p.abilReach, 4))
+      p.abilHit = true;
     for (const q of m.players)
       if (q.active && q.team !== p.team && hyp(q.x - p.x, q.y - p.y) < PLAYER_R * 2 + 4) {
         const [nx, ny] = unit(q.x - p.x, q.y - p.y);
@@ -367,11 +378,12 @@ export function tickAction(m: Match, p: PlayerS) {
         }
       }
   } else if (k === 'gravity_drive') {
-    p.vx = p.abilDx * AB.gravity_drive.speed * mods(p).speed;
-    p.vy = p.abilDy * AB.gravity_drive.speed * mods(p).speed;
+    const [gx, gy] = driveTo(m, p);
+    p.vx = gx * AB.gravity_drive.speed * mods(p).speed;
+    p.vy = gy * AB.gravity_drive.speed * mods(p).speed;
     p.fx = p.abilDx;
     p.fy = p.abilDy;
-    if (!p.abilHit && m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, p.abilArc, p.abilReach, 4)) {
+    if (!p.abilHit && m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, strikeArc(helped(p), p.abilArc), p.abilReach, 4)) {
       p.abilHit = true;
       m.core.curve = T(AB.gravity_drive.bendT);
       m.core.curveX = -p.abilDy * p.feintT * AB.gravity_drive.bend;
@@ -386,8 +398,14 @@ export function tickAction(m: Match, p: PlayerS) {
         sy = p.abilDx * p.feintT;
       p.vx = sx * (AB.comet_feint.step / AB.comet_feint.stepDur);
       p.vy = sy * (AB.comet_feint.step / AB.comet_feint.stepDur);
+      // the feint takes the core along instead of leaving it to the opponent
+      if (hyp(m.core.x - p.x, m.core.y - p.y) < PLAYER_R + CORE_R + AB.comet_feint.carry) {
+        m.core.vx = p.vx;
+        m.core.vy = p.vy;
+      }
     } else if (el >= T(AB.comet_feint.delay) && !p.abilHit) {
-      if (m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, p.abilArc, p.abilReach, 4)) p.abilHit = true;
+      if (m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, strikeArc(helped(p), p.abilArc), p.abilReach, 4))
+        p.abilHit = true;
     }
     if (el < T(AB.comet_feint.delay)) {
       p.fx = p.abilDx;
