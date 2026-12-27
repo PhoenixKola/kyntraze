@@ -7,6 +7,7 @@ import { Btn, Ico, Portrait, Stars, Tip } from '../kit';
 import { ShopGallery } from '../Shop';
 import { RelicIcon } from '../Items';
 import { TIER } from '../data';
+import { togglePlan } from '../../save/save';
 import type { TableState } from './useTableState';
 import type { Fight } from './useFight';
 import type { Board } from './useBoard';
@@ -176,6 +177,8 @@ export function BenchAndShop({
           refs={shopRefs}
           compact={layout.compact}
           afford={costFail}
+          plan={state.settings.plan}
+          onPlan={def => state.onSettings({ ...state.settings, plan: togglePlan(state.settings.plan, def) })}
         />
       </div>
     </div>

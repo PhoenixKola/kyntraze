@@ -696,6 +696,24 @@
   .am-full .goals {
     display: none;
   }
+  .am-full .won {
+    gap: 0.3em;
+  }
+  .am-full .won li {
+    gap: 0.4em;
+    padding: 0.15em 1em 0.15em 0.6em;
+  }
+  .am-full .won small {
+    display: none;
+  }
+  .am-full .won b {
+    font-size: 1em;
+    white-space: nowrap;
+  }
+  .am-full .won i {
+    width: 1.6em;
+    height: 1.6em;
+  }
   .am-full :is(th, td):nth-child(5),
   .am-full :is(th, td):nth-child(6) {
     display: none;

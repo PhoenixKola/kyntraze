@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { helpAim, passTarget } from '../../arena/core/aim';
 import { keyLabel, SPLIT_P1, SPLIT_P2 } from '../../arena/presentation/input';
+import { onPost } from '../../arena/core/geometry';
 import { Match } from '../../arena/core/sim';
 import { FIELD, GOAL_BOT, HELD, NO_INPUT, PRESS, type HeroId, type Input, type MatchCfg } from '../../arena/core/types';
 import { HEROES } from '../../arena/content/kits';
@@ -285,5 +286,13 @@ describe('Arena aim help on the ball', () => {
     const evs = [];
     for (let i = 0; i < 60; i++) evs.push(...step(m, { mx: -1, ax: -1, held: HELP | HELD.BOOST }));
     expect(evs.filter(e => e.t === 'strike')).toHaveLength(0);
+  });
+});
+describe('goal posts', () => {
+  it('a bounce exactly on a post is told apart from any other wall bounce', () => {
+    expect(onPost(0, FIELD.h / 2)).toBe(false);
+    expect(onPost(FIELD.w / 2, 0)).toBe(false);
+    expect(onPost(0, FIELD.h / 2 - FIELD.goalW / 2)).toBe(true);
+    expect(onPost(FIELD.w, FIELD.h / 2 + FIELD.goalW / 2)).toBe(true);
   });
 });

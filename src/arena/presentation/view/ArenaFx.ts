@@ -4,7 +4,7 @@ import { accentLook, beatKeys, coreKey, coreUrl, type Beat } from '../../../pres
 import { formIdOf } from '../../../presentation/forms/forms';
 import { UI_FONT } from '../../../ui/fonts';
 import { strikeReach } from '../../core/aim';
-import { PADS, goalX } from '../../core/geometry';
+import { PADS, goalX, onPost } from '../../core/geometry';
 import { FIELD, PLAYER_R, STRIKE_KIND, type Ev, type Team } from '../../core/types';
 import { imgNow, loadImg } from '../assets';
 import { TAU, clamp, glowLine, light, type Brush } from '../paint';
@@ -54,6 +54,12 @@ export class ArenaFx {
           this.sparks(e.x, e.y, '#fff2c0', 7, 230);
           this.ring(e.x, e.y, this.view.stage.rim, 60 + 60 * clamp((e.speed - 380) / 900, 0, 1), 0.3);
           if (e.speed > 900) this.view.shake(3.5, 0.14);
+        }
+        if (onPost(e.x, e.y) && e.speed > 260) {
+          this.word(e.x, e.y - 70, 'OFF THE POST', '#fff2c0', 28);
+          this.bloom(e.x, e.y, '#ffffff', 130);
+          this.view.shake(4, 0.18);
+          this.view.stage.rouse(0.5, '#fff2c0');
         }
         break;
       case 'pad': {

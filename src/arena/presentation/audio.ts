@@ -148,6 +148,11 @@ export class ArenaAudio {
         this.tone('sfx', 140, 90, 0.07, 'square', 0.1 * v);
         this.hiss('sfx', 0.05, 0.12 * v, 1800, 800);
         break;
+      case 'post':
+        for (const [i, f] of [1180, 1770, 2930].entries()) this.tone('sfx', f, f * 0.985, 0.7 - i * 0.18, 'sine', (0.34 - i * 0.09) * v);
+        this.tone('sfx', 170, 90, 0.14, 'square', 0.22 * v);
+        this.hiss('sfx', 0.05, 0.3 * v, 4200, 1600);
+        break;
       case 'pad':
         this.tone('sfx', 520, 1040, 0.16, 'sine', 0.22 * v);
         this.tone('sfx', 780, 1560, 0.16, 'triangle', 0.12 * v, 0.04);
@@ -262,7 +267,19 @@ export class ArenaAudio {
   }
   setIntensity(i: number) {
     this.intensity = Math.max(0, Math.min(1, i));
-    if (this.crowd && this.ctx) this.crowd.g.gain.setTargetAtTime(0.025 + this.intensity * 0.09, this.ctx.currentTime, 0.3);
+    if (this.crowd && this.ctx && this.ctx.currentTime > this.roarUntil)
+      this.crowd.g.gain.setTargetAtTime(0.025 + this.intensity * 0.09, this.ctx.currentTime, 0.3);
+  }
+  private roarUntil = 0;
+  /** the crowd reacts: a quick swell that settles back to the match's own level */
+  crowdRise(k: number) {
+    if (!this.crowd || !this.ctx) return;
+    const g = this.crowd.g.gain,
+      t = this.ctx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(0.06 + 0.13 * k, t, 0.09);
+    g.setTargetAtTime(0.025 + this.intensity * 0.09, t + 0.45 + 0.5 * k, 0.6);
+    this.roarUntil = t + 2 + 0.5 * k;
   }
   private schedule() {
     if (!this.ctx) return;

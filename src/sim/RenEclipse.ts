@@ -458,7 +458,7 @@ function updateFang(s: GameState, c: HeroCast, dt: number) {
       if (c.hits.length >= ASH_V.pierceCap) break;
       if (Math.hypot(e.x - fist.x, e.y - fist.y) > ASH_V.contactR + e.radius || !once(c, e.id)) continue;
       const hp0 = e.hp;
-      damageEnemy(s, e, ASH_V.hit * q, { slot: 'none' });
+      damageEnemy(s, e, ASH_V.hit * q, { slot: 'none', src: 'v' });
       if (e.hp < hp0 || e.hp <= 0) {
         c.pulses = 1;
         c.tx = e.x;

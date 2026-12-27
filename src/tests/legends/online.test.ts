@@ -160,6 +160,24 @@ describe('Legends online: transport and Rush coexistence', () => {
       srv.close();
     }
   });
+  it('a table line reaches only the other seat, one at a time, and only the fixed six exist', async () => {
+    const s = await startServer({ port: 0 });
+    try {
+      const { a, b } = await pair(s.port);
+      a.send({ t: 'say', k: 1 });
+      a.send({ t: 'say', k: 2 });
+      await b.wait(m => m.t === 'say');
+      b.send({ t: 'say', k: 5 });
+      expect((await a.wait(m => m.t === 'say')) as object).toMatchObject({ k: 5 });
+      expect(b.msgs.filter(m => m.t === 'say').map(m => (m as any).k)).toEqual([1]);
+      expect(parseClient(JSON.stringify({ t: 'say', k: 6 }))).toBeNull();
+      expect(parseClient(JSON.stringify({ t: 'say', k: 1, text: 'free words' }))).toBeNull();
+      a.ws.close();
+      b.ws.close();
+    } finally {
+      await s.close();
+    }
+  });
   it('a server started with legends:false refuses the path and reports no Legends health', async () => {
     const srv = await startServer({ port: 0, legends: false });
     try {

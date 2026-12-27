@@ -3,6 +3,7 @@ import { ABILITIES, STATUSES } from '../content';
 import { createBattle, preview, projectQueue, react, submit, type PreviewTarget } from '../core/engine';
 import { restore, serialize } from '../core/save';
 import { abilitiesOf, extraAbilities, needsTarget, whyNot } from '../core/options';
+import { blankTiming, noteTiming, type Timing } from './timing';
 import { actorOf, type BattleOptions } from '../core/actors';
 import { RULES, gradeAttack, gradeReaction, timingScale } from '../core/rules';
 import type { BattleEvent, BattleState, Command, Grade, ReactionKind, TimingGrade } from '../core/types';
@@ -37,6 +38,7 @@ export interface ActorView {
   intent: { ability: string; targets: string[] } | null;
 }
 /** One timed press. `centre` is the moment the blow lands: the presenter opens the window `lead` ms before that and reports the real contact with `meet`. */
+
 export interface Prompt {
   kind: 'reaction' | 'attack';
   live: boolean;
@@ -76,6 +78,7 @@ export interface Result {
   damageDealt: number;
   damageTaken: number;
   perfects: number;
+  /** how the answers to blows were timed */ timing: Timing;
   seed: number;
 }
 
@@ -99,6 +102,7 @@ export class BattleController {
   } = { actors: {}, queue: [], activeId: null, link: 0, items: {} };
   cutin: Overlay | null = null;
   stamp: Overlay | null = null;
+  private readonly timing = blankTiming();
   private overlays = 0;
   /** the presenter marks a hero action as skippable; a skip only hurries the animation: every event still lands in order and no prompt is skipped */
   skippable = false;
@@ -226,6 +230,7 @@ export class BattleController {
           damageDealt: s.stats.damageDealt,
           damageTaken: s.stats.damageTaken,
           perfects: s.stats.perfects,
+          timing: this.timing,
           seed: this.seed,
         };
         this.hooks.onOver?.(this.result, s);
@@ -325,6 +330,7 @@ export class BattleController {
     const p = this.prompt;
     if (!p || p.answer) return;
     p.answer = a;
+    noteTiming(this.timing, a);
     this.onAnswer?.(a, p.targets);
     this.touch();
     if (p.met || !this.staged) this.settle(a);

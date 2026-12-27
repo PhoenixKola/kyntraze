@@ -121,6 +121,7 @@ export interface UiSnapshot {
   /** who hurt the player this run, worst first, and the blow that ended it (null while the run goes on or nobody landed a hit) */ toll:
     | import('./tollView').TollView
     | null;
+  /** what the damage came from, biggest first (empty while the run goes on) */ dealt: import('./dealtView').DealtRow[];
   marks: number;
   crest: string | null;
   /** B69 Mastery Rules: the live chain / opening / cue view for this fighter (absent in Standard runs), the Dojo view and what a finished run earned */ mastery?: import('../sim/mastery/hooks').MasteryHud;
@@ -331,6 +332,7 @@ export const blankSnapshot: UiSnapshot = {
   bondNews: [],
   nemesisNews: [],
   toll: null,
+  dealt: [],
   marks: 0,
   crest: null,
   lf: null,

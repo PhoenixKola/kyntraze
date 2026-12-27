@@ -27,6 +27,7 @@ export function useDuelKeys({ duel, choice, ctl }: { duel: Duel; choice: Choices
     else if (k === 's') ctl.skip();
     else if (k === 'd') setPiles(YOU);
     else if (k === 'o') root.current?.querySelector<HTMLElement>('[data-testid="lg-outcome"]')?.click();
+    else if (k === 't') root.current?.querySelector<HTMLElement>('[data-testid="lg-talk"]')?.click();
     else if (k === 'a' && canAttack) setSel({ kind: 'attack', ids: ready });
     else if (k === 'w' && awakening) setSel({ kind: 'grow', action: awakening });
     else if (k === 'f' && fusion) setSel({ kind: 'grow', action: fusion });

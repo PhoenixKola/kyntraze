@@ -60,6 +60,8 @@ export const POSTS = [
   { x: FIELD.w, y: GOAL_TOP },
   { x: FIELD.w, y: GOAL_BOT },
 ] as const;
+/** did a wall bounce happen on a goal post? (its event sits exactly on the post) */
+export const onPost = (x: number, y: number) => POSTS.some(p => p.x === x && p.y === y);
 /** Team 0 defends the left goal and attacks right. */
 export const goalX = (defending: Team) => (defending === 0 ? 0 : FIELD.w);
 export const attackDir = (t: Team) => (t === 0 ? 1 : -1);

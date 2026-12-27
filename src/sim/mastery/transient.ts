@@ -19,8 +19,7 @@ export function clearMasteryTransient(s: GameState) {
 }
 /* auto strikes never feed Mastery: the auto dispatchers and auto bolts run inside this */
 export let autoDepth = 0;
-export function asAuto<T>(s: GameState, fn: () => T): T {
-  if (!s.mastery) return fn();
+export function asAuto<T>(_s: GameState, fn: () => T): T {
   autoDepth++;
   try {
     return fn();

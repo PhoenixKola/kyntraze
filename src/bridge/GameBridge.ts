@@ -22,6 +22,7 @@ import { endLiving } from '../sim/LivingFractures';
 import { abilityView } from './abilityView';
 import { CooldownPeaks } from './cooldownPeaks';
 import { runHud } from './runHud';
+import { dealtView } from './dealtView';
 import { tollView } from './tollView';
 import { artFor } from '../bonds/runtime';
 import { masteryHud } from '../sim/mastery/hooks';
@@ -344,6 +345,7 @@ export class GameBridge {
       bondNews: this.bondNews,
       nemesisNews: this.nemesisNews,
       toll: s.phase === 'dead' || s.phase === 'victory' ? tollView(s) : null,
+      dealt: s.phase === 'dead' || s.phase === 'victory' ? dealtView(s) : [],
       lf: lfHud(s),
       ody: odyHud(s),
       marks: this.save.meta.marks,

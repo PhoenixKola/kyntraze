@@ -19,7 +19,7 @@ import type { Creature, SpeciesId } from '../../beasts/core/types';
 import { Match } from '../../arena/core/sim';
 import { HELD, NO_INPUT, PRESS, type Input, type MatchCfg } from '../../arena/core/types';
 
-/** `toll` is left out: it only counts who hurt the player, for the results screen, and no rule reads it.
+/** `toll` and `dealtBy` are left out: they only count damage for the results screen, and no rule reads them.
  *  canonical JSON: sorted keys, Sets/Maps as arrays, undefined dropped (so field order and absent-vs-undefined never matter) */
 export function canon(v: unknown): string {
   if (v === null || typeof v !== 'object')
@@ -29,7 +29,7 @@ export function canon(v: unknown): string {
   if (v instanceof Map) return canon([...v.entries()]);
   const o = v as Record<string, unknown>;
   return `{${Object.keys(o)
-    .filter(k => k !== 'toll' && o[k] !== undefined && typeof o[k] !== 'function')
+    .filter(k => k !== 'toll' && k !== 'dealtBy' && o[k] !== undefined && typeof o[k] !== 'function')
     .sort()
     .map(k => `${JSON.stringify(k)}:${canon(o[k])}`)
     .join(',')}}`;

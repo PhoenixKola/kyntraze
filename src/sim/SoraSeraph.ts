@@ -451,7 +451,7 @@ function updateRebirth(s: GameState, f: SoraField, dt: number): boolean {
         .sort(byDistId(f.x, f.y))[0];
       if (prim) {
         const hp0 = prim.hp;
-        damageEnemy(s, prim, SERA_V.hit * base, { slot: 'none' });
+        damageEnemy(s, prim, SERA_V.hit * base, { slot: 'none', src: 'v' });
         if (prim.hp < hp0 || prim.hp <= 0) {
           f.d[4] = 1;
           f.d[5] = 0;

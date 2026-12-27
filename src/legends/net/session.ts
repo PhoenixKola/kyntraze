@@ -3,6 +3,7 @@ import { DuelController } from '../presentation/controller';
 import { STORES, browserKV, profileKey } from '../../core/profileStore';
 import { saveSlot } from '../../core/saveSlot';
 import { countOr0, isRecord, parseJson } from '../../core/valid';
+import { SAY } from '../content/lines';
 import { type Deck, deckCards } from '../content/decks';
 import type { Settings } from '../save/save';
 import { LegendsNet, type Link } from './client';
@@ -54,7 +55,12 @@ export class OnlineSession {
         const foe = this.net.room?.players[m.seat === 0 ? 1 : 0]?.name;
         if (foe) this.foe = foe;
         const ctl = new DuelController(deck, 1, this.settings(), {
-          remote: { start: { view: seen(m.seat, m.view), events: seen(m.seat, m.events) }, submit: a => this.net.act(a), foe: this.foe },
+          remote: {
+            start: { view: seen(m.seat, m.view), events: seen(m.seat, m.events) },
+            submit: a => this.net.act(a),
+            say: k => this.net.say(k),
+            foe: this.foe,
+          },
         });
         ctl.setClock(seenClock(m.seat, m.clock));
         ctl.foeLink = true;
@@ -67,6 +73,7 @@ export class OnlineSession {
       sync: m => {
         this.ctl?.resync(seen(m.seat, m.view), seen(m.seat, m.snap), seenClock(m.seat, m.clock));
       },
+      say: k => this.ctl?.talk.hear(SAY[k]),
       over: m => {
         const ctl = this.ctl;
         const won = m.end.winner === null ? null : m.end.winner === this.net.seat;

@@ -185,7 +185,7 @@ function fangStrike(s: GameState, c: HeroCast) {
     first: Enemy | null = null;
   for (const { e } of line) {
     const hp0 = e.hp;
-    damageEnemy(s, e, base * (hits === 0 ? F.hit : F.pierceMul), { area: true, slot: 'none' });
+    damageEnemy(s, e, base * (hits === 0 ? F.hit : F.pierceMul), { area: true, slot: 'none', src: 'v' });
     if (e.hp < hp0 || e.hp <= 0) {
       hits++;
       first ??= e;
@@ -209,7 +209,7 @@ function fangPulse(s: GameState, c: HeroCast, k: number) {
       .filter(alive)
       .filter(e => segDist(e.x, e.y, c.sx, c.sy, c.tx + c.dirX * 40, c.ty + c.dirY * 40).d <= F.width / 2 + e.radius + 8)
       .slice(0, F.pierce);
-  for (const e of n) damageEnemy(s, e, p.qDamage * fm(s) * F.tierMul[c.tier] * F.pulseMul, { area: true, slot: 'none' });
+  for (const e of n) damageEnemy(s, e, p.qDamage * fm(s) * F.tierMul[c.tier] * F.pulseMul, { area: true, slot: 'none', src: 'v' });
   emit(s, 'vex_v_pulse', (c.sx + c.tx) / 2, (c.sy + c.ty) / 2, k | (c.tier << 5) | (Math.min(n.length, 63) << 8) | odBit(s));
 }
 function updateHorizon(s: GameState, f: VexField, dt: number): boolean {
@@ -237,7 +237,7 @@ function updateHorizon(s: GameState, f: VexField, dt: number): boolean {
         .sort(byDistId(f.x, f.y))[0];
       if (prim) {
         const hp0 = prim.hp;
-        damageEnemy(s, prim, H.hit * f.dmg, { slot: 'none' });
+        damageEnemy(s, prim, H.hit * f.dmg, { slot: 'none', src: 'v' });
         if (prim.hp < hp0 || prim.hp <= 0) {
           f.d[4] = 1;
           f.d[5] = 0;
@@ -394,7 +394,7 @@ function updateFlight(s: GameState, dt: number) {
     p.flyOn = false;
     let n = 0;
     if (dive) {
-      n = areaHit(s, p.x, p.y, spec.slamR, p.qDamage * fm(s) * spec.slamMul, spec.slamPush, 0.4, 14, 'none');
+      n = areaHit(s, p.x, p.y, spec.slamR, p.qDamage * fm(s) * spec.slamMul, spec.slamPush, 0.4, 14, 'slam');
       ringFx(s, 'ring', p.x, p.y, spec.slamR, 0.45);
       p.invulnerable = Math.max(p.invulnerable, 0.15);
     }

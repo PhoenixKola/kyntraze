@@ -233,7 +233,7 @@ function detonate(s: GameState, sh: SphereShot) {
     const d = Math.hypot(dx, dy);
     if (d > radius + e.radius) continue;
     const fall = 1 - (1 - SPHERE.edgeFalloff) * clamp(d / radius, 0, 1);
-    if (!damageEnemy(s, e, dmg * fall, { area: true })) {
+    if (!damageEnemy(s, e, dmg * fall, { area: true, src: 'r' })) {
       const dir = d < 1 ? { x: 0, y: 1 } : { x: dx / d, y: dy / d };
       for (let i = 0; i < 4; i++) slideMove(e, dir.x * SPHERE.knockback * fall, dir.y * SPHERE.knockback * fall, 0.25);
     }
@@ -259,7 +259,7 @@ function echoBurst(s: GameState, ec: GameState['echoes'][number]) {
       d = Math.hypot(dx, dy);
     if (d > ec.radius + e.radius) continue;
     const fall = 1 - (1 - SPHERE.edgeFalloff) * clamp(d / ec.radius, 0, 1);
-    if (!damageEnemy(s, e, ec.damage * fall, { area: true })) {
+    if (!damageEnemy(s, e, ec.damage * fall, { area: true, src: 'r' })) {
       const dir = d < 1 ? { x: 0, y: 1 } : { x: dx / d, y: dy / d };
       for (let i = 0; i < 4; i++) slideMove(e, dir.x * SPHERE.knockback * 0.6 * fall, dir.y * SPHERE.knockback * 0.6 * fall, 0.25);
     }

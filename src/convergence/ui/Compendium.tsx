@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ORIGINS, ROLES, UNITS, defOf } from '../content/units';
 import { abilityText, TARGET_TEXT } from '../content/describe';
 import { activeTraits, type TraitId } from '../content/synergy';
-import { Portrait, cvArt, unitPainting } from './kit';
+import { togglePlan } from '../save/save';
+import { PlanMark, Portrait, cvArt, unitPainting } from './kit';
 import { Lore, LORE_TABS, type LoreTab } from './Lore';
 import { TraitChip } from './Brief';
 import { Viewer } from './Trial';
@@ -36,7 +37,7 @@ const COMPS: { name: string; units: string[]; plan: string }[] = [
 ];
 type Tab = 'units' | 'teams' | LoreTab;
 
-export function Compendium({ onExit }: { onExit: () => void }) {
+export function Compendium({ plan, onPlan, onExit }: { plan: string[]; onPlan: (plan: string[]) => void; onExit: () => void }) {
   const [tab, setTab] = useState<Tab>('units'),
     [trait, setTrait] = useState<TraitId | null>(null),
     [q, setQ] = useState(''),
@@ -66,6 +67,7 @@ export function Compendium({ onExit }: { onExit: () => void }) {
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [tab]);
+  const same = (units: string[]) => units.length === plan.length && units.every(x => plan.includes(x));
   const show = (id: string) => {
     setTrait(null);
     setQ('');
@@ -140,9 +142,10 @@ export function Compendium({ onExit }: { onExit: () => void }) {
                       title={x.name}
                       onClick={() => setSel(x.id)}
                       onFocus={() => setSel(x.id)}
-                      aria-label={`${x.name}, ${x.origin} ${x.role}, tier ${x.tier}`}
+                      aria-label={`${x.name}, ${x.origin} ${x.role}, tier ${x.tier}${plan.includes(x.id) ? ', in your plan' : ''}`}
                     >
                       <Portrait def={x.id} />
+                      {plan.includes(x.id) && <PlanMark />}
                     </button>
                   ))}
                 </div>
@@ -154,7 +157,7 @@ export function Compendium({ onExit }: { onExit: () => void }) {
               </p>
             )}
           </section>
-          <UnitPage id={sel} onTrait={setTrait} />
+          <UnitPage id={sel} onTrait={setTrait} planned={plan.includes(sel)} onPlan={() => onPlan(togglePlan(plan, sel))} />
         </div>
       )}
       {tab === 'teams' && (
@@ -172,6 +175,16 @@ export function Compendium({ onExit }: { onExit: () => void }) {
                       <TraitChip key={t.id} id={t.id} count={t.count} tier={t.tier} />
                     ))}
                 </div>
+                <button
+                  type="button"
+                  className={`kz-b ${same(c.units) ? 'on' : ''}`}
+                  aria-pressed={same(c.units)}
+                  onClick={() => onPlan(same(c.units) ? [] : c.units)}
+                  data-testid={`cv-plan-${c.units[0]}`}
+                >
+                  <PlanMark />
+                  {same(c.units) ? 'Your plan' : 'Plan this team'}
+                </button>
               </div>
               <div className="cm-slices">
                 {c.units.map((id, i) => (
@@ -187,7 +200,7 @@ export function Compendium({ onExit }: { onExit: () => void }) {
   );
 }
 
-function UnitPage({ id, onTrait }: { id: string; onTrait: (t: TraitId) => void }) {
+function UnitPage({ id, onTrait, planned, onPlan }: { id: string; onTrait: (t: TraitId) => void; planned: boolean; onPlan: () => void }) {
   const u = defOf(id),
     [zoom, setZoom] = useState(false),
     [view, setView] = useState<'about' | 'forms'>('about'),
@@ -196,6 +209,17 @@ function UnitPage({ id, onTrait }: { id: string; onTrait: (t: TraitId) => void }
   return (
     <section className="cm-unit" aria-label={`${u.name} details`} data-testid="cv-comp-detail" data-unit={id} style={tierVar(u.tier)}>
       <div className={`pic ${at}`} key={id} style={bg(unitPainting(id))} aria-hidden="true" />
+      <button
+        type="button"
+        className={`plan kz-b ${planned ? 'on' : ''}`}
+        onClick={onPlan}
+        aria-pressed={planned}
+        title="The shop marks the units in your plan"
+        data-testid="cv-comp-plan"
+      >
+        <PlanMark />
+        <span>{planned ? 'In your plan' : 'Add to plan'}</span>
+      </button>
       <button
         type="button"
         className="zoom kz-b"

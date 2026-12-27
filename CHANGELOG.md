@@ -1,5 +1,16 @@
 # Changelog
 
+## Know more, and duels that talk back
+
+- Legends: champions speak. Press T, or the small button by your plate, for six short lines in your champion's own voice. Computer opponents greet you back and react to awakenings and heavy blows. Online, only these fixed lines can be sent, and you can silence the other side. Online duels need the updated game server.
+- Legends: the card that opens from your form tracker is no longer covered by the number badges of nearby units.
+- Rush: the results screen shows what your damage came from: basic attacks, each ability, the ultimate, your familiar and the rest.
+- Convergence: plan a team. Mark units, or a whole ready team, in the Compendium, or right-click a unit in the shop, and the shop marks them whenever they are offered.
+- Arena: hitting a goal post is now seen, heard and felt, and the crowd rises for shots, saves and goals. The full-time screen shows how fast each goal went in, with the hardest one marked. In very small windows, milestones no longer cover the player list.
+- Tactics: after a battle, one line says whether you tend to answer blows too early or too late.
+- Beasts: a wild creature's name plate says whether you have already bound one of its kind.
+- Saves are unchanged.
+
 ## More satisfying to play, in every game
 
 - Legends: decks now hold up to 40 cards (30 is still enough) with up to three copies of a card, champions included, so a card you have seen can come back. You draw a second card each round from round 6, and your champion and its creature reach your hand early. While your champion is in play, spare copies of it become a champion call: a strong technique that shuffles back into the deck when used. The ready decks were filled up and brought closer together in strength.

@@ -27,7 +27,9 @@ export function Battle({
   onItemsChange,
   net,
   portrait,
+  owned = false,
 }: {
+  /** wild: one of this kind already walks with the player */ owned?: boolean;
   portrait?: string;
   start: BattleState;
   mood: Mood;
@@ -95,7 +97,15 @@ export function Battle({
       <header className="bs-btop">
         <div className="bs-bplate">
           {portrait && <img src={portrait} alt="" draggable={false} />}
-          <span className="bs-bkind">{net ? 'Friend duel' : canBind ? 'Wild encounter' : ace ? 'Guardian battle' : 'Keeper battle'}</span>
+          <span className="bs-bkind">
+            {net
+              ? 'Friend duel'
+              : canBind
+                ? `Wild · ${owned ? 'already bound' : 'not bound yet'}`
+                : ace
+                  ? 'Guardian battle'
+                  : 'Keeper battle'}
+          </span>
           <b>{canBind ? title.replace(/^an? wild /i, '') : title}</b>
         </div>
         <span className="bs-turn">

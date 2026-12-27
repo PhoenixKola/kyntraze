@@ -353,3 +353,31 @@ test('the Duel log keeps every line inside its window', async ({ page }) => {
   });
   expect(cut).toBe(0);
 });
+
+test('the form tracker opens over the number badges of the units beside it, on both sides', async ({ page }) => {
+  test.setTimeout(240_000);
+  await table(page);
+  await load(page, {
+    hand: ['n_walker'],
+    mine: ['kai_champion', 'n_walker', 'n_walker', null, null],
+    foes: ['ren_champion', 'n_walker', 'n_walker', null, null],
+  });
+  await page.waitForTimeout(900);
+  for (const side of [0, 1]) {
+    await page.getByTestId(`lg-tracker-${side}`).hover();
+    const hidden = await page.evaluate(s => {
+      const more = document.querySelector(`[data-testid="lg-tracker-${s}"] .more`)!,
+        r = more.getBoundingClientRect(),
+        // hit testing follows paint order once every layer takes the pointer
+        sheet = document.head.appendChild(document.createElement('style'));
+      sheet.textContent = '.lg-duel * { pointer-events: auto !important; }';
+      let bad = 0;
+      for (let x = 6; x < r.width - 6; x += 8)
+        for (let y = 6; y < r.height - 6; y += 8) if (!more.contains(document.elementFromPoint(r.x + x, r.y + y))) bad++;
+      sheet.remove();
+      return r.width ? bad : -1;
+    }, side);
+    await page.screenshot({ path: `test-results/lg-tracker-${side}.png` });
+    expect(hidden).toBe(0);
+  }
+});

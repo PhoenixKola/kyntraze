@@ -403,7 +403,7 @@ function novaContact(s: GameState, c: HeroCast): boolean {
     return false;
   } // a miss never explodes
   const hp0 = prim.hp;
-  damageEnemy(s, prim, REN_V.hit * q, { slot: 'none' });
+  damageEnemy(s, prim, REN_V.hit * q, { slot: 'none', src: 'v' });
   c.tx = prim.x;
   c.ty = prim.y;
   if (prim.hp < hp0 || prim.hp <= 0) {

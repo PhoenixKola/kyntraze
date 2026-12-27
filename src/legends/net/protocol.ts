@@ -3,9 +3,10 @@ import { isIntIn, isRecord } from '../../core/valid';
 import { fnvHex } from '../../core/random';
 import { characterFingerprint } from '../../characters/fingerprint';
 import { CARD, CONTENT_VERSION } from '../content/cards';
+import { SAY } from '../content/lines';
 import { RULES, type GameEvent, type Snap, type View } from '../core/types';
 
-export const LEGENDS_PROTOCOL = 1;
+export const LEGENDS_PROTOCOL = 2;
 export const LEGENDS_PATH = '/legends';
 /** Largest frame either side accepts, in UTF-8 bytes. */
 export const MAX_FRAME = 8192;
@@ -35,6 +36,8 @@ export type ClientMsg =
   | { t: 'leave' }
   | { t: 'deck'; cards: string[] }
   | { t: 'ready'; ready: boolean }
+  /** one of the fixed table lines, by its number in SAY: free text never travels */
+  | { t: 'say'; k: number }
   | { t: 'intent'; rid: string; rev: number; body: IntentBody };
 
 export type EndReason = 'core' | 'deckout' | 'concede' | 'rounds' | 'timeout' | 'left' | 'abandoned';
@@ -73,6 +76,7 @@ export type ServerMsg =
   | { t: 'sync'; seat: 0 | 1; rev: number; view: View; snap: Snap; clock: ClockInfo }
   | { t: 'reject'; rid: string; code: 'stale' | 'illegal' | 'state'; msg: string; rev: number }
   | { t: 'over'; rev: number; end: EndInfo; view: View }
+  | { t: 'say'; k: number }
   | {
       t: 'error';
       code:
@@ -98,6 +102,7 @@ const KEYS = {
   leave: ['t'],
   deck: ['t', 'cards'],
   ready: ['t', 'ready'],
+  say: ['t', 'k'],
   intent: ['t', 'rid', 'rev', 'body'],
 } as const;
 const BODY_KEYS = {
@@ -209,6 +214,8 @@ export function parseClient(text: string): ClientMsg | null {
       return validCode(m.code) ? { t: 'join', code: m.code } : null;
     case 'ready':
       return typeof m.ready === 'boolean' ? { t: 'ready', ready: m.ready } : null;
+    case 'say':
+      return isIntIn(m.k, 0, SAY.length - 1) ? { t: 'say', k: m.k } : null;
     case 'deck':
       return Array.isArray(m.cards) && m.cards.length <= RULES.deck && m.cards.every(c => typeof c === 'string' && ID.test(c))
         ? { t: 'deck', cards: m.cards as string[] }

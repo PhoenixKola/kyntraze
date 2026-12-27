@@ -273,7 +273,10 @@ export function detonateOrbs(s: GameState, scale: number) {
       if (!alive(e)) continue;
       const d = Math.hypot(e.x - bx, e.y - by);
       if (d > R * 1.3 + e.radius) continue;
-      damageEnemy(s, e, h.orbDamage * Math.min(4, h.orbs.length * 0.6) * scale * (1 - 0.3 * clamp(d / (R * 1.3), 0, 1)), { area: true });
+      damageEnemy(s, e, h.orbDamage * Math.min(4, h.orbs.length * 0.6) * scale * (1 - 0.3 * clamp(d / (R * 1.3), 0, 1)), {
+        area: true,
+        src: 'r',
+      });
       hits++;
     }
     ring(s, 'horizon', bx, by, R * 1.3, 0.5);
@@ -288,7 +291,7 @@ export function detonateOrbs(s: GameState, scale: number) {
         d = Math.hypot(dx, dy);
       if (d > R + e.radius) continue;
       const fall = 1 - 0.4 * clamp(d / R, 0, 1);
-      damageEnemy(s, e, h.orbDamage * fall * scale, { area: true });
+      damageEnemy(s, e, h.orbDamage * fall * scale, { area: true, src: 'r' });
       hits++;
     }
     ring(s, 'horizon', o.tx, o.ty, R, 0.4);

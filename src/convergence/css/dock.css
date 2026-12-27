@@ -452,6 +452,31 @@
   font-size: max(10px, calc(12 * var(--cu)));
   opacity: 0.85;
 }
+.cv-plan {
+  width: 0.8em;
+  height: 1em;
+  fill: #ffd98a;
+  stroke: #3a2405;
+  stroke-width: 1.2;
+}
+.cv-offer .cv-plan {
+  position: absolute;
+  z-index: 2;
+  left: 74%;
+  top: -1%;
+  translate: -50% 0;
+  width: max(15px, calc(26 * var(--cu)));
+  height: max(19px, calc(33 * var(--cu)));
+  filter: drop-shadow(0 0 6px #ffc65a);
+}
+@media (max-width: 760px), (max-height: 420px) {
+  .cv-offer .cv-plan {
+    left: 50%;
+  }
+}
+.cv-offer.wanted .rim {
+  filter: drop-shadow(0 0 5px #ffc65a);
+}
 .cv-offer .copies {
   position: absolute;
   z-index: 1;

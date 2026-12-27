@@ -378,7 +378,7 @@ function updateAstral(s: GameState, f: SoraField, dt: number): boolean {
         .sort(byDistId(f.x, f.y))[0];
       if (prim) {
         const hp0 = prim.hp;
-        damageEnemy(s, prim, SORA_V.hit * base, { slot: 'none' });
+        damageEnemy(s, prim, SORA_V.hit * base, { slot: 'none', src: 'v' });
         if (prim.hp < hp0 || prim.hp <= 0) {
           f.d[4] = 1;
           f.d[5] = 0;
@@ -547,7 +547,7 @@ function updateFlight(s: GameState, dt: number) {
     p.flyOn = false;
     let n = 0;
     if (dive) {
-      n = areaHit(s, p.x, p.y, SORA_FLY.slamR, p.qDamage * fm(s) * SORA_FLY.slamMul, SORA_FLY.slamPush, 0.4, 14, 'none');
+      n = areaHit(s, p.x, p.y, SORA_FLY.slamR, p.qDamage * fm(s) * SORA_FLY.slamMul, SORA_FLY.slamPush, 0.4, 14, 'slam');
       ringFx(s, 'ring', p.x, p.y, SORA_FLY.slamR, 0.4);
       p.invulnerable = Math.max(p.invulnerable, 0.15);
     }

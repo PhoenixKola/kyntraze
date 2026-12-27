@@ -140,7 +140,7 @@ export function updateJudg(s: GameState, f: VexField, dt: number): boolean {
       y = f.d[i + 1],
       e = s.enemies.find(q => q.id === f.d[i + 2] && alive(q)),
       ok = !!e && (e.x - x) ** 2 + (e.y - y) ** 2 <= (f.r + e.radius) ** 2; // a target that left the committed point is missed
-    if (ok && e) damageEnemy(s, e, f.dmg * (marked(s, e.id) ? VEX.auto.markMul : 1), { area: true });
+    if (ok && e) damageEnemy(s, e, f.dmg * (marked(s, e.id) ? VEX.auto.markMul : 1), { area: true, src: 'auto' });
     emit(s, 'vex_judg_cut', x, y, (ok ? 1 : 0) | (f.tier << 1) | (f.od ? VEX_OD.bit : 0));
   }
   return true;
@@ -332,7 +332,7 @@ export function updateClone(s: GameState, f: VexField, dt: number): boolean {
   f.d[1] -= dt;
   if (tgt && f.d[1] <= 0 && Math.hypot(tgt.x - f.x, tgt.y - f.y) <= Q.strikeR + tgt.radius) {
     f.d[1] = Q.atkEvery;
-    damageEnemy(s, tgt, f.dmg, { area: true, fx: true, noOd: true });
+    damageEnemy(s, tgt, f.dmg, { area: true, fx: true, noOd: true, src: 'q' });
     emit(s, 'vex_q_clone_cut', tgt.x, tgt.y, f.tier | (f.od ? VEX_OD.bit : 0), f.x, f.y);
   }
   return false;

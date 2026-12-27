@@ -7,6 +7,7 @@ import { activeForm } from './B22Mastery';
 import { onHitLogged, onNeedleHit, slotOfAct } from './BranchSystem';
 import { chargeUltimate } from './UltimateSystem';
 import { damageEnemy } from './damage';
+import type { Means } from './dealt';
 import { masteryOnHit, masteryPreDamage, masterySlot } from './mastery/hooks';
 
 /** `slot` is the damage producer's own ability slot, set where the damage is emitted; 'none' marks a hit that belongs to no slot (auto strikes, clone strikes). It overrides every inference from the live cast. */
@@ -19,6 +20,7 @@ export interface HitOpts {
   proj?: boolean;
   fx?: boolean;
   slot?: Slot | 'none';
+  /** what the results screen files this hit under, where slot and cast cannot tell */ src?: Means;
 }
 const hitSlot = (s: GameState, o?: HitOpts): Slot | null => (o?.slot === 'none' ? null : (o?.slot ?? s.b22.ctxSlot ?? slotOfAct(s)));
 export function b22PreDamage(s: GameState, e: Enemy, dmg: number, o?: HitOpts): number {

@@ -65,8 +65,8 @@ export function useBattles({ journey }: { journey: Journey }) {
       wild: async (species: string, level: number) => {
         const j = jr.current;
         if (!j) return;
-        const { makeCreature } = await import('../../core/progress');
-        const foe = makeCreature(j, species, level, j.zone);
+        const { makeCreature, newJournal } = await import('../../core/progress');
+        const foe = makeCreature(newJournal('x'), species, level, j.zone);
         const seed = hash32(j.seed, j.records.battles, 7);
         setBattle({ state: wildBattle(j, foe, seed), zone: j.zone, wildFoe: foe, title: `a wild ${SPECIES_BY_ID[species].name}`, seed });
         setScreen('battle');

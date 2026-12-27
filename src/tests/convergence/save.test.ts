@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { blankProfile, loadProfile, parseProfile, SIZE_LIMIT, writeProfile, type KV } from '../../convergence/save/save';
+import { UNIT } from '../../convergence/content/units';
+import {
+  blankProfile,
+  loadProfile,
+  parseProfile,
+  PLAN_MAX,
+  SIZE_LIMIT,
+  togglePlan,
+  writeProfile,
+  type KV,
+} from '../../convergence/save/save';
 
 const mem = (init: Record<string, string> = {}): KV & { m: Map<string, string> } => {
   const m = new Map(Object.entries(init));
@@ -24,6 +34,16 @@ describe('convergence profile', () => {
     p.settings.mute = true;
     expect(writeProfile(kv, p, K)).toBe(true);
     expect(loadProfile(kv, K)).toEqual(p);
+  });
+  it('keeps a planned team, drops unknown units, and a full plan lets go of its oldest pick', () => {
+    const [x, y] = Object.keys(UNIT),
+      p = blankProfile();
+    p.settings.plan = [x, 'nobody', y];
+    const read = parseProfile(JSON.stringify(p));
+    expect(read.ok && read.profile.settings.plan).toEqual([x, y]);
+    expect(togglePlan([x, y], x)).toEqual([y]);
+    const full = Array.from({ length: PLAN_MAX }, (_, i) => `u${i}`);
+    expect(togglePlan(full, x)).toEqual([...full.slice(1), x]);
   });
   it('sanitises damaged fields one by one and keeps the good ones', () => {
     const r = parseProfile(

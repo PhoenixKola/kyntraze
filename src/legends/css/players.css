@@ -378,6 +378,10 @@
   top: auto;
   bottom: 0;
 }
+/* the card it opens reaches over the units, whose number badges sit on higher layers */
+.lg-tracker:is(:hover, :focus-visible) {
+  z-index: 47;
+}
 .lg-tracker:hover .more,
 .lg-tracker:focus-visible .more {
   display: grid;
@@ -544,4 +548,114 @@
 }
 .lg-feed-tip b {
   color: #fff4dc;
+}
+/* ---------- speaking across the table */
+.lg-talk {
+  position: absolute;
+  z-index: 42;
+  left: calc(184 * var(--u));
+  top: calc(652 * var(--u));
+}
+.lg-talk-btn {
+  display: grid;
+  place-items: center;
+  width: max(26px, calc(38 * var(--u)));
+  height: max(26px, calc(38 * var(--u)));
+  padding: 0;
+  cursor: pointer;
+  background: var(--plate);
+  border: 1px solid color-mix(in srgb, var(--you) 70%, transparent);
+  border-radius: 50%;
+  transition: scale 0.14s;
+}
+.lg-talk-btn:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  scale: 1.1;
+}
+.lg-talk-btn svg {
+  width: 56%;
+  fill: #ffe2a0;
+}
+.lg-talk-list {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8 * var(--u));
+  display: grid;
+  width: max(190px, calc(270 * var(--u)));
+  padding: calc(6 * var(--u));
+  background: rgba(9, 8, 24, 0.97);
+  border: 1px solid var(--you);
+  border-radius: calc(10 * var(--u));
+  box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) rgba(0, 0, 0, 0.7);
+  animation: lgt-say 0.16s ease-out;
+}
+.lg-talk-list button {
+  padding: 0.42em 0.7em;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: max(11px, calc(15 * var(--u)));
+  font-weight: 700;
+  color: #f4ecff;
+  background: none;
+  border: 0;
+  border-radius: calc(6 * var(--u));
+}
+.lg-talk-list button:is(:hover, :focus-visible) {
+  color: #fff;
+  background: rgba(255, 217, 138, 0.2);
+}
+.lg-talk-list .mute {
+  margin-top: 0.3em;
+  font-weight: 600;
+  color: #b9b0d8;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+}
+.lg-say {
+  position: absolute;
+  z-index: 43;
+  left: calc(150 * var(--u));
+  max-width: calc(330 * var(--u));
+  margin: 0;
+  padding: 0.5em 0.95em;
+  font-size: max(12px, calc(18 * var(--u)));
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1b1230;
+  background: #fff6e2;
+  border-radius: calc(14 * var(--u));
+  box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  animation:
+    lgt-say 0.22s cubic-bezier(0.2, 1.5, 0.4, 1),
+    lgt-say 0.3s 2.9s ease-in reverse forwards;
+}
+.lg-say::after {
+  content: "";
+  position: absolute;
+  left: calc(16 * var(--u));
+  border: calc(9 * var(--u)) solid transparent;
+}
+.lg-say.them {
+  top: calc(118 * var(--u));
+}
+.lg-say.them::after {
+  bottom: 100%;
+  border-bottom-color: #fff6e2;
+}
+.lg-say.you {
+  bottom: calc(100% - 540 * var(--u));
+}
+.lg-say.you::after {
+  top: 100%;
+  border-top-color: #fff6e2;
+}
+@keyframes lgt-say {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+.lg-duel.calm .lg-say {
+  animation: none;
 }

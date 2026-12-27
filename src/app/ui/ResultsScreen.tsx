@@ -218,6 +218,21 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
                     </ul>
                   </section>
                 )}
+                {s.dealt.length > 0 && (
+                  <section className="rx-block rx-toll dealt" data-testid="dealt">
+                    <h3>What your damage came from</h3>
+                    <ul>
+                      {s.dealt.map((r, i) => (
+                        <li key={r.id} style={{ '--i': i, '--p': r.part } as CSSProperties}>
+                          <i aria-hidden="true">{r.art ? <img src={`${base}${r.art}`} alt="" draggable={false} /> : r.key}</i>
+                          <span>{r.name}</span>
+                          <b title={`${r.dmg.toLocaleString('en-US')} damage`}>{Math.round(r.part * 100)}%</b>
+                          <u aria-hidden="true" />
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
                 {rw && (rw.newFeats.length > 0 || rw.unlocked.length > 0) && (
                   <section className="rx-block rx-new">
                     <h3>New</h3>

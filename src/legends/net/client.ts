@@ -23,6 +23,7 @@ export interface DuelFeed {
   update(m: Msg<'update'>): void;
   sync(m: Msg<'sync'>): void;
   over(m: Msg<'over'>): void;
+  /** the other seat said one of the fixed lines */ say(k: number): void;
   link(l: Link, foe: boolean): void;
 }
 export class LegendsNet extends RoomLink<object, ServerMsg, RoomInfo> {
@@ -65,6 +66,9 @@ export class LegendsNet extends RoomLink<object, ServerMsg, RoomInfo> {
         this.pendingIntent = null;
         this.feed?.over(m);
         break;
+      case 'say':
+        this.feed?.say(m.k);
+        break;
       case 'reject': {
         const p = this.pendingIntent;
         if (p?.rid !== m.rid) break;
@@ -85,6 +89,9 @@ export class LegendsNet extends RoomLink<object, ServerMsg, RoomInfo> {
   }
   ready(ready: boolean) {
     this.send({ t: 'ready', ready });
+  }
+  say(k: number) {
+    this.send({ t: 'say', k });
   }
   /** Send what the player chose, as a typed intent: the id and the revision it was made against. Nothing about results or timing ever leaves here. */
   intent(body: IntentBody, rev = this.rev): string | null {

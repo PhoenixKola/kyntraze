@@ -12,6 +12,7 @@ import type { ClockInfo, EndInfo } from '../net/protocol';
 import type { Settings } from '../save/save';
 import type { Fixture } from '../tutorial/fixtures';
 import { LessonRun, type Lesson } from '../tutorial/runner';
+import { TableTalk } from './table-talk';
 
 export const YOU: Side = 0,
   THEM: Side = 1;
@@ -156,6 +157,7 @@ export function describe(e: GameEvent, snap: Snap): string {
 export interface Remote {
   start: { view: View; events: GameEvent[] };
   submit(a: Action): string | null;
+  /** carries one of the fixed lines to the other seat */ say?(k: number): void;
   foe: string;
 }
 export interface Options {
@@ -209,6 +211,7 @@ export class DuelController {
   link: 'ok' | 'reconnecting' | 'lost' = 'ok';
   foeLink = true;
   streak = 0;
+  readonly talk: TableTalk;
   constructor(
     readonly deck: Deck,
     readonly seed: number,
@@ -219,6 +222,11 @@ export class DuelController {
     this.opponent = options.adventure?.id ?? options.opponent ?? rest[seed % rest.length].id; // a random opponent is always a starter deck
     this.matchId = `m${Date.now().toString(36)}-${seed.toString(36)}-${Math.floor(Math.random() * 46656).toString(36)}`;
     this.tier = options.tier ?? settings.tier ?? 'adept';
+    this.talk = new TableTalk(
+      () => this.touch(),
+      options.remote?.say ? k => options.remote!.say!(k) : null,
+      !options.remote && !options.lesson && !options.adventure,
+    );
     this.run = options.lesson ? new LessonRun(options.lesson) : null;
     const fixed = options.lesson?.stage() ?? options.setup?.();
     if (options.remote) {
@@ -527,6 +535,7 @@ export class DuelController {
       else if (e.type === 'play' || e.type === 'attack' || e.type === 'round' || e.type === 'awaken' || e.type === 'fuse')
         this.lastPass = null;
       const live = !this.skipping && this.settings.speed !== 'instant';
+      if (live) this.talk.react(e, before);
       if (e.type === 'play' && live)
         this.reveal = { card: e.inst.card, side: e.side, key: ++this.keys, label: e.side === THEM ? 'OPPONENT PLAYS' : '' };
       if ((e.type === 'awaken' || e.type === 'fuse') && live)
@@ -676,6 +685,7 @@ export class DuelController {
   }
   dispose() {
     this.dead = true;
+    this.talk.dispose();
     window.clearTimeout(this.timer);
     this.stage = null;
     this.listeners.clear();

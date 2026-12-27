@@ -355,6 +355,17 @@
   border-radius: 1em;
   background: linear-gradient(90deg, #ff8d7a calc(var(--p) * 100%), rgb(255 255 255 / 0.12) 0);
 }
+.rx-toll.dealt li i {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-weight: 800;
+  color: #dff4ff;
+  background: rgb(110 190 255 / 0.2);
+}
+.rx-toll.dealt li u {
+  background: linear-gradient(90deg, #7ac6ff calc(var(--p) * 100%), rgb(255 255 255 / 0.12) 0);
+}
 .rx-lf li {
   display: flex;
   flex-wrap: wrap;

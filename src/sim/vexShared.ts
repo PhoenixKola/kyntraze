@@ -41,7 +41,7 @@ export function areaHit(
   pushPx: number,
   stagger: number,
   cap: number,
-  slot: Slot,
+  /** 'slam': a flight landing, which belongs to no ability */ slot: Slot | 'slam',
 ): number {
   let n = 0;
   for (const e of s.enemies.filter(alive).sort(byDistId(x, y))) {
@@ -51,7 +51,11 @@ export function areaHit(
       d = Math.hypot(dx, dy);
     if (d > r + e.radius) continue;
     const fall = 1 - 0.3 * clamp(d / r, 0, 1);
-    if (!damageEnemy(s, e, dmg * fall, { area: true, slot }) && pushPx > 0 && !fixed(e))
+    if (
+      !damageEnemy(s, e, dmg * fall, { area: true, slot: slot === 'slam' ? 'none' : slot, src: slot === 'none' ? 'v' : undefined }) &&
+      pushPx > 0 &&
+      !fixed(e)
+    )
       push(s, e, dx || 0.01, dy || 0.01, (pushPx * fall) / 4, stagger * fall);
     n++;
   }

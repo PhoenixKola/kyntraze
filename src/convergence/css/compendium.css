@@ -177,6 +177,30 @@
   top: 0.3em;
   background: rgb(var(--kz-veil) / 0.78);
 }
+.cm-unit .plan {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--pad) + 12em);
+  top: 0.3em;
+  background: rgb(var(--kz-veil) / 0.78);
+}
+.cm :is(.cm-unit .plan, .cm-teams .say .kz-b) {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5em;
+}
+.cm :is(.cm-unit .plan, .cm-teams .say .kz-b):not(.on) .cv-plan {
+  fill: none;
+  stroke: currentColor;
+}
+.cm-wall .row .cv-plan {
+  position: absolute;
+  right: 0.3em;
+  top: 0;
+  width: 1.1em;
+  height: 1.4em;
+}
 .cm-unit .say {
   position: relative;
   z-index: 1;

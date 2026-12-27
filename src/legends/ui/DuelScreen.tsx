@@ -3,6 +3,7 @@ import { Piles } from './duel/Piles';
 import { HistoryPanel, Mulligan, FocusCard, DuelResult, DuelPause } from './duel/Sheets';
 import { Lanes, TableSurface } from './duel/Table';
 import { StackView, ActionButtons, Hand } from './duel/Hand';
+import { Talk } from './duel/Talk';
 import { Outcome } from './duel/Outcome';
 import { useDuelKeys } from './duel/useDuelKeys';
 import { useDuel } from './duel/useDuel';
@@ -277,6 +278,7 @@ export function DuelScreen({
             {adventure && <BossPanel ctl={ctl} onInspect={card => setInspect({ card, at: 'field' })} />}
             {!ctl.run && <History feed={ctl.feed} log={ctl.log} onOpen={() => setHistory(true)} />}
           </div>
+          {!ctl.run && !adventure && <Talk ctl={ctl} foe={foeHero} />}
           <ActionButtons choice={choice} duel={duel} reading={reading} ctl={ctl} />
           {shownHint && (
             <CoachHint

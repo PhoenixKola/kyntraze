@@ -44,6 +44,7 @@ export function EndScreen({
     ['Completed passes', ts.passes],
     ['Core touches', ts.touches],
   ];
+  const hardest = r.goals.length > 1 ? Math.max(...r.goals.map(g => g.speed)) : -1;
   const how = [
     r.cup ? 'Fracture Cup' : r.mode,
     r.overtime && 'after overtime',
@@ -123,6 +124,12 @@ export function EndScreen({
                       {g.own ? ', own goal' : ''}
                     </b>
                     {g.assist >= 0 && <small>from {r.players[g.assist]?.name}</small>}
+                    <em
+                      className={g.speed === hardest ? 'top' : ''}
+                      title={g.speed === hardest ? 'The hardest shot of the match' : undefined}
+                    >
+                      {Math.round(g.speed / 10)} km/h
+                    </em>
                   </li>
                 ))
               ) : (

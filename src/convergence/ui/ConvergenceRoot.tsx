@@ -236,7 +236,8 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
         {toast}
       </>
     );
-  if (screen === 'compendium') return <Compendium onExit={() => setScreen('menu')} />;
+  if (screen === 'compendium')
+    return <Compendium plan={s.plan} onPlan={plan => setSettings({ ...s, plan })} onExit={() => setScreen('menu')} />;
   if (screen === 'setup')
     return <Setup progress={pr} unlockAll={unlockAll} arena={arenaOk} onStart={begin} onBack={() => setScreen('menu')} />;
   if (screen === 'records')

@@ -105,6 +105,12 @@ const PAINTED = new Set(
 /** a unit's face from its painting, or the whole painting with `wide`; a unit without one falls back to its battle art */
 /** the full painting of a unit, 16:10 */
 export const unitPainting = (def: string) => (PAINTED.has(def) ? cvArt(`units/${def}.webp`) : foeUrl(defOf(def).foe!));
+/** the flag of a unit the player is building toward */
+export const PlanMark = () => (
+  <svg className="cv-plan" viewBox="0 0 16 20" aria-hidden="true">
+    <path d="M2 1h12v18l-6-5-6 5z" />
+  </svg>
+);
 export function Portrait({ def, className = '', wide = false }: { def: string; className?: string; wide?: boolean }) {
   const d = defOf(def),
     look = (kind: string, url: string, ratio?: string) => (

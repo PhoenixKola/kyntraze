@@ -102,7 +102,7 @@ export function updateBolts(s: GameState, dt: number) {
       for (const e of s.enemies) {
         if (!alive(e) || b.hits.includes(e.id)) continue;
         if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 > (e.radius + b.radius) ** 2) continue;
-        if (b.kind === 'volley') damageEnemy(s, e, b.damage, { proj: true });
+        if (b.kind === 'volley') damageEnemy(s, e, b.damage, { proj: true, src: 'q' });
         else asAuto(s, () => damageEnemy(s, e, b.damage, { proj: true }));
         b.hits.push(e.id);
         if (b.kind === 'feather') addTrace(s, e);

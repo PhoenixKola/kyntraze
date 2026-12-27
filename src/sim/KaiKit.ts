@@ -596,7 +596,7 @@ function updateClone(s: GameState, k: KaiKit, dt: number) {
       c.atk = ECHO.atkEvery;
       c.swing = 0.2;
       s.impacts.push({ id: s.nextId++, kind: 'shot', x: c.x, y: c.y - 15, targetX: tgt.x, targetY: tgt.y, ttl: 0.2, life: 0.2 });
-      damageEnemy(s, tgt, c.dmg, { slot: 'none' });
+      damageEnemy(s, tgt, c.dmg, { slot: 'none', src: 'q' });
       s.abilityEvents.push({ id: s.nextId++, kind: 'clone_strike', x: c.x, y: c.y, tx: tgt.x, ty: tgt.y });
     }
   } else {

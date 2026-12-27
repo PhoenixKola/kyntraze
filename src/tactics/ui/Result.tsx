@@ -7,6 +7,7 @@ import { useStaged } from '../../ui/Stages';
 import { ENCOUNTERS } from '../content';
 import type { Actor } from '../core/types';
 import type { Result } from '../presentation/BattleController';
+import { timingWords } from '../presentation/timing';
 import type { Ending } from './BattleHud';
 import { Painting, bg, foeScene, leadOf } from './Kit';
 import { art } from './format';
@@ -34,6 +35,7 @@ export function ResultScene({
 }) {
   const staged = useStaged(2600),
     won = result.outcome === 'won',
+    habit = timingWords(result.timing),
     star = [...party].sort((a, b) => Number(b.hp > 0) - Number(a.hp > 0) || b.form - a.form)[0];
   const facts: [string, number][] = [
     ['Turns', result.turns],
@@ -72,6 +74,11 @@ export function ResultScene({
             </div>
           ))}
         </dl>
+        {habit && (
+          <p className="habit" data-testid="tx-timing">
+            {habit}
+          </p>
+        )}
         <div className="pay">{children}</div>
         <div className="acts">
           {endings.map((x, i) => (

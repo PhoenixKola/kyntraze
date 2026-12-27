@@ -3,7 +3,7 @@ import { softName } from './softName';
 import { costOf, type SeatState, traitStates } from '../core/match';
 import { defOf } from '../content/units';
 import { activeTraits } from '../content/synergy';
-import { Ico, Portrait, Stars, Tip } from './kit';
+import { Ico, PlanMark, Portrait, Stars, Tip } from './kit';
 import { UnitBrief } from './Brief';
 import { TIER, traitIcon } from './data';
 
@@ -25,6 +25,8 @@ export function ShopGallery({
   refs,
   compact,
   afford,
+  plan,
+  onPlan,
 }: {
   s: SeatState;
   phase: string;
@@ -33,6 +35,8 @@ export function ShopGallery({
   refs: { current: (HTMLButtonElement | null)[] };
   compact: boolean;
   afford: (def: string | null) => string | null;
+  plan: string[];
+  onPlan: (def: string) => void;
 }) {
   const states = traitStates(s),
     field = Object.values(s.board).map(u => s.pieces[u].def);
@@ -73,6 +77,11 @@ export function ShopGallery({
             text={
               <>
                 <UnitBrief def={def} />
+                <p className={`cv-note ${plan.includes(def) ? 'good' : ''}`}>
+                  {plan.includes(def)
+                    ? 'In your plan. Right-click takes it out.'
+                    : 'Right-click adds it to your plan, and the shop will mark it.'}
+                </p>
                 {hits.length > 0 && (
                   <p className="cv-note good">
                     Fielding this unit would activate {hits.map(t => `${t} (${next.find(x => x.id === t)!.count})`).join(' and ')}.
@@ -89,13 +98,17 @@ export function ShopGallery({
                 refs.current[i] = el;
               }}
               type="button"
-              className={`cv-offer tier-${d.tier} ${prog.owned ? 'own' : ''} ${need ? 'poor' : ''} ${prog.combines ? `merge up${prog.up}` : ''}`}
+              className={`cv-offer tier-${d.tier} ${prog.owned ? 'own' : ''} ${need ? 'poor' : ''} ${prog.combines ? `merge up${prog.up}` : ''} ${plan.includes(def) ? 'wanted' : ''}`}
               data-testid={`cv-offer-${i}`}
               data-def={def}
               aria-disabled={phase !== 'prep' || pending ? true : undefined}
               style={{ animationDelay: `${i * 55}ms`, ['--tier' as string]: TIER[d.tier].c }}
               onClick={() => onBuy(i)}
-              aria-label={`Offer ${i + 1}: ${d.name}, ${d.origin} ${d.role}, ${TIER[d.tier].name} tier, ${costOf(def)} Aether. ${progress}${need ? ` ${need}.` : ''}`}
+              onContextMenu={e => {
+                e.preventDefault();
+                onPlan(def);
+              }}
+              aria-label={`Offer ${i + 1}: ${d.name}, ${d.origin} ${d.role}, ${TIER[d.tier].name} tier, ${costOf(def)} Aether. ${progress}${plan.includes(def) ? ' In your plan.' : ''}${need ? ` ${need}.` : ''}`}
             >
               <Portrait def={def} wide />
               <span className="tr">
@@ -106,6 +119,7 @@ export function ShopGallery({
                   </span>
                 ))}
               </span>
+              {plan.includes(def) && <PlanMark />}
               <kbd>{i + 1}</kbd>
               {prog.combines ? (
                 <span className="up">

@@ -13,6 +13,9 @@
   font-size: max(13px, 1em);
   line-height: 1.4;
 }
+.cv-stage .cv-tip > .cv-note {
+  font-size: max(12px, 0.84em);
+}
 .cv-play > .cv-toast {
   top: calc(var(--cv-top, 64px) + 10px);
   bottom: auto !important;

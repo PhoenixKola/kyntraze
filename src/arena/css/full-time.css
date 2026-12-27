@@ -225,6 +225,17 @@
   min-width: 2.6em;
   font-variant-numeric: tabular-nums;
 }
+.am-full .goals em {
+  margin-left: auto;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--dim);
+}
+.am-full .goals em.top {
+  font-weight: 800;
+  color: #ffe2a0;
+}
 .am-full .goals small {
   color: var(--dim);
 }

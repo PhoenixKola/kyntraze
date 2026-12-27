@@ -1,6 +1,7 @@
 import { countKill } from './Streak';
 import { installDamageRules } from './damage';
 import { kaiFinish } from './kaiFinish';
+import { noteDealt } from './dealt';
 import { noteHurt } from './toll';
 import { rivalHurt, nemesisDefeated, rivalDamage } from './Nemesis';
 import { masteryParry, masteryRefused } from './mastery/hooks';
@@ -179,7 +180,9 @@ export function damageEnemy(state: GameState, enemy: Enemy, damage: number, opts
     if (enemy.kind === 'phase_harrier' && enemy.mode === 'recover') dmg *= 1.25; // left open after its strike
   }
   dmg = b22PreDamage(state, enemy, dmg, opts);
+  const had = enemy.hp;
   enemy.hp = Math.max(0, enemy.hp - dmg);
+  noteDealt(state, had - enemy.hp, opts);
   if (dmg > 0 && !enemy.part && !opts?.noOd) odGain(state);
   state.impacts.push({
     id: state.nextId++,

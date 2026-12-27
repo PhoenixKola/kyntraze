@@ -48,6 +48,8 @@ export interface LegendsOpts {
   helloMs?: number /** read the client address from the last X-Forwarded-For entry (only behind your own proxy) */;
   trustProxy?: boolean;
 }
+/** the least time between two lines from one seat (ms); anything faster is dropped */
+const SAY_GAP = 1500;
 interface Seat {
   name: string;
   conn: Client | null;
@@ -56,6 +58,7 @@ interface Seat {
   deck: string[] | null;
   heroes: string[];
   gone: number | null;
+  saidAt: number;
 }
 class Room {
   seats: [Seat | null, Seat | null] = [null, null];
@@ -145,7 +148,7 @@ export function createLegends(o: LegendsOpts = {}) {
   };
   const addSeat = (room: Room, idx: Side, cl: Client) => {
     const token = newSeatToken();
-    room.seats[idx] = { name: cl.name, conn: cl, token, ready: false, deck: null, heroes: [], gone: null };
+    room.seats[idx] = { name: cl.name, conn: cl, token, ready: false, deck: null, heroes: [], gone: null, saidAt: 0 };
     tokens.set(token, { room, idx });
     cl.seat = { room, idx };
   };
@@ -324,6 +327,13 @@ export function createLegends(o: LegendsOpts = {}) {
         if (room.state === 'over' && m.ready) room.game = null;
         pushRoom(room);
         if (room.seats[0]?.ready && room.seats[1]?.ready && room.seats[0].conn && room.seats[1].conn) launch(room);
+        return;
+      }
+      case 'say': {
+        const t = now();
+        if (room.state === 'lobby' || t - seat.saidAt < SAY_GAP) return;
+        seat.saidAt = t;
+        send(room.seats[idx === 0 ? 1 : 0]?.conn ?? null, { t: 'say', k: m.k });
         return;
       }
       case 'intent': {

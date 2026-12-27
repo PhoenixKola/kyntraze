@@ -166,7 +166,7 @@ function updateShards(s: GameState, dt: number) {
       h.hit = true;
       const f = F(s),
         e = tg ?? nearest({ ...s, player: { ...s.player, x: h.tx, y: h.ty } } as GameState, 120);
-      if (e && damageEnemy(s, e, h.dmg, { proj: true, slot: 'none' }) !== undefined) emitFx(s, EV.shard_hit, e.x, e.y, h.n);
+      if (e && damageEnemy(s, e, h.dmg, { proj: true, slot: 'none', src: 'auto' }) !== undefined) emitFx(s, EV.shard_hit, e.x, e.y, h.n);
       if (h.last && f === 2) {
         // Sovereign Orbit: the converging blades end in a precision area impact
         const C = ASTRA.auto.finisher;
@@ -174,7 +174,7 @@ function updateShards(s: GameState, dt: number) {
         for (const o of s.enemies.filter(alive).sort(byDistId(h.tx, h.ty))) {
           if (n >= C.cap) break;
           if (Math.hypot(o.x - h.tx, o.y - h.ty) > C.radius + o.radius) continue;
-          damageEnemy(s, o, h.dmg * C.mul * ASTRA.auto.blades[2] * 0.5, { area: true, slot: 'none' });
+          damageEnemy(s, o, h.dmg * C.mul * ASTRA.auto.blades[2] * 0.5, { area: true, slot: 'none', src: 'auto' });
           n++;
         }
         emitFx(s, EV.finisher, h.tx, h.ty, n);
@@ -622,7 +622,7 @@ function updateVerdict(s: GameState, c: HeroCast, dt: number, before: number) {
       if (n >= V.cap) break;
       if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.radius) continue;
       const boss = isBoss(e.kind) || !!e.part;
-      damageEnemy(s, e, boss ? Math.min(dmg * V.bossMul, e.maxHp * V.bossCap) : dmg, { area: true, fx: true });
+      damageEnemy(s, e, boss ? Math.min(dmg * V.bossMul, e.maxHp * V.bossCap) : dmg, { area: true, fx: true, src: 'v' });
       if (!boss && e.hp > 0) e.stagger = Math.max(e.stagger, V.stagger);
       n++;
     }
@@ -794,7 +794,7 @@ export const astraUltimate = {
         if (n >= U.cap) break;
         if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.radius) continue;
         const boss = isBoss(e.kind) || !!e.part;
-        damageEnemy(s, e, boss ? Math.min(dmg * U.bossMul, e.maxHp * 0.08) : dmg, { area: true, fx: true });
+        damageEnemy(s, e, boss ? Math.min(dmg * U.bossMul, e.maxHp * 0.08) : dmg, { area: true, fx: true, src: 'ult' });
         if (e.hp > 0) e.stagger = Math.max(e.stagger, boss ? U.bossStagger : U.stagger);
         n++;
       }

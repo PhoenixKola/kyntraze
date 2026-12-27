@@ -85,6 +85,7 @@ export const SHARED_KEYS = [
   'bossesDefeated',
   'lastHit',
   'toll',
+  'dealtBy',
   'nem',
   'odyssey',
   'lf',

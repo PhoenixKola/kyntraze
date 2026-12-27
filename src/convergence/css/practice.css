@@ -698,6 +698,20 @@
   .cm-teams .cm-slice > span {
     display: none;
   }
+  .cm-teams .say {
+    position: relative;
+  }
+  .cm .cm-teams .say .kz-b {
+    position: absolute;
+    right: -0.8em;
+    top: 0;
+    min-height: 2em;
+    padding: 0 0.8em;
+  }
+  .cm-unit .plan span {
+    position: absolute;
+    opacity: 0;
+  }
   .cm-lore article h2 {
     font-size: 2em;
   }

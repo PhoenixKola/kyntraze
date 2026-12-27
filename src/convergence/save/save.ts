@@ -3,6 +3,7 @@ import { STORES, profileKey, type KV } from '../../core/profileStore';
 import { saveSlot } from '../../core/saveSlot';
 import { boolOr as bool, numberOr as num } from '../../core/valid';
 export { browserKV, type KV } from '../../core/profileStore';
+import { UNIT } from '../content/units';
 import { DIFFICULTIES, type Difficulty } from '../core/ai';
 import {
   blankProgress,
@@ -37,6 +38,7 @@ export interface Settings {
   prepTimer: PrepTimer;
   hints: boolean;
   arena: ArenaId;
+  /** the units the player is building toward; the shop marks them */ plan: string[];
 }
 export interface TrialRecord {
   played: number;
@@ -75,7 +77,12 @@ export const defaultSettings = (): Settings => ({
   prepTimer: 'standard',
   hints: true,
   arena: 'aether',
+  plan: [],
 });
+export const PLAN_MAX = 10;
+/** adds a unit to the plan or takes it out; a full plan drops its oldest entry */
+export const togglePlan = (plan: string[], id: string): string[] =>
+  plan.includes(id) ? plan.filter(x => x !== id) : [...plan, id].slice(-PLAN_MAX);
 export const blankProfile = (): ConvergenceProfile => ({
   v: 2,
   settings: defaultSettings(),
@@ -115,6 +122,7 @@ export function parseProfile(text: string): { ok: true; profile: ConvergenceProf
         prepTimer: s.prepTimer === 'long' || s.prepTimer === 'off' ? s.prepTimer : 'standard',
         hints: bool(s.hints, d.hints),
         arena: ARENAS.includes(s.arena as ArenaId) ? (s.arena as ArenaId) : d.arena,
+        plan: strs(s.plan, PLAN_MAX, id => Object.hasOwn(UNIT, id)),
       },
       trial: {
         played: num(t.played, 0, 1e6, 0) | 0,

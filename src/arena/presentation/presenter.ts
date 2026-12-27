@@ -1,5 +1,6 @@
 /** Event presentation shared by offline and online sessions: HUD feed, goal banner, sound cues and the goal replay ring buffer. Presentation only; nothing here can change a rules outcome. */
 import type { Ev, Team } from '../core/types';
+import { onPost } from '../core/geometry';
 import type { ArenaAudio } from './audio';
 import { blend, type RView } from './snapshot';
 
@@ -116,7 +117,10 @@ export class Presenter {
         a.sfx('whiff');
         break;
       case 'wall':
-        a.sfx('wall', Math.min(1, e.speed / 900));
+        if (onPost(e.x, e.y) && e.speed > 260) {
+          a.sfx('post', Math.min(1, 0.5 + e.speed / 1400));
+          a.crowdRise(0.7);
+        } else a.sfx('wall', Math.min(1, e.speed / 900));
         break;
       case 'pad':
         a.sfx('pad');
@@ -127,8 +131,12 @@ export class Presenter {
       case 'stagger':
         a.sfx('stagger');
         break;
+      case 'shot':
+        if (e.on) a.crowdRise(0.5);
+        break;
       case 'save':
         a.sfx('save');
+        a.crowdRise(0.8);
         break;
       case 'pass':
         a.sfx('pass');
@@ -141,6 +149,7 @@ export class Presenter {
         break;
       case 'goal':
         a.sfx(e.own ? 'ownGoal' : 'goal');
+        a.crowdRise(1.4);
         break;
       case 'end':
         a.sfx('whistle');

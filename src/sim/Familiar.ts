@@ -9,7 +9,7 @@ import { emit, push } from './heroCast';
 import { artOf, type BondArtDef } from '../bonds/arts';
 import { familiarOf, FAM_ASSIST_CD, FAM_ASSIST_GAP, FAM_MERGE, FAM_REFORM, FAM_SPAWN, type FamiliarDef } from '../content/familiars';
 
-const HIT = { fx: true, noOd: true } as const;
+const HIT = { fx: true, noOd: true, src: 'fam' } as const;
 const MAX_FX = 5,
   MAX_PEND = 6,
   TELEPORT = 640;

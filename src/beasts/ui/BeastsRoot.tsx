@@ -10,6 +10,7 @@ import { Credits } from './root/Credits';
 import { story_chapter } from './root/shared';
 import { systemReducedMotion } from '../../core/format';
 import { ZONE_BY_ID } from '../content/campaign';
+import { activeOf } from '../core/battle';
 import * as story from '../content/story';
 import { SPECIES_BY_ID } from '../content/species';
 import { Battle } from './Battle';
@@ -225,6 +226,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
         title={battle.title}
         seed={battle.seed}
         canBind={!battle.opponent}
+        owned={!!journal.owned[activeOf(battle.state, 1).species]}
         onDone={onBattleDone}
         portrait={
           battle.opponent &&
