@@ -5,7 +5,7 @@ import { p04RunDir, report } from './p04-run';
    resume, overtime and a draw, the end screen and a rematch; a Cup match that goes to overtime and the skill-shot shootout, then back to the Cup table.
    Dev setup (labelled): the five-minute clock is shortened through the dev-only __arena hook to reach overtime and the shootout in a film; every
    kick, goal and shootout attempt is still played and judged by the sim. */
-type M = { clock: number; score: [number, number]; phase: string; ot: boolean };
+type M = { clock: number; score: [number, number]; core: object; phase: string; ot: boolean };
 type W = { __arena?: { session: { match: M; onEvents: unknown } }; __phases: string[] };
 const session = (page: Page) => page.waitForFunction(() => Boolean((window as unknown as W).__arena?.session.onEvents));
 const watchPhases = (page: Page) =>
