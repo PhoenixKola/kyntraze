@@ -1,5 +1,15 @@
 # Changelog
 
+## Fewer guesses, in every game
+
+- Rush: an upgrade card says which legendary recipe it belongs to and how far along you are, and the list on the game screen now counts cards the same way. The results screen compares your score with your record, and Archives, Records lists your last twenty runs.
+- Tactics: G (right stick click on a gamepad) repeats the hero's last command.
+- Arena: after a match you get at most one tip, about what cost you the most, with a button that opens the matching drill. After a one-sided score you can play again against easier or harder bots.
+- Convergence: a unit's card in the shop shows how many copies may still come, how many you hold and how many stand on rival boards. F puts your strongest units from the bench on the free places. In low windows the card no longer opens below the edge.
+- Legends: the deck builder can complete a deck with cards you own, first to 30 and then to 40. The milestone "win with every hero" now says what it always asked for: four different heroes.
+- Beasts: when the team is full you choose who makes way, with the gain or loss for every strength, and when a creature already uses four techniques you choose which one is set aside.
+- Older saves keep working, and online versions are unchanged.
+
 ## Leave when you like, and settings that hold everywhere
 
 - Rush, Convergence and Legends: leave a run, a tournament or a duel and continue it later exactly where it was. Fractured Paths fights too. A fight that had already begun in Convergence counts as fought.

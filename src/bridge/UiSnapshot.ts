@@ -6,6 +6,8 @@ import type { BoonId, ContractId } from '../content/meta';
 import type { HeroId } from '../content/heroes';
 import type { AbilityTip, TipSlot } from './abilityTips';
 import type { AscView } from './ascView';
+import type { RecipeHint } from '../b22/recipeHint';
+import type { RecordNote } from '../b22/save';
 import type { LfHud } from './lfHud';
 import type { OdyHud } from '../odyssey/view';
 import { blankPeaks, type CdMax } from './cooldownPeaks';
@@ -116,6 +118,7 @@ export interface UiSnapshot {
   rerolls: number;
   banishes: number;
   reward: RunReward | null;
+  /** the finished run against the best score of its mode, hero and arena */ record: RecordNote | null;
   /** B68: bond trials and growth earned by this finished run (empty until the run is finalised) */ bondNews: string[];
   /** B67: rival feats and unlocks earned by this finished duel */ nemesisNews: string[];
   /** who hurt the player this run, worst first, and the blow that ended it (null while the run goes on or nobody landed a hit) */ toll:
@@ -169,6 +172,7 @@ export interface OfferCard {
   label: string;
   before: string;
   after: string;
+  /** the legendary recipe it feeds */ recipe?: RecipeHint | null;
 }
 export interface OwnedUpgrade {
   id: UpgradeId;
@@ -330,6 +334,7 @@ export const blankSnapshot: UiSnapshot = {
   rerolls: 0,
   banishes: 0,
   reward: null,
+  record: null,
   bondNews: [],
   nemesisNews: [],
   toll: null,

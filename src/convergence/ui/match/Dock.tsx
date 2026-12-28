@@ -1,5 +1,7 @@
 import type { TableInput } from './useTableInput';
 import type { Actions } from './useActions';
+import { openPlaces } from '../../core/fill';
+import { supplyOf } from '../../core/supply';
 import { cap, fielded, sellValueFor, xpToNext, RULES } from '../../core/match';
 import { UNIT } from '../../content/units';
 import { RELIC } from '../../content/relics';
@@ -104,8 +106,10 @@ export function BenchAndShop({
   board,
   shown,
   actions,
+  online,
 }: {
   state: TableState;
+  online: OnlineTable;
   input: TableInput;
   board: Board;
   shown: TableView;
@@ -116,6 +120,7 @@ export function BenchAndShop({
   const { scoutSeat } = board;
   const { pend, costFail } = shown;
   const { doBuy } = actions;
+  const free = phase === 'prep' && !scoutSeat && !pend && !(state.on && online.readyOn) ? openPlaces(m, 0) : 0;
   return (
     <div className="cv-mid">
       <div className="cv-bench" role="group" aria-label="Bench">
@@ -163,11 +168,21 @@ export function BenchAndShop({
           );
         })}
       </div>
-      {state.sale && phase === 'prep' && !drag && (
-        <button type="button" className="cv-undo" onClick={actions.doUndo} data-testid="cv-undo-sale">
-          <kbd>Z</kbd>
-          Take back {state.sale.name}
-        </button>
+      {phase === 'prep' && !drag && !scoutSeat && (state.sale || free > 0) && (
+        <div className="cv-quick">
+          {state.sale && (
+            <button type="button" className="cv-undo" onClick={actions.doUndo} data-testid="cv-undo-sale">
+              <kbd>Z</kbd>
+              Take back {state.sale.name}
+            </button>
+          )}
+          {free > 0 && (
+            <button type="button" className="cv-undo fill" onClick={actions.doFill} data-testid="cv-fill">
+              <kbd>F</kbd>
+              Field {free === 1 ? 'a unit' : `${free} units`}
+            </button>
+          )}
+        </div>
       )}
       <div className="cv-shopwrap" data-sell="" data-sellable={drag ? '1' : '0'}>
         {drag && me.pieces[drag.uid] && (
@@ -177,6 +192,7 @@ export function BenchAndShop({
         )}
         <ShopGallery
           s={me}
+          supply={def => supplyOf(m, 0, def)}
           phase={scoutSeat ? 'locked' : phase}
           pending={!!pend}
           onBuy={doBuy}

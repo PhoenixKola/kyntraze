@@ -36,7 +36,7 @@ function Card({ c, i, onChoose, hint }: { c: OfferCard; i: number; onChoose: (id
       onClick={() => onChoose(c.id)}
       data-testid={`upgrade-${c.id}`}
       data-pad-default={i === 0 ? '' : undefined}
-      aria-label={`${c.name}. ${RARITY_LABEL[c.rarity]} ${catName} upgrade. ${c.blurb}${hint ? ` (${hint})` : ''} ${c.label} ${c.before} to ${c.after}.`}
+      aria-label={`${c.name}. ${RARITY_LABEL[c.rarity]} ${catName} upgrade. ${c.blurb}${hint ? ` (${hint})` : ''} ${c.label} ${c.before} to ${c.after}.${c.recipe ? ` Legendary recipe ${c.recipe.name}, ${c.recipe.have} of ${c.recipe.need}.` : ''}`}
     >
       <span className="lu-art" aria-hidden="true" />
       <i className="lu-key" aria-hidden="true">
@@ -54,6 +54,12 @@ function Card({ c, i, onChoose, hint }: { c: OfferCard; i: number; onChoose: (id
         {c.blurb}
         {hint && <b> ({hint})</b>}
       </span>
+      {c.recipe && (
+        <span className={`lu-recipe ${c.recipe.have >= c.recipe.need ? 'full' : ''}`} data-testid={`recipe-${c.id}`}>
+          <b>{c.recipe.name}</b>
+          {c.recipe.have >= c.recipe.need ? 'Recipe complete' : `Recipe ${c.recipe.have} of ${c.recipe.need}`}
+        </span>
+      )}
       <span className="lu-stat">
         <i>{c.label}</i>
         <b>

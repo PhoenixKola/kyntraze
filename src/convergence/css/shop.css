@@ -183,6 +183,33 @@
 .cv-abil b {
   color: var(--gold);
 }
+.cv-supply {
+  padding: 0 0.8em 0.7em;
+}
+.cv-supply p {
+  margin: 0 0 0.35em;
+  line-height: 1.35;
+  color: #d6ccea;
+}
+.cv-supply p b {
+  color: #fff;
+}
+.cv-supply span {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+}
+.cv-supply i {
+  flex-basis: 0;
+  border-radius: 3px;
+  background: #8f80d6;
+}
+.cv-supply .mine {
+  background: var(--brass-hi);
+}
+.cv-supply .rivals {
+  background: #d85a7a;
+}
 .cv-note {
   margin: 0;
   line-height: 1.4;

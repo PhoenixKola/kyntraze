@@ -202,6 +202,17 @@
   color: #fff;
   text-shadow: 0 0 0.5em color-mix(in srgb, var(--ac) 55%, transparent);
 }
+.rx-score small {
+  display: block;
+  margin-top: 0.35em;
+  font-size: 1.02em;
+  line-height: 1.25;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.78);
+}
+.rx-score small.new {
+  color: #ffd98a;
+}
 .rx-stats {
   display: flex;
   flex-wrap: wrap;

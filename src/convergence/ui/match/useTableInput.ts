@@ -36,7 +36,7 @@ export function useTableInput({ board, state, actions, bout }: { board: Board; s
     hover,
     confirmSell,
   } = state;
-  const { doPlace, doSell, doEquip, doBuy, doReroll, doXp, doLock, doUndo } = actions;
+  const { doPlace, doSell, doEquip, doBuy, doReroll, doXp, doLock, doUndo, doFill } = actions;
   const { ready } = bout;
   /* ------------------------------------------------------------------ pointer: select, click-to-place, drag */
   const startDrag = (e: React.PointerEvent, uid: number) => {
@@ -181,6 +181,7 @@ export function useTableInput({ board, state, actions, bout }: { board: Board; s
       else if (e.key === 'e' || e.key === 'E') doXp();
       else if (e.key === 'l' || e.key === 'L') doLock();
       else if (e.key === 'z' || e.key === 'Z') doUndo();
+      else if (e.key === 'f' || e.key === 'F') doFill();
       else if (e.key === 's' || e.key === 'S') {
         const uid = sel ?? (hover >= 0 ? (me.board[hover] ?? null) : null);
         if (uid === null) say('Select a unit to sell it.', true);

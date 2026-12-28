@@ -191,15 +191,19 @@ export const VEX_FORM_LEGEND: Partial<Record<LegendaryId, string>> = {
 };
 export const LEGENDARY_BY_ID = Object.fromEntries(LEGENDARIES.map(l => [l.id, l])) as Record<LegendaryId, LegendaryDef>;
 export const LEGENDARY_CAP = 3;
-const legendariesFor = (hero: HeroId) => LEGENDARIES.filter(l => l.hero === hero);
-/** How many of a recipe's prerequisites are met (for the HUD's recipe tracker). */
+export const legendariesFor = (hero: HeroId) => LEGENDARIES.filter(l => l.hero === hero);
+/** How many of a recipe's cards are held: the HUD's tracker and the hint on an offered card both count this way. */
 export function recipeProgress(
   def: LegendaryDef,
   stacks: Readonly<Record<string, number>>,
 ): { met: number; total: number; ready: boolean } {
-  let met = 0;
-  for (const n of def.needs) if ((stacks[n.id] ?? 0) >= n.stacks) met++;
-  return { met, total: def.needs.length, ready: met === def.needs.length };
+  let met = 0,
+    total = 0;
+  for (const n of def.needs) {
+    met += Math.min(n.stacks, stacks[n.id] ?? 0);
+    total += n.stacks;
+  }
+  return { met, total, ready: met === total };
 }
 /** Recipes that may be offered now: hero matches, prerequisites met, not owned, under the cap, not struck by a banish. Never offers an unreachable or already-owned recipe. */
 export function eligibleLegendaries(

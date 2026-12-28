@@ -137,11 +137,11 @@ export const Stars = ({ rank, className = '' }: { rank: number; className?: stri
 );
 /** portal tooltip: opens on hover/focus of its trigger, dismisses on Escape or leaving, never changes layout */
 export function Tip({ text, children }: { text: ReactNode; children: ReactNode }) {
-  const [at, setAt] = useState<{ x: number; y: number } | null>(null),
+  const [at, setAt] = useState<DOMRect | null>(null),
     ref = useRef<HTMLSpanElement>(null);
   const show = () => {
     const r = ref.current?.getBoundingClientRect();
-    if (r) setAt({ x: r.left + r.width / 2, y: r.top });
+    if (r) setAt(r);
   };
   useEffect(() => {
     if (!at) return;
@@ -165,16 +165,24 @@ export function Tip({ text, children }: { text: ReactNode; children: ReactNode }
     </span>
   );
 }
-function TipBox({ at, children }: { at: { x: number; y: number }; children: ReactNode }) {
+/** above its trigger, else below, else beside it: a tall card in a low window still shows whole */
+function TipBox({ at, children }: { at: DOMRect; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null),
-    [pos, setPos] = useState({ left: at.x, top: at.y, flip: false });
+    [pos, setPos] = useState({ left: at.x, top: at.y });
   useLayoutEffect(() => {
     const r = ref.current!.getBoundingClientRect(),
-      W = window.innerWidth;
-    let left = at.x - r.width / 2;
-    left = Math.max(8, Math.min(W - r.width - 8, left));
-    const flip = at.y - r.height - 10 < 8;
-    setPos({ left, top: flip ? at.y + 36 : at.y - r.height - 10, flip });
+      W = window.innerWidth,
+      H = window.innerHeight,
+      above = at.top - r.height - 10,
+      below = at.bottom + 10,
+      within = (v: number, max: number) => Math.max(8, Math.min(max - 8, v));
+    if (above >= 8 || below + r.height <= H - 8)
+      setPos({ left: within(at.left + at.width / 2 - r.width / 2, W - r.width), top: above >= 8 ? above : below });
+    else
+      setPos({
+        left: within(at.left > W - at.right ? at.left - r.width - 10 : at.right + 10, W - r.width),
+        top: within(at.top + at.height / 2 - r.height / 2, H - r.height),
+      });
   }, [at]);
   return createPortal(
     <div ref={ref} className="cv-tip" role="tooltip" style={{ left: pos.left, top: pos.top }}>

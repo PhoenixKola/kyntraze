@@ -23,6 +23,7 @@ import {
   canSell,
 } from '../../core/match';
 import { beforeSale, undoSale } from '../../core/undo';
+import { fillPlan } from '../../core/fill';
 import { defOf } from '../../content/units';
 import { cvSfx } from '../../presentation/audio';
 import type { TableState } from './useTableState';
@@ -159,6 +160,18 @@ export function useActions({ state, online, board }: { state: TableState; online
       else mark('bench');
     }
   };
+  /** the strongest benched units onto the free places */
+  const doFill = () => {
+    if (guard()) return;
+    const plan = fillPlan(m, 0);
+    if (!plan.length) {
+      say(me.bench.some(u => u !== null) ? 'No free place for another unit.' : 'Your bench is empty.', true);
+      cvSfx('deny');
+      return;
+    }
+    for (const x of plan) doPlace(x.uid, { cell: x.cell });
+    say(`Fielded ${plan.map(x => defOf(me.pieces[x.uid].def).name).join(', ')}.`);
+  };
   const doSell = (uid: number) => {
     if (guard()) return;
     const pc = me.pieces[uid];
@@ -261,6 +274,6 @@ export function useActions({ state, online, board }: { state: TableState; online
     setSel(null);
     if (seat !== null) mark('scout');
   };
-  return { doPlace, doSell, doUndo, doEquip, doBuy, doReroll, doXp, doLock, locOfPiece, doUnequip, scout, doPick };
+  return { doFill, doPlace, doSell, doUndo, doEquip, doBuy, doReroll, doXp, doLock, locOfPiece, doUnequip, scout, doPick };
 }
 export type Actions = ReturnType<typeof useActions>;

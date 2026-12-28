@@ -172,9 +172,16 @@ function wantLevel(p: Personality, round: number): number {
   return Math.min(RULES.maxLevel, base);
 }
 const TIER_VALUE = [0, 8, 15, 24, 35, 48];
-const FRONT: Record<string, number[]> = { Warden: [4], Vanguard: [4], Duelist: [5, 4], Marksman: [7, 6], Arcanist: [7, 6], Weaver: [7, 6] };
-const CENTRE_FIRST = [3, 2, 4, 1, 5, 0, 6],
-  EDGE_FIRST = [0, 6, 1, 5, 2, 4, 3];
+export const FRONT: Record<string, number[]> = {
+  Warden: [4],
+  Vanguard: [4],
+  Duelist: [5, 4],
+  Marksman: [7, 6],
+  Arcanist: [7, 6],
+  Weaver: [7, 6],
+};
+export const CENTRE_FIRST = [3, 2, 4, 1, 5, 0, 6];
+const EDGE_FIRST = [0, 6, 1, 5, 2, 4, 3];
 
 interface Ctx {
   m: Match;

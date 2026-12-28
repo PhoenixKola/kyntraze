@@ -22,20 +22,10 @@ import { FORMS, formIdOf } from '../../presentation/forms/forms';
 import { chronicleArt } from './ChroniclesScreen';
 import '../archives.css';
 import { StoryPanel } from './StoryPanel';
+import { LastRuns } from './LastRuns';
+import { MODE_TITLE } from './modeTitle';
 import { STORY, type StoryBeat } from '../../b22/story';
 import { CHRONICLES, CHRONICLE_BY_ID, chronicleDone, chronicleLock, sceneUnlocked, type ChronicleId } from '../../b31/chronicles';
-const MODE_TITLE: Record<string, string> = {
-  classic: 'Classic',
-  endless: 'Endless',
-  fracture_expedition: 'Fracture Expedition',
-  odyssey: 'Fracture Odyssey',
-  rival_hunt: 'Rival Hunt',
-  boss_rush: 'Boss Rush',
-  daily_challenge: 'Daily Challenge',
-  weekly_challenge: 'Weekly Challenge',
-  vex_trial: 'Trial of the Oathbroken',
-  campaign: 'Campaign',
-};
 const hide = (e: React.SyntheticEvent<HTMLImageElement>) => {
   e.currentTarget.style.display = 'none';
 };
@@ -65,6 +55,7 @@ export function ArchivesScreen({ save, onBack, onSave }: Props) {
   const b22 = save.b22 ?? blankB22();
   const [form, setForm] = useState<(typeof FORM_KEYS)[number]>(FORM_KEYS[0]);
   const [cx, setCx] = useState<Codex>('relics');
+  const [last, setLast] = useState(false);
   const heroWins = useMemo(() => Object.fromEntries(HERO_IDS.map(h => [h, save.meta.heroes[h]?.wins ?? 0])), [save]);
   const have = (id: string) => b22.owned.includes(id);
   const total = MILESTONES.length,
@@ -471,64 +462,87 @@ export function ArchivesScreen({ save, onBack, onSave }: Props) {
             </div>
           ) : (
             <>
-              <dl className="lib-sum">
-                {(
-                  [
-                    [rows.reduce((n, [, r]) => n + r.runs, 0), 'Runs filed'],
-                    [rows.reduce((n, [, r]) => n + r.wins, 0), 'Victories'],
-                    [rows[0][1].bestScore.toLocaleString(), 'Top score'],
-                    [rows.length, 'Record lines'],
-                  ] as const
-                ).map(([v, l]) => (
-                  <div key={l}>
-                    <dt>{l}</dt>
-                    <dd>{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="lib-scroll">
-                <table className="lib-board">
-                  <thead>
-                    <tr>
-                      <th colSpan={2}>Run</th>
-                      <th>Best score</th>
-                      <th>Best time</th>
-                      <th>Wins</th>
-                      <th>Kills</th>
-                      <th>Cycle</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map(([k, r]) => {
-                      const [mode, hero, arena, party] = k.split('|');
-                      return (
-                        <tr key={k}>
-                          <td className="face">
-                            <img src={heroFace(hero)} alt="" draggable={false} onError={hide} />
-                          </td>
-                          <td className="run">
-                            <b>{MODE_TITLE[mode] ?? capital(mode.replace(/_/g, ' '))}</b>
-                            <small>
-                              {nice(hero)}
-                              {party === '2' ? ' in co-op' : ''} · {(ARENAS as Record<string, { name: string }>)[arena]?.name ?? arena}
-                            </small>
-                          </td>
-                          <td className="best">{r.bestScore.toLocaleString()}</td>
-                          <td>
-                            {Math.floor(r.bestSeconds / 60)}:{String(r.bestSeconds % 60).padStart(2, '0')}
-                          </td>
-                          <td>
-                            {r.wins} of {r.runs}
-                          </td>
-                          <td>{r.bestKills ? r.bestKills.toLocaleString() : '–'}</td>
-                          <td>{r.bestCycle || '–'}</td>
+              {!!b22.log?.length && (
+                <div className="lib-tabs lib-subtabs" role="tablist" aria-label="Record pages">
+                  {([false, true] as const).map(v => (
+                    <button
+                      key={String(v)}
+                      type="button"
+                      role="tab"
+                      aria-selected={last === v}
+                      className={last === v ? 'on' : ''}
+                      onClick={() => setLast(v)}
+                      data-testid={v ? 'rec-last' : 'rec-best'}
+                    >
+                      {v ? 'Last runs' : 'Best'}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {last && b22.log?.length ? (
+                <LastRuns log={b22.log} />
+              ) : (
+                <>
+                  <dl className="lib-sum">
+                    {(
+                      [
+                        [rows.reduce((n, [, r]) => n + r.runs, 0), 'Runs filed'],
+                        [rows.reduce((n, [, r]) => n + r.wins, 0), 'Victories'],
+                        [rows[0][1].bestScore.toLocaleString(), 'Top score'],
+                        [rows.length, 'Record lines'],
+                      ] as const
+                    ).map(([v, l]) => (
+                      <div key={l}>
+                        <dt>{l}</dt>
+                        <dd>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="lib-scroll">
+                    <table className="lib-board">
+                      <thead>
+                        <tr>
+                          <th colSpan={2}>Run</th>
+                          <th>Best score</th>
+                          <th>Best time</th>
+                          <th>Wins</th>
+                          <th>Kills</th>
+                          <th>Cycle</th>
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <p className="lib-foot">Kept per mode, hero, arena and party size, so different rules never mix.</p>
+                      </thead>
+                      <tbody>
+                        {rows.map(([k, r]) => {
+                          const [mode, hero, arena, party] = k.split('|');
+                          return (
+                            <tr key={k}>
+                              <td className="face">
+                                <img src={heroFace(hero)} alt="" draggable={false} onError={hide} />
+                              </td>
+                              <td className="run">
+                                <b>{MODE_TITLE[mode] ?? capital(mode.replace(/_/g, ' '))}</b>
+                                <small>
+                                  {nice(hero)}
+                                  {party === '2' ? ' in co-op' : ''} · {(ARENAS as Record<string, { name: string }>)[arena]?.name ?? arena}
+                                </small>
+                              </td>
+                              <td className="best">{r.bestScore.toLocaleString()}</td>
+                              <td>
+                                {Math.floor(r.bestSeconds / 60)}:{String(r.bestSeconds % 60).padStart(2, '0')}
+                              </td>
+                              <td>
+                                {r.wins} of {r.runs}
+                              </td>
+                              <td>{r.bestKills ? r.bestKills.toLocaleString() : '–'}</td>
+                              <td>{r.bestCycle || '–'}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="lib-foot">Kept per mode, hero, arena and party size, so different rules never mix.</p>
+                </>
+              )}
             </>
           ))}
         {tab === 'boards' && (

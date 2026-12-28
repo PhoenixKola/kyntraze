@@ -124,7 +124,10 @@ test('a Rush run goes on where it was left', async ({ page }) => {
   await page.getByTestId('nexus-heroes').click();
   await page.getByTestId('start-run').click();
   await page.getByTestId('hud').waitFor({ timeout: 60_000 });
-  await page.waitForTimeout(3000);
+  // a run of three seconds or less is not kept, by the game's own clock
+  await page.waitForFunction(
+    () => ((window as unknown as { __KYNT_QA__?: { sim: () => { time: number } } }).__KYNT_QA__?.sim().time ?? 0) > 3.2,
+  );
   await page.keyboard.press('Escape');
   await page.getByTestId('pause-later').click();
   await page.getByTestId('nexus-continue').click();

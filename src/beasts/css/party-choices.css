@@ -1,0 +1,117 @@
+/* Who makes way in the team, and which technique makes way for a new one. */
+.bm-ask-note {
+  margin: 0 0 0.8em;
+  line-height: 1.4;
+}
+.bm-makeway {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5em, 1fr));
+  gap: 0.8em;
+}
+.bm-makeway button {
+  display: grid;
+  align-content: start;
+  gap: 0.5em;
+  min-width: 0;
+  padding: 0.7em 0.9em 0.9em;
+  border: 1px solid color-mix(in srgb, var(--aff) 50%, transparent);
+  border-radius: 0.6em;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: radial-gradient(ellipse at 50% 20%, color-mix(in srgb, var(--aff) 30%, transparent), transparent 70%), rgb(0 0 0 / 0.16);
+  cursor: pointer;
+  transition:
+    translate 0.15s var(--kz-ease),
+    border-color 0.15s;
+}
+.bm-makeway button:is(:hover, :focus-visible):not(:disabled) {
+  translate: 0 -0.2em;
+  border-color: var(--aff);
+  outline: 2px solid var(--aff);
+}
+.bm-makeway button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.bm-makeway img {
+  justify-self: center;
+  height: 6em;
+  max-width: 100%;
+  object-fit: contain;
+}
+.bm-makeway :is(b, small),
+.bm-forget :is(b, small) {
+  display: block;
+  line-height: 1.25;
+}
+.bm-makeway dl {
+  margin: 0;
+}
+.bm-makeway dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6em;
+  line-height: 1.4;
+}
+.bm-makeway dd {
+  margin: 0;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.bm-makeway .up dd {
+  color: #a9e08a;
+}
+.bm-makeway .less dd {
+  color: #ff9d86;
+}
+.bm-forgets {
+  display: grid;
+  gap: 0.45em;
+}
+.bm-forget {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8em;
+  width: 100%;
+  padding: 0.55em 0.8em;
+  border: 1px solid transparent;
+  border-radius: 0.5em;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: rgb(0 0 0 / 0.16);
+}
+button.bm-forget {
+  cursor: pointer;
+}
+button.bm-forget:is(:hover, :focus-visible) {
+  border-color: currentcolor;
+  outline: none;
+}
+.bm-forget.new {
+  margin-bottom: 0.7em;
+  border-color: var(--gold);
+}
+.bm-forget em {
+  font-style: normal;
+  font-weight: 800;
+  text-align: right;
+}
+.bm-forget em small {
+  font-weight: 500;
+}
+@media (max-height: 520px) {
+  .bm-makeway {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4em;
+  }
+  .bm-makeway button {
+    gap: 0.2em;
+    padding: 0.4em 0.5em;
+  }
+  .bm-makeway img {
+    height: 3em;
+  }
+}

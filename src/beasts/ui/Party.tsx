@@ -25,6 +25,7 @@ import { healPlan, healTeam, sortStorage, type StorageOrder } from '../core/care
 import { maxHp, statsFor, xpToNext, LEVEL_CAP } from '../core/stats';
 import { AffIcon, AFF_NAME, Bar, Btn, CreatureImg, Icon, Modal, evoSceneUrl, nameOf, paintingUrl, type IconId } from './kit';
 import { Act, Page, affVar, walk } from './Page';
+import { SwapChoice, TeachChoice } from './PartyChoices';
 import { ROLE_SAY, STAT_NAMES } from './words';
 import { sfx } from '../presentation/audio';
 
@@ -89,7 +90,9 @@ export function Party({
     [rename, setRename] = useState(false),
     [nick, setNick] = useState(''),
     [order, setOrder] = useState<StorageOrder>('new'),
-    [find, setFind] = useState('');
+    [find, setFind] = useState(''),
+    [swap, setSwap] = useState(false),
+    [learn, setLearn] = useState<string | null>(null);
   const c = all.find(x => x.uid === sel) ?? journal.team[0],
     sp = c ? SPECIES_BY_ID[c.species] : null,
     inTeam = !!c && journal.team.some(x => x.uid === c.uid),
@@ -97,6 +100,12 @@ export function Party({
     storage = sortStorage(journal.storage, order, find).filter(x => !aff || SPECIES_BY_ID[x.species].aff === aff),
     { count } = healPlan(journal),
     doses = (['seed', 'draught', 'tonic'] as const).filter(k => count[k] > 0);
+  const swapOut = (out: string) => {
+    edit(j => {
+      swapTeamStorage(j, out, sel);
+    });
+    setSwap(false);
+  };
   const mut = (fn: (c: Creature, j: Journal) => void) =>
     edit(j => {
       const t = [...j.team, ...j.storage].find(x => x.uid === sel);
@@ -301,14 +310,13 @@ export function Party({
                 <Do
                   icon="party"
                   label={journal.team.length < TEAM_MAX ? 'Add to team' : 'Swap in'}
-                  onClick={() =>
-                    edit(j => {
-                      if (!moveToTeam(j, c.uid)) {
-                        const w = j.team.find(x => x.hp > 0 && x.uid !== c.uid) ?? j.team[0];
-                        if (w) swapTeamStorage(j, w.uid, c.uid);
-                      }
-                    })
-                  }
+                  onClick={() => {
+                    if (journal.team.length >= TEAM_MAX) setSwap(true);
+                    else
+                      edit(j => {
+                        moveToTeam(j, c.uid);
+                      });
+                  }}
                   data-testid="to-team"
                 />
               )}
@@ -416,14 +424,13 @@ export function Party({
                       className={eq ? 'on' : ''}
                       aria-pressed={eq}
                       data-testid={`known-${id}`}
-                      onClick={() =>
+                      onClick={() => {
+                        if (!eq && c.moves.length >= 4) return setLearn(id);
                         mut(x => {
-                          if (eq) {
-                            if (x.moves.length > 1) x.moves = x.moves.filter(y => y !== id);
-                          } else if (x.moves.length < 4) x.moves.push(id);
-                          else equipMove(x, 3, id);
-                        })
-                      }
+                          if (!eq) x.moves.push(id);
+                          else if (x.moves.length > 1) x.moves = x.moves.filter(y => y !== id);
+                        });
+                      }}
                     >
                       <AffIcon a={m.aff} size={24} />
                       <span>
@@ -459,6 +466,20 @@ export function Party({
         >
           It returns to the wild. This cannot be undone.
         </Ask>
+      )}
+      {swap && c && !inTeam && <SwapChoice c={c} team={journal.team} onPick={swapOut} onClose={() => setSwap(false)} />}
+      {learn && c && (
+        <TeachChoice
+          c={c}
+          move={learn}
+          onPick={i => {
+            mut(x => {
+              equipMove(x, i, learn);
+            });
+            setLearn(null);
+          }}
+          onClose={() => setLearn(null)}
+        />
       )}
       {rename && c && (
         <Modal

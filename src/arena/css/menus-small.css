@@ -205,8 +205,22 @@
     width: 2.2em;
     height: 2.2em;
   }
-  .am-full .won em {
+  .am-full .won em,
+  .am-full .won ~ .tip {
     display: none;
+  }
+  .am-full > .tip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    text-align: left;
+  }
+  .am-full > footer {
+    flex-wrap: nowrap;
+    gap: 0.4em;
+  }
+  .am-full > footer .kz-b {
+    padding-inline: 1em;
+    white-space: nowrap;
   }
   .am-road {
     padding-bottom: 0.7em;

@@ -157,6 +157,15 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
                 <b className="rx-score-num">
                   <Num value={s.score} from={0} />
                 </b>
+                {s.record && (
+                  <small className={s.record.beaten ? 'new' : ''} data-testid="result-record">
+                    {!s.record.best
+                      ? 'First score with this hero here'
+                      : s.record.beaten
+                        ? `New record, ${(s.score - s.record.best).toLocaleString('en-US')} more than before`
+                        : `Your best is ${s.record.best.toLocaleString('en-US')}`}
+                  </small>
+                )}
               </p>
               <dl className="rx-stats">
                 {stats.map(([k, v]) => (

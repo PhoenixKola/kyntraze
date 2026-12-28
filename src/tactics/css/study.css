@@ -15,6 +15,12 @@
   text-shadow: var(--edge);
   cursor: pointer;
 }
+.tb-study-open.again {
+  top: calc(104 * var(--u));
+}
+.tb-study-open.off {
+  opacity: 0.55;
+}
 .tb-study-open:is(:hover, :focus-visible) {
   color: #ffe7a8;
   outline: none;

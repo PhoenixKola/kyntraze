@@ -340,6 +340,19 @@
 .am-full .won b {
   font: italic 800 1.3em / 1.05 var(--kz-font-title);
 }
+.am-full > .tip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em 1.2em;
+  line-height: 1.3;
+  color: rgb(255 255 255 / 0.88);
+}
+.am-full > .tip .kz-b {
+  min-height: 2.2em;
+  padding-block: 0.2em;
+}
 .am-full > footer {
   display: flex;
   flex-wrap: wrap;

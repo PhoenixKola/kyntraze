@@ -265,7 +265,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
 
       <footer className={`cv-dock ${phase !== 'prep' ? 'folded' : ''}`} style={{ height: layout.insets.bottom }}>
         <Economy state={state} shown={shown} actions={actions} />
-        <BenchAndShop state={state} input={input} board={board} shown={shown} actions={actions} />
+        <BenchAndShop state={state} input={input} board={board} shown={shown} actions={actions} online={online} />
         <GoButtons state={state} bout={bout} board={board} online={online} shown={shown} />
       </footer>
 

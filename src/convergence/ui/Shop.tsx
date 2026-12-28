@@ -5,6 +5,8 @@ import { defOf } from '../content/units';
 import { activeTraits } from '../content/synergy';
 import { Ico, PlanMark, Portrait, Stars, Tip } from './kit';
 import { UnitBrief } from './Brief';
+import { SupplyLine } from './SupplyLine';
+import type { Supply } from '../core/supply';
 import { TIER, traitIcon } from './data';
 
 /** how many copies of a unit the seat holds at each rank, and what the next buy would do */
@@ -27,6 +29,7 @@ export function ShopGallery({
   afford,
   plan,
   onPlan,
+  supply,
 }: {
   s: SeatState;
   phase: string;
@@ -37,6 +40,7 @@ export function ShopGallery({
   afford: (def: string | null) => string | null;
   plan: string[];
   onPlan: (def: string) => void;
+  supply: (def: string) => Supply;
 }) {
   const states = traitStates(s),
     field = Object.values(s.board).map(u => s.pieces[u].def);
@@ -77,6 +81,7 @@ export function ShopGallery({
             text={
               <>
                 <UnitBrief def={def} />
+                <SupplyLine s={supply(def)} />
                 <p className={`cv-note ${plan.includes(def) ? 'good' : ''}`}>
                   {plan.includes(def)
                     ? 'In your plan. Right-click takes it out.'

@@ -27,8 +27,23 @@ export interface ChallengeProof {
   done: boolean /** always 'local': only a server may mark a score verified */;
   status: 'local';
 }
+/** one finished run, for the list of the last ones */
+export interface RunNote {
+  at: number;
+  mode: string;
+  hero: HeroId;
+  arena: string;
+  party: 1 | 2;
+  won: boolean;
+  seconds: number;
+  score: number;
+  kills: number;
+  level: number;
+}
+const LOG_KEEP = 20;
 export interface B22Save {
   v: 1;
+  /** the last runs, newest first */ log?: RunNote[];
   vexForms: [boolean, boolean] /** B33: Ren's Ashen Eclipse (earned by a Null Seraph victory with Ren) */;
   renF2?: boolean /** B34: Sora's Eventide Seraph (earned by a Null Seraph victory with Sora) */;
   soraF2?: boolean;
@@ -133,6 +148,25 @@ export function migrateB22(raw: unknown): B22Save {
     }
   } // B23: the seven edge details are equippable per form (older saves never restored them)
   const rec = (typeof r.records === 'object' && r.records ? r.records : {}) as Record<string, Record<string, unknown>>;
+  const log = (Array.isArray(r.log) ? r.log : []).slice(0, LOG_KEEP).flatMap((x: unknown): RunNote[] => {
+    const o = (typeof x === 'object' && x ? x : {}) as Record<string, unknown>;
+    if (!(RUN_MODE_IDS as readonly unknown[]).includes(o.mode) || !isHeroId(o.hero) || !isArenaId(o.arena)) return [];
+    return [
+      {
+        at: num(o.at, 1e14),
+        mode: o.mode as string,
+        hero: o.hero,
+        arena: o.arena,
+        party: o.party === 2 ? 2 : 1,
+        won: o.won === true,
+        seconds: num(o.seconds),
+        score: num(o.score),
+        kills: num(o.kills),
+        level: num(o.level, 1e4),
+      },
+    ];
+  });
+  if (log.length) b.log = log;
   for (const k of Object.keys(rec).slice(0, 400)) {
     const [mode, hero, arena, party] = k.split('|');
     if (!(RUN_MODE_IDS as readonly string[]).includes(mode) || !isHeroId(hero) || !isArenaId(arena) || !/^[1-2]$/.test(party ?? ''))
@@ -212,6 +246,7 @@ export interface B22RunResult {
   chronicleId?: string;
   extracted?: boolean;
   practice?: boolean;
+  /** when it ended; without it the run is not listed */ at?: number;
   /** B31B: a Living Fractures run; it never writes the ranked-style mode records */ living?: boolean;
   /** B55: the journey's facts (route = the three realms then the finale modifier) */ odyssey?: {
     route: string;
@@ -231,6 +266,17 @@ export interface B22Grant {
 }
 const judgeMilestones = (counters: Record<string, number>, have: Record<string, true>): string[] =>
   MILESTONES.filter(m => !have[m.id] && (counters[m.counter] ?? 0) >= m.goal).map(m => m.id);
+const ranked = (r: B22RunResult) => !r.practice && !r.living && r.mode !== 'odyssey';
+export interface RecordNote {
+  /** the best before this run; 0 = none */ best: number;
+  beaten: boolean;
+}
+/** How a result stands against the record it competes with; `b` is the save from before it was applied. */
+export function recordNote(b: B22Save, r: B22RunResult): RecordNote | null {
+  if (!ranked(r) || !r.runId || b.ledger.includes(r.runId)) return null;
+  const best = b.records[recordKey(r.mode, r.hero, r.arena, r.party)]?.bestScore ?? 0;
+  return { best, beaten: Math.floor(r.score) > best };
+}
 /** Applies a result exactly once per run id. A repeated id returns the same save and an empty grant. */
 export function applyB22Result(prev: B22Save, r: B22RunResult): { save: B22Save; grant: B22Grant } {
   const empty: B22Grant = { milestones: [], cosmetics: [], vexForms: [], story: [], chronicles: [] };
@@ -255,7 +301,7 @@ export function applyB22Result(prev: B22Save, r: B22RunResult): { save: B22Save;
   const grant: B22Grant = { milestones: [], cosmetics: [], vexForms: [], story: [], chronicles: [] };
   const k = recordKey(r.mode, r.hero, r.arena, r.party),
     x = { ...(s.records[k] ?? blankRecord()) };
-  if (!r.living && r.mode !== 'odyssey') {
+  if (ranked(r)) {
     x.runs++;
     if (r.won) x.wins++;
     x.bestSeconds = Math.max(x.bestSeconds, Math.floor(r.seconds));
@@ -265,6 +311,22 @@ export function applyB22Result(prev: B22Save, r: B22RunResult): { save: B22Save;
     x.bestLevel = Math.max(x.bestLevel, r.level);
     s.records[k] = x;
   }
+  if (r.at)
+    s.log = [
+      {
+        at: r.at,
+        mode: r.mode,
+        hero: r.hero as HeroId,
+        arena: r.arena,
+        party: r.party === 2 ? (2 as const) : (1 as const),
+        won: r.won,
+        seconds: Math.floor(r.seconds),
+        score: Math.floor(r.score),
+        kills: r.kills,
+        level: r.level,
+      },
+      ...(prev.log ?? []),
+    ].slice(0, LOG_KEEP);
   for (const id of judgeMilestones(r.counters, s.mastery)) {
     s.mastery[id] = true;
     grant.milestones.push(id);

@@ -129,6 +129,7 @@ export function BattleHud({
     resumed = useRef(-1000);
   /** each hero's last technique, so the list opens on it */
   const last = useRef<Record<string, string>>({}),
+    /** and the last command of any kind, for doing the same again */ before = useRef<Record<string, { id: string; to?: string }>>({}),
     held = useRef<{ key: string; t: number } | null>(null);
   const active = s.active ? (s.actors.find(a => a.id === s.active) ?? null) : null;
   const abs = commanding ? ctl.abilities() : [],
@@ -183,7 +184,16 @@ export function BattleHud({
     }
     if (ab.kind === 'technique' || ab.kind === 'signature' || ab.kind === 'ultimate') last.current[active.id] = ab.id;
     if (isFoe(to)) setFoe(to!);
-    if (!ctl.choose(needs ? { ability: ab.id, target: to } : { ability: ab.id })) home();
+    if (ctl.choose(needs ? { ability: ab.id, target: to } : { ability: ab.id })) return;
+    before.current[active.id] = { id: ab.id, to };
+    home();
+  };
+  const done = active ? before.current[active.id] : undefined,
+    again = done ? [...abs, ...extra].find(a => a.id === done.id && (a.kind !== 'item' || (s.items[a.supply!] ?? 0) > 0)) : undefined;
+  const repeat = () => {
+    if (!again || !done) return;
+    const legal = legalOf(again);
+    cast(again, done.to && legal.includes(done.to) ? done.to : undefined);
   };
   const open = (l: Level) => {
     if (l === 'forms' && turn) {
@@ -421,6 +431,11 @@ export function BattleHud({
       e.preventDefault();
       return;
     }
+    if (c('g', 'pad:rs')) {
+      if (!e.repeat) repeat();
+      e.preventDefault();
+      return;
+    }
     const go = c('enter', ' ', 'z'),
       lr = c('arrowleft', 'a') ? -1 : c('arrowright', 'd') ? 1 : 0,
       ud = c('arrowup', 'w') ? -1 : c('arrowdown', 's') ? 1 : 0;
@@ -583,6 +598,17 @@ export function BattleHud({
           pad={pad}
           onToggle={() => setStudy(v => !v)}
         />
+      )}
+      {commanding && !paused && !study && again && (
+        <button
+          type="button"
+          className={`tb-study-open again ${why(again) ? 'off' : ''}`}
+          onClick={repeat}
+          title={why(again) ?? 'The same command as last turn'}
+          data-testid="tx-again"
+        >
+          <Key hot="G" pad="rs" usingPad={pad} /> Again: {again.name}
+        </button>
       )}
       {commanding && (pv || form) && (
         <aside className="tb-note" data-testid="tx-preview">

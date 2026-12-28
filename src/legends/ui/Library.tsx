@@ -17,6 +17,7 @@ import {
   price,
   toDeck,
 } from '../collection/economy';
+import { completeDeck } from '../collection/complete';
 import { ART } from '../content/artList';
 import { CARD, CARDS, KEYWORDS } from '../content/cards';
 import { DECKS, deckCards, deckProblem } from '../content/decks';
@@ -594,6 +595,10 @@ function Editor({
       if (!n) delete next[id];
       return next;
     });
+  const fill = () => {
+    const size = list.length < RULES.deckMin ? RULES.deckMin : RULES.deck;
+    setCards(completeDeck(cards, sides, id => ownedCount(save, id, everything), size));
+  };
   const why = invalid.length
       ? `${invalid.length} card${invalid.length > 1 ? 's are' : ' is'} outside the chosen heroes`
       : deckProblem(list),
@@ -691,6 +696,11 @@ function Editor({
             data-testid="lg-remove-invalid"
           >
             Remove {invalid.length} outside card{invalid.length > 1 ? 's' : ''}
+          </button>
+        )}
+        {!invalid.length && list.length < RULES.deck && (
+          <button type="button" className="kz-b" onClick={fill} title="Adds cards you own that suit the deck" data-testid="lg-editor-fill">
+            {list.length < RULES.deckMin ? `Complete to ${RULES.deckMin} cards` : `Fill up to ${RULES.deck} cards`}
           </button>
         )}
         <Curve list={curve} top={tallest} from={1} />

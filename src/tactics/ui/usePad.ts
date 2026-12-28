@@ -20,6 +20,7 @@ export const BATTLE_PAD: Record<number, string> = {
   6: 'pad:lt',
   7: 'pad:rt',
   8: 'pad:view',
+  11: 'pad:rs',
 };
 /** Gamepad as keys (D-pad / left stick to move, A confirm, B back, X parry / secondary, Y skip an animation, Start pause or begin): polled and edge-triggered. */
 export function usePad(

@@ -31,6 +31,8 @@ import { RecordsScreen } from './Records';
 import { OptionsPanel } from './Screens';
 import { useAccess } from '../../ui/AccessRows';
 import { useToasts } from './kit';
+import { adviceFor, betterDifficulty } from '../core/advice';
+import { DIFFICULTY } from '../core/bot';
 import { useEscapeBack } from '../../ui/useEscapeBack';
 
 const CupScreen = lazy(() => import('./CupScreen'));
@@ -45,7 +47,8 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
     [session, setSession] = useState<Session | null>(null),
     [ctx, setCtx] = useState<MatchCtx | null>(null),
     [result, setResult] = useState<MatchResult | null>(null),
-    [earned, setEarned] = useState<string[]>([]);
+    [earned, setEarned] = useState<string[]>([]),
+    [ask, setAsk] = useState<string | null>(null);
   const audio = useRef<ArenaAudio | null>(null),
     profileRef = useRef(profile),
     root = useRef<HTMLDivElement>(null),
@@ -254,6 +257,9 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
     clearProfile(kv);
     commit(blankProfile());
   }, [commit]);
+  const offline = !!ctx && (ctx.kind === 'quick' || ctx.kind === 'cup'),
+    seat = session?.localSeats[0] ?? 0,
+    level = result && ctx?.setup ? betterDifficulty(result, seat, profile.setup.difficulty) : null;
   const api: ModeApi = {
     profile,
     getProfile: () => profileRef.current,
@@ -309,6 +315,21 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
             closeSession();
             (ctx.again ?? (() => leave(ctx.back)))();
           }}
+          advice={offline ? adviceFor(result, seat) : null}
+          onDrill={id => {
+            setAsk(id);
+            leave('train');
+          }}
+          other={
+            level && {
+              name: DIFFICULTY[level].name,
+              go: () => {
+                setup({ ...profile.setup, difficulty: level });
+                closeSession();
+                startQuick();
+              },
+            }
+          }
           onSetup={ctx.setup ? () => leave('setup') : undefined}
           onMenu={() => leave(ctx.back === 'setup' ? 'home' : ctx.back)}
         />
@@ -339,7 +360,7 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
         }
       >
         {screen === 'cup' && <CupScreen api={api} />}
-        {screen === 'train' && <TrainScreen api={api} />}
+        {screen === 'train' && <TrainScreen api={api} ask={ask} onAsked={() => setAsk(null)} />}
         {screen === 'online' && <OnlineScreen api={api} />}
       </Suspense>
       {options && (

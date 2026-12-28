@@ -4,6 +4,8 @@ import { Num } from '../../ui/Num';
 import { HEROES } from '../content/kits';
 import { COSMETIC_BY_ID, MILESTONE_BY_ID } from '../content/progression';
 import type { MatchResult } from '../core/results';
+import type { Advice } from '../core/advice';
+import { DRILLS } from '../core/drills';
 import type { Team } from '../core/types';
 import { Crest, Figure, bg, tint } from './Page';
 import { Ic } from './icons';
@@ -21,6 +23,9 @@ interface EndProps {
   extra?: ReactNode;
   rematchLabel?: string;
   playerSeats: number[];
+  /** one thing to practise */ advice?: Advice | null;
+  onDrill?: (id: string) => void;
+  /** a closer game after a one-sided one */ other?: { name: string; go: () => void } | null;
 }
 export function EndScreen({
   result: r,
@@ -32,6 +37,9 @@ export function EndScreen({
   extra,
   rematchLabel = 'Rematch',
   playerSeats,
+  advice,
+  onDrill,
+  other,
 }: EndProps) {
   const mine = (r.players.find(p => playerSeats.includes(p.idx))?.team ?? 0) as Team,
     won = r.winner === mine,
@@ -209,10 +217,23 @@ export function EndScreen({
           </ul>
         )}
         {extra}
+        {advice && onDrill && (
+          <p className="tip" data-testid="ar-advice">
+            <span>{advice.text}</span>
+            <button type="button" className="kz-b" onClick={() => onDrill(advice.drill)} data-testid="ar-advice-drill">
+              Practise {DRILLS.find(d => d.id === advice.drill)?.name}
+            </button>
+          </p>
+        )}
         <footer>
           <button type="button" className="kz-b primary am-go" onClick={onRematch} data-testid="ar-rematch" autoFocus>
             {rematchLabel}
           </button>
+          {other && (
+            <button type="button" className="kz-b" onClick={other.go} data-testid="ar-other-level">
+              Play {other.name} bots
+            </button>
+          )}
           {onSetup && (
             <button type="button" className="kz-b" onClick={onSetup} data-testid="ar-setup-again">
               Change setup

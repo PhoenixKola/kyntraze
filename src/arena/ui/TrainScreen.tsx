@@ -198,7 +198,15 @@ function DrillHud({
   );
 }
 
-export default function TrainScreen({ api }: { api: ModeApi }) {
+export default function TrainScreen({
+  api,
+  ask,
+  onAsked,
+}: {
+  api: ModeApi;
+  /** a drill to begin at once */ ask?: string | null;
+  onAsked?: () => void;
+}) {
   const { profile } = api,
     [hero, setHero] = useState<HeroId>(profile.setup.hero);
   const run = (def: DrillDef | null) => {
@@ -254,6 +262,15 @@ export default function TrainScreen({ api }: { api: ModeApi }) {
     };
     api.launch(cfg, ctx);
   };
+  const asked = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, for the drill this screen was opened with
+  useEffect(() => {
+    const def = DRILLS.find(x => x.id === ask);
+    if (!def || asked.current) return;
+    asked.current = true;
+    onAsked?.();
+    run(def);
+  }, []);
   const won = DRILLS.filter(d => (profile.drills[d.id]?.medal ?? 0) > 0).length,
     gold = DRILLS.filter(d => profile.drills[d.id]?.medal === 3).length,
     d = HEROES[hero];

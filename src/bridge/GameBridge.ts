@@ -11,7 +11,8 @@ import { slotHero } from '../sim/CoopCombos';
 import { REVIVE } from '../b22/pairs';
 import { odyHud } from '../odyssey/view';
 import { odysseyFacts } from '../odyssey/facts';
-import { applyB22Result, migrateB22, type B22Grant, type B22RunResult } from '../b22/save';
+import { applyB22Result, migrateB22, recordNote, type B22Grant, type B22RunResult } from '../b22/save';
+import { recipeHint } from '../b22/recipeHint';
 import type { RunPlan } from '../b22/plan';
 import type { RelicId } from '../b22/relics';
 import type { HeroId } from '../content/heroes';
@@ -73,6 +74,7 @@ export class GameBridge {
   private challengeId: string | undefined;
   private readonly peaks = [new CooldownPeaks(), new CooldownPeaks()];
   private b22Grant: B22Grant | null = null;
+  private record: UiSnapshot['record'] = null;
   /** `hero`: who runs, when the mode decides it; the player's own choice in the save is left alone. */
   constructor(
     private readonly save: SaveV1,
@@ -391,6 +393,7 @@ export class GameBridge {
       rerolls: s.run?.rerollsLeft ?? 0,
       banishes: s.run?.banishesLeft ?? 0,
       reward: this.reward,
+      record: this.record,
       bondNews: this.bondNews,
       nemesisNews: this.nemesisNews,
       toll: s.phase === 'dead' || s.phase === 'victory' ? tollView(s) : null,
@@ -625,10 +628,13 @@ export class GameBridge {
       chronicleId: chronicleOfPlan(s.plan) ?? undefined,
       extracted: s.b22.endless?.extracted,
       practice: s.plan.practice,
+      at: Date.now(),
       living: !!s.plan.living,
       odyssey: s.odyssey ? odysseyFacts(s) : undefined,
     };
-    const out = applyB22Result(migrateB22(this.save.b22), res);
+    const had = migrateB22(this.save.b22),
+      out = applyB22Result(had, res);
+    this.record = recordNote(had, res);
     this.save.b22 = out.save;
     this.b22Grant = out.grant;
     storeSave(this.save);
@@ -843,6 +849,7 @@ function offerCard(s: GameState, id: UpgradeId): OfferCard {
     label: pv.label,
     before: pv.before,
     after: pv.after,
+    recipe: s.b22 ? recipeHint(s.hero, id, s.upgradeStacks, s.b22.legendary, s.run?.banished) : null,
   };
 }
 function withAlly(s: GameState, m: MiniMap): MiniMap {

@@ -17,5 +17,6 @@ import './css/home.css';
 import './css/journal.css';
 import './css/friend-duel.css';
 import './css/party-page.css';
+import './css/party-choices.css';
 import './css/battle-end.css';
 import './css/menus-small.css';

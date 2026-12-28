@@ -87,7 +87,7 @@ export const MILESTONES: readonly Milestone[] = [
   {
     id: 'all_heroes',
     title: 'Four banners',
-    text: 'Win at least one duel with every hero.',
+    text: 'Win at least one duel with four different heroes.',
     progress: s => [HEROES.filter(h => s.wins[h] > 0).length, 4],
     cards: beyond('neutral'),
     shards: 0,

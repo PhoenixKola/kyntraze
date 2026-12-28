@@ -139,7 +139,10 @@
   border-radius: 8px;
 }
 @media (max-height: 519px) {
-  :has(.cv-undo) > .cv-coach {
+  .cv-stage:has(.cv-coach) .cv-undo.fill {
+    display: none;
+  }
+  :has(.cv-undo:not(.fill)) > .cv-coach {
     display: none;
   }
   .cv-stage[data-compact="1"] .cv-top {
@@ -257,4 +260,25 @@
   object-fit: cover;
   object-position: 50% 20%;
   mask: linear-gradient(90deg, transparent, #000 52%);
+}
+@media (max-height: 420px) {
+  .cv-tip {
+    max-width: 300px;
+    font-size: calc(11px * var(--kz-tx, 1));
+  }
+  .cv-tip .cv-brief {
+    gap: 0.35em;
+    padding-block: 0.5em;
+    font-size: inherit;
+  }
+  .cv-tip .cv-brief header {
+    grid-template-columns: 48px 1fr;
+  }
+  .cv-tip .cv-brief header .cv-face {
+    height: 44px;
+    max-width: 48px;
+  }
+  .cv-tip .cv-flavour {
+    display: none;
+  }
 }

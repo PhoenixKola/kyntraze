@@ -231,6 +231,24 @@
   white-space: nowrap;
   color: #ffd98a;
 }
+/* the legendary recipe a card feeds */
+.lu-recipe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5em;
+  margin-top: 0.5em;
+  font-size: 1.02em;
+  line-height: 1.25;
+  font-weight: 600;
+  color: rgb(255 226 160 / 0.86);
+}
+.lu-recipe b {
+  color: #ffd98a;
+}
+.lu-recipe.full {
+  color: #ffe9b8;
+  text-shadow: 0 0 0.8em rgb(255 190 80 / 0.7);
+}
 .lu-stat {
   display: block;
   margin-top: auto;
