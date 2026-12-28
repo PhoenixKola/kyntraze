@@ -54,7 +54,7 @@ export interface RView {
   ot: boolean;
   score: [number, number];
   players: PV[];
-  core: { x: number; y: number; vx: number; vy: number; spin: number };
+  core: { x: number; y: number; vx: number; vy: number; spin: number; z: number; heat: HeroId | ''; heatP: number; holder: number };
   pads: number[];
   zones: ZoneS[];
   fields: FieldS[];
@@ -114,7 +114,17 @@ export function viewOf(m: Match): RView {
       lastPing: p.lastPing,
       pingAge: p.pingCd,
     })),
-    core: { x: m.core.x, y: m.core.y, vx: m.core.vx, vy: m.core.vy, spin: m.core.spin },
+    core: {
+      x: m.core.x,
+      y: m.core.y,
+      vx: m.core.vx,
+      vy: m.core.vy,
+      spin: m.core.spin,
+      z: m.core.z,
+      heat: m.core.heatT > 0 ? m.core.heat : '',
+      heatP: m.core.heatP,
+      holder: m.core.holder,
+    },
     pads: m.pads.map(p => p.t),
     zones: m.zones.map(z => ({ ...z })),
     fields: m.fields.map(f => ({ ...f })),
@@ -138,6 +148,6 @@ export function blend(a: RView | null, b: RView, t: number): RView {
     }),
     core: jump(a.core.x, a.core.y, b.core.x, b.core.y)
       ? b.core
-      : { ...b.core, x: lerp(a.core.x, b.core.x, tt), y: lerp(a.core.y, b.core.y, tt) },
+      : { ...b.core, x: lerp(a.core.x, b.core.x, tt), y: lerp(a.core.y, b.core.y, tt), z: lerp(a.core.z, b.core.z, tt) },
   };
 }

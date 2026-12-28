@@ -184,6 +184,7 @@ export function ActBtn({
   sub,
   tone = 'quiet',
   why,
+  hot,
   className = '',
   ...p
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -192,6 +193,7 @@ export function ActBtn({
   sub?: string;
   tone?: 'quiet' | 'gold' | 'danger';
   why?: string;
+  hot?: string;
 }) {
   return (
     <button
@@ -208,6 +210,7 @@ export function ActBtn({
         p.onClick?.(e);
       }}
     >
+      {hot && <kbd className="bs-key">{hot}</kbd>}
       <span className="bs-act-i">
         <Icon n={icon} size={22} />
       </span>

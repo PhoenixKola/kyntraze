@@ -1,4 +1,4 @@
-/* Fracture Tactics: a fixed 16:9 stage (1280 x 720 design units) so the canvas and every HUD element scale together. --u = one design unit in px. Fonts never drop below readable minimums on small windows. */
+/* Fracture Tactics: a stage measured in 1280 x 720 design units, so the canvas and every HUD element scale together. --u = one design unit in px. Fonts never drop below readable minimums on small windows. */
 .tx-wrap {
   position: fixed;
   inset: 0;
@@ -9,74 +9,27 @@
   place-items: center;
 }
 .tx-bleed {
-  display: none;
   position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: #04080c;
+  inset: -5%;
+  background: var(--bg) center / cover;
+  filter: blur(18px) brightness(0.45);
 }
-.tx-bleed i {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: min(100cqw, 177.7778cqh);
-  aspect-ratio: 16 / 9;
-}
-.tx-bleed i::before,
-.tx-bleed i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgb(4 8 12 / 0.3), rgb(4 8 12 / 0.85) 45%),
-    var(--bg) center / 100% 100%;
-}
-.tx-bleed i::before {
-  transform: translateX(-100%) scaleX(-1);
-}
-.tx-bleed i::after {
-  transform: translateX(100%) scaleX(-1);
-  background:
-    linear-gradient(270deg, rgb(4 8 12 / 0.3), rgb(4 8 12 / 0.85) 45%),
-    var(--bg) center / 100% 100%;
-}
-@media (min-aspect-ratio: 18 / 10) {
-  .tx-bleed {
-    display: block;
-  }
-}
-@media (max-aspect-ratio: 17 / 10) {
-  .tx-bleed {
-    display: block;
-  }
-  .tx-bleed i {
-    inset: -5%;
-    width: auto;
-    aspect-ratio: auto;
-    filter: blur(18px) brightness(0.45);
-  }
-  .tx-bleed i::before {
-    background: var(--bg) center / cover;
-    transform: none;
-  }
-  .tx-bleed i::after {
-    content: none;
-  }
-}
+/* fills the window between 4:3 and 22:9; --side and --rise are what it shows beyond the 1280 x 720 the fighters use */
 .tx-stage {
-  position: relative;
-  width: min(100cqw, 177.7778cqh);
-  aspect-ratio: 16 / 9;
+  --w: min(100cqw, 244.4444cqh);
+  --h: min(100cqh, 75cqw);
   --u: calc(min(100cqw, 177.7778cqh) / 1280);
+  --side: calc((var(--w) - 1280 * var(--u)) / 2);
+  --rise: calc((var(--h) - 720 * var(--u)) / 2);
   --fs: calc(var(--kz-tx, 1) * max(11px, calc(15 * var(--u))));
   --fs-s: calc(var(--kz-tx, 1) * max(10px, calc(12.5 * var(--u))));
   --fs-l: max(14px, calc(21 * var(--u)));
+  position: relative;
+  width: var(--w);
+  height: var(--h);
   overflow: hidden;
   background: #070d12;
   user-select: none;
-}
-.tx-bleed + .tx-stage {
-  box-shadow: 0 0 calc(44 * var(--u)) #04080c;
 }
 .tx-canvas {
   position: absolute;

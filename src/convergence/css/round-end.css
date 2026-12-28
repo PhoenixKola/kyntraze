@@ -40,13 +40,28 @@
     0 18px 50px #000c;
 }
 .cv-result header {
+  --scene: url("/art/convergence/outcome/win.webp");
   display: grid;
+  margin: calc(-1 * max(10px, calc(20 * var(--cu)))) calc(-1 * max(10px, calc(20 * var(--cu)))) 0;
+  padding: max(14px, calc(30 * var(--cu))) max(12px, calc(20 * var(--cu))) max(8px, calc(12 * var(--cu)));
+  border-radius: 14px 14px 0 0;
+  background:
+    linear-gradient(180deg, rgb(10 6 22 / 0.1), rgb(10 6 22 / 0.72) 62%, #0c0818),
+    var(--scene) 50% 30% / cover;
+}
+.cv-result.loss header {
+  --scene: url("/art/convergence/outcome/loss.webp");
+}
+.cv-result.draw header {
+  --scene: url("/art/convergence/home/play.webp");
 }
 .cv-result header strong {
   font: 700 max(26px, calc(46 * var(--cu))) / 1.1 var(--serif);
-  letter-spacing: 0.06em;
-  color: #9ff7e8;
-  text-shadow: 0 0 26px currentColor;
+  letter-spacing: 0.05em;
+  color: #ffeab0;
+  text-shadow:
+    0 2px 0 #3a1c04,
+    0 0 18px #000;
 }
 .cv-result.loss header strong {
   color: #ffb0a2;

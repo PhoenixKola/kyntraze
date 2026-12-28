@@ -15,7 +15,7 @@ import { blankProfile, claimVictory, contractOptions, contractSeed, spendSupplie
 import { BattleController, type Result, type TacticsSettings } from '../presentation/BattleController';
 import { BattleScene } from '../presentation/BattleScene';
 import { txDuck, txMusic, txStop } from '../presentation/audio';
-import { RES, SH, SW, setRes } from '../presentation/views';
+import { RES, VH, VW, sizeView } from '../presentation/views';
 import { activeKey, blankSave, browserKV, loadSave, recordResult, writeSave, type TacticsSave } from '../save/save';
 import { openStory, unlockedNewGame, withEverything } from '../save/unlockAll';
 import { isUnlockAll } from '../../core/profileStore';
@@ -137,20 +137,28 @@ function Battle({
   useEffect(() => {
     const el = host.current;
     if (!el) return;
-    setRes(Math.min(2, Math.max(1, Math.round((((el.clientWidth || SW) * (window.devicePixelRatio || 1)) / SW) * 4) / 4)));
+    const measure = () => sizeView(el.clientWidth, el.clientHeight, window.devicePixelRatio || 1);
+    measure();
+    const scene = new BattleScene(ctl);
     const game = makeGame({
       type: Phaser.AUTO,
       parent: el,
-      width: SW * RES,
-      height: SH * RES,
+      width: VW * RES,
+      height: VH * RES,
       backgroundColor: '#070d12',
       pixelArt: false,
       antialias: false,
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      scene: [new BattleScene(ctl)],
+      scene: [scene],
       input: { keyboard: false, gamepad: false },
     });
     if (import.meta.env.DEV) (window as unknown as { __TX_QA__?: unknown }).__TX_QA__ = { ctl, game };
+    const shape = new ResizeObserver(() => {
+      if (!el.clientWidth || !measure()) return;
+      game.scale.setGameSize(VW * RES, VH * RES);
+      scene.fit();
+    });
+    shape.observe(el);
     const nearest = () => {
       for (const k of Object.keys(game.textures.list))
         if (k.startsWith('tx-h-') || k.startsWith('tx-foe')) game.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
@@ -163,6 +171,7 @@ function Battle({
     }, 120);
     return () => {
       window.clearInterval(t);
+      shape.disconnect();
       delete (window as unknown as { __TX_QA__?: unknown }).__TX_QA__;
       game.destroy(true);
       txStop();
@@ -185,14 +194,8 @@ function Battle({
     ? 'Practice battle: no rewards, nothing here touches your story or Fracture Rush.'
     : 'No reward. Supplies you used are gone; your party is as it was before the fight.';
   return (
-    <div className="tx-wrap">
-      <div
-        className="tx-bleed"
-        aria-hidden="true"
-        style={{ '--bg': `url(${art(`${ENCOUNTERS[run.id].arena}_bg.webp`)})` } as CSSProperties}
-      >
-        <i />
-      </div>
+    <div className="tx-wrap" style={{ '--bg': `url(${art(`${ENCOUNTERS[run.id].arena}_bg.webp`)})` } as CSSProperties}>
+      <div className="tx-bleed" aria-hidden="true" />
       <div className="tx-stage" data-testid="tx-battle">
         <div role="group" className="tx-canvas" ref={host} aria-label="Fracture Tactics battlefield" />
         <BattleHud

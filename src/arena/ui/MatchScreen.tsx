@@ -18,7 +18,7 @@ import type { Session } from '../presentation/controller';
 import type { RView } from '../presentation/snapshot';
 import { keyLabel, type Bindings } from '../presentation/input';
 import type { ArenaAudio } from '../presentation/audio';
-import { Dock, Feed, GoalMoment, LineUp, Scoreboard, type TeamInfo } from './MatchHud';
+import { Dock, Feed, GoalMoment, LineUp, liftOf, Scoreboard, type TeamInfo } from './MatchHud';
 import { crestArt, arArt, fmtClock, portrait, type Settings } from './kit';
 
 export type { TeamInfo } from './MatchHud';
@@ -317,6 +317,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
                     tc={tc(rv.players[seat].team)}
                     names={rv.phase === 'countdown'}
                     call={rv.phase === 'live' || rv.phase === 'countdown' ? callName(rv, seat) : null}
+                    lift={liftOf(rv, seat)}
                   />
                 ),
             )}

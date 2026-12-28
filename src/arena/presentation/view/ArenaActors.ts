@@ -1,4 +1,4 @@
-import { TEAM_COL, heroCol, CORE_COLS } from './colours';
+import { TEAM_COL, heroCol, CORE_COLS, HEAT_COLS } from './colours';
 import { formIdOf } from '../../../presentation/forms/forms';
 import { UI_FONT } from '../../../ui/fonts';
 import { HEROES, TUNE } from '../../content/kits';
@@ -357,11 +357,13 @@ export class ArenaActors {
   }
   drawCore(b: Brush, rv: RView) {
     const { c, px } = b,
-      q = rv.core,
+      q = { ...rv.core, y: rv.core.y - rv.core.z },
+      heat = HEAT_COLS[q.heat],
+      up = 1 + rv.core.z / 420,
       sp = Math.hypot(q.vx, q.vy),
       ang = Math.atan2(q.vy, q.vx),
       skin = this.view.opts.coreSkin % 4,
-      tail = this.view.lastHit >= 0 ? TEAM_COL(this.view.lastHit as Team, this.view.opts.colorblind) : CORE_COLS[skin],
+      tail = heat ? heat[0] : this.view.lastHit >= 0 ? TEAM_COL(this.view.lastHit as Team, this.view.opts.colorblind) : CORE_COLS[skin],
       last = this.view.trail[this.view.trail.length - 1];
     if (last && Math.hypot(q.x - last.x, q.y - last.y) > 190) this.view.trail = [];
     if (b.dt > 0) this.view.trail.push({ x: q.x, y: q.y });
@@ -371,8 +373,8 @@ export class ArenaActors {
       const a = clamp((sp - 120) / 420, 0, 1);
       c.save();
       c.globalCompositeOperation = 'lighter';
-      ribbon(c, this.view.trail, CORE_R * 2.5, tail, a * 0.6);
-      ribbon(c, this.view.trail, CORE_R * 1.25, TRAIL_COLS[this.view.opts.trail % 4], a * 0.85);
+      ribbon(c, this.view.trail, CORE_R * (heat ? 3.6 : 2.5), tail, a * (heat ? 0.85 : 0.6));
+      ribbon(c, this.view.trail, CORE_R * 1.25, heat ? heat[1] : TRAIL_COLS[this.view.opts.trail % 4], a * 0.85);
       ribbon(c, this.view.trail, CORE_R * 0.5, '#ffffff', a * 0.8);
       const im = this.view.imgs.trails[this.view.opts.trail % 4];
       if (im && sp > 560 && !b.plain) {
@@ -387,9 +389,10 @@ export class ArenaActors {
     }
     const run = b.calm ? 1 : 1 + Math.min(0.34, sp / 3600),
       s = b.calm ? 1 : run * (1 - 0.34 * this.view.squash),
-      r = CORE_R * 1.2,
+      r = CORE_R * 1.2 * up,
       im = this.view.imgs.cores[skin];
-    light(c, q.x, q.y, 58 + Math.min(40, sp / 24), CORE_COLS[skin], 0.75);
+    light(c, q.x, q.y, 58 + Math.min(40, sp / 24), CORE_COLS[skin], heat ? 0.3 : 0.75);
+    if (heat) this.burn(b, q, heat, r, ang, sp);
     c.save();
     c.translate(q.x, q.y);
     c.rotate(ang);
@@ -408,11 +411,58 @@ export class ArenaActors {
       c.fill();
     }
     c.restore();
-    c.strokeStyle = '#ffffff';
+    c.strokeStyle = heat ? heat[1] : '#ffffff';
     c.lineWidth = Math.max(2.6, px * 1.8);
     c.beginPath();
     c.arc(0, 0, r, 0, TAU);
     c.stroke();
     c.restore();
+  }
+  /** tongues of the element around the core, swept back by its pace, with sparks shed on the way */
+  private burn(b: Brush, q: Pt, heat: [string, string], r: number, ang: number, sp: number) {
+    const c = b.c,
+      back = sp > 60 ? ang + Math.PI : -TAU / 4,
+      pull = Math.min(1, sp / 700);
+    light(c, q.x, q.y, 105, heat[0], 0.4);
+    c.save();
+    c.translate(q.x, q.y);
+    for (const [col, size, n] of [
+      ['rgba(10,4,16,0.55)', 1.55, 11],
+      [heat[0], 1.4, 11],
+      [heat[1], 0.78, 8],
+    ] as const) {
+      c.fillStyle = col;
+      c.globalAlpha = 0.95;
+      for (let i = 0; i < n; i++) {
+        const off = ((i + 0.5) / n - 0.5) * (TAU * (1 - 0.45 * pull)),
+          at = back + off,
+          lick = b.calm ? 1 : 0.8 + 0.35 * Math.sin(b.now * 17 + i * 2.3),
+          len = r * size * (0.95 - 0.25 * pull + 2 * pull * Math.max(0, Math.cos(off)) + (0.7 - 0.45 * pull) * Math.cos(off)) * lick,
+          lean = back + off * (0.55 - 0.3 * pull),
+          w = 0.4;
+        c.beginPath();
+        c.moveTo(Math.cos(at - w) * r * 0.9, Math.sin(at - w) * r * 0.9);
+        c.quadraticCurveTo(
+          Math.cos(at) * r * 1.35,
+          Math.sin(at) * r * 1.35,
+          Math.cos(at) * r + Math.cos(lean) * len,
+          Math.sin(at) * r + Math.sin(lean) * len,
+        );
+        c.quadraticCurveTo(Math.cos(at) * r * 1.15, Math.sin(at) * r * 1.15, Math.cos(at + w) * r * 0.9, Math.sin(at + w) * r * 0.9);
+        c.fill();
+      }
+    }
+    c.restore();
+    if (!b.plain && Math.random() < b.dt * 46)
+      this.view.fx.add({
+        x: q.x + (Math.random() - 0.5) * r * 1.6,
+        y: q.y + (Math.random() - 0.5) * r * 1.6,
+        vx: Math.cos(back) * 90 + (Math.random() - 0.5) * 90,
+        vy: Math.sin(back) * 90 - 40 - Math.random() * 70,
+        life: 0.35 + Math.random() * 0.35,
+        size: 2.6 + Math.random() * 3,
+        col: Math.random() < 0.4 ? heat[1] : heat[0],
+        kind: 'spark',
+      });
   }
 }

@@ -1,4 +1,4 @@
-/** Practice Academy: eight drills with medals plus a freeplay sandbox. */
+/** Practice Academy: nine drills with medals plus a freeplay sandbox. */
 import { mmss } from '../../core/format';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { HEROES } from '../content/kits';
@@ -278,7 +278,7 @@ export default function TrainScreen({
     <Page
       testId="ar-train"
       title="Training"
-      sub="Eight drills with medals, and an empty pitch"
+      sub="Nine drills with medals, and an empty pitch"
       scene={arArt('home/train.webp')}
       onBack={api.onBack}
       className="am-train"

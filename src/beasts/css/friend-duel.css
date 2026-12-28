@@ -346,6 +346,11 @@
   background: rgb(var(--kz-veil) / 0.72);
   backdrop-filter: blur(5px);
 }
+/* a battle's ending is there from the first frame; what lies behind it is never seen */
+.bm-over:has(> .bm-end) {
+  animation: none;
+  background: #05090d;
+}
 .bm-visit {
   background: none;
 }

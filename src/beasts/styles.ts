@@ -10,6 +10,8 @@ import './css/affinity-effects.css';
 import './css/ceremonies.css';
 import './css/world.css';
 import './css/battle.css';
+import './css/battle-dock.css';
+import './css/battle-log.css';
 import './css/entrances.css';
 import './css/party.css';
 import './css/menus.css';

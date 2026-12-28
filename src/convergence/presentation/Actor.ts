@@ -417,7 +417,7 @@ export class Actor {
       frame = this.foeFrame(t);
       ox = fa.ox;
       oy = fa.oy;
-      k = H / (fa.fh * fa.oy);
+      k = (H * (this.def.familiar ? fa.scale : 1)) / (fa.fh * fa.oy);
       if (this.pose.kind === 'attack' || this.pose.kind === 'cast') {
         const q = this.pose;
         if (t > q.t0 + q.dur * 1.35) this.pose = { kind: 'idle' };

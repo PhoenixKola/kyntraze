@@ -1,5 +1,5 @@
 /** Event presentation shared by offline and online sessions: HUD feed, goal banner, sound cues and the goal replay ring buffer. Presentation only; nothing here can change a rules outcome. */
-import type { Ev, Team } from '../core/types';
+import { STRIKE_KIND, type Ev, type Team } from '../core/types';
 import { onPost } from '../core/geometry';
 import type { ArenaAudio } from './audio';
 import { blend, type RView } from './snapshot';
@@ -80,6 +80,12 @@ export class Presenter {
         case 'shot':
           if (e.on) this.note(`Shot on target · ${this.nm(e.p)}`, 'shot', [e.p]);
           break;
+        case 'over':
+          this.note(`Over the top · ${this.nm(e.p)}`, 'shot', [e.p, e.over]);
+          break;
+        case 'tackle':
+          this.note(`Stolen · ${this.nm(e.p)}`, 'save', [e.p, e.on]);
+          break;
         case 'form':
           if (e.on) this.note(`${this.nm(e.p)} awakens`, 'form', [e.p], e.form);
           break;
@@ -107,7 +113,7 @@ export class Presenter {
     if (!a) return;
     switch (e.t) {
       case 'strike':
-        a.sfx(e.charged ? 'charged' : 'strike');
+        a.sfx(e.charged || e.kind === STRIKE_KIND.volley ? 'charged' : 'strike');
         a.thump(Math.min(1, Math.max(0, e.speed - 450) / 1000));
         break;
       case 'touch':
@@ -130,6 +136,17 @@ export class Presenter {
         break;
       case 'stagger':
         a.sfx('stagger');
+        break;
+      case 'flick':
+        a.sfx('flick', 1 + 0.12 * Math.min(4, e.n - 1));
+        break;
+      case 'over':
+        a.sfx('over');
+        a.crowdRise(0.6);
+        break;
+      case 'tackle':
+        a.sfx('tackle');
+        a.crowdRise(0.4);
         break;
       case 'shot':
         if (e.on) a.crowdRise(0.5);

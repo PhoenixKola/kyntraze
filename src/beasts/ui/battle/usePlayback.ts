@@ -12,6 +12,7 @@ import { SIGNATURE_FX } from '../sigFx';
 import { sfx } from '../../presentation/audio';
 import { SELF_SIGS, GROUND_SIGS, type BattleNet } from './shared';
 import type { BattleStage } from './useBattleStage';
+import { chronicle } from './chronicle';
 /** Plays what the rules decided, one event after the other, and hands the turn back. */
 export function usePlayback({
   stage,
@@ -57,6 +58,7 @@ export function usePlayback({
     setAnimRaw,
     disp,
     note,
+    setLog,
   } = stage;
   // biome-ignore lint/correctness/useExhaustiveDependencies: rebuilt on every render through delay, so it always sees the current fighters
   const play = useCallback(
@@ -70,6 +72,9 @@ export function usePlayback({
       let itemTarget = 0;
       for (const e of evs) {
         if (!alive.current) return;
+        const { active, turn } = d,
+          target = itemTarget;
+        setLog(rows => chronicle(rows, e, after, active, turn, target).slice(-120));
         switch (e.k) {
           case 'turn':
             upd(x => {

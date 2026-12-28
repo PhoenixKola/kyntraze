@@ -585,7 +585,7 @@ html[data-ar-text="large"] .ar-match {
   left: 50%;
   bottom: calc(100% + 0.35em);
   translate: -50% 0;
-  width: 6.4em;
+  width: min-content;
   text-align: center;
   font-size: max(10px, 0.7em);
   line-height: 1.1;
@@ -639,10 +639,15 @@ html[data-ar-text="large"] .ar-match {
 .arh-boost[data-low="1"] i {
   background: linear-gradient(90deg, #ff4f3a, #ff9b6a);
 }
-.arh-call {
+.arh-moves {
   position: absolute;
   left: calc(100% + 1.1em);
   bottom: 0.7em;
+  display: grid;
+  gap: 0.45em;
+  justify-items: start;
+}
+.arh-call {
   display: flex;
   align-items: center;
   gap: 0.55em;
@@ -662,9 +667,20 @@ html[data-ar-text="large"] .ar-match {
 .arh-call[data-wait="1"] {
   opacity: 0.35;
 }
-.arh-dock[data-side="right"] .arh-call {
+.arh-call[data-hot="0"] {
+  opacity: 0.45;
+}
+.arh-call[data-hot="1"] kbd {
+  background: var(--hc);
+  color: #0a0f1c;
+  box-shadow: 0 0 0.9em color-mix(in srgb, var(--hc) 75%, transparent);
+}
+.arh-dock[data-side="right"] .arh-moves {
   right: calc(100% + 1.1em);
   left: auto;
+  justify-items: end;
+}
+.arh-dock[data-side="right"] .arh-call {
   flex-direction: row-reverse;
 }
 .arh-lineup {

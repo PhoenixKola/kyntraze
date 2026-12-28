@@ -488,15 +488,5 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
 }
 /* ---- practice palette bar */
 /* ---- compendium reference tabs */
-/* ---- round banner: one line, never wider than the board */
-.cv-banner span {
-  max-width: 92vw;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: clamp(22px, calc(40 * var(--cu)), 48px);
-  letter-spacing: 0.16em;
-  padding: 0.3em 1.2em;
-}
 /* ---- practice fields */
 /* ---- portrait rotate prompt for the B59 screens */

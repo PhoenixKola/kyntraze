@@ -32,6 +32,10 @@ import {
   HeroView,
   SH,
   SW,
+  VH,
+  VW,
+  viewLeft,
+  viewRight,
   clipSheet,
   enemyKey,
   foeSheet,
@@ -97,6 +101,7 @@ export class BattleScene extends Phaser.Scene {
   readonly hopping = new Set<string>();
   private foeProps = new Map<string, Map<string, Phaser.GameObjects.Sprite>>();
   private light!: Phaser.GameObjects.Image;
+  private backdrop?: Phaser.GameObjects.Image;
   cam!: Phaser.Cameras.Scene2D.Camera;
   actingId: string | null = null;
   marker!: Phaser.GameObjects.Sprite;
@@ -262,12 +267,7 @@ export class BattleScene extends Phaser.Scene {
           repeat: -1,
         });
     const arena = ARENA_LOOK[ENCOUNTERS[this.ctl.encounter].arena];
-    this.add
-      .image(PX(SW / 2, 0.9), PY(SH / 2 + 4, 0.9), 'tx-bg')
-      .setDisplaySize(SW * 1.1, SH * 1.1)
-      .setScrollFactor(0.9)
-      .setDepth(0)
-      .setTint(arena.shade);
+    this.backdrop = this.add.image(0, 0, 'tx-bg').setScrollFactor(0.9).setDepth(0).setTint(arena.shade);
     const heroes = this.party(),
       foes = this.foeActors();
     const hs = heroes.length === 1 ? SLOTS.h1 : heroes.length === 2 ? SLOTS.h2 : SLOTS.h3,
@@ -284,14 +284,14 @@ export class BattleScene extends Phaser.Scene {
     const coming = new Set(this.ctl.unseen().flatMap(e => (e.t === 'spawn' ? [e.actor] : [])));
     for (const a of foes) if (!coming.has(a.id)) this.addFoe(a.id);
     this.light = this.add
-      .image(PX(0, 1.08), PY(0, 1.08), 'tx-light')
+      .image(0, 0, 'tx-light')
       .setOrigin(0, 0)
-      .setDisplaySize(SW * 0.64 * 1.04, SH * 0.74 * 1.04)
       .setBlendMode(Phaser.BlendModes.ADD)
       .setAlpha(0.5)
       .setDepth(30)
       .setScrollFactor(1.08)
       .setTint(arena.light);
+    this.fit();
     this.uiG = this.add.graphics().setDepth(40);
     this.fb = new Feedback(this, this.ctl);
     this.ctl.staged = true;
@@ -311,11 +311,25 @@ export class BattleScene extends Phaser.Scene {
     txMusic(ENCOUNTERS[this.ctl.encounter].boss ? 'warden' : 'gloam');
     this.ctl.ready();
   }
+  /** Lays the painted parts over the whole view; called again when the window changes shape. */
+  fit() {
+    if (!this.backdrop || this.dead) return;
+    const { x, y } = this.screen.focusP,
+      cover = 1.1 * Math.max(VW / SW, VH / SH),
+      ground = SH * 0.76;
+    this.cam.setSize(VW * RES, VH * RES);
+    this.cam.centerOn(x, y);
+    // grown around the line the fighters stand on, so the painted ground stays under their feet
+    this.backdrop
+      .setPosition(PX(SW / 2, 0.9), PY(ground - ((ground - (SH / 2 + 4)) * cover) / 1.1, 0.9))
+      .setDisplaySize(SW * cover, SH * cover);
+    this.light.setPosition(PX(viewLeft(), 1.08), PY((SH - VH) / 2, 1.08)).setDisplaySize(VW * 0.64 * 1.04, VH * 0.74 * 1.04);
+  }
   private ambientMotes() {
     if (this.ctl.settings.reduced) return;
     for (let i = 0; i < 22; i++) {
       const m = this.add
-        .image(Phaser.Math.Between(0, SW), Phaser.Math.Between(120, SH - 40), 'ab/flash')
+        .image(Phaser.Math.Between(viewLeft(), viewRight()), Phaser.Math.Between(120, SH - 40), 'ab/flash')
         .setTint(ARENA_LOOK[ENCOUNTERS[this.ctl.encounter].arena].mote)
         .setBlendMode(Phaser.BlendModes.ADD)
         .setScale(0.05 + Math.random() * 0.06)
@@ -507,7 +521,7 @@ export class BattleScene extends Phaser.Scene {
     const still = this.screen.rate < 0.5;
     if (!still) this.clock += dt;
     this.light.setAlpha(0.42 + 0.1 * Math.sin(this.clock / 1400));
-    this.light.x = PX(0, 1.08) + Math.sin(this.clock / 5200) * 10;
+    this.light.x = PX(viewLeft(), 1.08) + Math.sin(this.clock / 5200) * 10;
     for (const h of this.heroes.values()) {
       h.shadow.setPosition(h.spr.x, (h.airY ?? h.spr.y) + 4);
       h.spr.setDepth(h.spotlight ? 26 : 10 + (h.airY ?? h.spr.y) / 1000);

@@ -141,6 +141,17 @@ export class ArenaAudio {
       case 'touch':
         this.tone('sfx', 300, 180, 0.06, 'sine', 0.18 * v);
         break;
+      case 'flick':
+        this.tone('sfx', 420 * v, 940 * v, 0.13, 'sine', 0.3);
+        this.tone('sfx', 210, 320, 0.07, 'triangle', 0.24);
+        break;
+      case 'over':
+        for (const [i, f] of [784, 988, 1318].entries()) this.tone('sfx', f, f * 1.01, 0.24, 'triangle', 0.17 * v, i * 0.05);
+        break;
+      case 'tackle':
+        this.tone('sfx', 260, 70, 0.16, 'square', 0.26 * v);
+        this.hiss('sfx', 0.12, 0.4 * v, 3600, 700);
+        break;
       case 'whiff':
         this.hiss('sfx', 0.12, 0.14 * v, 900, 2200, 0, 2);
         break;

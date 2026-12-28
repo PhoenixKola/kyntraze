@@ -2,7 +2,7 @@ import type { TableInput } from './useTableInput';
 import type { Actions } from './useActions';
 import { openPlaces } from '../../core/fill';
 import { supplyOf } from '../../core/supply';
-import { cap, fielded, sellValueFor, xpToNext, RULES } from '../../core/match';
+import { canEquip, cap, fielded, sellValueFor, xpToNext, RULES } from '../../core/match';
 import { UNIT } from '../../content/units';
 import { RELIC } from '../../content/relics';
 import { Btn, Ico, Portrait, Stars, Tip } from '../kit';
@@ -115,7 +115,7 @@ export function BenchAndShop({
   shown: TableView;
   actions: Actions;
 }) {
-  const { me, benchRefs, sel, drag, m, phase, shopRefs, layout } = state;
+  const { me, benchRefs, sel, drag, rdrag, relicSel, m, phase, shopRefs, layout } = state;
   const { clickBench, startDrag } = input;
   const { scoutSeat } = board;
   const { pend, costFail } = shown;
@@ -132,7 +132,7 @@ export function BenchAndShop({
               ref={el => {
                 benchRefs.current[i] = el;
               }}
-              className={`cv-slot ${pc ? 'has' : ''} ${pc && uid === sel ? 'sel' : ''} ${pc && uid === drag?.uid ? 'held' : ''} ${pc ? `tier-${UNIT[pc.def].tier}` : ''}`}
+              className={`cv-slot ${pc ? 'has' : ''} ${pc && uid === sel ? 'sel' : ''} ${pc && uid === drag?.uid ? 'held' : ''} ${pc && relicSel !== null ? (canEquip(m, 0, relicSel, uid!).ok ? 'wears' : 'cannot') : ''} ${pc && uid === rdrag?.uid ? 'over' : ''} ${pc ? `tier-${UNIT[pc.def].tier}` : ''}`}
               style={pc ? { ['--tier' as string]: TIER[UNIT[pc.def].tier].c } : undefined}
               data-bench={i}
               data-testid={`cv-bench-${i}`}

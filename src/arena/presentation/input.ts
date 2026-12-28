@@ -10,6 +10,7 @@ export type Action =
   | 'pass'
   | 'boost'
   | 'dash'
+  | 'flick'
   | 'abilityA'
   | 'abilityB'
   | 'signature'
@@ -27,6 +28,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   pass: ['Mouse2', 'KeyK'],
   boost: ['ShiftLeft', 'ShiftRight'],
   dash: ['Space'],
+  flick: ['KeyV'],
   abilityA: ['KeyQ'],
   abilityB: ['KeyE'],
   signature: ['KeyR'],
@@ -46,6 +48,7 @@ export const SPLIT_P1: Bindings = {
   pass: ['Mouse2', 'KeyG'],
   boost: ['ShiftLeft'],
   dash: ['Space'],
+  flick: ['KeyV'],
   abilityA: ['KeyQ'],
   abilityB: ['KeyE'],
   signature: ['KeyR'],
@@ -62,6 +65,7 @@ export const SPLIT_P2: Bindings = {
   pass: ['Comma'],
   boost: ['ShiftRight'],
   dash: ['Slash'],
+  flick: ['KeyN'],
   abilityA: ['KeyK'],
   abilityB: ['KeyL'],
   signature: ['Semicolon'],
@@ -79,6 +83,7 @@ export const ACTION_LABEL: Record<Action, string> = {
   pass: 'Pass',
   boost: 'Boost',
   dash: 'Dash',
+  flick: 'Lift the core',
   abilityA: 'Ability 1',
   abilityB: 'Ability 2',
   signature: 'Signature',
@@ -102,7 +107,7 @@ export const keyLabel = (code: string) =>
     .replace('Quote', "'");
 
 /** what to press for the two abilities, the signature, the awakening and the team call */
-export type DockKeys = readonly [string, string, string, string, string];
+export type DockKeys = readonly [string, string, string, string, string, string];
 export interface Device {
   id: string;
   kind: 'kbm' | 'pad';
@@ -136,7 +141,14 @@ export class KeyboardMouse implements Device {
   }
   keys(): DockKeys {
     const b = this.bind();
-    return [keyLabel(b.abilityA[0]), keyLabel(b.abilityB[0]), keyLabel(b.signature[0]), keyLabel(b.form[0]), keyLabel(b.ping[0])];
+    return [
+      keyLabel(b.abilityA[0]),
+      keyLabel(b.abilityB[0]),
+      keyLabel(b.signature[0]),
+      keyLabel(b.form[0]),
+      keyLabel(b.ping[0]),
+      keyLabel(b.flick[0]),
+    ];
   }
   private act(code: string, fn: (a: Action) => void) {
     const b = this.bind();
@@ -150,6 +162,8 @@ export class KeyboardMouse implements Device {
         return up ? 0 : PRESS.PASS;
       case 'dash':
         return up ? 0 : PRESS.DASH;
+      case 'flick':
+        return up ? 0 : PRESS.FLICK;
       case 'abilityA':
         return up ? 0 : PRESS.A;
       case 'abilityB':
@@ -280,7 +294,7 @@ export class Pad implements Device {
     return !!this.pad()?.connected;
   }
   keys(): DockKeys {
-    return ['LB', 'RB', 'Y', 'LT', '→'];
+    return ['LB', 'RB', 'Y', 'LT', '→', 'R3'];
   }
   read(): Input {
     const g = this.pad();
@@ -325,6 +339,7 @@ export class Pad implements Device {
     })();
     edge(1, PRESS.PASS);
     edge(0, PRESS.DASH);
+    edge(11, PRESS.FLICK);
     edge(4, PRESS.A);
     edge(5, PRESS.B);
     edge(3, PRESS.SIG);

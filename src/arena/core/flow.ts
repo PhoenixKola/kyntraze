@@ -1,10 +1,11 @@
 /** The course of a match: periods, goals, kickoffs and shootouts. */
 import { hyp, T } from './units';
 import { TUNE } from '../content/kits';
+import { newCore } from './flair';
 import { attackDir, goalX, slotFor } from './geometry';
 import { DT, FIELD, NO_INPUT, type Ev, type Team } from './types';
 import type { Match } from './sim';
-import { gain } from './contact';
+import { gain } from './touch';
 
 export function resetKickoff(match: Match) {
   const per: [number, number] = [0, 0];
@@ -29,6 +30,7 @@ export function resetKickoff(match: Match) {
       heldT: 0,
       dashT: 0,
       dashCd: 0,
+      flickCd: 0,
       recover: 0,
       buf: 0,
       bufT: 0,
@@ -46,18 +48,7 @@ export function resetKickoff(match: Match) {
     p.touchCd = 0;
     p.inp = NO_INPUT;
   }
-  match.core = {
-    x: FIELD.w / 2,
-    y: FIELD.h / 2,
-    vx: 0,
-    vy: 0,
-    spin: 0,
-    curve: 0,
-    curveX: 0,
-    curveY: 0,
-    lastX: FIELD.w / 2,
-    lastY: FIELD.h / 2,
-  };
+  match.core = newCore(FIELD.w / 2, FIELD.h / 2);
   match.zones = [];
   match.fields = [];
   match.fams = [];
@@ -208,7 +199,7 @@ export function setupShootoutRound(match: Match) {
   dp.y = FIELD.h / 2;
   dp.fx = -dir;
   dp.fy = 0;
-  match.core = { x: ap.x + dir * 70, y: ap.y, vx: 0, vy: 0, spin: 0, curve: 0, curveX: 0, curveY: 0, lastX: 0, lastY: 0 };
+  match.core = newCore(ap.x + dir * 70, ap.y);
   match.zones = [];
   match.fields = [];
   match.fams = [];

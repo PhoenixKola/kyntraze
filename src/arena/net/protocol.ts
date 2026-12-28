@@ -8,7 +8,7 @@ import type { MatchResult } from '../core/results';
 import type { PV, RView } from '../presentation/snapshot';
 
 export const ARENA_PATH = '/arena',
-  ARENA_PROTOCOL = 2,
+  ARENA_PROTOCOL = 3,
   MAX_FRAME = 2048,
   MAX_HUMANS = 6;
 export const DURATIONS = [120, 180, 300, 420] as const;
@@ -181,7 +181,7 @@ export function parseClient(text: string): ClientMsg | null {
           ax = fin(q.ax, -1.01, 1.01),
           ay = fin(q.ay, -1.01, 1.01),
           h = int(q.h, 0, 7),
-          p = int(q.p, 0, 1023);
+          p = int(q.p, 0, 2047);
         if (s === null || mx === null || my === null || ax === null || ay === null || h === null || p === null) return null;
         frames.push({ s, mx, my, ax, ay, h, p });
       }
@@ -272,7 +272,17 @@ export function compactView(rv: RView): CompactView {
       p.abCd[0],
       p.abCd[1],
     ]),
-    c: [r1(rv.core.x), r1(rv.core.y), r1(rv.core.vx), r1(rv.core.vy), r2(rv.core.spin)],
+    c: [
+      r1(rv.core.x),
+      r1(rv.core.y),
+      r1(rv.core.vx),
+      r1(rv.core.vy),
+      r2(rv.core.spin),
+      r1(rv.core.z),
+      rv.core.heat ? HERO_IDS.indexOf(rv.core.heat) : -1,
+      rv.core.heatP,
+      rv.core.holder,
+    ],
     pd: rv.pads,
     z: roundDeep(rv.zones) as unknown[],
     f: roundDeep(rv.fields) as unknown[],
@@ -308,7 +318,17 @@ export function expandView(k: CompactView, roster: RosterEntry[]): RView {
     ot: !!k.ot,
     score: k.sc,
     players,
-    core: { x: k.c[0], y: k.c[1], vx: k.c[2], vy: k.c[3], spin: k.c[4] },
+    core: {
+      x: k.c[0],
+      y: k.c[1],
+      vx: k.c[2],
+      vy: k.c[3],
+      spin: k.c[4],
+      z: k.c[5] ?? 0,
+      heat: HERO_IDS[k.c[6]] ?? '',
+      heatP: k.c[7] ?? -1,
+      holder: k.c[8] ?? -1,
+    },
     pads: k.pd,
     zones: k.z as RView['zones'],
     fields: k.f as RView['fields'],

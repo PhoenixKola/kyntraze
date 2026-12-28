@@ -4,7 +4,7 @@ import { HEROES } from '../../content';
 import { txDuck, txStop } from '../audio';
 import type { PaintedId } from '../../../presentation/forms/forms';
 import { formReveal } from '../../../ui/revealStore';
-import { type HeroView, SH, SW, PX, PY, RES } from '../views';
+import { type HeroView, SH, SW, VH, VW, PX, PY, RES } from '../views';
 import type { BattleScene } from '../BattleScene';
 
 /** Everything that addresses the whole view: camera, dimming, cut-ins, banners and floating text. */
@@ -34,7 +34,7 @@ export class BattleScreen {
   hurtVignette() {
     if (this.scene.ctl.settings.reduced) return;
     const r = this.scene.add
-      .rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, 0xa01818, 0.2)
+      .rectangle(PX(SW / 2), PY(SH / 2), VW * 1.4, VH * 1.4, 0xa01818, 0.2)
       .setDepth(58)
       .setScrollFactor(0);
     this.scene.tweens.add({ targets: r, fillAlpha: 0, duration: this.scene.T(300), onComplete: () => r.destroy() });
@@ -91,7 +91,7 @@ export class BattleScreen {
   /** the stage falls into shadow behind a spotlit hero; returns the release */
   dim(alpha: number, ms: number): () => void {
     const r = this.scene.add
-      .rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, 0x03060c, 0)
+      .rectangle(PX(SW / 2), PY(SH / 2), VW * 1.4, VH * 1.4, 0x03060c, 0)
       .setDepth(20)
       .setScrollFactor(0);
     this.scene.tweens.add({ targets: r, fillAlpha: alpha, duration: this.scene.T(ms) });
@@ -111,8 +111,10 @@ export class BattleScreen {
   }
   /** Zoom toward a point, but never past the edge of the backdrop: the centre is clamped so no black ever shows. */
   focus(x: number, y: number, z: number, ms: number) {
-    const cx = Phaser.Math.Clamp(x, SW / 2 / z, SW - SW / 2 / z),
-      cy = Phaser.Math.Clamp(y, SH / 2 / z, SH - SH / 2 / z);
+    const roomX = (VW / 2) * Math.max(0, 1 - 1 / z),
+      roomY = (VH / 2) * Math.max(0, 1 - 1 / z);
+    const cx = Phaser.Math.Clamp(x, SW / 2 - roomX, SW / 2 + roomX),
+      cy = Phaser.Math.Clamp(y, SH / 2 - roomY, SH / 2 + roomY);
     return new Promise<void>(res => {
       if (this.scene.dead) {
         res();

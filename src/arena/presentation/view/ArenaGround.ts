@@ -1,4 +1,4 @@
-import { TEAM_COL, heroCol, CORE_COLS } from './colours';
+import { TEAM_COL, heroCol, CORE_COLS, HEAT_COLS } from './colours';
 import { formIdOf } from '../../../presentation/forms/forms';
 import { UI_FONT } from '../../../ui/fonts';
 import { TUNE, formMods } from '../../content/kits';
@@ -335,12 +335,12 @@ export class ArenaGround {
       return;
     }
     const [ux, uy] = this.view.opts.aimHelp ? helpAim(p.team, ax, ay, core) : [ax, ay];
-    beam(core.x, core.y, ux, uy, CORE_R + 6, 330 + hot * 260, 8, '#fff1b8', 0.6);
+    beam(core.x, core.y - core.z, ux, uy, CORE_R + 6, 330 + hot * 260, 8, '#fff1b8', 0.6);
     c.save();
     c.beginPath();
-    c.arc(core.x, core.y, CORE_R + 11, 0, TAU);
+    c.arc(core.x, core.y - core.z, CORE_R + 11, 0, TAU);
     glowLine(c, 4, '#fff1b8');
-    c.translate(core.x, core.y);
+    c.translate(core.x, core.y - core.z);
     c.rotate(b.calm ? TAU / 8 : b.now * 2.4);
     c.strokeStyle = '#ffffff';
     c.lineCap = 'round';
@@ -354,13 +354,35 @@ export class ArenaGround {
   }
   drawCoreGround(b: Brush, rv: RView) {
     const c = b.c,
-      q = rv.core;
-    light(c, q.x, q.y, 190, CORE_COLS[this.view.opts.coreSkin % 4], 0.42);
+      q = rv.core,
+      up = q.z / 110,
+      heat = HEAT_COLS[q.heat];
+    light(c, q.x, q.y, heat ? 260 : 190, heat ? heat[0] : CORE_COLS[this.view.opts.coreSkin % 4], heat ? 0.38 : 0.42);
     c.save();
-    c.fillStyle = 'rgba(2,4,12,0.55)';
+    c.fillStyle = `rgba(2,4,12,${0.6 - 0.2 * Math.min(1, up)})`;
     c.beginPath();
-    c.ellipse(q.x, q.y + 6, CORE_R * 1.35, CORE_R * 0.95, 0, 0, TAU);
+    c.ellipse(q.x, q.y + 6, CORE_R * (1.35 - 0.45 * Math.min(1, up)), CORE_R * (0.95 - 0.4 * Math.min(1, up)), 0, 0, TAU);
     c.fill();
+    if (q.z > 4) {
+      // the landing mark: it closes on the shadow as the core comes down
+      c.translate(q.x, q.y + 6);
+      c.scale(1, 0.72);
+      c.beginPath();
+      c.arc(0, 0, CORE_R + 6 + q.z * 0.42, 0, TAU);
+      glowLine(c, Math.max(2.4, b.px * 1.7), '#ffffff', 0.85);
+    }
     c.restore();
+    const own = rv.players[q.holder];
+    if (own && this.view.opts.localSeats.includes(own.idx)) {
+      // the core is yours: a cord of light from your feet
+      c.save();
+      c.lineCap = 'round';
+      c.globalAlpha = 0.75;
+      c.beginPath();
+      c.moveTo(own.x, own.y + 3);
+      c.lineTo(q.x, q.y + 3);
+      glowLine(c, 5, heat ? heat[0] : heroCol(own.hero));
+      c.restore();
+    }
   }
 }

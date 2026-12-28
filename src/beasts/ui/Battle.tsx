@@ -1,13 +1,14 @@
 /** Battle screen. The engine resolves a whole turn at once; this component replays its typed events one by one so health, energy and statuses move the way the player sees them. */
 import type { BattleNet } from './battle/shared';
 import { Acts, MoveCards } from './battle/BattleDock';
+import { BattleLog } from './battle/BattleLog';
 import { useCommands } from './battle/useCommands';
 import { BindSheet, SwitchSheet, BagSheet } from './battle/BattleSheets';
 import { useBattleStage } from './battle/useBattleStage';
 import { usePlayback } from './battle/usePlayback';
 import { type Mood, Countdown, Plate } from './battleDisplay';
 import { FxView, FX_COLOR } from './battleFx';
-import type { BattleState } from '../core/battle';
+import { type BattleState, activeOf } from '../core/battle';
 import { firstToAct, threats } from '../core/read';
 import { SPECIES_BY_ID } from '../content/species';
 import { OPPONENTS } from '../content/opponents';
@@ -69,7 +70,6 @@ export function Battle({
     cut,
     unit,
     line,
-    logRef,
     log,
     aim,
     seen,
@@ -77,7 +77,7 @@ export function Battle({
 
   const playback = usePlayback({ stage, options, onDone, net, seed, onItemsChange });
 
-  const commands = useCommands({ stage, playback });
+  const commands = useCommands({ stage, playback, canBind });
   const { cam, theirs, reserve, ready, hint, mine } = commands;
   const order = ready && options.battleHints ? firstToAct(st, aim) : null;
 
@@ -118,10 +118,17 @@ export function Battle({
             Reconnecting…
           </span>
         )}
-        <span className="bs-spacer" />
-        <button type="button" className="bs-mini" onClick={() => setShown(s => !s)} aria-pressed={shown}>
-          Log
+        <button
+          type="button"
+          className="bs-mini"
+          onClick={() => setShown(!shown)}
+          aria-pressed={shown}
+          aria-keyshortcuts="L"
+          data-testid="bs-log-btn"
+        >
+          Log <kbd>L</kbd>
         </button>
+        <span className="bs-spacer" />
         <button type="button" className="bs-mini" onClick={() => setSpeed(s => (s === 1 ? 2 : 1))} aria-label={`Battle speed ${speed}x`}>
           {speed}×
         </button>
@@ -264,26 +271,15 @@ export function Battle({
         {line}
       </div>
       {shown && (
-        <aside className="bs-log" aria-label="Battle log">
-          <header>
-            <b>Battle log</b>
-            <button type="button" onClick={() => setShown(false)} aria-label="Close log">
-              ✕
-            </button>
-          </header>
-          <div className="bs-log-body" ref={logRef}>
-            {log.length === 0 && <p className="empty">Nothing has happened yet.</p>}
-            {log.slice(-30).map((l, i, a) => (
-              <p key={i} className={i === a.length - 1 ? 'new' : ''}>
-                {l}
-              </p>
-            ))}
-          </div>
-        </aside>
+        <BattleLog
+          rows={log}
+          opening={start.rules.wild ? `A wild ${activeOf(start, 1).nick} appeared.` : `${start.sides[1].name} wanted to battle.`}
+          onClose={() => setShown(false)}
+        />
       )}
       <footer role="group" className="bs-dock" aria-label="Commands" data-ready={ready || undefined}>
         <MoveCards commands={commands} playback={playback} stage={stage} options={options} />
-        <Acts stage={stage} playback={playback} commands={commands} canBind={canBind} />
+        <Acts stage={stage} playback={playback} commands={commands} />
       </footer>
       <SwitchSheet stage={stage} playback={playback} options={options} />
       <BagSheet stage={stage} commands={commands} playback={playback} />

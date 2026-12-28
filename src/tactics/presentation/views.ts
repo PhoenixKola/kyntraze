@@ -11,12 +11,27 @@ export const SW = 1280,
   SH = 720;
 /** Internal render scale: the battle draws at SW*RES x SH*RES so a large window shows it 1:1 instead of upscaled and blurred. Logic and layout stay in SW x SH units; the camera carries the scale. */
 export let RES = 1;
-export const setRes = (r: number) => {
-  RES = r;
-};
+/** What the camera shows, in the same units: the SW x SH stage stays in the middle and the view grows past it to fill the window, between 4:3 and 22:9. */
+export let VW = SW,
+  VH = SH;
+/** Sizes the view for a window; true when its shape changed. */
+export function sizeView(w: number, h: number, dpr = 1): boolean {
+  const ratio = Math.min(22 / 9, Math.max(4 / 3, w / h || SW / SH)),
+    wide = Math.round(Math.max(SW, SH * ratio)),
+    tall = Math.round(Math.max(SH, SW / ratio)),
+    res = Math.min(2, Math.max(1, Math.round(((h * dpr) / tall) * 4) / 4)),
+    changed = wide !== VW || tall !== VH || res !== RES;
+  VW = wide;
+  VH = tall;
+  RES = res;
+  return changed;
+}
+/** the left and right edges of the view in stage units */
+export const viewLeft = () => (SW - VW) / 2;
+export const viewRight = () => (SW + VW) / 2;
 /** Objects with a scroll factor other than 1 sit this far off under the base zoom (the camera pivots on its own centre). */
-export const PX = (x: number, sf = 0) => x + ((1 - sf) * SW * (RES - 1)) / 2;
-export const PY = (y: number, sf = 0) => y + ((1 - sf) * SH * (RES - 1)) / 2;
+export const PX = (x: number, sf = 0) => x + ((1 - sf) * (VW * RES - SW)) / 2;
+export const PY = (y: number, sf = 0) => y + ((1 - sf) * (VH * RES - SH)) / 2;
 export interface ClipInfo {
   frames: number;
   fps: number;

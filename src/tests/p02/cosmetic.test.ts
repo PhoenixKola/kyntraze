@@ -72,7 +72,7 @@ describe('P02 C2: the shared growth-look adapter', () => {
 });
 
 describe('P02 C2: per-mode adapters are presentation only', () => {
-  it('Convergence: a chosen growth swaps only the familiar sheet geometry and keeps its hover; every other table is untouched', () => {
+  it('Convergence: a chosen growth swaps only the familiar sheet geometry and stands on its own feet; every other table is untouched', () => {
     const t: ArtTables = { heroes: {}, forms: {}, foes: { ...FAM_ART, slime: FAM_ART['fam-dragon'] } };
     const none = withGrowth(t, {});
     expect(none.art.foes).toEqual(t.foes);
@@ -82,7 +82,8 @@ describe('P02 C2: per-mode adapters are presentation only', () => {
       s3 = GROWTH_GEOMETRY.dragon_s3,
       base = FAM_ART['fam-dragon'];
     expect([a.fw, a.fh, a.count, a.frames]).toEqual([s3.fw, s3.fh, base.count, base.frames]);
-    expect(a.oy * a.fh - s3.py).toBeCloseTo(base.oy * base.fh - 122, 6); // same hover above the cell
+    expect(a.hover).toBe(base.hover);
+    expect(a.oy * a.fh).toBeGreaterThan(s3.py); // it stands on its feet, not on the middle of its body
     expect(g.famUrl('fam-dragon', 2)).toContain('art/fam/dragon_s3_f2.webp');
     expect(g.art.foes.slime).toBe(t.foes.slime);
     expect(t.foes['fam-dragon']).toBe(base); // the shared tables are not mutated

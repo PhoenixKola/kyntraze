@@ -6,7 +6,9 @@ import { CORE_WALLS, PLAYER_WALLS, POSTS, type Seg } from './geometry';
 import * as A from './abilities';
 import { CORE_MAX, CORE_R, DT, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_MASS, PLAYER_R, type PlayerS } from './types';
 import type { Match } from './sim';
-import { noteTouch, ram } from './contact';
+import { ram } from './contact';
+import { noteTouch } from './touch';
+import { coreDrag, overHead, passes, receive, tackle, wallBack } from './flair';
 import { scoreGoal } from './flow';
 
 // ------------------------------------------------------------------ movement
@@ -33,6 +35,7 @@ export function movePlayers(match: Match) {
           dy = 0;
           d = 1;
         }
+        if (it === 0) tackle(match, a, b);
         const nx = dx / d,
           ny = dy / d,
           pen = (min - d) / 2;
@@ -89,7 +92,7 @@ export function moveCore(match: Match) {
   c.lastX = c.x;
   c.lastY = c.y;
   for (let s = 0; s < TUNE.subSteps; s++) {
-    const f = Math.exp(-TUNE.coreFriction * h);
+    const f = Math.exp(-TUNE.coreFriction * coreDrag(c) * h);
     c.vx *= f;
     c.vy *= f;
     if (c.curve > 0) {
@@ -139,8 +142,8 @@ export function collideCore(match: Match) {
         const tx = -ny,
           ty = nx,
           vt = c.vx * tx + c.vy * ty;
-        c.vx = tx * vt * TUNE.wallTan + nx * -vn * TUNE.wallE;
-        c.vy = ty * vt * TUNE.wallTan + ny * -vn * TUNE.wallE;
+        c.vx = tx * vt * TUNE.wallTan + nx * -vn * wallBack(c);
+        c.vy = ty * vt * TUNE.wallTan + ny * -vn * wallBack(c);
         if (-vn > 320) match.emit({ t: 'wall', x: c.x - nx * CORE_R, y: c.y - ny * CORE_R, speed: -vn });
       }
     }
@@ -173,6 +176,11 @@ export function collideCore(match: Match) {
         min = CORE_R + PLAYER_R;
       let d = hyp(dx, dy);
       if (d >= min) continue;
+      if (overHead(c.z)) {
+        if (receive(match, p)) return;
+        continue;
+      }
+      if (passes(match, p)) continue;
       let nx: number, ny: number;
       if (d < 1e-6) {
         nx = p.fx;

@@ -57,6 +57,13 @@ The Training ground has a **timing trainer** (one enemy attack again and again, 
 
 Status and what is still unverified: [B43-STATUS.md](docs/project/B43-STATUS.md).
 
+## Battle keys of the other games
+
+| Game | Keys |
+|---|---|
+| **Arena** | WASD move, mouse aim, left button strike (hold to charge), right button pass, Shift boost, Space dash, **V lift the core** (again to keep it in the air), Q / E abilities, R signature, F awaken, C call. All of them are listed in the options. |
+| **Beasts** | 1-4 techniques, B brace, R bind, Q switch, E bag, F flee, L battle log |
+
 ## Fracture Rush
 
 A fast top-down survival game. Move, auto-attack, spend Q / E / R abilities, level up with 3-card choices and survive escalating waves.

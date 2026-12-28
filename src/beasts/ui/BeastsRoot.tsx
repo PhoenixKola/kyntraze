@@ -235,6 +235,29 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
         }
       />,
     );
+  // on its own: the world is only built once the result has been read
+  if (result)
+    return wrap(
+      <BattleResult
+        outcome={result.o}
+        title={result.title}
+        journal={journal}
+        lead={(journal.team.find(c => c.hp > 0) ?? journal.team[0]).species}
+        onClose={() => {
+          const a = result.after;
+          setResult(null);
+          a();
+        }}
+        onRetry={
+          result.retry &&
+          (() => {
+            const again = result.retry!;
+            setResult(null);
+            again();
+          })
+        }
+      />,
+    );
   const z = ZONE_BY_ID[journal.zone],
     goal = goalOf(journal);
   return wrap(
@@ -263,27 +286,6 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
             setDlg(null);
             t?.();
           }}
-        />
-      )}
-      {result && (
-        <BattleResult
-          outcome={result.o}
-          title={result.title}
-          journal={journal}
-          lead={(journal.team.find(c => c.hp > 0) ?? journal.team[0]).species}
-          onClose={() => {
-            const a = result.after;
-            setResult(null);
-            a();
-          }}
-          onRetry={
-            result.retry &&
-            (() => {
-              const again = result.retry!;
-              setResult(null);
-              again();
-            })
-          }
         />
       )}
       {evo && evoPair && (

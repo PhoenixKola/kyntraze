@@ -168,67 +168,6 @@
 .tb-plate.ko {
   filter: grayscale(0.9) brightness(0.6);
 }
-.tb-ring {
-  --deg: calc(var(--v) * 360deg);
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: calc(58 * var(--u));
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, #071018 57%, transparent 58%), conic-gradient(var(--c) var(--deg), rgba(214, 226, 230, 0.2) 0);
-  box-shadow:
-    0 0 calc(12 * var(--u)) rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(3, 8, 12, 0.8);
-}
-.tb-ring .tx-face {
-  width: 80%;
-  height: 80%;
-  border: 0;
-  background-color: #0d1822;
-}
-.tb-ring > u {
-  position: absolute;
-  inset: 0;
-  transform: rotate(var(--need));
-  pointer-events: none;
-}
-.tb-ring > u::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: calc(-2 * var(--u));
-  width: max(2px, calc(3 * var(--u)));
-  height: 13%;
-  margin-left: calc(-1.5 * var(--u));
-  background: #fff;
-  box-shadow: 0 0 3px #000;
-}
-.tb-ring > em {
-  position: absolute;
-  right: -2%;
-  bottom: -2%;
-  min-width: 1.55em;
-  height: 1.55em;
-  display: grid;
-  place-items: center;
-  font: 800 var(--fs-s) / 1 var(--kz-font);
-  color: #10161c;
-  background: var(--c);
-  border: 1px solid #fff4d8;
-  border-radius: 50%;
-  text-shadow: none;
-}
-.tb-ring.ready {
-  animation: tb-ready 1.5s ease-in-out infinite;
-}
-.tb-plate.full .tb-ring {
-  width: calc(112 * var(--u));
-}
-.tb-plate.formed .tb-ring {
-  box-shadow: 0 0 calc(22 * var(--u)) color-mix(in srgb, var(--c) 60%, transparent);
-}
 .tb-body {
   display: grid;
   gap: calc(5 * var(--u));
@@ -452,7 +391,7 @@
 /* ---------- the arc of commands */
 .tb-fan {
   position: absolute;
-  inset: 0;
+  inset: var(--rise) var(--side);
   z-index: 5;
 }
 .tb-fan > svg {
@@ -666,7 +605,7 @@
 /* ---------- choosing on the fighters themselves */
 .tb-areas {
   position: absolute;
-  inset: 0;
+  inset: var(--rise) var(--side);
   z-index: 4;
 }
 .tb-areas button {
@@ -855,13 +794,6 @@
   }
   to {
     stroke-dashoffset: 0;
-  }
-}
-@keyframes tb-ready {
-  50% {
-    box-shadow:
-      0 0 calc(26 * var(--u)) color-mix(in srgb, var(--c) 85%, transparent),
-      0 0 0 calc(3 * var(--u)) color-mix(in srgb, var(--c) 40%, transparent);
   }
 }
 @keyframes tb-gem {

@@ -1,5 +1,5 @@
 /** The remaining signatures and great techniques, each with its own staging: together with finishers.ts every kit's signature and strongest technique has a sequence of its own. */
-import { PX, PY, SH, SW } from './views';
+import { PX, PY, SH, SW, VH, VW } from './views';
 import type { BattleScene } from './BattleScene';
 import { beats, cast, centroid, coil, feet, impact, retreat, type Move, type Pt } from './moves';
 import { at, drop, dust, grow, quake, rise, strike } from './finishers';
@@ -400,7 +400,7 @@ export const vex_r2: Move = async (sc, c, h, _sp, foes) => {
   sc.say(c.snd.charge);
   await cast(h, 'CastR', 18);
   const dark = sc.add
-    .rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, 0x05030a, 0)
+    .rectangle(PX(SW / 2), PY(SH / 2), VW * 1.4, VH * 1.4, 0x05030a, 0)
     .setDepth(20.5)
     .setScrollFactor(0);
   void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.55 }, 420);

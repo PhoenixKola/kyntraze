@@ -1,5 +1,5 @@
 /** The four Ultimates and the eight team techniques. In a link every participant acts: each strike is performed by the hero whose strength it uses, then all of them deliver one shared payoff and walk home. Like every act they only reveal the engine's hits. */
-import { PX, PY, SH, SW, type HeroView } from './views';
+import { PX, PY, SH, SW, VH, VW, viewLeft, viewRight, type HeroView } from './views';
 import type { BattleScene } from './BattleScene';
 import { hitKey } from './choreo';
 import { MOMENT } from './sound';
@@ -311,7 +311,7 @@ const trio_ren_sora_vex = linked(async (sc, c, _w, foes, fin) => {
   const id = at(c, fin, foes)[0],
     p = sc.viewPos(id),
     dark = sc.add
-      .rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, 0x04020a, 0)
+      .rectangle(PX(SW / 2), PY(SH / 2), VW * 1.4, VH * 1.4, 0x04020a, 0)
       .setDepth(20.5)
       .setScrollFactor(0);
   void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.6 }, 300);
@@ -508,7 +508,7 @@ const ult_vex: Move = async (sc, c, h, _sp, foes) => {
   sc.say(c.snd.charge);
   await coil(h, 10);
   const dark = sc.add
-    .rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, 0x030108, 0)
+    .rectangle(PX(SW / 2), PY(SH / 2), VW * 1.4, VH * 1.4, 0x030108, 0)
     .setDepth(20.5)
     .setScrollFactor(0);
   void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.68 }, 520);
@@ -516,7 +516,7 @@ const ult_vex: Move = async (sc, c, h, _sp, foes) => {
   const sigil = grow(sc, 'tf/fx_ult_sigil', { x: h.x, y: h.y - 90 }, 420, 200, 620, { tint: 0xa060ff, depth: 23 });
   sc.fx.motes(h.chest, 0xb080ff, 36, 'in', 700);
   await sc.wait(760);
-  const line = sc.fx.beam({ x: -60, y: p.y }, { x: SW + 60, y: p.y }, { h: 6, tint: 0xe0c8ff, depth: 36 });
+  const line = sc.fx.beam({ x: viewLeft() - 60, y: p.y }, { x: viewRight() + 60, y: p.y }, { h: 6, tint: 0xe0c8ff, depth: 36 });
   sc.say(c.snd.release);
   await sc.wait(260);
   void h.play('Dash', { fps: 40, stopAt: 6 });
@@ -588,7 +588,7 @@ const ult_astra: Move = async (sc, c, h, _sp, foes) => {
   await coil(h, 12);
   await cast(h, 'Ult', 20);
   const dark = sc.add
-    .rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, 0x03060a, 0)
+    .rectangle(PX(SW / 2), PY(SH / 2), VW * 1.4, VH * 1.4, 0x03060a, 0)
     .setDepth(20.5)
     .setScrollFactor(0);
   void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.6 }, 480);

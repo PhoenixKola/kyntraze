@@ -15,13 +15,13 @@ import type { Props, Session, OnlineSession, OnlineCtl } from './match/shared';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { place, traitStates } from '../core/match';
 import { UNIT } from '../content/units';
-import { RELIC } from '../content/relics';
 import type { OnlineNote } from '../save/save';
 import { Stage, type StageApi } from './Stage';
 import { Btn, Portrait } from './kit';
 import { Ascend } from './Ascend';
 import { TraitPanel } from './Traits';
-import { RelicIcon } from './Items';
+import { RelicGhost } from './Items';
+import { RoundBanner } from './match/RoundBanner';
 import { ChoiceOverlay } from './Choice';
 import { OptionsPanel } from './Options';
 import { Face } from './Standings';
@@ -222,11 +222,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
           <Portrait def={me.pieces[drag.uid].def} />
         </div>
       )}
-      {rdrag && (
-        <div className="cv-ghost relic" style={{ left: rdrag.x, top: rdrag.y }} aria-hidden="true">
-          <RelicIcon id={RELIC[m.relics[rdrag.inst]].id} />
-        </div>
-      )}
+      {rdrag && <RelicGhost m={m} at={rdrag} />}
       {flyers.map(f => (
         <div
           key={f.id}
@@ -256,11 +252,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
           {toast.text}
         </div>
       )}
-      {banner && (
-        <div className={`cv-banner ${reduced ? 'calm' : ''}`} data-testid="cv-banner" aria-hidden="true">
-          <span>{banner}</span>
-        </div>
-      )}
+      {banner && state.boardReady && <RoundBanner text={banner} calm={reduced} loss={m.last?.damage[0] ?? 0} />}
       {pend && <ChoiceOverlay pending={pend} onPick={doPick} seconds={clockOn ? Math.max(0, time) : null} />}
 
       <footer className={`cv-dock ${phase !== 'prep' ? 'folded' : ''}`} style={{ height: layout.insets.bottom }}>
@@ -353,7 +345,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
         />
       )}
       <LeaveAsk state={state} />
-      {live && onBoard.length === 0 && !pend && !p.coach && (
+      {state.boardReady && live && onBoard.length === 0 && !pend && !p.coach && (
         <p className="cv-coach" role="status">
           {me.bench.some(b => b !== null)
             ? 'Select a unit on your bench, then a cell on your half of the board.'

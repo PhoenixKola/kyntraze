@@ -345,6 +345,18 @@
     0 0 0 3px #ffe7a8,
     0 0 20px #ffd98aaa;
 }
+.cv-slot.wears {
+  box-shadow:
+    0 0 0 2px #8ff7c8,
+    0 0 16px #8ff7c877;
+}
+.cv-slot.cannot {
+  opacity: 0.5;
+}
+.cv-slot.over {
+  z-index: 1;
+  transform: translateY(-4px) scale(1.05);
+}
 .cv-slot.held .cv-face {
   opacity: 0.25;
   filter: grayscale(0.6);

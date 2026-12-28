@@ -87,6 +87,16 @@ export function useTableInput({ board, state, actions, bout }: { board: Board; s
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
   };
+  const cellOf = (uid: number) => Number(Object.keys(me.board).find(c => me.board[Number(c)] === uid) ?? -1);
+  /** your unit under the pointer: its body or cell on the board, or its place on the bench */
+  const under = (ev: PointerEvent): number | null => {
+    const el = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null,
+      bench = el?.closest<HTMLElement>('[data-bench]'),
+      r = stageEl?.getBoundingClientRect();
+    if (bench) return me.bench[Number(bench.dataset.bench)] ?? null;
+    if (!r || el?.closest('.cv-dock, .cv-top, .cv-side, .cv-rail')) return null;
+    return me.board[proj.unitAt(Object.keys(me.board).map(Number), ev.clientX - r.left, ev.clientY - r.top)] ?? null;
+  };
   const startRelicDrag = (e: React.PointerEvent, inst: number) => {
     if (!live || e.button > 0) return;
     const x0 = e.clientX,
@@ -94,37 +104,32 @@ export function useTableInput({ board, state, actions, bout }: { board: Board; s
     let started = false;
     const move = (ev: PointerEvent) => {
       if (!started && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 7) return;
+      if (!started) setMenu(null);
       started = true;
       setRelicSel(inst);
-      setRdrag({ inst, x: ev.clientX, y: ev.clientY });
+      const uid = under(ev);
+      setRdrag({ inst, x: ev.clientX, y: ev.clientY, uid });
+      setHover(uid === null ? -1 : cellOf(uid));
     };
     const up = (ev: PointerEvent) => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', up);
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
       if (!started) return;
       suppress.current = true;
       setTimeout(() => {
         suppress.current = false;
       }, 60);
       setRdrag(null);
-      const el = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null,
-        bench = el?.closest<HTMLElement>('[data-bench]'),
-        r = stageEl?.getBoundingClientRect();
-      let target: number | null = null;
-      if (bench) target = me.bench[Number(bench.dataset.bench)] ?? null;
-      else if (r && !el?.closest('.cv-dock, .cv-top, .cv-side, .cv-rail')) {
-        const c = proj.cellAt(ev.clientX - r.left, ev.clientY - r.top);
-        if (c >= 0 && me.board[c] !== undefined) target = me.board[c];
-      }
+      setHover(-1);
+      const target = under(ev);
       if (target !== null) doEquip(inst, target);
-      else {
-        say('Drop a relic on one of your units.');
-      }
+      else say('Drop it on one of your units, on the board or the bench. It is still in your hand: click a unit to equip it.');
     };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', up);
+    // capture: the panels sheet of small windows keeps pointer events to itself
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
   };
   const pick = (uid: number) => {
     if (suppress.current) return;

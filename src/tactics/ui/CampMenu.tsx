@@ -9,7 +9,7 @@ import type { TacticsSettings } from '../presentation/BattleController';
 import { Archive } from './Archive';
 import { Camp } from './Camp';
 import { Codex } from './Codex';
-import { Options } from './Options';
+import { CampOptions } from './CampOptions';
 import { Quests } from './Quests';
 import { Roster } from './Roster';
 import { art, icon } from './format';
@@ -138,12 +138,12 @@ export function CampMenu({
         {tab === 'codex' && <Codex campaign={campaign} profile={profile} onReplay={onReplay} />}
         {tab === 'options' && (
           <div className="tm-opts">
-            <Options
+            <CampOptions
               settings={settings}
               onSettings={onSettings}
               difficulty={profile.difficulty}
               onDifficulty={onDifficulty}
-              tutorials={campaign.tutorials}
+              tutorials={!!campaign.tutorials}
               onTutorials={on => onCampaign({ ...campaign, tutorials: on })}
             />
             <aside>

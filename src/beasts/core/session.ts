@@ -2,7 +2,7 @@
 import type { Creature, ZoneId } from './types';
 import { SPECIES_BY_ID, STARTERS, SPECIES } from '../content/species';
 import { wildTable } from '../content/campaign';
-import { QUESTS, MILESTONES } from '../content/quests';
+import { QUESTS, MILESTONES, SECRETS } from '../content/quests';
 import { OPPONENTS, opponentCreature, type Opponent } from '../content/opponents';
 import { defaultRules, fighterFromCreature, newBattle, type BattleState, type Fighter, type Rules } from './battle';
 import {
@@ -256,10 +256,22 @@ export const completionPct = (j: Journal): number => {
   const dex = Object.keys(j.owned).length / SPECIES.length,
     ms = j.milestones.length / MILESTONES.length,
     q = Object.values(j.quests).filter(v => v === 'done').length / QUESTS.length,
-    sec = j.secrets.length / 12,
+    sec = j.secrets.length / SECRETS.length,
     op = j.beaten.length / OPPONENTS.length;
   return Math.round(((dex + ms + q + sec + op) / 5) * 100);
 };
+/** ?unlock=all leaves nothing to earn: every quest, secret, opponent and milestone counts as done. */
+function completeAll(j: Journal) {
+  for (const o of OPPONENTS) if (!j.beaten.includes(o.id)) j.beaten.push(o.id);
+  for (const q of QUESTS) {
+    j.quests[q.id] = 'done';
+    setFlag(j, q.sets);
+  }
+  for (const s of SECRETS) if (!j.secrets.includes(s.id)) j.secrets.push(s.id);
+  j.records.evolutions = Math.max(1, j.records.evolutions);
+  for (const m of MILESTONES) setFlag(j, m.flag);
+  refreshFlags(j);
+}
 /** An older ?unlock=all journal kept in its isolated store gains every species and opponent added to the registries since it was made (choices and teams it holds are kept). */
 export function refreshFixture(j: Journal): Journal {
   if (!j.fixture) return j;
@@ -270,8 +282,7 @@ export function refreshFixture(j: Journal): Journal {
       c.hp = maxHp(c);
       addToRoster(j, c);
     }
-  for (const o of OPPONENTS) if (o.kind !== 'rematch' && !j.beaten.includes(o.id)) j.beaten.push(o.id);
-  refreshFlags(j);
+  completeAll(j);
   return j;
 }
 /** The ?unlock=all fixture: a fully populated, isolated journal to inspect every screen. Never written to the real save key. */
@@ -297,26 +308,10 @@ export function fixtureJournal(): Journal {
       const c = makeCreature(j, s.id, 26, 'trial', 50);
       addToRoster(j, c);
     }
-  for (const f of [
-    'seal_canopy',
-    'seal_ashen',
-    'seal_basin',
-    'seal_spire',
-    'beat_titan',
-    'beat_weaver',
-    'beat_avatar',
-    'game_complete',
-    'academy_done',
-    'first_bind',
-    'first_echo',
-  ])
-    setFlag(j, f);
-  j.beaten = OPPONENTS.filter(o => o.kind !== 'rematch').map(o => o.id);
   j.items = { seal: 20, seal_great: 8, seal_aff: 4, tonic: 15, draught: 8, seed: 5, nectar: 8, salve: 6, berry: 12, lens: 1, charm: 1 };
   j.coins = 9999;
   j.zone = 'haven';
-  for (const q of QUESTS.slice(0, 6)) j.quests[q.id] = 'done';
-  refreshFlags(j);
+  completeAll(j);
   j.chapter = 5;
   return j;
 }

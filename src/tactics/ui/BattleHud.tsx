@@ -61,8 +61,8 @@ function Pinned({ ctl, id, dy, children }: { ctl: BattleController; id: string; 
     const loop = () => {
       const s = ctl.spots[id];
       if (el.current && s) {
-        el.current.style.left = `calc(${Math.max(170, Math.min(1110, s.x)).toFixed(1)} * var(--u))`;
-        el.current.style.top = `calc(${Math.min(600, s.y + dy).toFixed(1)} * var(--u))`;
+        el.current.style.left = `calc(var(--side) + ${Math.max(170, Math.min(1110, s.x)).toFixed(1)} * var(--u))`;
+        el.current.style.top = `calc(var(--rise) + ${Math.min(600, s.y + dy).toFixed(1)} * var(--u))`;
       }
       raf = requestAnimationFrame(loop);
     };

@@ -39,6 +39,12 @@ function press(): () => void {
     if (!usable(el) || still()) return;
     if (e.detail === 0) el.animate({ scale: ['1', '.955', '1'] }, { duration: 220, easing: OUT }); // keyboard or pad
     if (!el.matches(PRIMARY)) return;
+    const look = getComputedStyle(el);
+    if (look.clipPath !== 'none') {
+      // a rectangle around a cut shape reads as a stray focus frame: the shape itself lights up instead
+      el.animate({ filter: ['brightness(1.55)', 'brightness(1)'] }, { duration: 320, easing: OUT });
+      return;
+    }
     const b = el.getBoundingClientRect(),
       r = document.createElement('i');
     r.className = 'kz-ring';
@@ -48,7 +54,7 @@ function press(): () => void {
       top: `${b.top}px`,
       width: `${b.width}px`,
       height: `${b.height}px`,
-      borderRadius: getComputedStyle(el).borderRadius,
+      borderRadius: look.borderRadius,
     });
     (el.closest('[data-game]') ?? document.body).append(r);
     r.animate(

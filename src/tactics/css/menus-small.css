@@ -513,49 +513,82 @@
 .tx-whud .goal {
   position: absolute;
   left: 50%;
-  top: 1.3em;
+  top: 1.1em;
   translate: -50% 0;
   display: flex;
   align-items: center;
-  gap: 0.9em;
-  max-width: min(40em, 42vw);
-  padding: 0.6em 2em 0.65em 1.6em;
+  gap: 1em;
+  max-width: min(42em, 44vw);
+  min-height: 4.6em;
+  padding: 0.6em 1.6em 0.65em 5.4em;
   text-align: left;
-  background: rgb(var(--kz-veil) / 0.84);
-  clip-path: polygon(0.8em 0, 100% 0, calc(100% - 0.8em) 100%, 0 100%);
-  transition:
-    background 0.14s,
-    color 0.14s;
+  color: #fff;
+  background:
+    linear-gradient(90deg, transparent, rgb(255 214 130 / 0.75) 18% 82%, transparent) 0 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, rgb(255 214 130 / 0.75) 18% 82%, transparent) 0 100% / 100% 1px no-repeat,
+    linear-gradient(90deg, rgb(var(--kz-veil) / 0.94) 60%, rgb(var(--kz-veil) / 0.62));
+  border: 0;
+  border-radius: 2.6em 0.4em 0.4em 2.6em;
+  text-shadow: 0 1px 3px #000;
+  transition: background-color 0.14s;
 }
-.tx-whud .goal .gem {
-  flex: none;
-  width: 0.85em;
-  height: 0.85em;
-  rotate: 45deg;
-  background: var(--kz-theme-hi);
-  box-shadow: 0 0 0.8em var(--kz-theme);
+.tx-whud .goal .crest {
+  position: absolute;
+  left: -0.2em;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 4.9em;
+  height: 4.9em;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2c3a45, #0a1219 72%);
+  border: 0.16em solid #e8bd66;
+  box-shadow:
+    0 0 0 0.22em rgb(10 18 25 / 0.95),
+    0 0 1.4em rgb(255 200 100 / 0.45);
+}
+.tx-whud .goal .crest img {
+  width: 3.4em;
+  height: 3.4em;
+  object-fit: contain;
 }
 .tx-whud .goal small {
   display: block;
-  font-size: 0.92em;
-  color: #a9e4ee;
+  font-size: max(11px, 0.95em);
+  font-weight: 700;
+  color: var(--kz-theme-hi);
 }
 .tx-whud .goal b {
   display: block;
-  font-size: 1.06em;
-  line-height: 1.25;
+  font: 800 1.45em / 1.12 var(--kz-font-title);
+  text-wrap: balance;
+}
+.tx-whud .goal em {
+  display: block;
+  margin-top: 0.1em;
+  font-style: normal;
+  color: #c9d6da;
+}
+.tx-whud .goal .go {
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  margin-left: 0.4em;
+  border: solid var(--kz-theme-hi);
+  border-width: 0.16em 0.16em 0 0;
+  rotate: 45deg;
+  transition: translate 0.16s;
 }
 .tx-whud .goal:is(:hover, :focus-visible) {
   outline: none;
-  color: var(--kz-cta-ink);
-  background: var(--kz-theme-hi);
+  background-color: rgb(120 82 24 / 0.75);
 }
-.tx-whud .goal:is(:hover, :focus-visible) small {
-  color: inherit;
+.tx-whud .goal:focus-visible .crest {
+  border-color: #fff;
 }
-.tx-whud .goal:is(:hover, :focus-visible) .gem {
-  background: #7a4a0c;
-  box-shadow: none;
+.tx-whud .goal:is(:hover, :focus-visible) .go {
+  translate: 0.35em 0;
 }
 .tx-whud nav {
   position: absolute;

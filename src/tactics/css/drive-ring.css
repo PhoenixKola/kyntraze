@@ -1,0 +1,139 @@
+/* the Drive gauge around a portrait */
+.tb-ring {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(64 * var(--u));
+  aspect-ratio: 1;
+}
+.tb-ring .tx-face {
+  width: 72%;
+  height: 72%;
+  border: 0;
+  background-color: #0d1822;
+  box-shadow: inset 0 0 calc(10 * var(--u)) #000;
+}
+.tb-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 5px rgb(0 0 0 / 0.7));
+}
+.tb-ring circle {
+  fill: none;
+}
+.tb-ring .bed {
+  stroke: #050b11;
+  stroke-width: 15;
+}
+.tb-ring .cells {
+  stroke: #263844;
+  stroke-width: 9;
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+}
+.tb-ring .cells.lit {
+  stroke: color-mix(in srgb, var(--c) 86%, #fff);
+}
+.tb-ring .gloss {
+  stroke: #fff;
+  stroke-width: 2;
+  opacity: 0.55;
+}
+.tb-ring .cut {
+  stroke: #fff;
+  stroke-width: 16;
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+  transition: stroke-dasharray 0.35s ease-out;
+}
+.tb-ring .rim {
+  stroke-width: 3;
+}
+.tb-ring .rim.in {
+  stroke-width: 2;
+}
+.tb-ring .turn {
+  transform-origin: 60px 60px;
+  transition: transform 0.35s ease-out;
+}
+.tb-ring .spark {
+  fill: #fff;
+  stroke: var(--c);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 5px var(--c));
+}
+.tb-ring .gem path {
+  fill: #16232d;
+  stroke-width: 2;
+}
+.tb-ring .gem.on path {
+  fill: #fff6d2;
+  filter: drop-shadow(0 0 6px var(--c));
+}
+.tb-ring .flare {
+  position: absolute;
+  z-index: -1;
+  inset: -13%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 8deg, color-mix(in srgb, var(--c) 85%, transparent) 0 5deg, transparent 13deg 24deg);
+  mask: radial-gradient(closest-side, #000 74%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.tb-ring:is(.ready, .in-form) .flare {
+  opacity: 0.85;
+  animation: tb-flare 9s linear infinite;
+}
+.tb-ring.ready svg {
+  animation: tb-ring-ready 1.4s ease-in-out infinite;
+}
+.tb-ring.in-form .cells.lit {
+  animation: tb-burn 1.8s ease-in-out infinite;
+}
+.tb-ring > em {
+  text-shadow: none;
+  position: absolute;
+  bottom: -9%;
+  min-width: 1.9em;
+  height: 1.9em;
+  display: grid;
+  place-items: center;
+  font: 800 max(11px, calc(16 * var(--u))) / 1 var(--kz-font);
+  color: #10161c;
+  background: linear-gradient(180deg, #fff, var(--c));
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.tb-plate.side .tb-ring > em {
+  font-size: max(10px, calc(12 * var(--u)));
+}
+.tb-plate.full .tb-ring {
+  width: calc(124 * var(--u));
+}
+@keyframes tb-ring-ready {
+  50% {
+    filter: drop-shadow(0 0 calc(12 * var(--u)) var(--c)) brightness(1.2);
+  }
+}
+@keyframes tb-flare {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes tb-burn {
+  50% {
+    stroke: color-mix(in srgb, var(--c) 60%, #fff);
+  }
+}
+.tx-hud:has(.tx-fx.calm) .tb-ring * {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-ring * {
+    animation: none !important;
+  }
+}

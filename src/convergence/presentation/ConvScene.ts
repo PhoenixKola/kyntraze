@@ -25,6 +25,7 @@ export interface Marks {
   legal: readonly number[];
   illegal: readonly number[];
   hover: number;
+  /** a relic is in hand: `legal` are the units that can wear it */ equip?: boolean;
   cursor: number /** how far the unit in hand or chosen can reach from a cell */;
   range?: { cell: number; r: number } | null;
 }

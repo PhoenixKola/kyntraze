@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ENCOUNTERS, HERO_IDS, HEROES } from '../../tactics/content';
 import { ITEMS } from '../../tactics/content/items';
-import { AREA_IDS, STEPS } from '../../tactics/campaign/steps';
-import { areaOpen, completed, markers, pending, roster, sceneSeen } from '../../tactics/campaign/state';
+import { AREA_IDS, QUESTS, STEPS } from '../../tactics/campaign/steps';
+import { areaOpen, completed, markers, objective, partVisible, questParts, pending, roster, sceneSeen } from '../../tactics/campaign/state';
 import { SCENES } from '../../tactics/campaign/story';
 import { claimVictory, contractOptions, hasUltimate, levelOf, unlockedForms } from '../../tactics/progression/profile';
 import { SAVE_KEY, UNLOCK_ALL_KEY, activeKey, blankSave, validate } from '../../tactics/save/save';
@@ -38,6 +38,14 @@ describe('?unlock=all in Fracture Tactics', () => {
     for (const item of Object.keys(ITEMS)) expect(p.inventory.some(o => o.item === item)).toBe(true);
     for (const a of AREA_IDS) expect(areaOpen(c, a)).toBe(true);
     for (const id of Object.keys(SCENES)) expect(sceneSeen(c, id)).toBe(true);
+    for (const q of QUESTS) {
+      expect(c.quests[q.id]).toBe('done');
+      expect(questParts(c, q)).toBe(q.parts.length);
+      expect(q.parts.some(part => partVisible(c, part))).toBe(false);
+    }
+    expect(objective(c, p).text).not.toContain('quests');
+    const older = round(withEverything({ ...s, campaign: { ...c, quests: {} } }));
+    expect(Object.values(older.campaign!.quests)).toHaveLength(QUESTS.length);
     const fights = AREA_IDS.flatMap(a => markers(c, p, a));
     expect(fights.map(m => m.encounter).sort()).toEqual(Object.keys(ENCOUNTERS).sort());
     expect(fights.every(m => m.state === 'cleared')).toBe(true);

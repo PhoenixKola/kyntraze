@@ -40,6 +40,17 @@ describe('projection', () => {
         }
     }
   });
+  it('finds a unit by its body, which stands higher than its cell, and nothing on an empty spot', () => {
+    for (const [w, h] of SIZES) {
+      const p = new Projection({ w, h }, insets(w, h)),
+        [a, b] = [NEAR_CELLS[0], NEAR_CELLS.at(-1)!],
+        at = p.cell(a);
+      expect(p.unitAt([a, b], at.x, at.y)).toBe(a);
+      expect(p.unitAt([a, b], at.x, at.y - at.s * 0.9), `${w}x${h}`).toBe(a);
+      expect(p.unitAt([b], at.x, at.y)).toBe(-1);
+      expect(p.unitAt([], at.x, at.y)).toBe(-1);
+    }
+  });
   it('the flipped view shows a cell where its mirror was', () => {
     const a = new Projection({ w: 1280, h: 720 }, insets(1280, 720)),
       b = new Projection({ w: 1280, h: 720 }, insets(1280, 720), true);

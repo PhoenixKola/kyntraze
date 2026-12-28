@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import { canPlace, isNeutralRound, neutralSpecs } from '../../core/match';
+import { canEquip, canPlace, isNeutralRound, neutralSpecs } from '../../core/match';
 import { mirror, NEAR_CELLS } from '../../core/hex';
 import { defOf } from '../../content/units';
 import { neutralFor } from '../../content/neutrals';
@@ -8,7 +8,7 @@ import type { TableState } from './useTableState';
 import type { StageApi } from '../Stage';
 /** Keeps the painted board in step with the match. */
 export function useBoard({ state, api }: { state: TableState; api: StageApi }) {
-  const { phase, me, m, scouting, gearOf, scene, sel, hover, cursor, drag } = state;
+  const { phase, me, m, scouting, gearOf, scene, sel, hover, cursor, drag, relicSel } = state;
   /* ------------------------------------------------------------------ the board mirrors the match */
   const { setFight } = api;
   useEffect(() => {
@@ -53,13 +53,20 @@ export function useBoard({ state, api }: { state: TableState; api: StageApi }) {
   const live = phase === 'prep' && !scoutSeat;
   // biome-ignore lint/correctness/useExhaustiveDependencies: the match is changed in place; the keys stand for what it reads
   const legal = useMemo(
-    () => (sel !== null && live ? NEAR_CELLS.filter(c => canPlace(m, 0, sel, { cell: c }).ok && me.board[c] !== sel) : []),
-    [sel, live, boardKey, me.level, benchKey],
+    () =>
+      !live
+        ? []
+        : relicSel !== null
+          ? NEAR_CELLS.filter(c => me.board[c] !== undefined && canEquip(m, 0, relicSel, me.board[c]).ok)
+          : sel !== null
+            ? NEAR_CELLS.filter(c => canPlace(m, 0, sel, { cell: c }).ok && me.board[c] !== sel)
+            : [],
+    [sel, relicSel, live, boardKey, me.level, benchKey],
   );
   // biome-ignore lint/correctness/useExhaustiveDependencies: the match is changed in place; the keys stand for what it reads
   const illegal = useMemo(
     () =>
-      sel !== null && live
+      sel !== null && relicSel === null && live
         ? NEAR_CELLS.filter(
             c =>
               me.board[c] !== sel &&
@@ -67,7 +74,7 @@ export function useBoard({ state, api }: { state: TableState; api: StageApi }) {
               (c === hover || (c === cursor && document.activeElement?.matches('.cv-cellbtn:focus-visible'))),
           )
         : [],
-    [sel, live, hover, cursor, boardKey, me.level],
+    [sel, relicSel, live, hover, cursor, boardKey, me.level],
   );
   const selCell = sel !== null ? Number(Object.keys(me.board).find(c => me.board[Number(c)] === sel) ?? -1) : -1;
   const reachCell = sel !== null && live ? (drag && legal.includes(hover) ? hover : selCell) : -1,
@@ -78,11 +85,12 @@ export function useBoard({ state, api }: { state: TableState; api: StageApi }) {
       selected: selCell,
       legal,
       illegal,
+      equip: relicSel !== null,
       hover: live ? hover : -1,
       cursor: live && document.activeElement?.matches('.cv-cellbtn:focus-visible') ? cursor : -1,
       range: reach,
     });
-  }, [scene, selCell, legal, illegal, hover, cursor, live, reach?.cell, reach?.r]);
+  }, [scene, selCell, legal, illegal, relicSel, hover, cursor, live, reach?.cell, reach?.r]);
   return { scoutSeat, live, encounter, lead, onBoard };
 }
 export type Board = ReturnType<typeof useBoard>;

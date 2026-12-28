@@ -1,5 +1,5 @@
 /** Bespoke finishers: at least one per kit, each with its own staging, travel and payoff. Like every act they only reveal the engine's hits (`landBeat`) and touch only the real targets. */
-import { SW, type HeroView } from './views';
+import { PX, PY, SH, SW, VH, VW, viewLeft, viewRight, type HeroView } from './views';
 import type { BattleScene } from './BattleScene';
 import { MOMENT } from './sound';
 import { beats, cast, centroid, feet, hand, impact, landBeat, muzzle, retreat, touched, type Ctx, type Move, type Pt } from './moves';
@@ -140,7 +140,7 @@ const kai_r2: Move = async (sc, c, h, _sp, foes) => {
   drop(sc, 120, ring);
   const m = muzzle(h),
     dir = Math.atan2(ctr.y - m.y, ctr.x - m.x),
-    len = (SW + 160 - m.x) / Math.max(0.5, Math.cos(dir)),
+    len = (viewRight() + 160 - m.x) / Math.max(0.5, Math.cos(dir)),
     end = { x: m.x + Math.cos(dir) * len, y: m.y + Math.sin(dir) * len };
   sc.say(c.snd.release);
   sc.screen.camFlash(150, 255, 240, 190);
@@ -442,14 +442,16 @@ const sora_r0: Move = async (sc, c, h, _sp, foes) => {
   const bs = beats(c.ab, c.maxIdx),
     ctr = centroid(sc, foes),
     y = ctr.y - 20;
-  const line = sc.fx.beam({ x: -80, y }, { x: SW + 80, y }, { h: 16, tint: 0x8ad0ff, a: 0.95 });
+  const line = sc.fx.beam({ x: viewLeft() - 80, y }, { x: viewRight() + 80, y }, { h: 16, tint: 0x8ad0ff, a: 0.95 });
   void sc.tw(line, { scaleY: line.scaleY * 4 }, 600);
   await cast(h, 'Sphere', 20);
   await Promise.all(
     Array.from({ length: 12 }, (_, i) =>
       sc
         .wait(i * 28)
-        .then(() => sc.fx.fly('sora/sm_needle', { x: i % 2 ? SW + 40 : -40, y: y + ((i % 5) - 2) * 14 }, ctr, 260, { w: 130 })),
+        .then(() =>
+          sc.fx.fly('sora/sm_needle', { x: i % 2 ? viewRight() + 40 : viewLeft() - 40, y: y + ((i % 5) - 2) * 14 }, ctr, 260, { w: 130 }),
+        ),
     ),
   );
   const orb = grow(sc, 'phx/astral_orb', ctr, 40, 240, 300);
@@ -806,7 +808,10 @@ const astra_v2: Move = async (sc, c, h, _sp, foes) => {
     p = sc.viewPos(id),
     g = feet(sc, id);
   await cast(h, 'Ult', 18);
-  const dark = sc.add.rectangle(480, 270, 1400, 800, 0x03060a, 0).setDepth(20.5).setScrollFactor(0);
+  const dark = sc.add
+    .rectangle(PX(SW / 2), PY(SH / 2), VW * 1.4, VH * 1.4, 0x03060a, 0)
+    .setDepth(20.5)
+    .setScrollFactor(0);
   void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.55 }, 360);
   for (const x of foes) sc.screen.spot.add(x);
   const throne = grow(sc, 'ax/halo', { x: p.x, y: 120 }, 80, 360, 420, { depth: 23, tint: 0xffc94a });

@@ -43,6 +43,15 @@ const BOARD: Record<string, ReactNode> = {
       {ring(130, 62, 7)}
     </>
   ),
+  over_top: (
+    <>
+      {path('M46 50 C 66 4, 98 4, 122 46')}
+      {you(34, 52)}
+      {core(46, 50)}
+      {foe(84, 50)}
+      {ring(126, 52, 7)}
+    </>
+  ),
   boost_intercept: (
     <>
       {path('M140 22 L18 44', 'am-bad')}

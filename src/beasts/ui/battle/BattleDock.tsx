@@ -38,7 +38,7 @@ export function MoveCards({
           <button
             key={slot}
             type="button"
-            className={`bs-move ${tag} ${m.signature ? 'sig' : ''}`}
+            className={`bs-move ${tag} ${m.signature ? 'sig' : ''} ${use.ok ? '' : 'no'}`}
             data-aff={m.aff}
             style={{ ['--aff' as string]: FX_COLOR(m.aff) }}
             disabled={!ready || !use.ok}
@@ -49,9 +49,9 @@ export function MoveCards({
             onFocus={() => setAim(slot)}
             onBlur={() => setAim(null)}
           >
+            <kbd className="bs-key">{slot + 1}</kbd>
             <span className="bs-move-gem">
               <AffIcon a={m.aff} size={26} />
-              <kbd>{slot + 1}</kbd>
             </span>
             <span className="bs-move-b">
               <b>{m.name}</b>
@@ -69,7 +69,13 @@ export function MoveCards({
                 </span>
               </span>
             </span>
-            {tag && <span className="bs-move-tag">{tag === 'ko' ? 'KO' : tag === 'up' ? '▲ Super' : '▼ Weak'}</span>}
+            {tag && <span className="bs-move-tag">{tag === 'ko' ? 'Knocks out' : tag === 'up' ? 'Super effective' : 'Resisted'}</span>}
+            {options.battleHints && hit && theirs.hp > 0 && (
+              <span className="bs-move-bite" aria-hidden="true">
+                <i style={{ width: `${Math.min(100, (fc.min / theirs.hp) * 100)}%` }} />
+                <s style={{ width: `${Math.min(100, (fc.max / theirs.hp) * 100)}%` }} />
+              </span>
+            )}
             <span className="bs-tip" role="tooltip">
               <b>
                 {m.name}
@@ -97,49 +103,42 @@ export function MoveCards({
   );
 }
 
-/** Switch, bag, bind and leave. */
-export function Acts({
-  stage,
-  playback,
-  commands,
-  canBind,
-}: {
-  stage: BattleStage;
-  playback: Playback;
-  commands: Commands;
-  canBind: boolean;
-}) {
+/** Everything that is not an attack: brace, bind, switch, bag and leave. */
+export function Acts({ stage, playback, commands }: { stage: BattleStage; playback: Playback; commands: Commands }) {
   const { busy, st, setMenu } = stage;
   const { commit } = playback;
-  const { canSwitch, bagItems, seals } = commands;
+  const { canSwitch, bagItems, seals, canSeal, sealWhy, canFlee } = commands;
   return (
-    <div className="bs-acts">
+    <div className="bs-acts" data-n={3 + Number(canSeal) + Number(canFlee)}>
       <ActBtn
         icon="shield"
         label="Brace"
         sub="+25"
+        hot="B"
         disabled={busy || st.phase !== 'choose'}
         onClick={() => commit({ t: 'brace' })}
         data-testid="act-brace"
       />
-      <ActBtn icon="swap" label="Switch" disabled={busy || !canSwitch} onClick={() => setMenu('switch')} data-testid="act-switch" />
-      <ActBtn icon="bag" label="Bag" disabled={busy || !bagItems.length} onClick={() => setMenu('bag')} data-testid="act-bag" />
-      {st.rules.wild && canBind && (
+      {canSeal && (
         <ActBtn
           tone="gold"
           icon="seal"
           label="Bind"
+          hot="R"
           sub={`×${seals.reduce((n, [, c]) => n + c, 0)}`}
-          disabled={busy || !seals.length || st.rules.storageFull}
-          why={st.rules.storageFull ? 'Your team and storage are full.' : !seals.length ? 'No Bind Seals left.' : undefined}
+          disabled={busy || !!sealWhy}
+          why={sealWhy}
           onClick={() => setMenu('bind')}
           data-testid="act-bind"
         />
       )}
-      {st.rules.wild && st.rules.canFlee && (
+      <ActBtn icon="swap" label="Switch" hot="Q" disabled={busy || !canSwitch} onClick={() => setMenu('switch')} data-testid="act-switch" />
+      <ActBtn icon="bag" label="Bag" hot="E" disabled={busy || !bagItems.length} onClick={() => setMenu('bag')} data-testid="act-bag" />
+      {canFlee && (
         <ActBtn
           icon="run"
           label="Flee"
+          hot="F"
           sub={`${Math.round(fleeChance(st) * 100)}%`}
           disabled={busy}
           onClick={() => commit({ t: 'flee' })}

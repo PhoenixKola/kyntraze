@@ -119,7 +119,7 @@ export function Home({ pr, tables, why, failed, unlockAll, exitLabel, onExit, on
       {(failed || unlockAll) && (
         <div className="cm-notes">
           {failed && <p role="alert">The battle art could not be loaded. Check your connection and re-enter this mode.</p>}
-          {unlockAll && <p>Unlock-all test save: cosmetics only, kept apart from your own.</p>}
+          {unlockAll && <p>Everything unlocked, in a separate save</p>}
         </div>
       )}
       {children}

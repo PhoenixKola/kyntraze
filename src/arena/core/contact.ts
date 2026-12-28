@@ -4,8 +4,10 @@ import { clamp } from '../../core/Math';
 import { TUNE, formMods } from '../content/kits';
 import { attackDir, goalX } from './geometry';
 import { helpAim, passShot, passTarget, strikeArc, strikeReach } from './aim';
-import { CORE_MAX, CORE_R, DT, GOAL_BOT, GOAL_TOP, HELD, PLAYER_R, STRIKE_KIND, type PlayerS, type Team } from './types';
+import { CORE_MAX, CORE_R, DT, GOAL_BOT, GOAL_TOP, HELD, PLAYER_R, STRIKE_KIND, type PlayerS } from './types';
 import type { Match } from './sim';
+import { bend, heightLoss, strikeKindOf } from './flair';
+import { awake, gain, kindle, noteTouch, onTarget } from './touch';
 
 export function releaseStrike(p: PlayerS, strikeMod: number) {
   const held = p.heldT;
@@ -74,27 +76,49 @@ export function lungeAt(match: Match, p: PlayerS): [number, number] | null {
     near = PLAYER_R + CORE_R + 8;
   return d > near && d <= strikeReach(true, 0) + TUNE.lungeReach ? [dx / d, dy / d] : null;
 }
-/** Close control: a core that rolls loose at an athlete's feet stays with them until it is struck, boosted away from or contested. */
+/** Close control: the core clings to an athlete's feet and swings round to where they run or aim, until it is struck, lifted or won by a rival. */
 export function closeControl(match: Match) {
   const c = match.core,
-    last = match.touches[match.touches.length - 1];
+    last = match.touches[match.touches.length - 1],
+    held = c.holder;
+  c.holder = -1;
   if (last && last.kind === 1 && match.tick - last.tick < 14) return;
-  const near = PLAYER_R + CORE_R + TUNE.controlReach,
-    by = match.players.filter(p => p.active && hyp(c.x - p.x, c.y - p.y) < near);
+  const near = (p: PlayerS) => PLAYER_R + CORE_R + TUNE.controlReach + (awake(p) ? 20 : 0),
+    by = match.players.filter(p => p.active && hyp(c.x - p.x, c.y - p.y) < near(p));
+  if (c.z > 0) {
+    // in the air it drifts along with whoever lifted it, so it can be lifted again
+    const p = by.find(q => q.idx === last?.p);
+    if (!p || p.stagger > 0) return;
+    c.vx += (p.vx - c.vx) * 0.05;
+    c.vy += (p.vy - c.vy) * 0.05;
+    return;
+  }
   if (!by.length || by.some(p => p.team !== by[0].team)) return;
-  const p = by.reduce((a, b) => (hyp(c.x - b.x, c.y - b.y) < hyp(c.x - a.x, c.y - a.y) ? b : a));
-  const mine = last?.p === p.idx && match.tick - last.tick < T(1);
+  const p = by.find(q => q.idx === held) ?? by.reduce((a, b) => (hyp(c.x - b.x, c.y - b.y) < hyp(c.x - a.x, c.y - a.y) ? b : a)),
+    mine = held === p.idx || (last?.p === p.idx && match.tick - last.tick < T(1)),
+    dashing = p.dashT > 0;
   // boosting into a core that is not yours yet is a knock, not a touch
-  if (p.boosting && p.inp.held & HELD.HELP && !mine) return;
-  if (p.stagger > 0 || p.dashT > 0 || p.abilT > 0 || hyp(c.vx - p.vx, c.vy - p.vy) > TUNE.controlSpeed) return;
-  const m = hyp(p.inp.mx, p.inp.my),
-    going = m > 0.1,
-    ahead = PLAYER_R + CORE_R + 6,
-    tx = going ? p.x + (p.inp.mx / m) * ahead - c.x : 0,
-    ty = going ? p.y + (p.inp.my / m) * ahead - c.y : 0,
-    k = p.boosting ? TUNE.controlBoost : TUNE.controlGrip;
-  c.vx += (p.vx + tx * 6 - c.vx) * k;
-  c.vy += (p.vy + ty * 6 - c.vy) * k;
+  if (!mine && (dashing || (p.boosting && p.inp.held & HELD.HELP))) return;
+  if (p.stagger > 0 || p.abilT > 0 || hyp(c.vx - p.vx, c.vy - p.vy) > TUNE.controlSpeed + (mine ? 420 : 0)) return;
+  c.holder = p.idx;
+  if (last?.p !== p.idx) noteTouch(match, p, 0, hyp(c.vx - p.vx, c.vy - p.vy));
+  if (awake(p)) kindle(match, p, 0.4);
+  const going = hyp(p.inp.mx, p.inp.my) > 0.1,
+    still = p.windT > 0 || p.contactT > 0,
+    [gx, gy] = still ? [0, 0] : going ? [p.inp.mx, p.inp.my] : last?.p === p.idx && hyp(p.inp.ax, p.inp.ay) > 0.01 ? aimOf(p) : [0, 0],
+    k = dashing ? TUNE.controlDash : p.boosting ? TUNE.controlBoost : TUNE.controlGrip;
+  let tx = 0,
+    ty = 0;
+  if (gx || gy) {
+    const at = Math.atan2(c.y - p.y, c.x - p.x),
+      want = Math.atan2(gy, gx),
+      turn = clamp(Math.atan2(Math.sin(want - at), Math.cos(want - at)), -TUNE.controlTurn, TUNE.controlTurn),
+      ahead = PLAYER_R + CORE_R + 6;
+    tx = p.x + Math.cos(at + turn) * ahead - c.x;
+    ty = p.y + Math.sin(at + turn) * ahead - c.y;
+  }
+  c.vx += (p.vx + tx * TUNE.controlPull - c.vx) * k;
+  c.vy += (p.vy + ty * TUNE.controlPull - c.vy) * k;
 }
 /** A loose core met at full pace is knocked on: where the athlete runs, turned to the opening when that is close, never toward their own goal. */
 export function ram(match: Match, p: PlayerS, closing: number): boolean {
@@ -103,7 +127,7 @@ export function ram(match: Match, p: PlayerS, closing: number): boolean {
     v = hyp(p.vx, p.vy),
     last = match.touches[match.touches.length - 1];
   if (!help || !(p.boosting || p.dashT > 0) || p.abilT > 0 || closing < TUNE.ramSpeed || v < TUNE.baseSpeed) return false;
-  if (last && last.p === p.idx && match.tick - last.tick < T(0.5)) return false;
+  if (c.holder === p.idx || c.z > 0 || (last && last.p === p.idx && match.tick - last.tick < T(0.5))) return false;
   let ax = p.vx / v,
     ay = p.vy / v;
   if (ax * attackDir(p.team) < -0.25) return false;
@@ -124,13 +148,15 @@ export function send(match: Match, p: PlayerS, help: boolean) {
       return;
     }
   } else if (help) [ax, ay] = helpAim(p.team, ax, ay, c);
-  hit(match, p, ax, ay, p.strikePower, p.windKind);
+  const kind = strikeKindOf(c.z, p.windKind);
+  hit(match, p, ax, ay, p.strikePower * (kind === STRIKE_KIND.volley ? TUNE.volley : 1), kind);
+  if (kind === STRIKE_KIND.charged || kind === STRIKE_KIND.volley) bend(match, p, ax, ay);
 }
 export function inReach(match: Match, p: PlayerS, ax: number, ay: number, arcCos: number, reach: number): boolean {
   const dx = match.core.x - p.x,
     dy = match.core.y - p.y,
     d = hyp(dx, dy);
-  return d <= PLAYER_R + CORE_R + reach && (d <= 0.001 || (dx * ax + dy * ay) / d >= arcCos);
+  return d <= PLAYER_R + CORE_R + reach - heightLoss(match, p) && (d <= 0.001 || (dx * ax + dy * ay) / d >= arcCos);
 }
 /** the core leaves exactly along the aim; running into it adds speed, never a slice */
 export function hit(match: Match, p: PlayerS, ax: number, ay: number, power: number, kind: number) {
@@ -140,6 +166,10 @@ export function hit(match: Match, p: PlayerS, ax: number, ay: number, power: num
   c.vx = ax * speed;
   c.vy = ay * speed;
   c.curve = 0;
+  // a pass out of the air stays a lob; everything else is driven back down
+  c.vz = kind === STRIKE_KIND.pass && c.z > 0 ? TUNE.flickLift : Math.min(0, c.vz);
+  c.holder = -1;
+  kindle(match, p, 0);
   p.stats.strikes++;
   noteTouch(match, p, 1, speed);
   match.emit({ t: 'strike', p: p.idx, power, charged: kind === STRIKE_KIND.charged, kind, speed });
@@ -147,16 +177,6 @@ export function hit(match: Match, p: PlayerS, ax: number, ay: number, power: num
 }
 
 // ------------------------------------------------------------------ stats
-export function onTarget(match: Match, team: Team): boolean {
-  const c = match.core,
-    gx = goalX(team === 0 ? 1 : 0),
-    dir = attackDir(team);
-  if (c.vx * dir < 120) return false;
-  const t = (gx - c.x) / c.vx;
-  if (t < 0 || t > 3) return false;
-  const y = c.y + c.vy * t;
-  return y > GOAL_TOP + 2 && y < GOAL_BOT - 2;
-}
 export function projectShot(match: Match, p: PlayerS, speed: number, viaObject = false) {
   const c = match.core,
     dir = attackDir(p.team),
@@ -177,41 +197,4 @@ export function projectShot(match: Match, p: PlayerS, speed: number, viaObject =
       gain(p, TUNE.resShot);
     }
   }
-}
-export function checkSave(match: Match, p: PlayerS) {
-  const pd = match.pending;
-  if (!pd || pd.team === p.team) return;
-  if (!onTarget(match, pd.team)) {
-    p.stats.saves++;
-    match.emit({ t: 'save', p: p.idx });
-    gain(p, TUNE.resSave);
-    match.pending = null;
-  }
-}
-/** Register a core touch by a player: pass detection, resonance, last-touch log, saves. */
-export function noteTouch(match: Match, p: PlayerS, kind: number, speed: number) {
-  const prev = match.touches[match.touches.length - 1];
-  p.stats.touches++;
-  if (prev && prev.team === p.team && prev.p !== p.idx && prev.kind === 1 && match.tick - prev.tick <= T(TUNE.passWindow)) {
-    const from = match.players[prev.p];
-    from.stats.passes++;
-    match.emit({ t: 'pass', from: prev.p, to: p.idx });
-    gain(from, TUNE.resPass);
-    gain(p, TUNE.resPass * 0.5);
-  }
-  const selfGap = prev && prev.p === p.idx && match.tick - prev.tick < T(TUNE.resSelfGap);
-  if (p.touchCd <= 0 && !selfGap) {
-    gain(p, TUNE.resTouch);
-    p.touchCd = TUNE.resTouchCd;
-  }
-  match.touches.push({ p: p.idx, team: p.team, tick: match.tick, kind });
-  if (match.touches.length > 8) match.touches.shift();
-  match.emit({ t: 'touch', p: p.idx, speed });
-  checkSave(match, p);
-}
-export function gain(p: PlayerS, amount: number) {
-  const a = Math.min(amount, p.resBudget);
-  if (a <= 0) return;
-  p.resBudget -= a;
-  p.resonance = Math.min(100, p.resonance + a);
 }

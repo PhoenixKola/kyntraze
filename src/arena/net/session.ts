@@ -328,7 +328,7 @@ export class NetSession implements Session {
               y: 450,
             }) as unknown as RView['players'][number],
         ),
-        core: { x: 800, y: 450, vx: 0, vy: 0, spin: 0 },
+        core: { x: 800, y: 450, vx: 0, vy: 0, spin: 0, z: 0, heat: '', heatP: -1, holder: -1 },
         pads: [],
         zones: [],
         fields: [],

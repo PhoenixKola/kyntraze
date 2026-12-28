@@ -99,6 +99,25 @@ export class Projection {
     }
     return -1;
   }
+  /** the unit under a point, by its body as well as its cell; the body whose middle is nearest wins */
+  unitAt(cells: readonly number[], px: number, py: number): number {
+    const on = this.cellAt(px, py);
+    if (cells.includes(on)) return on;
+    let best = -1,
+      near = Number.POSITIVE_INFINITY;
+    for (const id of cells) {
+      const p = this.cell(id),
+        dx = (px - p.x) / p.s,
+        dy = (py - (p.y - p.s * 0.45)) / p.s;
+      if (Math.abs(dx) > 0.46 || Math.abs(dy) > 0.8) continue;
+      const d = dx * dx + dy * dy * 0.5;
+      if (d < near) {
+        near = d;
+        best = id;
+      }
+    }
+    return best;
+  }
 }
 function inside(poly: { x: number; y: number }[], x: number, y: number): boolean {
   let c = false;

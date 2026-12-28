@@ -90,7 +90,7 @@ export function ResultCard({
   online?: { eliminated: boolean; left: number; onContinue: () => void };
 }) {
   const L = m.last!,
-    you = L.winner === 0 ? 'win' : L.winner === null ? 'draw' : 'loss',
+    you = L.winner === 0 ? 'win' : L.winner !== null || (L.kind === 'neutral' && L.damage[0] > 0) ? 'loss' : 'draw',
     n = L.kind === 'neutral' ? neutralFor(L.round) : null,
     foeName = n ? n.name : nameOf(L.foe ?? -1);
   const gain = L.income[0] ?? 0,

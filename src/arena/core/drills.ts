@@ -1,4 +1,4 @@
-/** Practice academy: eight state-checked drills. Every objective is verified from sim events and positions, never from timers alone. */
+/** Practice academy: nine state-checked drills. Every objective is verified from sim events and positions, never from timers alone. */
 import { HEROES } from '../content/kits';
 import type { Match } from './sim';
 import { buildLineup } from './lineup';
@@ -69,6 +69,19 @@ export const DRILLS: DrillDef[] = [
     gold: 40,
     silver: 60,
     mode: '2v2',
+    opponents: 'idle',
+  },
+  {
+    id: 'over_top',
+    name: 'Over the Top',
+    blurb: 'Lift the core past a rival.',
+    steps: 'Run at the rival with the core and lift it over them (V, or press the right stick).',
+    unit: 'lifts',
+    target: 4,
+    limit: 80,
+    gold: 32,
+    silver: 52,
+    mode: '1v1',
     opponents: 'idle',
   },
   {
@@ -225,6 +238,9 @@ export class Drill {
       case 'pass_receive':
         this.pass(m, me, evs);
         break;
+      case 'over_top':
+        this.overTop(m, me, evs);
+        break;
       case 'boost_intercept':
         this.intercept(m, evs);
         break;
@@ -254,6 +270,8 @@ export class Drill {
     c.curve = 0;
     c.curveX = 0;
     c.curveY = 0;
+    c.z = 0;
+    c.vz = 0;
     c.lastX = x;
     c.lastY = y;
   }
@@ -283,6 +301,9 @@ export class Drill {
         this.moveMate(m);
         break;
       }
+      case 'over_top':
+        this.moveRival(m, me);
+        break;
       case 'boost_intercept':
         this.place(m, 1100, M);
         break;
@@ -388,6 +409,36 @@ export class Drill {
       }
     const c = m.core;
     if (Math.hypot(c.vx, c.vy) < 20 && Math.hypot(c.x - me.x, c.y - me.y) > 600) this.place(m, me.x + 70, me.y);
+  }
+  /** the rival steps in front of you again, and the core comes back to your feet */
+  private moveRival(m: Match, me: { x: number; y: number }) {
+    const rival = m.players.find(p => p.team === 1)!,
+      x = me.x < FIELD.w / 2 ? me.x + 330 : me.x - 330,
+      y = Math.max(160, Math.min(FIELD.h - 160, me.y + this.rng.range(-90, 90)));
+    Object.assign(rival, { x, y, vx: 0, vy: 0 });
+    this.markers = [{ x, y, r: 44, col: '#ff8fc0', label: '⌃' }];
+    this.place(m, me.x + (x > me.x ? 60 : -60), me.y);
+    this.wait = 0;
+  }
+  private overTop(m: Match, me: { idx: number; x: number; y: number }, evs: Ev[]) {
+    for (const e of evs)
+      if (e.t === 'over' && e.p === me.idx) {
+        this.progress++;
+        this.flash = 1;
+        this.hint = `Over the top: ${this.progress} of ${this.def.target}.`;
+        this.wait = 0.9;
+      }
+    if (this.wait > 0) {
+      this.wait -= 1 / 60;
+      if (this.wait <= 0 && this.progress < this.def.target) this.moveRival(m, me);
+      return;
+    }
+    const c = m.core;
+    if (Math.hypot(c.x - me.x, c.y - me.y) > 420 || m.touches[m.touches.length - 1]?.team === 1) {
+      this.misses++;
+      this.hint = 'Closer: lift it one step in front of them.';
+      this.moveRival(m, me);
+    }
   }
   private intercept(m: Match, evs: Ev[]) {
     const c = m.core;

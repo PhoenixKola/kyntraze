@@ -1,7 +1,8 @@
 /** Hero abilities, familiars and fields. Presentation never decides outcomes: everything here changes only deterministic sim state. */
 import { T, aimOf, hyp, unit } from './units';
-import { gain, hit } from './contact';
+import { hit } from './contact';
 import type { Match } from './sim';
+import { gain, kindle } from './touch';
 import { AB, HEROES, TUNE, formMods } from '../content/kits';
 import { strikeArc } from './aim';
 import { AIM_RANGE, CORE_R, DT, FIELD, HELD, PLAYER_R, type FamS, type FieldS, type PlayerS } from './types';
@@ -88,10 +89,16 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
           reach = PLAYER_R + CORE_R + AB.celestial_arc.reach,
           side = p.inp.mx * -ay + p.inp.my * ax >= 0 ? 1 : -1;
         if (d <= reach && (dx * ax + dy * ay) / Math.max(d, 1) > -0.2) {
-          hit(m, p, ax, ay, AB.celestial_arc.power * mods(p).strike, 3);
+          const pace = AB.celestial_arc.power * mods(p).strike,
+            [ox, oy] = swingOut(ax, ay, (side * AB.celestial_arc.curve * AB.celestial_arc.curveT) / 2 / pace);
+          hit(m, p, ox, oy, pace, 3);
           m.core.curve = T(AB.celestial_arc.curveT);
           m.core.curveX = -ay * side * AB.celestial_arc.curve;
           m.core.curveY = ax * side * AB.celestial_arc.curve;
+          m.core.z = Math.max(m.core.z, 1);
+          m.core.vz = AB.celestial_arc.lift;
+          m.core.over = [];
+          kindle(m, p, AB.celestial_arc.heat);
           p.abilT = 0;
         } else {
           refund = 0.5;
@@ -329,7 +336,15 @@ function start(p: PlayerS, kind: string, dx: number, dy: number, ticks: number, 
   p.feintT = 0;
 }
 
+/** A curved shot starts off to the other side, so the curve brings it to where it was aimed. */
+function swingOut(ax: number, ay: number, turn: number): [number, number] {
+  const cs = Math.cos(turn),
+    sn = Math.sin(-turn);
+  return [ax * cs - ay * sn, ax * sn + ay * cs];
+}
+
 function riftStep(m: Match, p: PlayerS, ax: number, ay: number): boolean {
+  const carry = m.core.holder === p.idx;
   for (
     let d = Math.min(AB.rift_step.dist, aimDist(p, AB.rift_step.dist, AB.rift_step.dist, AB.rift_step.minDist));
     d >= AB.rift_step.minDist;
@@ -338,11 +353,19 @@ function riftStep(m: Match, p: PlayerS, ax: number, ay: number): boolean {
     const x = p.x + ax * d,
       y = p.y + ay * d;
     if (x < PLAYER_R + 6 || x > FIELD.w - PLAYER_R - 6 || y < PLAYER_R + 6 || y > FIELD.h - PLAYER_R - 6) continue;
-    if (hyp(x - m.core.x, y - m.core.y) < PLAYER_R + CORE_R + 6) continue;
+    if (!carry && hyp(x - m.core.x, y - m.core.y) < PLAYER_R + CORE_R + 6) continue;
     if (m.players.some(q => q !== p && q.active && hyp(q.x - x, y - q.y) < PLAYER_R * 2 + 6)) continue;
     m.emit({ t: 'ability', p: p.idx, slot: 0, kind: 'rift_from' });
     p.x = x;
     p.y = y;
+    if (carry) {
+      const r = CORE_R + 4;
+      m.core.x = Math.max(r, Math.min(FIELD.w - r, x + ax * (PLAYER_R + CORE_R + 6)));
+      m.core.y = Math.max(r, Math.min(FIELD.h - r, y + ay * (PLAYER_R + CORE_R + 6)));
+      m.core.vx = m.core.vy = m.core.vz = m.core.z = 0;
+      m.core.curve = 0;
+      kindle(m, p, AB.rift_step.heat);
+    }
     return true;
   }
   return false;
@@ -360,16 +383,15 @@ export function tickAction(m: Match, p: PlayerS) {
     p.vy = gy * sp * mods(p).speed;
     p.fx = p.abilDx;
     p.fy = p.abilDy;
-    if (!p.abilHit && m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, strikeArc(helped(p), p.abilArc), p.abilReach, 4))
+    if (!p.abilHit && m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, strikeArc(helped(p), p.abilArc), p.abilReach, 4)) {
       p.abilHit = true;
+      kindle(m, p, k === 'solar_drive' ? AB.solar_drive.heat : AB.ember_pounce.heat);
+    }
     for (const q of m.players)
       if (q.active && q.team !== p.team && hyp(q.x - p.x, q.y - p.y) < PLAYER_R * 2 + 4) {
         const [nx, ny] = unit(q.x - p.x, q.y - p.y);
-        if (k === 'ember_pounce') m.stagger(q, AB.ember_pounce.stagger, nx * 120, ny * 120);
-        else {
-          q.vx += nx * AB.solar_drive.shove * 0.35;
-          q.vy += ny * AB.solar_drive.shove * 0.35;
-        }
+        if (k === 'ember_pounce') m.stagger(q, AB.ember_pounce.stagger, nx * 320, ny * 320);
+        else m.stagger(q, 0.25, nx * AB.solar_drive.shove, ny * AB.solar_drive.shove);
       }
   } else if (k === 'gravity_drive') {
     const [gx, gy] = driveTo(m, p);
@@ -379,6 +401,11 @@ export function tickAction(m: Match, p: PlayerS) {
     p.fy = p.abilDy;
     if (!p.abilHit && m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, strikeArc(helped(p), p.abilArc), p.abilReach, 4)) {
       p.abilHit = true;
+      kindle(m, p, AB.gravity_drive.heat);
+      const pace = hyp(m.core.vx, m.core.vy),
+        [ox, oy] = swingOut(m.core.vx / pace, m.core.vy / pace, (p.feintT * AB.gravity_drive.bend * AB.gravity_drive.bendT) / 2 / pace);
+      m.core.vx = ox * pace;
+      m.core.vy = oy * pace;
       m.core.curve = T(AB.gravity_drive.bendT);
       m.core.curveX = -p.abilDy * p.feintT * AB.gravity_drive.bend;
       m.core.curveY = p.abilDx * p.feintT * AB.gravity_drive.bend;
@@ -397,9 +424,14 @@ export function tickAction(m: Match, p: PlayerS) {
         m.core.vx = p.vx;
         m.core.vy = p.vy;
       }
+      if (el === stepT)
+        for (const q of m.players)
+          if (q.active && q.team !== p.team && hyp(q.x - p.x, q.y - p.y) < AB.comet_feint.r) m.stagger(q, AB.comet_feint.stagger, 0, 0);
     } else if (el >= T(AB.comet_feint.delay) && !p.abilHit) {
-      if (m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, strikeArc(helped(p), p.abilArc), p.abilReach, 4))
+      if (m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, strikeArc(helped(p), p.abilArc), p.abilReach, 4)) {
         p.abilHit = true;
+        kindle(m, p, AB.comet_feint.heat);
+      }
     }
     if (el < T(AB.comet_feint.delay)) {
       p.fx = p.abilDx;
@@ -412,6 +444,10 @@ export function tickAction(m: Match, p: PlayerS) {
 export function tickObjects(m: Match) {
   for (const z of m.zones) {
     z.t--;
+    if (z.kind === 'slow')
+      for (const q of m.players)
+        if (q.active && q.team === z.team && q.zoneSlow >= 1 && hyp(q.x - z.x, q.y - z.y) < z.r + PLAYER_R * 0.5)
+          q.zoneSlow = AB.fox_trail.haste;
     for (const q of m.players)
       if (q.active && q.team !== z.team && hyp(q.x - z.x, q.y - z.y) < z.r + PLAYER_R * 0.5)
         q.zoneSlow = Math.min(

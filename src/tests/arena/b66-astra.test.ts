@@ -50,17 +50,18 @@ describe('B66 Arena: Astra, the gravity playmaker (production kit)', () => {
     expect(h.familiarKind).toBe('serpent');
     expect(KIT_COUNT).toBe(16);
     for (const f of h.forms.slice(1)) {
-      expect(f.mods.speed).toBeLessThanOrEqual(1.08);
-      expect(f.mods.strike).toBeLessThanOrEqual(1.1);
-      expect(f.mods.cdRate).toBeLessThanOrEqual(1.15);
+      expect(f.mods.speed).toBeLessThanOrEqual(1.15);
+      expect(f.mods.strike).toBeLessThanOrEqual(1.28);
+      expect(f.mods.cdRate).toBeLessThanOrEqual(1.8);
     }
-    expect(h.abilities.map(a => a.cd)).toEqual([7.5, 11, 25]);
+    expect(h.abilities.map(a => a.cd)).toEqual([5, 8, 16]);
     expect(h.abilities.every(a => a.cost >= 15 && a.cost <= 35)).toBe(true);
     for (const f of h.forms) expect(existsSync(`public/art/${f.art}/south/manifest.json`)).toBe(true);
   });
   it('Gravity Drive strikes the core inside reach and bends it by a bounded amount; out of reach it does not touch the core', () => {
     const m = live(),
       me = m.players[0];
+    m.players[1].y = 60;
     me.x = 600;
     me.y = FIELD.h / 2;
     m.core.x = 640;

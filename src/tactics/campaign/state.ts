@@ -117,7 +117,11 @@ export function objective(c: CampaignState, _p: Profile): Objective {
     if (s.kind === 'scene' && s.area) return { text: `Go to ${CHAPTERS.find(ch => ch.area === s.area)?.name ?? s.area}`, area: s.area };
     if (s.kind === 'end') break;
   }
-  return { text: 'The watch is kept. Rematch, finish quests, or rest.', area: c.area };
+  const left = QUESTS.some(q => c.quests[q.id] !== 'done');
+  return {
+    text: `The watch is kept. ${left ? 'Finish the quests that are left, or fight a foe again.' : 'Fight any foe again, or rest.'}`,
+    area: c.area,
+  };
 }
 
 export type MarkerState = 'story' | 'trial' | 'cleared';

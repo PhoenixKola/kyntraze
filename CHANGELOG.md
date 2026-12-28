@@ -1,5 +1,17 @@
 # Changelog
 
+## Outplay them in Arena, and clearer battles everywhere
+
+- Arena: the core has height. V lifts it over a rival, a second press keeps it in the air, and a strike in the air is a volley. The core stays close to your feet when you run with it, charged strikes and volleys bend when you hit them while running sideways, and a dash into the rival who carries the core knocks it loose.
+- Arena: an awakening changes the core as well as you. Kai's shots burn and knock rivals over, Ren's leap off the walls and slow whoever is near, Sora's turn to the open corner, Vex's slip through the first rival, Astra's weigh on rivals.
+- Arena: every ability is stronger and comes back much sooner. A ninth drill teaches the lift. Online matches need the updated game server.
+- Beasts: the commands are a clear tray with their keys on them (1 to 4, B, R, Q, E, F, L). Each technique shows how much of the foe's health it takes and whether it knocks out. The battle log is new: one line for each action, with who, what and the health that is left.
+- Beasts: after a battle the result shows at once, without a glimpse of the map.
+- Tactics: battles and the loading screen fill the whole window at every shape. The Drive ring around the portrait is new, the goal at the top of the map has a proper sign, and Options shows every choice with what it does.
+- Convergence: relics can be dragged onto a unit, on the board or the bench. Round, victory and defeat have new banners and a new result card, familiars stand in their circle, and texts and relics no longer overlap or leave their frames.
+- `?unlock=all` now leaves nothing to earn: Beasts quests, secrets and milestones, Tactics quests, Convergence badges and lessons, and the Legends academy and path badges are all complete, in the separate save.
+- Older saves keep working.
+
 ## Fracture Legends: a table you can read
 
 - The duel log is new. It goes round by round, and every step shows its card, who did it, on whom, and under it what changed: health before and after, what was destroyed, what was gained. Any card in it opens when you click it.

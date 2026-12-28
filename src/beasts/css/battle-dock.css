@@ -1,0 +1,454 @@
+/* the command tray: four attacks, then everything that is not an attack */
+.bs-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  height: var(--dock);
+  padding: 0 max(1.3em, calc(50% - 49em)) 1em;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.1em;
+  align-items: end;
+}
+.bs-dock::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.9em 0 0;
+  background: linear-gradient(180deg, rgba(38, 26, 14, 0.88), rgba(12, 8, 4, 0.96));
+  border-top: 1px solid var(--edge);
+  box-shadow:
+    0 -1em 2.4em rgba(0, 0, 0, 0.35),
+    inset 0 0.25em 0 -0.12em rgba(255, 226, 160, 0.16);
+}
+.bs-moves {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7em;
+}
+.bs-key {
+  position: absolute;
+  z-index: 1;
+  left: 0.35em;
+  top: -0.55em;
+  min-width: 1.55em;
+  margin: 0;
+  padding: 0 0.35em;
+  text-align: center;
+  font: 800 max(10px, 0.8em) / 1.5 var(--sans);
+  opacity: 1;
+  color: #2a1a0a;
+  background: linear-gradient(180deg, #fff3cf, #e0bd78);
+  border: 1px solid #5a3b14;
+  border-radius: 0.35em;
+  box-shadow: 0 0.14em 0 #5a3b14;
+}
+.bs-move {
+  --aff: #9a8660;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.7em;
+  height: 5.6em;
+  padding: 0.35em 0.8em 0.75em 0.65em;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: var(--cream);
+  border-radius: 0.7em;
+  border: 0.12em solid color-mix(in srgb, var(--aff) 55%, #f0cf8a);
+  background:
+    radial-gradient(90% 150% at 0 0, color-mix(in srgb, var(--aff) 60%, transparent), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--aff) 42%, #1a1109), color-mix(in srgb, var(--aff) 15%, #0e0804));
+  box-shadow:
+    0 0.3em 0 color-mix(in srgb, var(--aff) 30%, #0a0602),
+    0 0.6em 1.1em rgba(0, 0, 0, 0.5),
+    inset 0 0.08em 0 rgba(255, 255, 255, 0.25);
+  transition:
+    transform 0.14s,
+    box-shadow 0.14s,
+    filter 0.2s;
+}
+.bs-move:hover:not(:disabled),
+.bs-move:focus-visible {
+  z-index: 3;
+  transform: translateY(-0.3em);
+  border-color: #fff1c4;
+  box-shadow:
+    0 0.6em 0 color-mix(in srgb, var(--aff) 30%, #0a0602),
+    0 0 1.6em color-mix(in srgb, var(--aff) 80%, transparent),
+    inset 0 0.08em 0 rgba(255, 255, 255, 0.35);
+}
+.bs-move:active:not(:disabled) {
+  transform: translateY(0.22em);
+  box-shadow: 0 0.08em 0 color-mix(in srgb, var(--aff) 30%, #0a0602);
+}
+.bs-move:disabled {
+  cursor: not-allowed;
+}
+.bs-dock[data-ready] .bs-move:disabled {
+  filter: saturate(0.35) brightness(0.62);
+}
+.bs-dock .bs-move,
+.bs-dock .bs-act {
+  transition:
+    transform 0.14s,
+    box-shadow 0.14s,
+    filter 0.25s,
+    opacity 0.25s;
+}
+.bs-dock:not([data-ready]) :is(.bs-move, .bs-act) {
+  filter: brightness(0.55) saturate(0.6);
+}
+.bs-move-gem {
+  width: 3.3em;
+  height: 3.3em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 0.14em solid #e6bd6c;
+  background: radial-gradient(
+    circle at 36% 28%,
+    color-mix(in srgb, var(--aff) 45%, #fff),
+    var(--aff) 50%,
+    color-mix(in srgb, var(--aff) 45%, #000)
+  );
+  box-shadow:
+    0 0.15em 0.5em rgba(0, 0, 0, 0.5),
+    inset 0 -0.2em 0.4em rgba(0, 0, 0, 0.35);
+}
+.bs-move-gem svg path {
+  fill: #fff8e4;
+  stroke: rgba(0, 0, 0, 0.4);
+}
+.bs-move-gem svg circle {
+  stroke: #fff8e4;
+}
+.bs-move-b {
+  display: grid;
+  gap: 0.15em;
+  min-width: 0;
+}
+.bs-move-b > b {
+  font: 800 1.25em / 1.15 var(--serif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bs-move-s {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  white-space: nowrap;
+  font: 600 max(10px, 0.9em) var(--sans);
+  color: #e9dab4;
+}
+.bs-move-s .dmg b {
+  font-size: 1.4em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.bs-move-s .cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  margin-left: auto;
+  padding: 0.02em 0.5em 0.02em 0.3em;
+  border-radius: 1em;
+  color: #ffe27a;
+  background: rgba(0, 0, 0, 0.42);
+  font-weight: 800;
+}
+.bs-move.no .cost {
+  color: #ffd2c4;
+  background: #8f2413;
+}
+.bs-move-s .cost svg {
+  fill: currentColor;
+  stroke: none;
+}
+/* how much of the opponent's remaining health it takes: sure part solid, lucky part pale */
+.bs-move-bite {
+  position: absolute;
+  left: 0.65em;
+  right: 0.65em;
+  bottom: 0.38em;
+  height: 0.28em;
+  border-radius: 1em;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.5);
+}
+.bs-move-bite > * {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #ffe2a0;
+}
+.bs-move-bite s {
+  opacity: 0.4;
+}
+.bs-move.ko .bs-move-bite > * {
+  background: #ff7a55;
+}
+.bs-move-tag {
+  position: absolute;
+  z-index: 1;
+  right: 0.6em;
+  bottom: calc(100% - 0.75em);
+  padding: 0.1em 0.75em;
+  border-radius: 1em;
+  font: 800 max(10px, 0.8em) / 1.45 var(--sans);
+  white-space: nowrap;
+  color: #dcffd0;
+  background: #1f5a16;
+  border: 1px solid #8fe070;
+  box-shadow: 0 0.2em 0.5em rgba(0, 0, 0, 0.5);
+}
+.bs-move.down .bs-move-tag {
+  color: #d9d3c8;
+  background: #3a342c;
+  border-color: #8d8576;
+}
+.bs-move.ko .bs-move-tag {
+  color: #fff;
+  background: #b3240e;
+  border-color: #ffb08a;
+}
+.bs-move.sig {
+  border-color: #ffd978;
+}
+.bs-move.sig::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 0.13em;
+  background: linear-gradient(110deg, #ffd978 30%, #fffbe6 48%, #ffd978 66%) 0 0 / 260% 100%;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: bs-shimmer 4s linear infinite;
+  pointer-events: none;
+}
+.bs-acts {
+  display: grid;
+  grid-template-columns: repeat(6, 3.75em);
+  grid-auto-rows: 2.5em;
+  gap: 0.6em 0.35em;
+}
+.bs-act {
+  position: relative;
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-width: 0;
+  padding: 0 0.5em;
+  border: 0.1em solid #b98d45;
+  border-radius: 0.6em;
+  background: linear-gradient(180deg, #54391f, #26180c);
+  box-shadow:
+    0 0.22em 0 #120a04,
+    inset 0 0.08em 0 rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  font: inherit;
+  color: var(--cream);
+}
+.bs-acts[data-n="5"] .bs-act:nth-child(-n + 2),
+.bs-acts[data-n="4"] .bs-act,
+.bs-acts[data-n="3"] .bs-act {
+  grid-column: span 3;
+}
+.bs-acts[data-n="3"] .bs-act:first-child {
+  grid-column: 1 / -1;
+}
+.bs-act-i {
+  flex: none;
+  display: grid;
+  color: #ffd98a;
+}
+.bs-act-i svg {
+  width: 1.5em;
+  height: 1.5em;
+}
+.bs-act > b {
+  font: 700 max(10px, 1em) / 1 var(--sans);
+}
+.bs-act > small {
+  opacity: 1;
+  font: 800 max(10px, 0.85em) / 1 var(--sans);
+  color: #ffe27a;
+}
+.bs-act:hover:not(:disabled),
+.bs-act:focus-visible {
+  transform: translateY(-0.12em);
+  border-color: #fff1c4;
+  background: linear-gradient(180deg, #7a5530, #38240f);
+}
+.bs-act:active:not(:disabled) {
+  transform: translateY(0.16em);
+  box-shadow: 0 0.06em 0 #120a04;
+}
+.bs-act.gold {
+  color: #2d1a05;
+  border-color: #ffe9b0;
+  background: linear-gradient(180deg, #ffe3a0, #cf9430);
+}
+.bs-act.gold :is(.bs-act-i, small) {
+  color: #4a2c08;
+}
+.bs-act.gold:hover:not(:disabled),
+.bs-act.gold:focus-visible {
+  background: linear-gradient(180deg, #fff1c8, #e2aa44);
+}
+.bs-dock[data-ready] .bs-act:disabled,
+.bs-act[aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: grayscale(0.7) brightness(0.6);
+}
+.bs-move .bs-tip,
+.bs-act .bs-tip {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  bottom: calc(100% + 1em);
+  width: 19em;
+  padding: 0.75em 1em;
+  transform: translate(-50%, 0.4em);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  text-align: left;
+  display: grid;
+  gap: 0.3em;
+  font: 500 max(10px, 0.95em) / 1.4 var(--sans);
+  white-space: normal;
+  color: #f4ead0;
+  background: linear-gradient(180deg, rgba(48, 34, 20, 0.985), rgba(17, 11, 6, 0.99));
+  border: 1px solid var(--edge);
+  border-radius: 0.7em;
+  box-shadow: 0 0.8em 2em rgba(0, 0, 0, 0.7);
+  transition:
+    opacity 0.14s,
+    transform 0.14s;
+}
+.bs-move:hover .bs-tip,
+.bs-move:focus-visible .bs-tip,
+.bs-acts .bs-act:hover .bs-tip,
+.bs-acts .bs-act:focus-visible .bs-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+.bs-move:first-child .bs-tip {
+  left: 0;
+  transform: none;
+}
+.bs-dock:not([data-ready]) .bs-tip {
+  display: none;
+}
+.bs-battle:has(.bs-dock[data-ready] .bs-move:hover) .bs-narr {
+  opacity: 0;
+}
+.bs-act .bs-tip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.bs-tip > b {
+  font: 800 1.15em / 1.2 var(--serif);
+  color: #ffd98a;
+}
+.bs-tip em {
+  margin-left: 0.7em;
+  font: 800 max(10px, 0.62em) var(--sans);
+  letter-spacing: 0.14em;
+  color: #ffe27a;
+  vertical-align: middle;
+}
+.bs-tip-k {
+  color: var(--dim);
+  font-size: max(10px, 0.9em);
+}
+.bs-tip-m {
+  font-weight: 700;
+}
+.bs-tip-m.up {
+  color: #a6f088;
+}
+.bs-tip-m.down {
+  color: #ffb59c;
+}
+@media (max-width: 980px), (max-height: 560px) {
+  .bs-battle {
+    --dock: 6.9em;
+  }
+  .bs-dock {
+    gap: 0.6em;
+    padding: 0 0.7em 0.7em;
+  }
+  .bs-moves {
+    gap: 0.4em;
+  }
+  .bs-move {
+    height: 4.9em;
+    gap: 0.45em;
+    padding: 0.25em 0.45em 0.6em 0.4em;
+  }
+  .bs-move-gem {
+    width: 2.3em;
+    height: 2.3em;
+  }
+  .bs-move-gem svg {
+    width: 1.4em;
+    height: 1.4em;
+  }
+  .bs-move-b > b {
+    font-size: 1.05em;
+  }
+  .bs-move-s {
+    gap: 0.3em;
+  }
+  .bs-move-s .dmg {
+    font-size: 0.92em;
+  }
+  .bs-acts {
+    grid-template-columns: repeat(6, 3em);
+    grid-auto-rows: 2.2em;
+    gap: 0.5em 0.25em;
+  }
+  .bs-act {
+    gap: 0.25em;
+    padding: 0 0.2em;
+  }
+  .bs-act-i svg {
+    width: 1.2em;
+    height: 1.2em;
+  }
+}
+@media (max-width: 760px) {
+  .bs-battle {
+    --dock: 10.4em;
+  }
+  .bs-moves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75em 0.4em;
+  }
+  .bs-move {
+    height: 4.2em;
+  }
+  .bs-acts {
+    grid-template-columns: repeat(6, 2.6em);
+    grid-auto-rows: 2.75em;
+    gap: 0.65em 0.3em;
+  }
+  .bs-acts[data-n] .bs-act {
+    grid-column: span 3;
+  }
+  .bs-acts:is([data-n="5"], [data-n="3"]) .bs-act:first-child {
+    grid-column: 1 / -1;
+  }
+}

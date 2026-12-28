@@ -203,7 +203,7 @@ export class LocalSession implements Session {
       if (e.t === 'strike' && mine(e.p))
         this.hold = Math.max(
           this.hold,
-          e.kind === STRIKE_KIND.charged || e.kind === STRIKE_KIND.dash || e.kind === STRIKE_KIND.ability
+          e.kind === STRIKE_KIND.charged || e.kind === STRIKE_KIND.volley || e.kind === STRIKE_KIND.dash || e.kind === STRIKE_KIND.ability
             ? 0.06 + 0.03 * Math.min(1, e.speed / 1500)
             : e.kind === STRIKE_KIND.pass
               ? 0

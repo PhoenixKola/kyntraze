@@ -114,12 +114,17 @@ test('controller only: title, new game, story, walking, menus, travel and a batt
   await tap(page, 'DOWN');
   await page.getByTestId('tx-tab-options').focus();
   await tap(page, 'A');
-  await page.getByTestId('tx-opt-timing').focus();
+  const relaxed = page.getByTestId('tx-opt-timing-extended'),
+    auto = page.getByTestId('tx-opt-timing-auto');
+  await auto.focus();
+  await tap(page, 'LEFT');
+  await expect(relaxed).toBeFocused();
   await tap(page, 'A');
-  await tap(page, 'UP');
-  await expect(page.getByTestId('tx-opt-timing-extended')).toBeFocused();
-  await tap(page, 'B');
-  await expect(page.getByTestId('tx-opt-timing-extended')).toHaveCount(0);
+  await expect(relaxed).toHaveAttribute('aria-checked', 'true');
+  await tap(page, 'RIGHT');
+  await expect(auto).toBeFocused();
+  await tap(page, 'A');
+  await expect(auto).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByTestId('tx-campmenu')).toBeVisible();
   await tap(page, 'B');
   await expect(page.getByTestId('tx-campmenu')).toHaveCount(0);

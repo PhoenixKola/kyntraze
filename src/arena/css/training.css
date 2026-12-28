@@ -156,6 +156,9 @@
   color: var(--kz-theme-hi);
 }
 .am-drill.free {
+  grid-column: 1 / -1;
+  grid-template: minmax(0, 1fr) / 1fr 2fr;
+  align-items: center;
   background: linear-gradient(160deg, rgb(18 92 108 / 0.9), rgb(var(--kz-veil) / 0.9));
 }
 .am-board {

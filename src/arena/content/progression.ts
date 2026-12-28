@@ -63,7 +63,7 @@ export const MILESTONES: Milestone[] = [
   { id: 'final_form', name: 'Overdrive', text: 'Reach a hero’s final form.', reward: 'celebration2' },
   { id: 'cup_finish', name: 'Cup Run', text: 'Complete the Fracture Cup.', reward: 'banner3' },
   { id: 'cup_win', name: 'Cup Champion', text: 'Win the Fracture Cup.', reward: 'core3' },
-  { id: 'drill_graduate', name: 'Academy Graduate', text: 'Complete all eight drills.', reward: 'trail3', target: 8 },
+  { id: 'drill_graduate', name: 'Academy Graduate', text: 'Complete eight drills.', reward: 'trail3', target: 8 },
   { id: 'drill_gold', name: 'Gold Standard', text: 'Earn gold medals on four drills.', reward: 'emblem3', target: 4 },
   { id: 'overtime_win', name: 'Sudden Death', text: 'Win in overtime or a shoot-out.', reward: 'celebration3' },
   { id: 'veteran', name: 'Veteran', text: 'Play ten real matches.', reward: null, target: 10 },

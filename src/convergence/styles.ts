@@ -3,6 +3,7 @@ import '../ui/themedSelect.css';
 import './css/stage.css';
 import './css/shop.css';
 import './css/tournament.css';
+import './css/banner.css';
 import './css/online-table.css';
 import './css/readability.css';
 import './css/sides.css';

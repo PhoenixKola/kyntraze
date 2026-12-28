@@ -11,6 +11,35 @@ export function RelicIcon({ id, className = '' }: { id: string; className?: stri
   return <img className={`cv-relic ${className}`} src={relicIcon(id)} alt="" draggable={false} />;
 }
 
+/** The relic in your hand, and what it would do for the unit under it. */
+export function RelicGhost({ m, at }: { m: Match; at: { inst: number; x: number; y: number; uid: number | null } }) {
+  const s = m.seats[0],
+    unit = at.uid !== null ? s.pieces[at.uid] : null,
+    can = at.uid !== null ? canEquip(m, 0, at.inst, at.uid) : null,
+    pv = at.uid !== null && can?.ok ? previewStats(m, s, at.uid, at.inst) : null;
+  return (
+    <div className="cv-ghost relic" style={{ left: at.x, top: at.y }} aria-hidden="true" data-on={can ? (can.ok ? 'yes' : 'no') : ''}>
+      <RelicIcon id={RELIC[m.relics[at.inst]].id} />
+      {unit && can && (
+        <p data-testid="cv-ghost-note">
+          <b>{defOf(unit.def).name}</b>
+          {can.ok
+            ? pv &&
+              (['hp', 'atk', 'armor', 'resist'] as const).map(
+                k =>
+                  pv.after[k] !== pv.now[k] && (
+                    <span key={k}>
+                      {k.toUpperCase()} {pv.now[k]} → <i>{pv.after[k]}</i>
+                    </span>
+                  ),
+              )
+            : can.reason}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** stats of a piece with and without an extra relic (bench pieces carry no trait or doctrine modifiers) */
 export function previewStats(m: Match, s: SeatState, uid: number, inst: number | null) {
   const p = s.pieces[uid],

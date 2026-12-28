@@ -355,6 +355,8 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
   }, 'Escape');
 
   const o = objective(campaign, profile),
+    kept = completed(campaign),
+    [, goal, more] = /^(.+?)(?:\.\s+(.+))?$/.exec(o.text) ?? ['', o.text, ''],
     chapter = CHAPTERS[chapterOf(campaign) - 1],
     party = roster(campaign),
     ordered = [view.leader, ...party.filter(h => h !== view.leader)];
@@ -375,11 +377,15 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
             onClick={() => setOver({ type: 'menu', tab: 'quests', rest: false })}
             data-testid="tx-objective"
           >
-            <i className="gem" aria-hidden="true" />
+            <i className="crest" aria-hidden="true">
+              <img src={icon(kept ? 'menu_story' : o.encounter ? 'impact' : 'menu_quest')} alt="" />
+            </i>
             <span>
-              <small>{o.area !== view.area ? AREAS[o.area].name : 'Now'}</small>
-              <b>{o.text}</b>
+              <small>{kept ? 'Story complete' : o.area !== view.area ? `Next: ${AREAS[o.area].name}` : 'Objective'}</small>
+              <b>{goal}</b>
+              {more && <em>{more}</em>}
             </span>
+            <i className="go" aria-hidden="true" />
           </button>
           <nav aria-label="Menu">
             <button type="button" onClick={() => setOver({ type: 'menu', tab: 'party', rest: false })} data-testid="tx-open-menu">

@@ -155,7 +155,7 @@ export class BoardArt {
       }
       for (const f of this.scene.actors.values()) if (f.def.familiar) this.bondLine(l, f, T);
       if (m.hover >= 0) {
-        if (m.legal.includes(m.hover) && this.scene.heldUid >= 0) glow(m.hover, tile, 1);
+        if (m.legal.includes(m.hover) && (m.equip || this.scene.heldUid >= 0)) glow(m.hover, tile, 1);
         else {
           l.fillStyle(0xffffff, 0.12).fillPoints(p.corners(m.hover, 0.93), true);
           l.lineStyle(2 * d, 0xffffff, 0.7).strokePoints(p.corners(m.hover, 0.93), true);

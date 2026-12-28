@@ -12,6 +12,9 @@ import type { Family } from '../famFx';
 import { sfx } from '../../presentation/audio';
 import { aceOf, sleep } from './shared';
 import type { Options } from '../../core/progress';
+import type { LogRow } from './chronicle';
+/** an open log stays open from one battle to the next */
+let logOpen = false;
 /** The state of a battle on screen and the small motions it is made of. */
 export function useBattleStage({ start, options, title }: { start: BattleState; options: Options; title: string }) {
   const [st, setSt] = useState<BattleState>(start),
@@ -46,12 +49,15 @@ export function useBattleStage({ start, options, title }: { start: BattleState; 
     fxId = useRef(1),
     lastUse = useRef<{ aff: string; cat: string; sig?: boolean; side?: 0 | 1; move?: string } | null>(null);
   const [speed, setSpeed] = useState<1 | 2>(options.battleSpeed),
-    [log, setLog] = useState<string[]>([]),
-    [shown, setShown] = useState(false),
+    [log, setLog] = useState<LogRow[]>([]),
+    [shown, setShownRaw] = useState(logOpen),
     alive = useRef(true),
     popId = useRef(1),
-    doneRef = useRef(false),
-    logRef = useRef<HTMLDivElement>(null);
+    doneRef = useRef(false);
+  const setShown = (on: boolean) => {
+    logOpen = on;
+    setShownRaw(on);
+  };
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -85,13 +91,6 @@ export function useBattleStage({ start, options, title }: { start: BattleState; 
     foe = activeOf(st, 1),
     mySp = SPECIES_BY_ID[me.species],
     foeSp = SPECIES_BY_ID[foe.species];
-  useEffect(() => {
-    logRef.current?.scrollTo({ top: 1e5 });
-  }, [log, shown]);
-  const say = useCallback((t: string) => {
-    setLine(t);
-    setLog(l => [...l.slice(-30), t]);
-  }, []);
   /** the opponent just showed this technique */
   const note = (uid: string, move: MoveId) => setSeen(x => (x[uid]?.includes(move) ? x : { ...x, [uid]: [...(x[uid] ?? []), move] }));
   const nameOf = (s: BattleState, side: 0 | 1, idx?: number) => {
@@ -142,7 +141,7 @@ export function useBattleStage({ start, options, title }: { start: BattleState; 
     lastUse,
     cutIn,
     nameOf,
-    say,
+    say: setLine,
     setAnim,
     spot,
     unit,
@@ -186,8 +185,8 @@ export function useBattleStage({ start, options, title }: { start: BattleState; 
     endReveal,
     cut,
     line,
-    logRef,
     log,
+    setLog,
     setAim,
     bagItem,
     seen: seen[foe.uid] ?? [],

@@ -8,6 +8,7 @@ import { ABILITIES, ENEMIES, HEROES, STATUSES, ULTIMATES, familiarName } from '.
 import { RULES } from '../core/rules';
 import type { BattleController } from '../presentation/BattleController';
 import { portraitUrl } from '../presentation/views';
+import { DriveRing } from './DriveRing';
 
 export const ico = (n: string) => `${ASSET_BASE}ui/icons/${n}.png`;
 export const cmdArt = (n: string) => `${ASSET_BASE}art/tactics/cmd/${n}.webp`;
@@ -37,14 +38,13 @@ function HeroPlate({ ctl, id, full, spend, aimed }: { ctl: BattleController; id:
       data-testid={`tx-party-${id}`}
       style={{ '--c': fid ? FORMS[fid].main : '#f0b850' } as CSSProperties}
     >
-      <span
-        className={`tb-ring ${ready ? 'ready' : ''}`}
-        style={{ '--v': d.drive / RULES.driveMax, '--need': `${(least / RULES.driveMax) * 360}deg` } as CSSProperties}
-        role="progressbar"
-        aria-label="Drive"
-        aria-valuemin={0}
-        aria-valuemax={RULES.driveMax}
-        aria-valuenow={Math.round(d.drive)}
+      <DriveRing
+        value={d.drive / RULES.driveMax}
+        need={least / RULES.driveMax}
+        ready={ready}
+        turns={d.form > 0 ? Math.max(0, h.formLeft) : null}
+        face={portraitUrl(h.defId, d.form)}
+        now={Math.round(d.drive)}
         title={
           ready
             ? 'Drive: ready to transform'
@@ -52,11 +52,7 @@ function HeroPlate({ ctl, id, full, spend, aimed }: { ctl: BattleController; id:
               ? `Drive ${Math.round(d.drive)}: the form lasts while it burns`
               : `Drive ${Math.round(d.drive)} of ${least} to transform`
         }
-      >
-        <span className="tx-face" style={{ backgroundImage: `url(${portraitUrl(h.defId, d.form)})` }} />
-        {d.form === 0 && <u />}
-        {d.form > 0 && <em title="Turns left in this form">{Math.max(0, h.formLeft)}</em>}
-      </span>
+      />
       <div className="tb-body">
         <header>
           <b>{h.name}</b>

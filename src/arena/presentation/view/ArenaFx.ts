@@ -1,4 +1,4 @@
-import { TEAM_COL, heroCol } from './colours';
+import { HEAT_COLS, TEAM_COL, heroCol } from './colours';
 import { ASSET_BASE } from '../../../app/assetBase';
 import { accentLook, beatKeys, coreKey, coreUrl, type Beat } from '../../../presentation/accents';
 import { formIdOf } from '../../../presentation/forms/forms';
@@ -21,7 +21,7 @@ export class ArenaFx {
   // ------------------------------------------------------------------ events -> effects
   event(e: Ev, rv: RView) {
     const P = (i: number) => rv.players[i],
-      core = rv.core,
+      core = { x: rv.core.x, y: rv.core.y - rv.core.z },
       cb = this.view.opts.colorblind;
     switch (e.t) {
       case 'touch': {
@@ -35,7 +35,7 @@ export class ArenaFx {
         if (!p) break;
         this.view.lastHit = p.team;
         this.view.actors.struck(p);
-        this.impact(p, e.kind ?? (e.charged ? STRIKE_KIND.charged : STRIKE_KIND.quick), core, e.speed);
+        this.impact(p, e.kind ?? (e.charged ? STRIKE_KIND.charged : STRIKE_KIND.quick), core, e.speed, HEAT_COLS[rv.core.heat]?.[0]);
         break;
       }
       case 'whiff': {
@@ -119,6 +119,37 @@ export class ArenaFx {
         }
         break;
       }
+      case 'flick': {
+        const p = P(e.p);
+        if (!p) break;
+        this.view.lastHit = p.team;
+        this.view.squash = 0.8;
+        this.ring(rv.core.x, rv.core.y + 6, '#ffffff', 54 + 10 * Math.min(4, e.n), 0.3, 0.6);
+        this.bloom(core.x, core.y, heroCol(p.hero), 90);
+        this.dust(rv.core.x, rv.core.y + 8, -TAU / 4, 5);
+        if (e.n > 1) this.word(core.x, core.y - 60, `JUGGLE ×${e.n}`, heroCol(p.hero), 24 + 3 * Math.min(4, e.n));
+        break;
+      }
+      case 'over': {
+        const p = P(e.p),
+          q = P(e.over);
+        if (!p || !q) break;
+        this.word(q.x, q.y - 165, 'OVER THE TOP', heroCol(p.hero), 32);
+        this.ring(q.x, q.y, heroCol(p.hero), 84, 0.4, 0.6);
+        this.sparks(core.x, core.y, heroCol(p.hero), 10, 240);
+        this.view.stage.rouse(0.45, heroCol(p.hero));
+        break;
+      }
+      case 'tackle': {
+        const p = P(e.p),
+          q = P(e.on);
+        if (!p || !q) break;
+        this.word(q.x, q.y - 150, 'STOLEN', TEAM_COL(p.team, cb), 30);
+        this.ring(q.x, q.y, TEAM_COL(p.team, cb), 96, 0.35, 0.6);
+        this.sparks(q.x, q.y - 20, '#ffffff', 14, 360);
+        this.view.shake(4, 0.16);
+        break;
+      }
       case 'stagger': {
         const p = P(e.p);
         if (p) {
@@ -152,9 +183,10 @@ export class ArenaFx {
     }
   }
   /** a strike meets the core: a flash at the contact, a crescent of the swing and sparks thrown along the shot */
-  private impact(p: PV, kind: number, core: Pt, speed: number) {
-    const col = heroCol(p.hero),
-      big = kind === STRIKE_KIND.charged || kind === STRIKE_KIND.dash || kind === STRIKE_KIND.ability || speed > 1000,
+  private impact(p: PV, kind: number, core: Pt, speed: number, heat?: string) {
+    const col = heat ?? heroCol(p.hero),
+      volley = kind === STRIKE_KIND.volley,
+      big = volley || kind === STRIKE_KIND.charged || kind === STRIKE_KIND.dash || kind === STRIKE_KIND.ability || speed > 1000,
       ram = kind === STRIKE_KIND.ram,
       power = clamp((speed - 500) / 900, 0, 1),
       a = ram ? Math.atan2(p.vy, p.vx) : Math.atan2(p.aimY, p.aimX),
@@ -182,6 +214,12 @@ export class ArenaFx {
     if (big) {
       this.ring(core.x, core.y, '#ffffff', 80, 0.22);
     }
+    if (heat && big) {
+      this.add({ x: core.x, y: core.y, life: 0.5, size: 150, col: heat, kind: 'burst' });
+      this.ring(core.x, core.y, heat, 190, 0.5);
+      this.view.stage.rouse(0.25, heat);
+    }
+    if (volley) this.word(core.x, core.y - 96, 'VOLLEY', col, 34);
     if (pass) return;
     this.view.shake(2 + 6 * power, 0.12 + 0.12 * power);
     if (!this.view.opts.localSeats.includes(p.idx)) return;

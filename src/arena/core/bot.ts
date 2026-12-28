@@ -36,13 +36,36 @@ export const DIFFICULTY: Record<
     charge: number;
     ability: number;
     speed: number;
+    /** chance per tick to lift the core over a rival in the way */ lift: number;
     name: string;
     help: boolean;
   }
 > = {
-  initiate: { reaction: 21, aimErr: 0.2, boost: 0.5, pass: 0.1, charge: 0.1, ability: 0.45, speed: 0.92, name: 'Initiate', help: true },
-  adept: { reaction: 11, aimErr: 0.09, boost: 0.8, pass: 0.3, charge: 0.4, ability: 0.75, speed: 1, name: 'Adept', help: true },
-  ascendant: { reaction: 7, aimErr: 0.035, boost: 1, pass: 0.45, charge: 0.7, ability: 1, speed: 1, name: 'Ascendant', help: true },
+  initiate: {
+    reaction: 21,
+    aimErr: 0.2,
+    boost: 0.5,
+    pass: 0.1,
+    charge: 0.1,
+    ability: 0.45,
+    speed: 0.92,
+    lift: 0,
+    name: 'Initiate',
+    help: true,
+  },
+  adept: { reaction: 11, aimErr: 0.09, boost: 0.8, pass: 0.3, charge: 0.4, ability: 0.75, speed: 1, lift: 0.02, name: 'Adept', help: true },
+  ascendant: {
+    reaction: 7,
+    aimErr: 0.035,
+    boost: 1,
+    pass: 0.45,
+    charge: 0.7,
+    ability: 1,
+    speed: 1,
+    lift: 0.06,
+    name: 'Ascendant',
+    help: true,
+  },
 };
 
 /** Path samples every `every` seconds up to `seconds`, from one integration pass. */
@@ -319,7 +342,7 @@ export class Bot {
       (rescue
         ? far > 110 && p.energy >= TUNE.dashCost && this.rng.chance(D.ability)
         : far > 420 && p.energy > 55 && this.rng.chance(0.25 * D.ability));
-    if (this.rng.chance(D.ability)) plan.ability = this.pickAbility(p, role, c, threat, foes, dir);
+    if (this.rng.chance(D.ability) && call !== CALL.PASS) plan.ability = this.pickAbility(p, role, c, threat, foes, dir);
   }
   /** the height at which the predicted path passes the line x */
   private crossAt(path: { x: number; y: number }[], x: number): number | null {
@@ -386,6 +409,19 @@ export class Bot {
     }
     return -1;
   }
+  /** carrying the core at a rival who stands in the way: over them it goes */
+  private lifts(m: Match, p: PlayerS, k: number): boolean {
+    if (k <= 0 || m.core.holder !== p.idx || p.flickCd > 0) return false;
+    const [ux, uy] = unit(p.vx, p.vy, attackDir(p.team), 0);
+    return (
+      m.players.some(q => {
+        const dx = q.x - p.x,
+          dy = q.y - p.y,
+          d = hyp(dx, dy);
+        return q.active && q.team !== p.team && d > 95 && d < 190 && (dx * ux + dy * uy) / d > 0.85;
+      }) && this.rng.chance(k)
+    );
+  }
   private act_(m: Match, p: PlayerS): Input {
     const D = DIFFICULTY[this.diff],
       plan = this.plan;
@@ -414,6 +450,7 @@ export class Bot {
       press |= PRESS.FORM;
       plan.form = false;
     }
+    if (this.lifts(m, p, D.lift)) press |= PRESS.FLICK;
     if (plan.ability >= 0) {
       const slot = plan.ability;
       plan.ability = -1;

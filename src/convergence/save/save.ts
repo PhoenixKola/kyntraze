@@ -239,6 +239,18 @@ export function activeKey(): string {
   return profileKey(STORES.convergence);
 }
 const slot = saveSlot<ConvergenceProfile>({ limit: SIZE_LIMIT, parse: importProfile });
-export const loadProfile = (kv: KV, key = activeKey()): ConvergenceProfile => slot.load(kv, key).value ?? blankProfile();
+export function loadProfile(kv: KV, key = activeKey()): ConvergenceProfile {
+  const p = slot.load(kv, key).value ?? blankProfile();
+  return key === UNLOCK_ALL_KEY ? withEverything(p) : p;
+}
+/** `?unlock=all`: every badge earned and every lesson done, in its own store */
+export const withEverything = (p: ConvergenceProfile): ConvergenceProfile => ({
+  ...p,
+  progress: {
+    ...p.progress,
+    badges: Object.keys(MILESTONE),
+    academy: Object.fromEntries(LESSON_IDS.map(id => [id, p.progress.academy[id] ?? { done: true, goals: 0 }])),
+  },
+});
 export const writeProfile = (kv: KV, p: ConvergenceProfile, key = activeKey()): boolean => slot.write(kv, p, key);
 export const clearProfile = (kv: KV, key = activeKey()): void => slot.clear(kv, key);

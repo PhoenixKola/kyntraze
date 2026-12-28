@@ -23,6 +23,7 @@ const level = (page: Page, seconds: number) =>
   page.evaluate(sec => {
     const m = (window as unknown as W).__arena!.session.match;
     m.score = [m.score[0], m.score[0]];
+    Object.assign(m.core, { x: 800, y: 450, vx: 0, vy: 0, z: 0, vz: 0 }); // no goal may fall before the clock runs out
     m.clock = Math.round(sec * 60);
   }, seconds);
 const phase = (page: Page) => page.evaluate(() => (window as unknown as W).__arena?.session.match.phase ?? 'gone');
@@ -110,7 +111,7 @@ test('arena flows: drill, couch co-op, pause, overtime, draw, rematch, Cup shoot
     .first()
     .click();
   await page.waitForTimeout(500);
-  await level(page, 2);
+  await level(page, 0.5);
   await page.waitForFunction(
     () => {
       const m = (window as unknown as W).__arena!.session.match;
@@ -120,7 +121,7 @@ test('arena flows: drill, couch co-op, pause, overtime, draw, rematch, Cup shoot
     { timeout: 20000 },
   );
   await page.screenshot({ path: `${dir}/2-overtime.png` });
-  await level(page, 2);
+  await level(page, 0.5);
   const trace: string[] = [];
   for (let t = 0; t < 12; t++) {
     await page.waitForTimeout(500);
@@ -167,7 +168,7 @@ test('arena flows: drill, couch co-op, pause, overtime, draw, rematch, Cup shoot
   await watchPhases(page);
   await page.waitForFunction(() => (window as unknown as W).__arena!.session.match.phase === 'live', undefined, { timeout: 20000 });
   await play(page, 3000);
-  await level(page, 2);
+  await level(page, 0.5);
   await page.waitForFunction(
     () => {
       const m = (window as unknown as W).__arena!.session.match;
@@ -176,7 +177,7 @@ test('arena flows: drill, couch co-op, pause, overtime, draw, rematch, Cup shoot
     undefined,
     { timeout: 20000 },
   );
-  await level(page, 2);
+  await level(page, 0.5);
   await page.waitForFunction(() => /^so_/.test((window as unknown as W).__arena!.session.match.phase), undefined, { timeout: 20000 });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${dir}/3-shootout.png` });

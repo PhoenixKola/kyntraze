@@ -595,39 +595,6 @@
     transform: translate(-50%, 0);
   }
 }
-.cv-banner {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  z-index: 15;
-}
-.cv-banner span {
-  font: 700 max(28px, calc(76 * var(--cu))) var(--serif);
-  color: var(--brass-hi);
-  background: linear-gradient(90deg, transparent, #05030ccc 20%, #05030ccc 80%, transparent);
-  animation: cv-banner 1.4s both;
-}
-.cv-banner.calm span {
-  animation: cv-fade 1s both;
-}
-@keyframes cv-banner {
-  0% {
-    opacity: 0;
-    transform: translateX(-8%) scaleX(0.9);
-  }
-  18% {
-    opacity: 1;
-    transform: none;
-  }
-  78% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(6%);
-  }
-}
 @keyframes cv-fade {
   0%,
   100% {
@@ -743,7 +710,6 @@
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .cv-banner span,
   .cv-toast,
   .cv-modal,
   .cv-clock {

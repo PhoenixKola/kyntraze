@@ -34,7 +34,7 @@ export function useTableState({ p, api }: { p: BodyProps; api: StageApi }) {
     [toast, setToast] = useState<{ text: string; bad: boolean; n: number } | null>(null),
     [menu, setMenu] = useState<null | 'pause' | 'options' | 'leave' | 'panels' | 'board'>(null),
     [relicSel, setRelicSel] = useState<number | null>(null),
-    [rdrag, setRdrag] = useState<null | { inst: number; x: number; y: number }>(null);
+    [rdrag, setRdrag] = useState<null | { inst: number; x: number; y: number; uid: number | null }>(null);
   const [time, setTime] = useState(prepSeconds(settings)),
     [hover, setHover] = useState<number>(-1),
     [cursor, setCursor] = useState<number>(NEAR_CELLS[17]),

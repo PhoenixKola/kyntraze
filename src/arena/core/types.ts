@@ -1,6 +1,6 @@
 /** Fracture Arena rules layer: plain data and constants only. No DOM, Phaser or clocks. Field units are logical (1600 x 900). */
 import { idsFor, type ModeCharacterId } from '../../characters/catalog';
-export const RULES_VERSION = 4;
+export const RULES_VERSION = 5;
 export const TICK_RATE = 60,
   DT = 1 / TICK_RATE;
 /** Pointer aim encodes the cursor distance in the aim vector length (1 = this many field units or more). */
@@ -23,12 +23,24 @@ export type ModeId = '3v3' | '2v2' | '1v1' | 'practice';
 export const MODE_SIZE: Record<ModeId, number> = { '3v3': 3, '2v2': 2, '1v1': 1, practice: 3 };
 
 /** Edge buttons (consumed once per tick) and held buttons. */
-export const PRESS = { STRIKE: 1, STRIKE_UP: 2, PASS: 4, DASH: 8, A: 16, B: 32, SIG: 64, FORM: 128, PING: 256, SKIP: 512 } as const;
+export const PRESS = {
+  STRIKE: 1,
+  STRIKE_UP: 2,
+  PASS: 4,
+  DASH: 8,
+  A: 16,
+  B: 32,
+  SIG: 64,
+  FORM: 128,
+  PING: 256,
+  SKIP: 512,
+  FLICK: 1024,
+} as const;
 /** HELP is the player's own aim-help setting: it travels with the input so the server and a replayed match judge the same strike. */
 export const HELD = { STRIKE: 1, BOOST: 2, HELP: 4 } as const;
 /** Presses that wait a moment when they come too early (TUNE.buffer). */
-export const BUFFERED = PRESS.STRIKE | PRESS.PASS | PRESS.DASH | PRESS.A | PRESS.B | PRESS.SIG | PRESS.FORM;
-export const STRIKE_KIND = { quick: 0, charged: 1, pass: 2, ability: 4, dash: 5, ram: 6 } as const;
+export const BUFFERED = PRESS.STRIKE | PRESS.PASS | PRESS.DASH | PRESS.A | PRESS.B | PRESS.SIG | PRESS.FORM | PRESS.FLICK;
+export const STRIKE_KIND = { quick: 0, charged: 1, pass: 2, ability: 4, dash: 5, ram: 6, volley: 7 } as const;
 export interface Input {
   mx: number;
   my: number;
@@ -143,6 +155,7 @@ export interface PlayerS {
   strikeAy: number;
   dashT: number;
   dashCd: number;
+  flickCd: number;
   dashDx: number;
   dashDy: number;
   recover: number;
@@ -224,6 +237,15 @@ export interface CoreS {
   curveY: number;
   lastX: number;
   lastY: number;
+  /** height above the pitch and its speed */ z: number;
+  vz: number;
+  /** lifts in a row without a landing */ juggle: number;
+  /** rivals this lift has already gone over */ over: number[];
+  /** the athlete it stays with, or -1 */ holder: number;
+  /** the element it carries, whose it is and for how long */ heat: HeroId | '';
+  heatT: number;
+  heatP: number;
+  phased: number;
 }
 export interface Pad {
   id: number;
@@ -281,6 +303,9 @@ export type Ev =
   | { id: number; tick: number; t: 'wall'; x: number; y: number; speed: number }
   | { id: number; tick: number; t: 'dash'; p: number }
   | { id: number; tick: number; t: 'stagger'; p: number }
+  | { id: number; tick: number; t: 'flick'; p: number; n: number }
+  | { id: number; tick: number; t: 'over'; p: number; over: number }
+  | { id: number; tick: number; t: 'tackle'; p: number; on: number }
   | { id: number; tick: number; t: 'ping'; p: number; kind: number }
   | { id: number; tick: number; t: 'phase'; phase: Phase }
   | { id: number; tick: number; t: 'end'; winner: Team | -1; reason: string }

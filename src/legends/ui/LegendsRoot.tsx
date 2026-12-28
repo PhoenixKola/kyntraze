@@ -24,6 +24,7 @@ import {
   type LegendsSave,
   type Settings,
 } from '../save/save';
+import { withEverything } from '../save/everything';
 import { checked, dropDuel, keepDuel, loadKept, type KeptKind } from '../save/suspended';
 import { noteDuel } from '../collection/rates';
 import { deckById } from '../content/decks';
@@ -63,7 +64,7 @@ interface Mode {
 export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: string }) {
   const kv = useMemo(() => browserKV(), []),
     key = useMemo(() => activeKey(), []);
-  const [save, setSave] = useState<LegendsSave>(() => loadSave(kv, key));
+  const [save, setSave] = useState<LegendsSave>(() => (isUnlockAll() ? withEverything(loadSave(kv, key)) : loadSave(kv, key)));
   const saveRef = useRef(save);
   saveRef.current = save;
   useCalm(save.settings.reduced);

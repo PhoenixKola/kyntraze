@@ -37,27 +37,57 @@ export const portraitUrl = (def: UnitDef): string =>
   def.hero ? `${ASSET_BASE}${portraitPath(def.hero, 0, 'convergence')}` : foeUrl(def.foe!);
 
 const FAMF: FoeFrames = { idle: 0, walk: [4, 5, 6, 7], windup: 8, strike: 9, hurt: 11, death: [11] };
-/** celestial familiar grid sheets (4 columns, 12 frames); origin sits `hover` px under the body pivot so the beast floats above its cell */
-const fam = (fw: number, fh: number, px: number, py: number, hover: number): FoeArt => ({
+/** where each companion stands in its frame, by growth: the point between its feet (or under its coils) and the top of its body, in frame px */
+const STAND: Record<string, readonly [x: number, y: number, top: number][]> = {
+  'fam-dragon': [
+    [138, 176, 58],
+    [150, 186, 32],
+    [150, 160, 7],
+  ],
+  'fam-fox': [
+    [146, 190, 59],
+    [138, 164, 18],
+    [145, 163, 9],
+  ],
+  'fam-phoenix': [
+    [150, 166, 20],
+    [146, 144, 3],
+    [146, 140, 4],
+  ],
+  'fam-guardian': [
+    [140, 184, 37],
+    [142, 160, 14],
+    [150, 156, 1],
+  ],
+  'fam-orvath': [
+    [134, 190, 60],
+    [126, 158, 17],
+    [122, 162, 2],
+  ],
+};
+/** drawn body height for one unit of standing height */
+const FAM_TALL = 0.96;
+const stand = (key: string, growth: number, fw: number, fh: number) => {
+  const [x, y, top] = STAND[key][growth];
+  return { ox: x / fw, oy: y / fh, scale: (FAM_TALL * y) / (y - top) };
+};
+/** celestial familiar grid sheets (4 columns, 12 frames); a walker stands on its ring, a flyer bobs just above it */
+const fam = (key: string, fw: number, fh: number, hover: boolean): FoeArt => ({
   fw,
   fh,
   count: 12,
-  ox: px / fw,
-  oy: (py + hover) / fh,
-  scale: 1,
   hpTop: 0,
   w: 0,
-  hover: true,
+  hover,
   frames: FAMF,
+  ...stand(key, 0, fw, fh),
 });
-/** each familiar's Stage I body pivot (py), so a growth sheet keeps the same hover above its cell */
-const FAM_PIVOT: Record<string, number> = { 'fam-dragon': 122, 'fam-fox': 128, 'fam-phoenix': 92, 'fam-guardian': 116, 'fam-orvath': 128 };
 export const FAM_ART: Record<string, FoeArt> = {
-  'fam-dragon': fam(256, 256, 126, 122, 46),
-  'fam-fox': fam(256, 256, 120, 128, 26),
-  'fam-phoenix': fam(256, 192, 141, 92, 62),
-  'fam-guardian': fam(256, 256, 136, 116, 46),
-  'fam-orvath': fam(256, 256, 131, 128, 54),
+  'fam-dragon': fam('fam-dragon', 256, 256, true),
+  'fam-fox': fam('fam-fox', 256, 256, false),
+  'fam-phoenix': fam('fam-phoenix', 256, 192, true),
+  'fam-guardian': fam('fam-guardian', 256, 256, false),
+  'fam-orvath': fam('fam-orvath', 256, 256, true),
 };
 
 export interface ArtTables {
@@ -127,7 +157,7 @@ export async function loadArtTables(fetcher: typeof fetch = fetch): Promise<ArtT
   return { heroes, forms, foes: { ...FOE_ART, ...FAM_ART } };
 }
 /** P02: the art tables of one match with each celestial familiar drawn in this device's chosen growth body (viewer-local, cosmetic only: unit ids,
- *  stars, traits, ranks and the drawn size are unchanged; only the sheet and its body pivot differ). Familiars without a chosen growth keep Stage I. */
+ *  stars, traits, ranks and the drawn size are unchanged; only the sheet and the point it stands on differ). Familiars without a chosen growth keep Stage I. */
 export function withGrowth(
   t: ArtTables,
   looks: Record<string, BondStage>,
@@ -139,7 +169,7 @@ export function withGrowth(
       g = growthSheet(id, looks[id] ?? 1, 0),
       base = FAM_ART[key];
     if (!g) continue;
-    foes[key] = { ...base, fw: g.fw, fh: g.fh, ox: g.px / g.fw, oy: (g.py + (base.oy * base.fh - FAM_PIVOT[key])) / g.fh };
+    foes[key] = { ...base, fw: g.fw, fh: g.fh, ...stand(key, g.stage - 1, g.fw, g.fh) };
     paths.set(key, form => `${ASSET_BASE}${growthSheet(id, looks[id] ?? 1, form)!.path}`);
   }
   return { art: { ...t, foes }, famUrl: (foe, form) => paths.get(foe)?.(form) ?? (form ? famSheetUrl(foe, form) : foeUrl(foe)) };

@@ -2,7 +2,7 @@
 import { useMemo, type CSSProperties, type Ref } from 'react';
 import { formIdOf } from '../../presentation/forms/forms';
 import { HEROES, TUNE } from '../content/kits';
-import type { Ev, Team } from '../core/types';
+import { CORE_R, PLAYER_R, type Ev, type Team } from '../core/types';
 import type { FeedItem, Session } from '../presentation/controller';
 import type { DockKeys } from '../presentation/input';
 import type { PV, RView } from '../presentation/snapshot';
@@ -163,6 +163,12 @@ export function Feed({
 }
 
 /** One athlete's controls: the awakening, two abilities, the signature and the boost they all spend. */
+export const liftOf = (rv: RView, seat: number): 'feet' | 'air' | null => {
+  const p = rv.players[seat],
+    c = rv.core;
+  if (rv.phase !== 'live' || Math.hypot(c.x - p.x, c.y - p.y) > PLAYER_R + CORE_R + TUNE.flickReach) return null;
+  return c.z > 0 ? 'air' : 'feet';
+};
 export function Dock({
   p,
   keys,
@@ -171,6 +177,7 @@ export function Dock({
   tc,
   names,
   call,
+  lift,
   ref,
 }: {
   p: PV;
@@ -180,6 +187,7 @@ export function Dock({
   tc: string;
   names: boolean;
   /** what the call button would say now; null without teammates */ call: string | null;
+  /** the core can be lifted now, or lifted again out of the air */ lift: 'feet' | 'air' | null;
   ref?: Ref<HTMLElement>;
 }) {
   const h = HEROES[p.hero],
@@ -266,12 +274,23 @@ export function Dock({
         <u />
         <u />
       </div>
-      {call && (
-        <div className="arh-call" data-wait={p.pingAge > 0 ? 1 : 0} data-testid="ar-call" title="Call to your teammates">
-          <kbd>{keys[4]}</kbd>
-          <span>{call}</span>
+      <div className="arh-moves">
+        <div
+          className="arh-call"
+          data-hot={lift ? 1 : 0}
+          data-testid="ar-lift"
+          title="Lift the core: over a rival, or again while it falls"
+        >
+          <kbd>{keys[5]}</kbd>
+          <span>{lift === 'air' ? 'Lift again, or strike' : 'Lift the core'}</span>
         </div>
-      )}
+        {call && (
+          <div className="arh-call" data-wait={p.pingAge > 0 ? 1 : 0} data-testid="ar-call" title="Call to your teammates">
+            <kbd>{keys[4]}</kbd>
+            <span>{call}</span>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

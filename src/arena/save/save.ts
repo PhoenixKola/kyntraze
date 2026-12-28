@@ -216,6 +216,11 @@ function bindings(x: unknown): Bindings {
       if (keys.length) out[a] = keys;
     }
   }
+  // saves from before this action existed may already use its key for something else
+  if (!r.flick) {
+    const used = new Set((Object.keys(out) as Action[]).filter(a => a !== 'flick').flatMap(a => out[a]));
+    out.flick = [['KeyV', 'KeyC', 'KeyX', 'KeyB', 'KeyG', 'KeyT'].find(k => !used.has(k)) ?? 'KeyV'];
+  }
   return out;
 }
 export function parseProfile(text: string): { ok: true; profile: Profile } | { ok: false; why: string } {

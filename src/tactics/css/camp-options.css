@@ -1,0 +1,130 @@
+/* the options page of the camp */
+.co-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding-right: 0.6em;
+}
+.co-q {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: 3.2em minmax(11em, 0.62fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4em 1.2em;
+  max-height: 7.4em;
+  padding: 0.75em 1em;
+  background: linear-gradient(90deg, rgb(var(--kz-veil) / 0.92), rgb(var(--kz-veil) / 0.7));
+  border-left: 0.22em solid color-mix(in srgb, var(--kz-theme) 70%, transparent);
+}
+.co-q > img {
+  width: 3.2em;
+  height: 3.2em;
+  object-fit: contain;
+}
+.co-q h3 {
+  font-size: 1.5em;
+  line-height: 1.1;
+  color: var(--kz-theme-hi);
+}
+.co-q p {
+  line-height: 1.3;
+  color: #d3dde0;
+}
+.co-q > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.5em;
+  align-self: stretch;
+}
+.co-q button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.15em;
+  min-height: 3.9em;
+  padding: 0.4em 0.9em 0.4em 2.5em;
+  text-align: left;
+  font: inherit;
+  color: #e6eef0;
+  cursor: pointer;
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 0.35em;
+  transition:
+    background 0.14s,
+    border-color 0.14s;
+}
+.co-q button::before {
+  content: "";
+  position: absolute;
+  left: 0.9em;
+  top: 50%;
+  width: 0.95em;
+  height: 0.95em;
+  translate: 0 -50%;
+  border: 0.13em solid rgb(255 255 255 / 0.5);
+  border-radius: 50%;
+}
+.co-q b {
+  font: 700 1.15em / 1.15 var(--kz-font-title);
+}
+.co-q small {
+  font-size: max(11px, 0.9em);
+  line-height: 1.2;
+  color: #b8c7cc;
+}
+.tm .co-q button:is(:hover, :focus-visible) {
+  outline: none;
+  border-color: var(--kz-theme-hi);
+  background: rgb(255 255 255 / 0.14);
+}
+.tm .co-q button[aria-checked="true"] {
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+  border-color: #fff0c4;
+}
+.tm .co-q button[aria-checked="true"]:focus-visible {
+  box-shadow: 0 0 0 0.18em #fff;
+}
+.co-q button[aria-checked="true"] small {
+  color: inherit;
+}
+.co-q button[aria-checked="true"]::before {
+  border-color: var(--kz-cta-ink);
+  background: radial-gradient(circle, var(--kz-cta-ink) 42%, transparent 48%);
+}
+@media (max-width: 980px), (max-height: 560px) {
+  .co-list {
+    gap: 0.5em;
+  }
+  .co-q {
+    grid-template-columns: 2em minmax(0, 1fr);
+    max-height: none;
+    padding: 0.5em 0.7em 0.6em;
+  }
+  .co-q > img {
+    width: 2em;
+    height: 2em;
+  }
+  .co-q > header {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 0.8em;
+  }
+  .co-q > div {
+    grid-column: 1 / -1;
+  }
+  .co-q button {
+    min-height: 2.9em;
+    padding: 0.3em 0.5em 0.3em 1.9em;
+  }
+  .co-q button::before {
+    left: 0.6em;
+    width: 0.8em;
+    height: 0.8em;
+  }
+}

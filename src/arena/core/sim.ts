@@ -1,8 +1,10 @@
 /** The deterministic match. Pure: step(inputs) advances exactly one 60 Hz tick and returns the ordered domain events. No DOM, no timers, no randomness in physics. */
-import { releaseStrike, contactWindow, closeControl, lungeAt, inReach, hit, projectShot, noteTouch } from './contact';
+import { releaseStrike, contactWindow, closeControl, lungeAt, inReach, hit, projectShot } from './contact';
 import { movePlayers, moveCore, pads_ } from './motion';
 import { afterGoal, periodEnd, endShootoutRound, nextShootoutRound, resetKickoff } from './flow';
 import { callFor } from './calls';
+import { awakenBurst, flick, heatCore, moveHeight } from './flair';
+import { kindle, noteTouch } from './touch';
 import { aimOf, hyp, T, unit } from './units';
 import { FNV_SEED, fnvStep } from '../../core/random';
 import { HEROES, TUNE, formMods } from '../content/kits';
@@ -50,7 +52,7 @@ function sanitize(i: Input | undefined): Input {
     ax /= a;
     ay /= a;
   }
-  return { mx, my, ax, ay, held: (fin(i.held) | 0) & 7, press: (fin(i.press) | 0) & 1023 };
+  return { mx, my, ax, ay, held: (fin(i.held) | 0) & 7, press: (fin(i.press) | 0) & 2047 };
 }
 
 const CASTS = [
@@ -129,6 +131,7 @@ export class Match {
         strikeAy: 0,
         dashT: 0,
         dashCd: 0,
+        flickCd: 0,
         dashDx: 0,
         dashDy: 0,
         recover: 0,
@@ -276,7 +279,9 @@ export class Match {
       }
     A.tickObjects(this);
     A.zoneCore(this);
+    heatCore(this);
     closeControl(this);
+    moveHeight(this);
     moveCore(this);
     if (this.phase !== 'live' && this.phase !== 'so_live') return;
     pads_(this);
@@ -299,6 +304,7 @@ export class Match {
     const dec = (v: number) => (v > 0 ? Math.max(0, v - dt) : 0);
     p.strikeCd = dec(p.strikeCd);
     p.dashCd = dec(p.dashCd);
+    p.flickCd = dec(p.flickCd);
     p.recover = dec(p.recover);
     p.stagger = dec(p.stagger);
     p.staggerImm = dec(p.staggerImm);
@@ -341,6 +347,7 @@ export class Match {
       p.formT = p.formDur;
       p.stats.forms++;
       this.emit({ t: 'form', p: p.idx, form: f, on: true });
+      awakenBurst(this, p);
     }
     if (press & PRESS.PING && p.pingCd <= 0) {
       const call = callFor(this.players, this.core, p);
@@ -351,6 +358,7 @@ export class Match {
       }
     }
     for (const [bit, slot] of CASTS) if (press & bit && A.cast(this, p, slot)) done(bit);
+    if (press & PRESS.FLICK && p.stagger <= 0 && flick(this, p)) done(PRESS.FLICK);
     if (press & PRESS.DASH && p.dashCd <= 0 && p.energy >= TUNE.dashCost && p.stagger <= 0 && p.abilT <= 0 && p.dashT <= 0) {
       done(PRESS.DASH);
       const [dx, dy] = hyp(i.mx, i.my) > 0.1 ? unit(i.mx, i.my) : [ax, ay];
@@ -469,7 +477,9 @@ export class Match {
     c.vx = dx * speed;
     c.vy = dy * speed;
     c.curve = 0;
+    c.vz = Math.min(c.vz, 0);
     if (!p) return;
+    kindle(this, p, 1.8);
     noteTouch(this, p, 1, speed);
     this.emit({ t: 'ability', p: p.idx, slot: 2, kind: `${kind}_hit` });
     projectShot(this, p, speed, true);
@@ -514,6 +524,7 @@ export class Match {
     mix(this.core.y);
     mix(this.core.vx);
     mix(this.core.vy);
+    mix(this.core.z);
     for (const p of this.players) {
       mix(p.x);
       mix(p.y);

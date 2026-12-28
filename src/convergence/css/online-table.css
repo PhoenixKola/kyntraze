@@ -324,11 +324,6 @@
   height: 1.2em;
 }
 /* ---- result card */
-.cv-banner span {
-  text-shadow:
-    0 0 40px currentColor,
-    0 4px 0 #000a;
-}
 /* ---- options */
 /* ---- compendium and lore: one scrolling surface, no pages */
 /* ---- records: opaque, readable panels */
