@@ -1,0 +1,162 @@
+/* ---------- the duel log: rounds, steps and what each step changed */
+.lg-log {
+  display: grid;
+  gap: 1.1em;
+}
+.lg-log section {
+  display: grid;
+  gap: 0.45em;
+}
+.lg-log :is(ol, ul) {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lg-log ol {
+  gap: 0.45em;
+}
+.lg-log h3 {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  margin: 0;
+  padding: 0.35em 0.8em;
+  font: 700 1.2em / 1.2 var(--kz-font-title);
+  color: #ffe2a0;
+  background: #2b2149;
+  border-radius: 0.4em;
+}
+.lg-log h3 small {
+  font: 600 max(calc(11px * var(--kz-tx, 1)), 0.72em) var(--kz-font);
+  color: rgb(255 255 255 / 0.8);
+}
+.lg-log .drew {
+  margin: 0;
+  padding: 0 0.9em;
+  color: rgb(255 255 255 / 0.8);
+}
+.lg-log .step {
+  --side: var(--you, #ffc66a);
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  gap: 0.8em;
+  padding: 0.5em 0.8em 0.55em 0.55em;
+  background: rgb(255 255 255 / 0.06);
+  border-left: 4px solid var(--side);
+  border-radius: 0.3em 0.6em 0.6em 0.3em;
+}
+.lg-log .step.them {
+  --side: var(--foe, #b79bff);
+}
+.lg-log .step.quiet {
+  padding-block: 0.15em;
+  background: none;
+  color: rgb(255 255 255 / 0.78);
+}
+.lg-log .step.both {
+  border-left-color: rgb(255 255 255 / 0.3);
+}
+.lg-log .step.quiet > .pic {
+  height: 0;
+}
+.lg-log .pic {
+  position: relative;
+  display: block;
+  height: 3.6em;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.4em;
+  background: none;
+}
+.lg-log button.pic {
+  cursor: pointer;
+}
+.lg-log button.pic:is(:hover, :focus-visible) {
+  outline: 2px solid #fff;
+}
+.lg-log .pic > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+.lg-log .step p {
+  margin: 0;
+  line-height: 1.35;
+}
+.lg-log .step p em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--side);
+}
+.lg-log .step p span,
+.lg-log .words {
+  color: rgb(255 255 255 / 0.82);
+}
+.lg-log .words {
+  margin-top: 0.15em;
+  line-height: 1.35;
+}
+.lg-log .facts {
+  gap: 0.25em;
+  margin-top: 0.4em;
+}
+.lg-log .facts li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15em 0.7em;
+  padding: 0.18em 0.6em 0.18em 0.2em;
+  line-height: 1.3;
+  background: rgb(0 0 0 / 0.28);
+  border-radius: 0.4em;
+}
+.lg-log .facts .pic {
+  flex: none;
+  width: 2em;
+  height: 2em;
+}
+.lg-log .facts .you b {
+  color: #ffd996;
+}
+.lg-log .facts .them b {
+  color: #cdb8ff;
+}
+.lg-log .hp {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.lg-log .hp i {
+  font-style: normal;
+  opacity: 0.8;
+}
+.lg-log .hp small {
+  font-weight: 600;
+}
+.lg-log .less {
+  color: #ff9d86;
+}
+.lg-log .more {
+  color: #93e6a8;
+}
+.lg-log .note {
+  color: rgb(255 255 255 / 0.86);
+}
+.lg-log .facts strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-left: auto;
+  color: #ffb8a6;
+}
+.lg-log .facts strong img {
+  height: 1.25em;
+}

@@ -666,48 +666,6 @@
   font-size: max(calc(10px * var(--kz-tx, 1)), 0.9em);
 }
 
-/* ---------- the duel log: your side right, theirs left, rounds between */
-.lg-log {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.4em;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.lg-log li {
-  max-width: 62%;
-  justify-self: start;
-  padding: 0.5em 1em;
-  line-height: 1.32;
-  overflow-wrap: anywhere;
-  background: rgba(150, 120, 230, 0.22);
-  border-radius: 0.2em 1em 1em 1em;
-}
-.lg-log .you {
-  justify-self: end;
-  background: rgba(224, 160, 70, 0.26);
-  border-radius: 1em 0.2em 1em 1em;
-}
-.lg-log .sys {
-  justify-self: center;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.74);
-  background: none;
-}
-.lg-log .round {
-  justify-self: center;
-  margin-bottom: 0.6em;
-  padding: 0.25em 1.6em;
-  font: 700 1.15em var(--kz-font-title);
-  color: var(--kz-cta-ink);
-  background: var(--kz-cta);
-  border-radius: 2em;
-}
-.lg-log .hit {
-  font-weight: 700;
-}
 /* ---------- the piles */
 .lg-pile {
   display: grid;
@@ -717,14 +675,24 @@
   padding: 0;
   list-style: none;
 }
-.lg-pile li {
+.lg-pile button {
   display: grid;
   grid-template-columns: 1.9em 3.4em minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.6em;
+  width: 100%;
   padding: 0.25em 0.8em 0.25em 0.35em;
+  border: 0;
   border-radius: 0.5em;
+  font: inherit;
+  text-align: left;
+  color: inherit;
   background: rgba(150, 120, 230, 0.2);
+  cursor: pointer;
+  transition: background 0.14s;
+}
+.lg-pile button:is(:hover, :focus-visible) {
+  background: rgba(190, 160, 255, 0.4);
 }
 .lg-pile i {
   display: grid;

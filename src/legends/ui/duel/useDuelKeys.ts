@@ -5,7 +5,7 @@ import type { Choices } from './useChoices';
 import { YOU, type DuelController } from '../../presentation/controller';
 /** The keyboard of a duel. */
 export function useDuelKeys({ duel, choice, ctl, online }: { duel: Duel; choice: Choices; ctl: DuelController; online: boolean }) {
-  const { chain, setChain, sel, setMenu, menu, history, piles, setPiles, view, setSel, me, root } = duel;
+  const { look, chain, setChain, sel, setMenu, menu, history, piles, setPiles, view, setSel, me, root } = duel;
   const { cancel, confirm, pass, canAttack, ready, awakening, fusion, pickCard, confirmAction } = choice;
   usePadLost(() => {
     if (!ctl.over && !menu && !online) setMenu('pause');
@@ -14,6 +14,7 @@ export function useDuelKeys({ duel, choice, ctl, online }: { duel: Duel; choice:
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
   keys.current = (e: KeyboardEvent) => {
     if (e.repeat) return;
+    if (look) return; // the open card closes itself
     const k = e.key.toLowerCase();
     if (k === 'escape') {
       e.preventDefault();
@@ -29,6 +30,7 @@ export function useDuelKeys({ duel, choice, ctl, online }: { duel: Duel; choice:
       confirm();
     } else if (k === 'p') pass();
     else if (k === 's') ctl.skip();
+    else if (k === 'u' && !sel) ctl.takeBack();
     else if (k === 'd') setPiles(YOU);
     else if (k === 'o') root.current?.querySelector<HTMLElement>('[data-testid="lg-outcome"]')?.click();
     else if (k === 't') root.current?.querySelector<HTMLElement>('[data-testid="lg-talk"]')?.click();

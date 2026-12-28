@@ -373,11 +373,8 @@ export class Cinema {
           this.sc.fx.rising(a.foot, 0xffe08a, 18);
           this.sc.motion.cheer(a);
         }
-    this.sc.forms.banner(
-      winner === null ? 'Draw' : winner === 0 ? 'Victory' : 'Defeat',
-      winner === 0 ? 'THE ENEMY CORE IS BROKEN' : '',
-      winner === 1 ? 0xff5a4a : 0xffc04a,
-    );
+    this.sc.ctl.finale = true;
+    this.sc.ctl.touch();
     if (this.sc.textures.exists('lg-orb'))
       for (let i = 0; i < (this.calm ? 6 : 30) && winner === 0; i++) {
         const p = this.sc.add
@@ -388,6 +385,6 @@ export class Cinema {
           .setScale(0.6);
         this.sc.fx.fade(p, { y: 80 + ((i * 53) % 300), alpha: 0 }, 1100 + (i % 5) * 150);
       }
-    await this.sc.wait(1300);
+    await this.sc.wait(1700);
   }
 }

@@ -309,6 +309,14 @@ export class Beats {
           a.hit(0.35, 0xffffff);
           this.scene.fx.ring(a.home, 0xffffff, 130, 160);
           await this.scene.wait(150);
+        } else if (e.snap.players[e.side].field?.card === e.card) {
+          // an open field at work: its light runs along the whole row
+          const tint = TINT[CARD[e.card].allegiance],
+            at = fieldAt(e.side);
+          lgCue('field', 0.5);
+          this.scene.fx.ring(at, tint, 150, 170);
+          for (let slot = 0; slot < 5; slot++) this.scene.fx.rising(feetAt(e.side, slot), tint, 5);
+          await this.scene.wait(320);
         }
         break;
       }

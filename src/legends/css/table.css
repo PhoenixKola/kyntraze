@@ -543,13 +543,13 @@
   left: 50%;
   bottom: calc(-10 * var(--u));
   translate: -50% 0;
-  max-width: calc(118 * var(--u));
+  width: max-content;
+  max-width: max(74px, calc(112 * var(--u)));
   padding: 0 0.6em;
-  overflow: hidden;
-  text-overflow: ellipsis;
   font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
   font-weight: 800;
-  white-space: nowrap;
+  line-height: 1.15;
+  text-wrap: balance;
   color: #ffe9c0;
   background: rgba(8, 7, 20, 0.92);
   border: 1px solid #c99a52;

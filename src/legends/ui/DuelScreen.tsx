@@ -1,7 +1,9 @@
 /** The duel: one Phaser canvas for the living cards between two layers of real HTML (the slots on the table below, every control and number above). */
 import { Piles } from './duel/Piles';
-import { HistoryPanel, Mulligan, FocusCard, DuelResult, DuelPause } from './duel/Sheets';
-import { Lanes, TableSurface } from './duel/Table';
+import { Mulligan, FocusCard, DuelResult, DuelPause } from './duel/Sheets';
+import { HistoryPanel } from './duel/Log';
+import { Finale, RoundSign } from './duel/Signs';
+import { Lanes, Realms, TableSurface } from './duel/Table';
 import { StackView, ActionButtons, Hand } from './duel/Hand';
 import { Talk } from './duel/Talk';
 import { Outcome } from './duel/Outcome';
@@ -86,6 +88,8 @@ export function DuelScreen({
     setMenu,
     chain,
     menu,
+    look,
+    setLook,
   } = duel;
 
   const choice = useChoices({ duel, ctl });
@@ -139,6 +143,7 @@ export function DuelScreen({
           ))}
         </div>
         {/* the table: cards lying in perspective */}
+        <Realms duel={duel} />
         <TableSurface duel={duel} />
         <div role="group" className="lg-canvas" ref={host} aria-label="Duel table" />
         {/* everything you can touch or must read */}
@@ -188,7 +193,7 @@ export function DuelScreen({
                 type="button"
                 className="lg-field-btn"
                 style={box(at.x, at.y + 8, CARD_W * at.scale, CARD_H * 0.66 * at.scale)}
-                onClick={() => setInspect({ card: f.card, at: 'field' })}
+                onClick={() => setLook({ id: f.card })}
                 onMouseEnter={() => setInspect({ card: f.card, at: 'field' })}
                 onFocus={() => setInspect({ card: f.card, at: 'field' })}
                 onMouseLeave={() => setInspect(null)}
@@ -229,7 +234,7 @@ export function DuelScreen({
                 type="button"
                 className="lg-held-slot"
                 style={box(at.x, at.y + 6 * at.scale, CARD_W * at.scale, CARD_H * 0.6 * at.scale)}
-                onClick={() => setInspect({ card: f.card, at: 'field' })}
+                onClick={() => setLook({ id: f.card })}
                 onMouseEnter={() => setInspect({ card: f.card, at: 'field' })}
                 onMouseLeave={() => setInspect(null)}
                 onFocus={() => setInspect({ card: f.card, at: 'field' })}
@@ -260,18 +265,7 @@ export function DuelScreen({
           <UnitPlates duel={duel} reading={reading} choice={choice} dragging={dragging} />
           {/* your hand */}
           <Hand duel={duel} choice={choice} reading={reading} dragging={dragging} ctl={ctl} />
-          <div
-            className="lg-round"
-            title={
-              shown.round >= RULES.surge
-                ? `Fracture Surge: both Cores take ${shown.round - RULES.surge + 1} at the start of this round`
-                : undefined
-            }
-          >
-            <small>ROUND</small>
-            <b key={shown.round}>{Math.max(1, shown.round)}</b>
-            {shown.round >= RULES.surge && <em className="surge">SURGE {shown.round - RULES.surge + 1}</em>}
-          </div>
+          <RoundSign shown={shown} />
           <StackView duel={duel} choice={choice} low={!!online} />
           <Outcome duel={duel} reading={reading} />
           <div className="lg-left">
@@ -280,7 +274,7 @@ export function DuelScreen({
           </div>
           {!ctl.run && !adventure && <Talk ctl={ctl} foe={foeHero} />}
           <ActionButtons choice={choice} duel={duel} reading={reading} ctl={ctl} />
-          {shownHint && (
+          {shownHint && !menu && !sel && (
             <CoachHint
               hint={shownHint}
               onClose={() => setDismissed(d => [...d, shownHint.id])}
@@ -299,6 +293,7 @@ export function DuelScreen({
               {banner.sub && <small>{banner.sub}</small>}
             </div>
           )}
+          <Finale duel={duel} ctl={ctl} />
           <HistoryPanel duel={duel} ctl={ctl} />
           <Piles duel={duel} />
           {online && <OnlineBar ctl={ctl} session={online.session} />}
@@ -346,6 +341,18 @@ export function DuelScreen({
               waived={view.players[chain.side].showcase}
               testId="lg-chain-modal"
               closeTestId="lg-chain-x"
+            />
+          )}
+          {look && !ctl.over && (
+            <Viewer
+              id={look.id}
+              list={look.list}
+              unit={look.unit && units.find(x => x.iid === look.unit!.iid)}
+              waived={!!look.unit && view.players[look.unit.owner].showcase}
+              onId={id => setLook({ ...look, id })}
+              onClose={() => setLook(null)}
+              testId="lg-look"
+              closeTestId="lg-look-x"
             />
           )}
           <DuelPause duel={duel} reading={reading} ctl={ctl} adventure={adventure} online={online} onLeave={onLeave} />

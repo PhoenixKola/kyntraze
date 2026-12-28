@@ -7,7 +7,7 @@ import { RULES, type Side, type ViewPlayer } from '../core/types';
 import { SH, SW } from '../presentation/layout';
 import { YOU, type Feed } from '../presentation/controller';
 import { CardArt } from './Card';
-import { artUrl } from './Kit';
+import { artUrl, lgArt } from './Kit';
 import { arrow, type Pt } from './tableMath';
 
 export const tableArt = (name: string) => artUrl(`table/${name}`);
@@ -57,6 +57,24 @@ export function Medallion({
             />
           )}
         </strong>
+        <span className={`lg-life ${core <= 8 ? 'low' : ''}`} title={`Core health ${core} of ${RULES.core}`}>
+          <img src={lgArt('rs_core')} alt="" draggable={false} />
+          <span className="bar" aria-hidden="true">
+            <i style={{ width: `${Math.min(100, (core / RULES.core) * 100)}%` }} />
+            {threat > 0 && (
+              <u
+                style={{
+                  left: `${Math.min(100, (Math.max(0, core - threat) / RULES.core) * 100)}%`,
+                  width: `${(Math.min(threat, core) / RULES.core) * 100}%`,
+                }}
+              />
+            )}
+          </span>
+          <b>
+            {core}
+            <small>/{RULES.core}</small>
+          </b>
+        </span>
         <span className="lg-energy" title="Energy">
           <b data-testid={`lg-energy-${side}`}>
             {seat.energy}/{seat.maxEnergy}
@@ -100,7 +118,10 @@ const GLYPH: Record<Feed['kind'], string> = { play: '', attack: '⚔', pass: '»
 /** What has happened, newest first, as small pictures. Pointing at one tells the whole step; pressing any opens the full log. */
 export function History({ feed, log, onOpen }: { feed: readonly Feed[]; log: readonly string[]; onOpen: () => void }) {
   const [tip, setTip] = useState<number | null>(null),
-    list = feed.slice(-6).reverse(),
+    list = feed
+      .filter(f => f.kind !== 'pass')
+      .slice(-6)
+      .reverse(),
     shown = list.find(f => f.key === tip);
   return (
     <div className="lg-feed" data-testid="lg-feed">
@@ -202,6 +223,10 @@ export function TurnButton({
 /** A small round action beside the turn button. */
 export function RoundAction({
   art,
+  pic,
+  sign,
+  hint,
+  count,
   text,
   hotkey,
   tone,
@@ -210,6 +235,10 @@ export function RoundAction({
   cancel,
 }: {
   art?: string;
+  /** a round picture set into the ring, instead of a finished medal */ pic?: string;
+  sign?: 'cross' | 'skip';
+  hint?: string;
+  /** how often it can still be used */ count?: number;
   text: string;
   hotkey?: string;
   tone: string;
@@ -223,11 +252,20 @@ export function RoundAction({
       className={`lg-act ${tone}`}
       onClick={onClick}
       data-testid={testId}
-      title={hotkey ? `${text} (${hotkey})` : text}
+      title={`${hint ?? text.charAt(0) + text.slice(1).toLowerCase()}${hotkey ? ` (${hotkey})` : ''}`}
       {...(cancel ? { 'data-pad-cancel': true } : {})}
     >
       {art && <img src={tableArt(art)} alt="" draggable={false} />}
-      <span>{text}</span>
+      {(pic || sign) && (
+        <i className={`coin ${sign ?? ''}`} aria-hidden="true">
+          {pic && <img src={pic} alt="" draggable={false} />}
+        </i>
+      )}
+      {count !== undefined && <em>{count}</em>}
+      <span>
+        {text}
+        {hotkey && !art && <kbd>{hotkey === 'Esc' ? 'ESC' : hotkey}</kbd>}
+      </span>
     </button>
   );
 }

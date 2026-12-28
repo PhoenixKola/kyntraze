@@ -41,6 +41,9 @@ export class Deeds {
   private cause: { side: Side; card: string } | null = null;
   private last: Snap | null = null;
 
+  copy(): Deeds {
+    return Object.assign(new Deeds(), structuredClone({ ...this }));
+  }
   feed(events: readonly GameEvent[]) {
     for (const e of events) this.one(e);
   }

@@ -373,22 +373,18 @@
     font-size: 1em;
   }
   .lm-strip button {
-    grid-template-columns: 2.8em minmax(0, 1fr);
     width: auto;
+    height: 4.2em;
     flex: 1 1 0;
   }
-  .lm-strip img {
-    width: 2.8em;
-    height: 2.8em;
+  .lm-strip span {
+    padding: 1em 0.2em 0.25em;
   }
   .lm-view.forms .lm-view-card {
     width: min(calc((100vh - 9em) * 0.7), 32vw);
   }
   .lm-strip small {
     display: none;
-  }
-  .lm-strip b {
-    font-size: 0.88em;
   }
   .lm-show .lm-fig {
     left: 60%;

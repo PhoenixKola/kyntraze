@@ -7,7 +7,7 @@ import { YOU, type DuelController } from '../../presentation/controller';
 import type { Duel } from './useDuel';
 /** What can be chosen now and what choosing it means. */
 export function useChoices({ duel, ctl }: { duel: Duel; ctl: DuelController }) {
-  const { act, view, me, sel, setSel, grab, setHeld, swallow, setInspect } = duel;
+  const { act, view, me, sel, setSel, grab, setHeld, swallow, setInspect, setLook } = duel;
   /* ------------------------------------------------------------------ what can be chosen */
   const playable = useMemo(
     () => new Set(act && view.phase !== 'mulligan' ? me.hand.filter(c => playsFor(view, YOU, c.iid).length).map(c => c.iid) : []),
@@ -109,6 +109,10 @@ export function useChoices({ duel, ctl }: { duel: Duel; ctl: DuelController }) {
   }
   const pickUnit = (unit: SnapUnit) => {
     if (swallow.current) return;
+    if (!sel) {
+      setLook({ id: unit.def, unit });
+      return;
+    }
     setInspect({ card: unit.def, unit });
     const ref = `u:${unit.iid}`;
     if (sel?.kind === 'card') {

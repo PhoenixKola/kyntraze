@@ -1,4 +1,4 @@
-import type { Sel, Inspect, Grab } from './shared';
+import type { Sel, Inspect, Grab, Look } from './shared';
 import Phaser from 'phaser';
 import { makeGame } from '../../../game/phaserGame';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -27,6 +27,7 @@ export function useDuel({ ctl, online }: { ctl: DuelController; online: { sessio
     [chain, setChain] = useState<null | { side: Side; hero: HeroId }>(null),
     [history, setHistory] = useState(false),
     [piles, setPiles] = useState<Side | null>(null),
+    [look, setLook] = useState<Look | null>(null),
     [peek, setPeek] = useState(false),
     [risen, setRisen] = useState<[string | null, string | null]>([null, null]),
     [banner, setBanner] = useState<{ key: number; title: string; sub: string } | null>(null);
@@ -96,6 +97,9 @@ export function useDuel({ ctl, online }: { ctl: DuelController; online: { sessio
     history,
     piles,
     setPiles,
+    look,
+    setLook,
+    hero: ctl.deck.heroes[0],
     peek,
     setPeek,
     root,

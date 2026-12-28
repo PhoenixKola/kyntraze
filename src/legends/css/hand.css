@@ -128,39 +128,6 @@
   width: 76%;
   height: 76%;
 }
-.lg-round {
-  position: absolute;
-  right: calc(66 * var(--u));
-  top: calc(12 * var(--u));
-  height: calc(40 * var(--u));
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: calc(7 * var(--u));
-  padding: 0 calc(14 * var(--u));
-  background: var(--plate);
-  border: 1px solid rgba(255, 217, 138, 0.5);
-  border-radius: 99px;
-}
-.lg-round small {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  color: #d8b878;
-}
-.lg-round b {
-  font-size: max(14px, calc(25 * var(--u)));
-  font-weight: 900;
-  line-height: 1;
-  animation: lgt-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-}
-.lg-round .surge {
-  font-style: normal;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  color: #ff9a7a;
-}
 .lg-actions {
   position: absolute;
   z-index: 23;
@@ -377,11 +344,6 @@
   line-height: 1.15;
   z-index: 1;
 }
-.lg-act:not(:has(img)) span {
-  padding: 0.5em 1.3em;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(13 * var(--u))));
-  background: var(--plate);
-}
 .lg-act.attack {
   position: absolute;
   left: 50%;
@@ -408,13 +370,6 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: calc(8 * var(--u));
-}
-.lg-act.peek span {
-  border-color: #7fe6ff;
-}
-.lg-act.peek.on span {
-  color: #06202a;
-  background: #7fe6ff;
 }
 .lg-act.grow img {
   width: calc(60 * var(--u));

@@ -11,7 +11,7 @@ import type { Choices } from './useChoices';
 import type { Dragging } from './useDragging';
 /** A button, bars and marks over every figure on the table. */
 export function UnitPlates({ duel, reading, choice, dragging }: { duel: Duel; reading: Reading; choice: Choices; dragging: Dragging }) {
-  const { units, sel, view, setInspect } = duel;
+  const { units, sel, view, setInspect, setLook } = duel;
   const { forecastNow, lanes, title, marksOf, aimedAt } = reading;
   const { targetChoices, ready, pickUnit } = choice;
   const { take } = dragging;
@@ -43,6 +43,10 @@ export function UnitPlates({ duel, reading, choice, dragging }: { duel: Duel; re
           onPointerDown={x.owner === YOU ? take('unit', x.iid) : undefined}
           data-drop={ref}
           onClick={() => pickUnit(x)}
+          onContextMenu={e => {
+            e.preventDefault();
+            setLook({ id: x.def, unit: x });
+          }}
           onMouseEnter={() => setInspect({ card: x.def, unit: x })}
           onMouseLeave={() => setInspect(null)}
           onFocus={() => setInspect({ card: x.def, unit: x })}

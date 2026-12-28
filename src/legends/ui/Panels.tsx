@@ -261,7 +261,10 @@ const PAGES: Record<Chapter, () => ReactNode> = {
     <div className="cols three">
       <section>
         <h3>Mouse</h3>
-        <p>Click a card, then its slot or target, then confirm. Hover any card or unit to read it.</p>
+        <p>
+          Click a card, then its slot or target, then confirm. Hover any card or unit to read it, or click a unit, a field or a card in a
+          list to open it in full.
+        </p>
       </section>
       <section>
         <h3>Keyboard</h3>
@@ -283,6 +286,7 @@ const PAGES: Record<Chapter, () => ReactNode> = {
             [['F'], 'fuse'],
             [['P'], 'pass'],
             [['O'], 'see the outcome'],
+            [['U'], 'take a move back'],
             [['D'], 'decks and used cards'],
             [['S'], 'skip an animation'],
           ]}

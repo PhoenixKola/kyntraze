@@ -1,5 +1,16 @@
 # Changelog
 
+## Fracture Legends: a table you can read
+
+- The duel log is new. It goes round by round, and every step shows its card, who did it, on whom, and under it what changed: health before and after, what was destroyed, what was gained. Any card in it opens when you click it.
+- Click any card to read it in full: units, fields, cards waiting to resolve and every row of the Decks list. The right mouse button does the same at any moment.
+- Take back (U) returns to your last decision, three times in a duel against the computer. It does not exist online, in lessons or in the graduation duel.
+- Field cards change the table. The painting of an open field spreads over the whole side of its owner and lights up whenever the field acts.
+- Core health is easier to see: a thick green or red ring, a larger number and a bar beside the portrait that marks what the coming blow would take.
+- The round sign shows how many rounds are left until the Surge, and then how much the next one will take from each side.
+- Cancel, Outcome, Skip and Take back are proper round buttons with their key on them. Victory and defeat have a banner that fits every window, the pause menu compares both Cores, and names no longer leave their tiles in the row of forms.
+- Older saves and unfinished duels keep working, and online versions are unchanged.
+
 ## Fewer guesses, in every game
 
 - Rush: an upgrade card says which legendary recipe it belongs to and how far along you are, and the list on the game screen now counts cards the same way. The results screen compares your score with your record, and Archives, Records lists your last twenty runs.

@@ -19,6 +19,12 @@ export interface Inspect {
   iid?: number;
   /** the waiting card being read, by its place in the stack */ item?: number;
 }
+/** a card opened to its full size, among the cards it was found with */
+export interface Look {
+  id: string;
+  unit?: SnapUnit;
+  list?: string[];
+}
 export interface Grab {
   kind: 'card' | 'unit';
   iid: number;

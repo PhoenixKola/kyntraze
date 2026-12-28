@@ -5,6 +5,8 @@ import './css/table.css';
 import './css/players.css';
 import './css/hand.css';
 import './css/table-words.css';
+import './css/log.css';
+import './css/signs.css';
 import './css/menus.css';
 import './css/home.css';
 import './css/collection.css';

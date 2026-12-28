@@ -1,38 +1,16 @@
 import { u } from './shared';
 import { CARD, KEYWORDS } from '../../content/cards';
-import { RULES } from '../../core/types';
 import { YOU, THEM, type DuelController } from '../../presentation/controller';
 import { CardFace, keywordsIn } from '../Card';
 import { Recap } from '../Recap';
 import { Verdict } from '../Verdict';
-import { Dialog } from '../Kit';
 import { PauseMenu } from '../../../ui/Frame';
 import { heroPainting } from '../../../presentation/forms/heroArt';
+import { Stakes, endLine } from './Signs';
 import type { Duel } from './useDuel';
 import type { Reading } from './useReading';
 import type { AdventureEnd } from '../AdventureHud';
 import type { OnlineSession } from '../../net/session';
-/** What happened so far. */
-export function HistoryPanel({ duel, ctl }: { duel: Duel; ctl: DuelController }) {
-  const { history, setHistory } = duel;
-  return (
-    history && (
-      <Dialog title="Duel log" onClose={() => setHistory(false)} closeTestId="lg-history-x" testId="lg-history">
-        <ol className="lg-log">
-          {[...ctl.log].reverse().map((l, i) => {
-            const who = /^Round \d+/i.test(l) ? 'round' : /^You\b|^Your\b/.test(l) ? 'you' : /^Opponent|^Their\b/.test(l) ? 'them' : 'sys';
-            return (
-              <li key={ctl.log.length - i} className={`${who} ${who !== 'round' && /takes|damage/i.test(l) ? 'hit' : ''}`}>
-                {l}
-              </li>
-            );
-          })}
-        </ol>
-      </Dialog>
-    )
-  );
-}
-
 /** The card you are reading, full size. */
 export function FocusCard({ reading, duel, ctl }: { reading: Reading; duel: Duel; ctl: DuelController }) {
   const { focusCard, marksOf } = reading;
@@ -164,8 +142,8 @@ export function DuelPause({
   online: { session: OnlineSession; onTable: () => void } | undefined;
   onLeave: () => void;
 }) {
-  const { menu, view, setMenu, me } = duel;
-  const { mine } = reading;
+  const { menu, view, setMenu } = duel;
+  const { mine, foeFace } = reading;
   return (
     menu === 'pause' &&
     !ctl.over && (
@@ -224,22 +202,7 @@ export function DuelPause({
           },
         ]}
         art={heroPainting(mine.hero, mine.stage)}
-        side={
-          <dl className="kz-facts">
-            <div>
-              <dt>Your Core</dt>
-              <dd>{Math.max(0, me.core)}</dd>
-            </div>
-            <div>
-              <dt>Enemy Core</dt>
-              <dd>{Math.max(0, view.players[THEM].core)}</dd>
-            </div>
-            <div>
-              <dt>Cards in hand</dt>
-              <dd>{me.hand.length}</dd>
-            </div>
-          </dl>
-        }
+        side={<Stakes duel={duel} foe={foeFace} name={online ? `${online.session.foe}’s Core` : 'Enemy Core'} />}
       />
     )
   );
@@ -278,24 +241,7 @@ export function DuelResult({
         label="Duel result"
         title={view.outcome.winner === null ? 'Draw' : view.outcome.winner === YOU ? 'Victory' : 'Defeat'}
         hero={stood(view.outcome.winner)}
-        line={
-          {
-            core:
-              view.outcome.winner === null
-                ? 'Both Cores broke at once.'
-                : view.outcome.winner === YOU
-                  ? 'The enemy Core is broken.'
-                  : 'Your Core is broken.',
-            deckout:
-              view.outcome.winner === null
-                ? 'Both decks ran out.'
-                : view.outcome.winner === YOU
-                  ? 'The opponent had no card left to draw.'
-                  : 'You had no card left to draw.',
-            concede: view.outcome.winner === YOU ? 'The opponent conceded.' : 'You conceded.',
-            rounds: `Round ${RULES.rounds} ended with both Cores standing.`,
-          }[view.outcome.reason]
-        }
+        line={endLine(view.outcome)}
         stats={[
           ['Rounds', view.round],
           ['Your Core', Math.max(0, view.players[YOU].core)],

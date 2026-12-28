@@ -207,6 +207,7 @@ export function useReading({
     },
     foeUnit = ctl.options.adventure?.pve.arrive?.unit.card ?? ctl.options.adventure?.pve.start?.[0]?.card ?? null,
     foeHero = boss ? null : (fieldHero(THEM) ?? (online || adventure ? null : (deckById(ctl.opponent)?.heroes[0] ?? null)));
+  const foeFace = faceOf(foeHero, boss?.art, foeUnit);
   const seat = (side: Side) => {
     const threat = Math.max(0, forecastNow?.core[side] ?? 0);
     return (
@@ -214,7 +215,7 @@ export function useReading({
         side={side}
         seat={shown.players[side]}
         name={side === YOU ? 'YOU' : online ? online.session.foe : (view.pve?.name ?? 'OPPONENT')}
-        face={side === YOU ? faceOf(ctl.deck.heroes[0]) : faceOf(foeHero, boss?.art, foeUnit)}
+        face={side === YOU ? faceOf(ctl.deck.heroes[0]) : foeFace}
         token={shown.token === side ? (shown.tokenUsed ? 'spent' : 'ready') : null}
         threat={threat}
         lethal={threat > 0 && threat >= view.players[side].core}
@@ -257,6 +258,7 @@ export function useReading({
   const ghostCard = held?.kind === 'card' && chosen && (needSlot || !specsOf(CARD[chosen.card]).length) ? chosen : null;
   return {
     foeHero,
+    foeFace,
     seat,
     lanes,
     forecastNow,

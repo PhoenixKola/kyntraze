@@ -15,7 +15,7 @@ function counted(cards: readonly string[]) {
   return [...n].sort(([a], [b]) => CARD[a].cost - CARD[b].cost || CARD[a].name.localeCompare(CARD[b].name));
 }
 export function Piles({ duel }: { duel: Duel }) {
-  const { piles, setPiles, view } = duel,
+  const { piles, setPiles, setLook, view } = duel,
     [at, setAt] = useState<Pile>('left');
   useEffect(() => {
     if (piles !== null) setAt(piles === YOU ? 'left' : 'theirs');
@@ -31,6 +31,7 @@ export function Piles({ duel }: { duel: Duel }) {
     theirs: { label: 'They used', cards: view.players[THEM].discard.map(c => c.card), none: 'They have used no cards yet.' },
   };
   const now = lists[at],
+    rows = counted(now.cards),
     me = view.players[YOU],
     met = [...me.hand, ...me.discard, ...me.units.flatMap(u => u ?? [])].some(c => CARD[c.card].kind === 'champion' || CARD[c.card].recall),
     star = at === 'left' && !met && now.cards.find(c => CARD[c].kind === 'champion');
@@ -53,22 +54,30 @@ export function Piles({ duel }: { duel: Duel }) {
       )}
       {now.cards.length ? (
         <ul className="lg-pile" data-testid="lg-pile-list">
-          {counted(now.cards).map(([c, n]) => (
-            <li key={c} className={CARD[c].allegiance} title={CARD[c].text}>
-              <i>{CARD[c].cost}</i>
-              <span className="pic">
-                <CardArt card={c} />
-              </span>
-              <span className="nm">{CARD[c].name}</span>
-              {at === 'theirs' ? (
-                <em role="img" aria-label={`${n} of up to ${maxCopies(c)} used`}>
-                  {Array.from({ length: maxCopies(c) }, (_, k) => (
-                    <u key={k} className={k < n ? 'on' : ''} />
-                  ))}
-                </em>
-              ) : (
-                <b>×{n}</b>
-              )}
+          {rows.map(([c, n]) => (
+            <li key={c} className={CARD[c].allegiance}>
+              <button
+                type="button"
+                onClick={() => setLook({ id: c, list: rows.map(([id]) => id) })}
+                title={CARD[c].text}
+                aria-label={`${CARD[c].name}, cost ${CARD[c].cost}, ${n} ${n === 1 ? 'copy' : 'copies'}. Read it`}
+                data-testid={`lg-pile-card-${c}`}
+              >
+                <i>{CARD[c].cost}</i>
+                <span className="pic">
+                  <CardArt card={c} />
+                </span>
+                <span className="nm">{CARD[c].name}</span>
+                {at === 'theirs' ? (
+                  <em role="img" aria-label={`${n} of up to ${maxCopies(c)} used`}>
+                    {Array.from({ length: maxCopies(c) }, (_, k) => (
+                      <u key={k} className={k < n ? 'on' : ''} />
+                    ))}
+                  </em>
+                ) : (
+                  <b>×{n}</b>
+                )}
+              </button>
             </li>
           ))}
         </ul>

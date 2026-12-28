@@ -1,0 +1,457 @@
+/* ---------- the round, and the Surge it is heading for */
+.lg-round {
+  position: absolute;
+  right: calc(62 * var(--u));
+  top: calc(8 * var(--u));
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  height: calc(46 * var(--u));
+  overflow: hidden;
+  background: var(--plate);
+  border: 1px solid #d8a95a;
+  border-radius: calc(10 * var(--u));
+  box-shadow: 0 calc(4 * var(--u)) calc(12 * var(--u)) rgb(0 0 0 / 0.5);
+}
+.lg-round > span {
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  padding: 0 calc(12 * var(--u)) calc(4 * var(--u));
+}
+.lg-round small {
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #e3c58c;
+}
+.lg-round .no b {
+  font: 700 max(20px, calc(31 * var(--u))) / 1 var(--kz-font-title);
+  color: #ffe9b8;
+  animation: lgt-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.lg-round .surge {
+  background: rgb(255 255 255 / 0.07);
+}
+.lg-round .surge > span {
+  display: grid;
+}
+.lg-round .surge b {
+  font-size: calc(var(--kz-tx, 1) * max(12px, calc(16 * var(--u))));
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #fff;
+}
+.lg-round .surge img {
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+  filter: saturate(0.4) brightness(0.85);
+}
+.lg-round .heat {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: calc(4 * var(--u));
+  background: linear-gradient(90deg, #d8a95a, #ff8a4a);
+  transition: width 0.6s ease-out;
+}
+.lg-round.surging {
+  border-color: #ff7a4a;
+}
+.lg-round.surging .surge {
+  background: linear-gradient(100deg, #6d1a10, #a8301a);
+}
+.lg-round.surging .surge small {
+  color: #ffd9c4;
+}
+.lg-round.surging .surge img {
+  filter: drop-shadow(0 0 calc(6 * var(--u)) #ffb060);
+}
+.lg-round.surging .heat {
+  background: #ff5a2a;
+}
+/* ---------- the small round actions: a coin in a gold ring, its word and its key under it */
+.lg-act .coin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+  overflow: hidden;
+  background: radial-gradient(circle at 40% 30%, #3b3266, #120e26 72%);
+  border: calc(3 * var(--u)) solid #e0b05c;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 calc(1.5 * var(--u)) #3a2408,
+    0 calc(5 * var(--u)) calc(9 * var(--u)) rgb(0 0 0 / 0.65),
+    inset 0 0 calc(8 * var(--u)) #000;
+}
+.lg-act .coin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+}
+.lg-act .cross {
+  background: radial-gradient(circle at 40% 30%, #d0483a, #5c100c 75%);
+}
+.lg-act .cross::before,
+.lg-act .cross::after {
+  content: "";
+  position: absolute;
+  width: 56%;
+  height: calc(6 * var(--u));
+  background: #ffe9c8;
+  border-radius: 99px;
+  rotate: 45deg;
+}
+.lg-act .cross::after {
+  rotate: -45deg;
+}
+.lg-act .coin ~ span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: calc(-9 * var(--u));
+  padding: 0.2em 0.6em;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+  z-index: 1;
+}
+.lg-act kbd {
+  padding: 0 0.35em;
+  font: 800 max(10px, 0.84em) / 1.35 var(--kz-font);
+  letter-spacing: 0;
+  color: #1c1208;
+  background: #ffe2a0;
+  border: 0;
+  border-radius: 0.25em;
+}
+.lg-act em {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: calc(50% - 32 * var(--u));
+  display: grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  font: 800 calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--u)))) / 1 var(--kz-font);
+  color: #1c1208;
+  background: #ffd98a;
+  border-radius: 99px;
+}
+.lg-act.peek .coin {
+  border-color: #7fe6ff;
+}
+.lg-act.peek.on span {
+  color: #06202a;
+  background: #7fe6ff;
+}
+.lg-act .skip::before {
+  content: "";
+  width: 52%;
+  height: 40%;
+  background: #ffe2a0;
+  clip-path: polygon(0 0, 50% 50%, 50% 0, 100% 50%, 50% 100%, 50% 50%, 0 100%);
+}
+/* ---------- an open field: its painting becomes the ground of its side */
+.lg-realm {
+  --glow: #ffd08a;
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  overflow: hidden;
+  pointer-events: none;
+  animation: lg-realm 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.lg-realm.them {
+  top: calc(132 * var(--u));
+  height: calc(196 * var(--u));
+  mask:
+    linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(180deg, transparent, #000 30%, #000 96%, transparent);
+  mask-composite: intersect;
+}
+.lg-realm.you {
+  top: calc(334 * var(--u));
+  height: calc(204 * var(--u));
+  mask:
+    linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(180deg, transparent, #000 4%, #000 72%, transparent);
+  mask-composite: intersect;
+}
+.lg-realm.kai {
+  --glow: #ffb03a;
+}
+.lg-realm.ren {
+  --glow: #ff5a4a;
+}
+.lg-realm.sora {
+  --glow: #7fd0ff;
+}
+.lg-realm.vex {
+  --glow: #b07aff;
+}
+.lg-realm.astra {
+  --glow: #ffd76a;
+}
+.lg-realm .ground,
+.lg-realm .veil {
+  position: absolute;
+  inset: 0;
+}
+.lg-realm .ground {
+  filter: saturate(1.25) brightness(1.12);
+}
+.lg-realm .ground .lg-art {
+  position: absolute;
+  left: -4%;
+  top: -60%;
+  width: 108%;
+  height: 220%;
+  object-fit: cover;
+  object-position: 50% 45%;
+  border: 0;
+  border-radius: 0;
+  animation: lg-realm-drift 26s ease-in-out infinite alternate;
+}
+.lg-realm .veil {
+  background: radial-gradient(ellipse 60% 70% at 50% 50%, color-mix(in srgb, var(--glow) 26%, transparent), transparent);
+  box-shadow: inset 0 0 calc(60 * var(--u)) color-mix(in srgb, var(--glow) 40%, transparent);
+  animation: lg-realm-breathe 5s ease-in-out infinite;
+}
+.lg-realm > i {
+  position: absolute;
+  bottom: -6%;
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  background: radial-gradient(circle, #fff, var(--glow) 45%, transparent 72%);
+  border-radius: 50%;
+  animation: lg-realm-rise 7s linear infinite;
+}
+@keyframes lg-realm {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+@keyframes lg-realm-drift {
+  to {
+    translate: 2.6% -5%;
+    scale: 1.05;
+  }
+}
+@keyframes lg-realm-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes lg-realm-rise {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(14 * var(--u)) calc(-210 * var(--u));
+  }
+}
+.lg-lay.field.filled {
+  filter: drop-shadow(0 0 calc(12 * var(--u)) var(--side, #ffd08a));
+}
+.lg-duel.calm .lg-realm,
+.lg-duel.calm .lg-realm * {
+  animation: none;
+}
+.lg-duel.calm .lg-realm > i {
+  display: none;
+}
+/* ---------- the word that ends a duel */
+.lg-finale {
+  --tone: #ffc85a;
+  position: absolute;
+  z-index: 56;
+  left: 0;
+  right: 0;
+  top: 46%;
+  translate: 0 -50%;
+  display: grid;
+  justify-items: center;
+  gap: calc(4 * var(--u));
+  padding: calc(26 * var(--u)) calc(40 * var(--u)) calc(24 * var(--u));
+  text-align: center;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(8 5 20 / 0.92) 24%, rgb(8 5 20 / 0.92) 76%, transparent);
+  animation: lg-finale 0.6s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+.lg-finale.lost {
+  --tone: #ff6a52;
+}
+.lg-finale.draw {
+  --tone: #b9c4ff;
+}
+.lg-finale::before,
+.lg-finale::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  height: calc(2 * var(--u));
+  background: linear-gradient(90deg, transparent, var(--tone), #fff, var(--tone), transparent);
+  animation: lg-finale-line 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+.lg-finale::before {
+  top: 0;
+}
+.lg-finale::after {
+  bottom: 0;
+}
+.lg-finale b {
+  padding: 0 0.2em;
+  font: 700 max(40px, calc(104 * var(--u))) / 1.05 var(--kz-font-title);
+  color: #fff3d8;
+  text-shadow:
+    0 0 0.35em color-mix(in srgb, var(--tone) 80%, transparent),
+    0 0.04em 0 #2a1406;
+}
+.lg-finale small {
+  font-size: calc(var(--kz-tx, 1) * max(14px, calc(24 * var(--u))));
+  font-weight: 600;
+  color: #fff;
+}
+@keyframes lg-finale {
+  from {
+    opacity: 0;
+    scale: 1.12 0.5;
+  }
+}
+@keyframes lg-finale-line {
+  from {
+    scale: 0 1;
+  }
+}
+/* ---------- both Cores, beside the pause menu */
+.lg-stakes {
+  display: grid;
+  gap: 0.75em;
+  padding: 1em 1.2em;
+  background: rgb(var(--kz-veil) / 0.88);
+  border: 1px solid rgb(255 217 138 / 0.4);
+  border-radius: 0.9em;
+}
+.lg-stakes > div {
+  --side: #ffc66a;
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15em 0.9em;
+}
+.lg-stakes .them {
+  --side: #b79bff;
+}
+.lg-stakes i {
+  grid-row: 1 / 3;
+  width: 3.4em;
+  height: 3.4em;
+  background-color: #0c0a1c;
+  background-repeat: no-repeat;
+  border: 2px solid var(--side);
+  border-radius: 50%;
+}
+.lg-stakes div > span {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lg-stakes div > b {
+  font: 700 1.7em / 1 var(--kz-font-title);
+  color: #fff;
+}
+.lg-stakes b small {
+  font: 600 max(calc(11px * var(--kz-tx, 1)), 0.5em) var(--kz-font);
+  color: rgb(255 255 255 / 0.74);
+}
+.lg-stakes u {
+  grid-column: 2 / 4;
+  height: 0.55em;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.16);
+  border-radius: 99px;
+}
+.lg-stakes s {
+  display: block;
+  height: 100%;
+  background: var(--side);
+}
+.lg-stakes p {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  margin: 0;
+  padding-top: 0.7em;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+}
+.lg-stakes p img {
+  height: 2em;
+}
+.lg-stakes p b {
+  font-size: 1.2em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-realm,
+  .lg-realm *,
+  .lg-finale,
+  .lg-finale::before,
+  .lg-finale::after {
+    animation: none;
+  }
+}
+/* the champion's tracker hangs right under this plate */
+.lg-player.them .lg-plate {
+  top: calc(5 * var(--u));
+  gap: calc(1 * var(--u));
+}
+/* two actions under the round button reach down to where a hint would lie */
+@media (max-height: 650px) {
+  .lg-stage:has(.lg-actions .low .lg-act:nth-of-type(2)) .lg-coach.tip {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  .lg-stage:has(.lg-held:nth-of-type(6)) .lg-coach.tip {
+    display: none;
+  }
+  .lg-round {
+    height: max(28px, calc(46 * var(--u)));
+    top: calc(4 * var(--u));
+  }
+  .lg-duel .lg-plate {
+    gap: 0;
+    padding-block: calc(4 * var(--u));
+  }
+  .lg-player.you .lg-plate {
+    top: calc(12 * var(--u));
+  }
+  .lg-player.you .lg-plate .token {
+    top: calc(8 * var(--u));
+  }
+  .lg-duel .lg-act kbd {
+    display: none;
+  }
+  .lg-duel .lg-talk {
+    top: calc(720 * var(--u) - 27px);
+  }
+}

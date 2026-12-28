@@ -8,6 +8,38 @@ import { CardArt } from '../Card';
 import { lgArt } from '../Kit';
 import { arrow, type Pt } from '../tableMath';
 import type { Duel } from './useDuel';
+/** An open field takes over the ground of its side: its painting lies across the whole row, breathing, with motes in its colour. */
+export function Realms({ duel }: { duel: Duel }) {
+  const { shown } = duel;
+  return ([1, 0] as Side[]).map(side => {
+    const f = shown.players[side].field;
+    if (!f) return null;
+    const c = CARD[f.card];
+    return (
+      <div
+        key={`${side}${f.iid}`}
+        className={`lg-realm ${side === YOU ? 'you' : 'them'} ${c.allegiance}`}
+        aria-hidden="true"
+        data-testid={`lg-realm-${side}`}
+      >
+        <span className="ground">
+          <CardArt card={f.card} />
+        </span>
+        <span className="veil" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: `${4 + ((i * 41) % 92)}%`,
+              animationDelay: `${-((i * 7) % 11) * 0.6}s`,
+              animationDuration: `${5 + ((i * 3) % 5)}s`,
+            }}
+          />
+        ))}
+      </div>
+    );
+  });
+}
 /** The cards lying in perspective. */
 export function TableSurface({ duel }: { duel: Duel }) {
   const { shown } = duel;
@@ -42,7 +74,7 @@ export function TableSurface({ duel }: { duel: Duel }) {
             style={box(at.x, at.y, CARD_W * at.scale, CARD_H * at.scale)}
           >
             {f ? (
-              <span className={`lg-laid ${CARD[f.card].allegiance}`}>
+              <span className={`lg-laid open ${CARD[f.card].allegiance}`}>
                 <CardArt card={f.card} />
               </span>
             ) : null}

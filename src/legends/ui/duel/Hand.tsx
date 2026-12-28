@@ -2,10 +2,10 @@ import { u } from './shared';
 import type { CSSProperties } from 'react';
 import { CARD } from '../../content/cards';
 import { costOf } from '../../core/board';
-import { YOU, type DuelController } from '../../presentation/controller';
+import { BACKS, YOU, type DuelController } from '../../presentation/controller';
 import { HAND, SH, SW, cardAt, deckAt } from '../../presentation/layout';
 import { CardArt, CardFace, kindLabel } from '../Card';
-import { lgArt } from '../Kit';
+import { artUrl, lgArt } from '../Kit';
 import { RoundAction, TurnButton } from '../TablePieces';
 import { arrow, fan } from '../tableMath';
 import type { Duel } from './useDuel';
@@ -89,7 +89,7 @@ export function Hand({
 
 /** What waits to resolve. */
 export function StackView({ duel, choice, low }: { duel: Duel; choice: Choices; low: boolean }) {
-  const { shown, sel, setInspect, units, inspect } = duel;
+  const { shown, sel, setInspect, setLook, units, inspect } = duel;
   const nameOf = (t: string) => {
     const x = units.find(y => t === `u:${y.iid}`);
     return t.startsWith('s:') ? 'a Technique' : x ? `${x.owner === YOU ? 'your' : 'enemy'} ${CARD[x.def].name}` : 'gone';
@@ -128,7 +128,12 @@ export function StackView({ duel, choice, low }: { duel: Duel; choice: Choices; 
                 className={`${i.side === YOU ? 'you' : 'them'} ${targetChoices.includes(`s:${i.id}`) ? 'targetable' : ''} ${sel?.kind === 'card' && sel.targets.includes(`s:${i.id}`) ? 'targeted' : ''}`}
                 onClick={() => {
                   pickStack(i.id);
-                  setInspect({ card: i.inst.card, at: 'stack', item: i.id });
+                  if (sel) setInspect({ card: i.inst.card, at: 'stack', item: i.id });
+                  else setLook({ id: i.inst.card });
+                }}
+                onContextMenu={e => {
+                  e.preventDefault();
+                  setLook({ id: i.inst.card });
                 }}
                 data-drop={`s:${i.id}`}
                 onMouseEnter={() => setInspect({ card: i.inst.card, at: 'stack', item: i.id })}
@@ -140,8 +145,8 @@ export function StackView({ duel, choice, low }: { duel: Duel; choice: Choices; 
                 <span>
                   <b>{CARD[i.inst.card].name}</b>
                   <small>
-                    {i.side === YOU ? 'You' : 'Opponent'}
-                    {i.targets.length ? ` → ${i.targets.map(nameOf).join(', ')}` : ''}
+                    {i.side === YOU ? 'You cast it' : 'Opponent casts it'}
+                    {i.targets.length ? ` on ${i.targets.map(nameOf).join(', ')}` : ''}
                   </small>
                 </span>
               </button>
@@ -186,6 +191,7 @@ export function ActionButtons({ choice, duel, reading, ctl }: { choice: Choices;
       <div className="low">
         {act && sel && !(sel.kind === 'block' && !sel.pairs.length) && (
           <RoundAction
+            sign="cross"
             text={sel.kind === 'block' ? 'CLEAR' : 'CANCEL'}
             hotkey="Esc"
             tone="cancel"
@@ -196,6 +202,7 @@ export function ActionButtons({ choice, duel, reading, ctl }: { choice: Choices;
         )}
         {act && ahead && (
           <RoundAction
+            pic={artUrl('ui/preview')}
             text={peek ? 'HIDE' : 'OUTCOME'}
             hotkey="O"
             tone={`peek ${peek ? 'on' : ''}`}
@@ -223,8 +230,20 @@ export function ActionButtons({ choice, duel, reading, ctl }: { choice: Choices;
             testId="lg-fuse"
           />
         )}
+        {!sel && ctl.canTakeBack && (
+          <RoundAction
+            pic={lgArt('ac_cancel')}
+            text="TAKE BACK"
+            hint={`Undo your last move, and what the opponent did after it. ${ctl.backsLeft} of ${BACKS} left in this duel`}
+            count={ctl.backsLeft}
+            hotkey="U"
+            tone="back"
+            onClick={() => ctl.takeBack()}
+            testId="lg-take-back"
+          />
+        )}
         {ctl.busy && !ctl.over && ctl.settings.speed !== 'instant' && (
-          <RoundAction text="SKIP" hotkey="S" tone="skip" onClick={() => ctl.skip()} testId="lg-skip" />
+          <RoundAction text="SKIP" hotkey="S" tone="skip" sign="skip" onClick={() => ctl.skip()} testId="lg-skip" />
         )}
       </div>
     </div>

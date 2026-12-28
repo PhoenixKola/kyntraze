@@ -14,9 +14,12 @@ import type { Settings } from '../save/save';
 import type { Fixture } from '../tutorial/fixtures';
 import { LessonRun, type Lesson } from '../tutorial/runner';
 import { TableTalk } from './table-talk';
+import { Tale } from './tale';
 
 export const YOU: Side = 0,
   THEM: Side = 1;
+/** how many moves of a duel against the computer may be taken back */
+export const BACKS = 3;
 export interface Stage {
   reset(snap: Snap): void;
   show(e: GameEvent, before: Snap): Promise<void>;
@@ -215,7 +218,10 @@ export class DuelController {
   foeLink = true;
   streak = 0;
   readonly talk: TableTalk;
-  readonly deeds = new Deeds();
+  deeds = new Deeds();
+  readonly tale = new Tale();
+  /** the duel is decided and its last blow has landed: the word over the table */ finale = false;
+  private readonly marks: ReturnType<DuelController['mark']>[] = [];
   constructor(
     readonly deck: Deck,
     readonly seed: number,
@@ -297,6 +303,7 @@ export class DuelController {
     }
   }
   private note(e: GameEvent, line: string) {
+    this.tale.tell(e);
     if (!line) return;
     this.log.push(line);
     if (this.log.length > 60) this.log.shift();
@@ -334,6 +341,7 @@ export class DuelController {
     window.clearTimeout(this.timer);
     this.state = state;
     this.queue = [];
+    this.marks.length = 0;
     this.view = viewFor(state, YOU);
     this.shown = snapshot(state);
     this.busy = false;
@@ -389,7 +397,62 @@ export class DuelController {
         return why;
       }
     }
-    return this.apply(a);
+    const mark = this.takesBack && a.type !== 'mulligan' && a.type !== 'concede' ? this.mark() : null,
+      err = this.apply(a);
+    if (!err && mark) {
+      this.marks.push(mark);
+      if (this.marks.length > BACKS) this.marks.shift();
+    }
+    return err;
+  }
+  /** Taking a move back is for duels against the computer: not online, not in a lesson, not in the graduation. */
+  get takesBack() {
+    return !this.options.remote && !this.run && !this.options.graduation;
+  }
+  get backsLeft() {
+    return this.takesBack ? BACKS - (this.record.backs ?? 0) : 0;
+  }
+  get canTakeBack() {
+    return this.backsLeft > 0 && this.marks.length > 0 && !this.playing && !this.queue.length && !this.over && this.state.phase !== 'over';
+  }
+  private mark() {
+    return {
+      state: this.state,
+      shown: this.shown,
+      actions: this.record.actions.length,
+      log: [...this.log],
+      feed: structuredClone(this.feed),
+      tale: this.tale.save(),
+      deeds: this.deeds.copy(),
+      topped: [...this.topped],
+      lastPass: this.lastPass,
+    };
+  }
+  /** Back to your last decision, with everything that followed undone. */
+  takeBack() {
+    if (!this.canTakeBack) return;
+    const m = this.marks.pop()!;
+    window.clearTimeout(this.timer);
+    this.state = m.state;
+    this.view = viewFor(m.state, YOU);
+    this.shown = m.shown;
+    this.record.actions.length = m.actions;
+    this.record.backs = (this.record.backs ?? 0) + 1;
+    this.log.splice(0, this.log.length, ...m.log);
+    this.feed.splice(0, this.feed.length, ...m.feed);
+    this.tale.load(m.tale);
+    this.deeds = m.deeds;
+    this.topped.clear();
+    for (const h of m.topped) this.topped.add(h);
+    this.lastPass = m.lastPass;
+    this.reveal = null;
+    this.cue = null;
+    this.notice = '';
+    this.thought = '';
+    this.busy = false;
+    this.stage?.reset(this.shown);
+    this.options.onMove?.();
+    this.touch();
   }
   /** The rules refused a hand card the player tried to play: a lesson may be waiting for exactly that. */
   refuse(reason: string, card?: string) {

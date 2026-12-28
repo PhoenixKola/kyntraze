@@ -572,6 +572,7 @@ export interface Record1 extends Setup {
   rules: number;
   content: string;
   actions: Action[];
+  /** moves taken back so far; the actions above no longer hold them */ backs?: number;
 }
 /** A match is its setup plus the accepted actions. */
 export function replay(r: Record1): State {

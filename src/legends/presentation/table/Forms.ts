@@ -26,10 +26,13 @@ export class Forms {
       .text(SW / 2, 322, title.toUpperCase(), {
         fontFamily: FONT,
         fontSize: '46px',
-        fontStyle: 'bold italic',
-        color: '#ffffff',
-        stroke: colour,
-        strokeThickness: 8,
+        fontStyle: 'bold',
+        color: '#fff6e0',
+        stroke: '#120a1c',
+        strokeThickness: 7,
+        // the canvas a text is drawn on ends at its letters: without room the glow is cut off
+        padding: { x: 28, y: 20 },
+        shadow: { color: colour, blur: 18, stroke: true, fill: true },
         resolution: this.scene.res,
       })
       .setOrigin(0.5)
