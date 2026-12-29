@@ -61,6 +61,24 @@ const BOARD: Record<string, ReactNode> = {
       {ring(76, 34, 8)}
     </>
   ),
+  skill_moves: (
+    <>
+      {path('M40 58 L84 10 L128 44')}
+      {ring(84, 11, 8)}
+      {you(30, 64)}
+      {core(40, 58)}
+    </>
+  ),
+  perfect_block: (
+    <>
+      {path('M118 34 L46 40', 'am-bad')}
+      {path('M46 48 L118 44')}
+      {ring(34, 44, 11)}
+      {you(34, 44)}
+      {core(46, 44)}
+      {foe(128, 38)}
+    </>
+  ),
   saves: (
     <>
       {path('M116 14 L20 36', 'am-bad')}

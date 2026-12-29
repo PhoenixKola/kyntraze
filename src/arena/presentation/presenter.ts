@@ -1,5 +1,5 @@
 /** Event presentation shared by offline and online sessions: HUD feed, goal banner, sound cues and the goal replay ring buffer. Presentation only; nothing here can change a rules outcome. */
-import { STRIKE_KIND, type Ev, type Team } from '../core/types';
+import { BIG_KINDS, STRIKE_KIND, type Ev, type Team } from '../core/types';
 import { onPost } from '../core/geometry';
 import type { ArenaAudio } from './audio';
 import { blend, type RView } from './snapshot';
@@ -7,7 +7,7 @@ import { blend, type RView } from './snapshot';
 export interface FeedItem {
   id: number;
   text: string;
-  kind: 'pass' | 'save' | 'shot' | 'form' | 'info' | 'goal';
+  kind: 'pass' | 'save' | 'shot' | 'form' | 'info' | 'goal' | 'skill';
   team: Team | -1;
   t: number /** the athletes it is about */;
   who: number[];
@@ -83,6 +83,15 @@ export class Presenter {
         case 'over':
           this.note(`Over the top · ${this.nm(e.p)}`, 'shot', [e.p, e.over]);
           break;
+        case 'parry':
+          this.note('Perfect block', 'skill', [e.p, e.on]);
+          break;
+        case 'wallpass':
+          this.note('Wall pass', 'skill', [e.p]);
+          break;
+        case 'finisher':
+          this.note('Finisher', 'skill', [e.p]);
+          break;
         case 'tackle':
           this.note(`Stolen · ${this.nm(e.p)}`, 'save', [e.p, e.on]);
           break;
@@ -113,7 +122,8 @@ export class Presenter {
     if (!a) return;
     switch (e.t) {
       case 'strike':
-        a.sfx(e.charged || e.kind === STRIKE_KIND.volley ? 'charged' : 'strike');
+        a.sfx(e.charged || BIG_KINDS.has(e.kind) ? 'charged' : 'strike');
+        if (e.kind === STRIKE_KIND.flip) a.sfx('flick', 1.2);
         a.thump(Math.min(1, Math.max(0, e.speed - 450) / 1000));
         break;
       case 'touch':
@@ -143,6 +153,29 @@ export class Presenter {
       case 'over':
         a.sfx('over');
         a.crowdRise(0.6);
+        break;
+      case 'parry':
+        a.sfx('parry');
+        a.crowdRise(0.8);
+        break;
+      case 'trap':
+      case 'fake':
+      case 'bank':
+        a.sfx(e.t);
+        break;
+      case 'wallpass':
+        a.sfx('over', 0.8);
+        break;
+      case 'clash':
+        a.sfx('clash');
+        a.crowdRise(0.7);
+        break;
+      case 'finarm':
+        a.sfx('arm');
+        break;
+      case 'finisher':
+        a.sfx('signature');
+        a.crowdRise(0.9);
         break;
       case 'tackle':
         a.sfx('tackle');

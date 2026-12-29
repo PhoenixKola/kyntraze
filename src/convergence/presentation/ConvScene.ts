@@ -14,12 +14,15 @@ import type { ArenaId } from '../save/save';
 import { Actor, DT, type ViewUnit } from './Actor';
 import { FxLayer, type FxCtx } from './fx';
 import { Playback } from './playback';
+import { IdleBook } from './idle';
 import { Projection, type Insets } from './project';
 import { statsOf } from '../core/match';
 import { formReveal } from '../../ui/revealStore';
 import { ARENA_LOOK, FLOOR_ART, LAMPS, SCENE_ART, boardArt } from './arenaArt';
 import { TEX, makeBoardTextures } from './boardTex';
 
+/** how long the winners hop before they stand and breathe again, in ticks */
+const CHEER = 80;
 export interface Marks {
   selected: number;
   legal: readonly number[];
@@ -83,6 +86,7 @@ export class ConvScene extends Phaser.Scene {
   private guest: Actor | null = null;
   private ghost!: Phaser.GameObjects.Sprite;
   freeze = 0;
+  private closeUp: { x: number; y: number; ms: number } | null = null;
   /** weight on a blow: real ms left in which the whole board runs slower, and how slow */ private heavy = { ms: 0, rate: 1, gap: 0 };
   revealUntil = -1;
   holds = 0;
@@ -109,6 +113,9 @@ export class ConvScene extends Phaser.Scene {
   clock = 0;
   pb: Playback | null = null;
   base = 0;
+  /** ticks since the last blow of a finished battle: the world keeps breathing behind the result */
+  private rest = 0;
+  readonly idles = new IdleBook(this);
   opts: SceneOpts = { reducedEffects: false, reducedMotion: false, speed: 1 };
   private onDone: ((r: BattleResult) => void) | null = null;
   private ready = false;
@@ -280,7 +287,15 @@ export class ConvScene extends Phaser.Scene {
         }
         if (!this.guest) {
           const st = statsOf(h.def, h.rank);
-          this.guest = new Actor(this, { uid: h.uid, def: h.def, rank: h.rank, side: 0, cell: 0, gear: h.gear }, this.art, st.hp, st.hp, 0);
+          this.guest = new Actor(
+            this,
+            { uid: h.uid, def: h.def, rank: h.rank, side: 0, cell: 0, gear: h.gear },
+            this.art,
+            st.hp,
+            st.hp,
+            0,
+            this.idles,
+          );
         }
         a = this.guest;
         a.released = -1;
@@ -328,7 +343,7 @@ export class ConvScene extends Phaser.Scene {
         }
         if (!a || a.u.rank !== u.rank || a.u.def !== u.def || (a.u.gear ?? []).join() !== (u.gear ?? []).join()) {
           a?.destroy();
-          a = new Actor(this, u, this.art, st.hp, st.hp, UNIT[u.def].energy);
+          a = new Actor(this, u, this.art, st.hp, st.hp, UNIT[u.def].energy, this.idles);
           this.actors.set(u.uid, a);
         } else {
           if (a.cell !== u.cell && !this.pb) this.glide(a, u.cell);
@@ -400,7 +415,7 @@ export class ConvScene extends Phaser.Scene {
       this.actors.clear();
       for (const u of units) {
         const st = statsOf(u.def, u.rank),
-          a = new Actor(this, u, this.art, st.hp, st.hp, UNIT[u.def].energy);
+          a = new Actor(this, u, this.art, st.hp, st.hp, UNIT[u.def].energy, this.idles);
         a.dim = u.side === 1 ? 0 : 1;
         this.actors.set(u.uid, a);
       }
@@ -411,6 +426,7 @@ export class ConvScene extends Phaser.Scene {
       this.pb = new Playback(result);
       this.pb.speed = this.opts.speed;
       this.base = this.clock;
+      this.rest = 0;
       for (const a of this.actors.values()) a.epoch = this.base;
       this.onDone = onDone;
     });
@@ -478,7 +494,7 @@ export class ConvScene extends Phaser.Scene {
     return { x: c.x, y: c.y, s: L };
   };
   private now() {
-    return this.pb ? this.base + this.pb.t : this.clock;
+    return this.pb ? this.base + this.pb.t + this.rest : this.clock;
   }
 
   /* ---------------------------------------------------------------------------- events */
@@ -488,6 +504,40 @@ export class ConvScene extends Phaser.Scene {
       return;
     this.heavy = { ms, rate, gap: 900 };
     if (shake) this.cameras.main.shake(Math.min(260, ms), shake);
+  }
+  /** a trait has gained a step: light runs out from everyone who carries it */
+  kindle(uids: number[], col: number) {
+    this.whenReady(() => {
+      const T = this.now();
+      for (const uid of uids) {
+        const a = this.actors.get(uid);
+        if (!a) continue;
+        a.flashAt = T;
+        this.fx.ring(T, 16, uid, col, 1.1, 5);
+        if (this.opts.reducedEffects || this.opts.reducedMotion) continue;
+        this.fx.ring(T + 4, 18, uid, col, 1.5, 3);
+        this.fx.burst(T, 16, uid, col, 12, 1.3);
+        if (this.waves.length < 16) this.waves.push({ cell: a.cell, t0: T, col, reach: 1, a: 0.9 });
+      }
+    });
+  }
+  /** the blow that ends the round: the camera leans in on it for a moment */
+  lean(uid: number) {
+    const at = this.anchor(uid, 'chest');
+    if (at && !this.opts.reducedMotion && !this.pb?.paused) this.closeUp = { x: at.x, y: at.y, ms: 0 };
+  }
+  private drawCloseUp(ms: number) {
+    const s = this.closeUp;
+    if (!s) return;
+    s.ms += ms;
+    const ease = (k: number) => k * k * (3 - 2 * k),
+      k = s.ms < 180 ? ease(s.ms / 180) : s.ms < 700 ? 1 : ease(Math.max(0, 1 - (s.ms - 700) / 420)),
+      zoom = 1 + 0.22 * k,
+      cam = this.cameras.main,
+      room = 1 - 1 / zoom;
+    // never past the edge of the painted world
+    cam.setZoom(zoom).setScroll((s.x - cam.width / 2) * room, (s.y - cam.height / 2) * room);
+    if (s.ms > 1120) this.closeUp = null;
   }
   private consume(evs: BEvent[]) {
     for (const e of evs) this.replay.apply(e);
@@ -501,6 +551,7 @@ export class ConvScene extends Phaser.Scene {
     h.gap -= real;
     const dt = h.ms > 0 && !this.pb?.paused ? real * h.rate : real;
     h.ms -= real;
+    this.drawCloseUp(real);
     this.clock += dt / 1000 / DT;
     if (this.cam) {
       const c = this.cam,
@@ -523,7 +574,8 @@ export class ConvScene extends Phaser.Scene {
     if (!this.pb) this.arrange(dt);
     if (this.freeze > 0) {
       if (!this.pb?.paused) this.freeze -= dt;
-    } else if (this.pb) {
+    } else if (this.pb?.finished && !this.onDone) this.rest += dt / 1000 / DT;
+    else if (this.pb) {
       const evs = this.pb.advance(dt);
       for (const a of this.actors.values()) this.replay.settle(a, this.base + this.pb.t);
       this.consume(evs);
@@ -544,9 +596,10 @@ export class ConvScene extends Phaser.Scene {
         a.raised = (1 - a.dim) * 5;
       } else if (!this.pb) a.raised = a.selected ? 1.0 + (reduced ? 0 : 0.35 * Math.sin(T * 0.3)) : a.hover ? 0.5 : 0;
       if (this.cheer && a.alive && a.u.side === this.cheer.side)
-        a.raised = reduced ? 0 : Math.abs(Math.sin((T - this.cheer.t0) * 0.32)) * 2.2;
+        a.raised = reduced ? 0 : Math.abs(Math.sin((T - this.cheer.t0) * 0.32)) * 2.2 * Math.max(0, 1 - (T - this.cheer.t0) / CHEER);
       a.draw(T, this.proj, this.dpr, this.opts.reducedEffects || reduced);
     }
+    this.idles.work();
     this.plates.placeBars(dt, T);
     this.drawSprFx(T);
     this.boardArt.drawBoard(T);

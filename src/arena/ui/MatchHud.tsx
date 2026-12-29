@@ -112,6 +112,7 @@ const FEED: Record<FeedItem['kind'], { icon: IconName; say: string }> = {
   form: { icon: 'bolt', say: 'Awakens' },
   info: { icon: 'star', say: '' },
   goal: { icon: 'ball', say: 'Goal' },
+  skill: { icon: 'star', say: '' },
 };
 export function Feed({
   items,
@@ -152,7 +153,7 @@ export function Feed({
             ) : (
               <>
                 <Ic n={FEED[f.kind].icon} size={14} />
-                <span>{FEED[f.kind].say}</span>
+                <span>{FEED[f.kind].say || f.text}</span>
               </>
             )}
           </li>
@@ -169,6 +170,19 @@ export const liftOf = (rv: RView, seat: number): 'feet' | 'air' | null => {
   if (rv.phase !== 'live' || Math.hypot(c.x - p.x, c.y - p.y) > PLAYER_R + CORE_R + TUNE.flickReach) return null;
   return c.z > 0 ? 'air' : 'feet';
 };
+/** what the magnet would do now: meet a rival's shot, pull a free core, or nothing */
+export const magnetOf = (rv: RView, seat: number): 'shot' | 'pull' | null => {
+  const p = rv.players[seat],
+    c = rv.core,
+    dx = p.x - c.x,
+    dy = p.y - c.y,
+    d = Math.hypot(dx, dy),
+    v = Math.hypot(c.vx, c.vy);
+  if (rv.phase !== 'live' || c.z > TUNE.bodyHeight || c.holder === seat) return null;
+  if (v > TUNE.blockSpeed && d < v * 0.6 && (dx * c.vx + dy * c.vy) / (v * (d || 1)) > 0.9) return 'shot';
+  const theirs = c.holder >= 0 && rv.players[c.holder]?.team !== p.team;
+  return d < TUNE.magnetR && !theirs ? 'pull' : null;
+};
 export function Dock({
   p,
   keys,
@@ -178,6 +192,7 @@ export function Dock({
   names,
   call,
   lift,
+  magnet,
   ref,
 }: {
   p: PV;
@@ -188,6 +203,7 @@ export function Dock({
   names: boolean;
   /** what the call button would say now; null without teammates */ call: string | null;
   /** the core can be lifted now, or lifted again out of the air */ lift: 'feet' | 'air' | null;
+  magnet: 'shot' | 'pull' | null;
   ref?: Ref<HTMLElement>;
 }) {
   const h = HEROES[p.hero],
@@ -219,6 +235,7 @@ export function Dock({
         className="arh-form"
         data-ready={ready ? 1 : 0}
         data-on={on ? 1 : 0}
+        data-fin={p.fin}
         data-max={!next && !on ? 1 : 0}
         style={css({ '--f': fill })}
         title={label}
@@ -230,6 +247,8 @@ export function Dock({
         {on && <em>{Math.ceil(p.formT / 60)}</em>}
         {ready && <kbd>{keys[3]}</kbd>}
         {ready && id && <strong>{next.name}</strong>}
+        {on && p.fin === 1 && <kbd>{keys[3]}</kbd>}
+        {on && p.fin > 0 && <strong data-testid="ar-finisher">{p.fin === 2 ? 'Strike now' : 'Finisher'}</strong>}
       </div>
       {h.abilities.map((a, i) => {
         const cd = i === 2 ? p.sigCd : p.abCd[i],
@@ -283,6 +302,15 @@ export function Dock({
         >
           <kbd>{keys[5]}</kbd>
           <span>{lift === 'air' ? 'Lift again, or strike' : 'Lift the core'}</span>
+        </div>
+        <div
+          className="arh-call"
+          data-hot={magnet ? 1 : 0}
+          data-testid="ar-magnet"
+          title="Hold to pull a free core to you. Press it right as a shot arrives to send it back."
+        >
+          <kbd>{keys[6]}</kbd>
+          <span>{magnet === 'shot' ? 'Block the shot' : 'Pull the core'}</span>
         </div>
         {call && (
           <div className="arh-call" data-wait={p.pingAge > 0 ? 1 : 0} data-testid="ar-call" title="Call to your teammates">

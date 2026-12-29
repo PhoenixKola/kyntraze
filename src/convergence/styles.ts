@@ -8,6 +8,8 @@ import './css/online-table.css';
 import './css/readability.css';
 import './css/sides.css';
 import './css/dock.css';
+import './css/traits.css';
+import './css/relics.css';
 import './css/round-end.css';
 import './css/match-small.css';
 import './css/menus.css';

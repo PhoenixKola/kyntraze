@@ -1,4 +1,4 @@
-/** Practice Academy: nine drills with medals plus a freeplay sandbox. */
+/** Practice Academy: eleven drills with medals plus a freeplay sandbox. */
 import { mmss } from '../../core/format';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { HEROES } from '../content/kits';
@@ -278,7 +278,7 @@ export default function TrainScreen({
     <Page
       testId="ar-train"
       title="Training"
-      sub="Nine drills with medals, and an empty pitch"
+      sub="Eleven drills with medals, and an empty pitch"
       scene={arArt('home/train.webp')}
       onBack={api.onBack}
       className="am-train"
@@ -326,8 +326,8 @@ export default function TrainScreen({
                   <b>{x.name}</b>
                   <small>{x.blurb}</small>
                   <em>
-                    {m?.best ? `Best ${mmss(m.best)}. ` : ''}
-                    {next ? `${MEDAL[md + 1]} in ${mmss(next)}` : 'Nothing left to prove'}
+                    {m?.best ? <span className={next ? 'extra' : ''}>Best {mmss(m.best)}. </span> : null}
+                    <span className={next ? '' : 'extra'}>{next ? `${MEDAL[md + 1]} in ${mmss(next)}` : 'Nothing left to prove'}</span>
                   </em>
                 </span>
               </button>

@@ -5,7 +5,9 @@ import { CORE_WALLS, POSTS, attackDir, goalX, PADS } from './geometry';
 import { CALL, answers } from './calls';
 import { Rng } from './rng';
 import { abilityReady } from './abilities';
+import { bankPace, canBank } from './tricks';
 import {
+  CORE_MAX,
   CORE_R,
   FIELD,
   GOAL_BOT,
@@ -37,6 +39,10 @@ export const DIFFICULTY: Record<
     ability: number;
     speed: number;
     /** chance per tick to lift the core over a rival in the way */ lift: number;
+    /** how often a shot is met perfectly, and how often it is only stopped */ parry: number;
+    trap: number;
+    /** how often a fake shot is believed, and the chance to try one */ bite: number;
+    fake: number;
     name: string;
     help: boolean;
   }
@@ -50,10 +56,29 @@ export const DIFFICULTY: Record<
     ability: 0.45,
     speed: 0.92,
     lift: 0,
+    parry: 0,
+    trap: 0.12,
+    bite: 0.9,
+    fake: 0,
     name: 'Initiate',
     help: true,
   },
-  adept: { reaction: 11, aimErr: 0.09, boost: 0.8, pass: 0.3, charge: 0.4, ability: 0.75, speed: 1, lift: 0.02, name: 'Adept', help: true },
+  adept: {
+    reaction: 11,
+    aimErr: 0.09,
+    boost: 0.8,
+    pass: 0.3,
+    charge: 0.4,
+    ability: 0.75,
+    speed: 1,
+    lift: 0.02,
+    parry: 0.1,
+    trap: 0.25,
+    bite: 0.65,
+    fake: 0.08,
+    name: 'Adept',
+    help: true,
+  },
   ascendant: {
     reaction: 7,
     aimErr: 0.035,
@@ -63,6 +88,10 @@ export const DIFFICULTY: Record<
     ability: 1,
     speed: 1,
     lift: 0.06,
+    parry: 0.26,
+    trap: 0.3,
+    bite: 0.4,
+    fake: 0.16,
     name: 'Ascendant',
     help: true,
   },
@@ -76,6 +105,7 @@ export function predictSamples(
   vy: number,
   every: number,
   seconds: number,
+  /** the next angled wall gives it pace */ lively = false,
 ): { x: number; y: number; vx: number; vy: number }[] {
   const h = 1 / 60,
     per = Math.max(1, Math.round(every / h)),
@@ -108,9 +138,17 @@ export function predictSamples(
       if (vn < 0) {
         const tx = -ny,
           ty = nx,
+          before = hyp(vx, vy),
+          gainK = lively ? bankPace(vn, before) : 0,
           vt = vx * tx + vy * ty;
         vx = tx * vt * TUNE.wallTan - nx * vn * TUNE.wallE;
         vy = ty * vt * TUNE.wallTan - ny * vn * TUNE.wallE;
+        if (gainK) {
+          const k = Math.min(CORE_MAX, before * gainK) / (hyp(vx, vy) || 1);
+          vx *= k;
+          vy *= k;
+          lively = false;
+        }
       }
     }
     for (const q of POSTS) {
@@ -168,6 +206,12 @@ export class Bot {
   private hist: { x: number; y: number; vx: number; vy: number }[] = [];
   private holdLeft = 0;
   private striking = 0;
+  /** the shot already judged and the answer to it, and the ticks spent on a rival's fake */
+  private judged = -1;
+  private guard: '' | 'parry' | 'trap' = '';
+  private fooled = 0;
+  private fakeSeen = -99;
+  private trick = false;
   readonly rng: Rng;
   constructor(
     readonly seat: number,
@@ -212,7 +256,7 @@ export class Bot {
     // time to intercept: the core path a short way ahead
     let tgt = { x: c.x, y: c.y, t: 0 };
     const spd = TUNE.boostSpeed;
-    const samples = predictSamples(c.x, c.y, c.vx, c.vy, 0.1, 1.2);
+    const samples = predictSamples(c.x, c.y, c.vx, c.vy, 0.1, 1.2, canBank(m));
     for (let k = 1; k < samples.length; k++) {
       const pr = samples[k],
         t = k * 0.1;
@@ -422,6 +466,34 @@ export class Bot {
       }) && this.rng.chance(k)
     );
   }
+  /** A rival's shot is coming: answer it perfectly, only stop it, or miss the moment. Decided once per shot; an early key only stops it. */
+  private guards(m: Match, p: PlayerS): boolean {
+    const D = DIFFICULTY[this.diff],
+      c = m.core,
+      last = m.touches[m.touches.length - 1],
+      v = hyp(c.vx, c.vy);
+    if (!last || last.team === p.team || last.kind !== 1 || v < TUNE.blockSpeed || c.z > TUNE.bodyHeight) return false;
+    const dx = p.x - c.x,
+      dy = p.y - c.y,
+      along = (dx * c.vx + dy * c.vy) / v,
+      off = Math.abs(dx * c.vy - dy * c.vx) / v,
+      eta = (along - PLAYER_R - CORE_R) / v;
+    if (along < 0 || off > 60 || eta > 0.36) return false;
+    if (last.tick !== this.judged) {
+      this.judged = last.tick;
+      const roll = this.rng.next();
+      this.guard = roll < D.parry ? 'parry' : roll < D.parry + D.trap && eta > TUNE.parryWindow + 0.03 ? 'trap' : '';
+    }
+    return this.guard === 'trap' || (this.guard === 'parry' && eta < 0.13);
+  }
+  /** a rival close by breaks off a swing: some of the time this athlete has already jumped at it */
+  private bites(m: Match, p: PlayerS) {
+    for (const q of m.players) {
+      if (q.team === p.team || q.fakeT <= 0 || m.tick - this.fakeSeen < 60) continue;
+      this.fakeSeen = m.tick;
+      if (hyp(q.x - p.x, q.y - p.y) < 260 && this.rng.chance(DIFFICULTY[this.diff].bite)) this.fooled = 24;
+    }
+  }
   private act_(m: Match, p: PlayerS): Input {
     const D = DIFFICULTY[this.diff],
       plan = this.plan;
@@ -441,6 +513,18 @@ export class Bot {
     if (p.stagger > 0) {
       mx = my = 0;
     }
+    this.bites(m, p);
+    if (this.fooled > 0) {
+      this.fooled--;
+      const by = m.players.find(q => q.team !== p.team && q.fakeT > 0);
+      if (by) [mx, my] = unit(by.fx, by.fy);
+      else mx = my = 0;
+      return { ...NO_INPUT, mx, my, ax: plan.aimX, ay: plan.aimY };
+    }
+    if (this.guards(m, p)) {
+      const [ux, uy] = unit(m.core.x - p.x, m.core.y - p.y);
+      return { mx: 0, my: 0, ax: ux, ay: uy, held: held | HELD.MAGNET, press };
+    }
     if (plan.boost) held |= HELD.BOOST;
     if (plan.dash) {
       press |= PRESS.DASH;
@@ -450,6 +534,8 @@ export class Bot {
       press |= PRESS.FORM;
       plan.form = false;
     }
+    if (p.fin === 1 && plan.role === 0 && hyp(p.x - m.core.x, p.y - m.core.y) < 200 && Math.abs(p.x - goalX(p.team === 0 ? 1 : 0)) < 760)
+      press |= PRESS.FORM;
     if (this.lifts(m, p, D.lift)) press |= PRESS.FLICK;
     if (plan.ability >= 0) {
       const slot = plan.ability;
@@ -478,6 +564,9 @@ export class Bot {
           held |= HELD.STRIKE;
           this.striking = 1;
           this.holdLeft = Math.max(0, Math.round(plan.hold * 60));
+          const near = m.players.some(q => q.active && q.team !== p.team && hyp(q.x - p.x, q.y - p.y) < 210);
+          this.trick = near && m.core.holder === p.idx && p.fin !== 2 && this.rng.chance(D.fake);
+          if (this.trick) this.holdLeft = 14;
         }
       } else if (plan.hold > 0 && rd < reach * 2.3 && (rx * ax + ry * ay) / Math.max(rd, 1) > 0.9) {
         press |= PRESS.STRIKE;
@@ -486,7 +575,11 @@ export class Bot {
         this.holdLeft = Math.round(plan.hold * 60);
       }
     } else if (this.striking === 1) {
-      if (this.holdLeft > 0 && p.charging) {
+      if (this.trick && this.holdLeft <= 0 && p.charging) {
+        this.trick = false;
+        this.striking = 0;
+        press |= PRESS.PASS;
+      } else if (this.holdLeft > 0 && p.charging) {
         this.holdLeft--;
         held |= HELD.STRIKE;
       } else {

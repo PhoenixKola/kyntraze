@@ -19,6 +19,7 @@ interface Anim {
   form: number;
   xform: number;
   joy: number;
+  /** leaving the ground for a spike */ hop: number;
   path: Pt[];
   wear: Wear;
   fam: { x: number; y: number } | null;
@@ -50,6 +51,7 @@ export class ArenaActors {
         form: 0,
         xform: -9,
         joy: 0,
+        hop: -9,
         path: [],
         wear: new Wear(),
         fam: null,
@@ -59,8 +61,9 @@ export class ArenaActors {
     return a;
   }
   /** the swing meets the core: the punch lands now, however long the arm was cocked */
-  struck(p: PV) {
+  struck(p: PV, hop = false) {
     const a = this.anim(p);
+    if (hop) a.hop = this.view.clock - 0.1;
     a.strikeAt = this.view.clock - 0.05;
     a.landed = true;
   }
@@ -83,6 +86,7 @@ export class ArenaActors {
     if (!waiting && (p.windT > 0 || p.contactT > 0 || (since < 0.3 && a.strikeAt > 0)))
       return { clip: swing, frame: 2 + Math.floor(since * 38), loop: false };
     if (p.dashT > 0) return { clip: 'Dash', frame: Math.floor((8 - p.dashT) * 1.4), loop: false };
+    if (p.magT > 0) return { clip: 'TxGuard', frame: Math.min(4, Math.floor(p.magT / 2)), loop: false };
     if (p.charging) return { clip: 'TxWindup', frame: Math.floor(Math.min(1, p.charge / 0.7) * 7), loop: false };
     if (won && pack && hasClip(pack, a.dir, 'Victory')) return { clip: 'Victory', frame: Math.floor((now - a.joy) * 10), loop: true };
     if (sp > 45) return { clip: 'Run', frame: Math.floor(now * clamp(sp / 28, 8, 20)), loop: true };
@@ -156,6 +160,7 @@ export class ArenaActors {
         calm: b.calm,
       });
       if (local || p.form > 0) this.drawCompanion(b, p, a);
+      const air = b.calm ? 0 : Math.max(0, now - a.hop) < 0.36 ? 46 * Math.sin((Math.PI * (now - a.hop)) / 0.36) : 0;
       a.wear.draw(c, false);
       for (const g of this.view.ghosts)
         if (g.idx === p.idx) {
@@ -164,7 +169,7 @@ export class ArenaActors {
           this.sprite(c, p, a, rv, g.x + (p.x - g.x) * (1 - g.t / 0.3) * 0.7, g.y + (p.y - g.y) * (1 - g.t / 0.3) * 0.7, k, true);
           c.restore();
         }
-      this.sprite(c, p, a, rv, p.x, p.y, k, false);
+      this.sprite(c, p, a, rv, p.x, p.y - air, k, false);
       a.wear.draw(c, true);
       if (id && !b.plain && Math.random() < b.dt * (16 + p.form * 8))
         this.view.fx.add({
@@ -373,7 +378,7 @@ export class ArenaActors {
       const a = clamp((sp - 120) / 420, 0, 1);
       c.save();
       c.globalCompositeOperation = 'lighter';
-      ribbon(c, this.view.trail, CORE_R * (heat ? 3.6 : 2.5), tail, a * (heat ? 0.85 : 0.6));
+      ribbon(c, this.view.trail, CORE_R * (q.fin ? 5.4 : heat ? 3.6 : 2.5), tail, a * (heat ? 0.85 : 0.6));
       ribbon(c, this.view.trail, CORE_R * 1.25, heat ? heat[1] : TRAIL_COLS[this.view.opts.trail % 4], a * 0.85);
       ribbon(c, this.view.trail, CORE_R * 0.5, '#ffffff', a * 0.8);
       const im = this.view.imgs.trails[this.view.opts.trail % 4];
@@ -392,7 +397,10 @@ export class ArenaActors {
       r = CORE_R * 1.2 * up,
       im = this.view.imgs.cores[skin];
     light(c, q.x, q.y, 58 + Math.min(40, sp / 24), CORE_COLS[skin], heat ? 0.3 : 0.75);
-    if (heat) this.burn(b, q, heat, r, ang, sp);
+    if (heat && q.fin) {
+      light(c, q.x, q.y, 190, heat[0], 0.75);
+      this.burn(b, q, heat, r * 1.7, ang, sp);
+    } else if (heat) this.burn(b, q, heat, r, ang, sp);
     c.save();
     c.translate(q.x, q.y);
     c.rotate(ang);

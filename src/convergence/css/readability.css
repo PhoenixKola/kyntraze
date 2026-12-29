@@ -94,14 +94,3 @@
 .cv-stage .tier-5 {
   --frame: url(/art/convergence/ui/frame-5.webp);
 }
-.cv-hex {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  background: center / 100% 100% no-repeat;
-}
-.cv-hex img {
-  width: 56%;
-  height: 56%;
-  object-fit: contain;
-}

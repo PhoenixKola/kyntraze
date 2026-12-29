@@ -6,6 +6,7 @@ import { attackDir, goalX } from './geometry';
 import { helpAim, passShot, passTarget, strikeArc, strikeReach } from './aim';
 import { CORE_MAX, CORE_R, DT, GOAL_BOT, GOAL_TOP, HELD, PLAYER_R, STRIKE_KIND, type PlayerS } from './types';
 import type { Match } from './sim';
+import { clash, finisher } from './tricks';
 import { bend, heightLoss, strikeKindOf } from './flair';
 import { awake, gain, kindle, noteTouch, onTarget } from './touch';
 
@@ -86,6 +87,7 @@ export function closeControl(match: Match) {
   const near = (p: PlayerS) => PLAYER_R + CORE_R + TUNE.controlReach + (awake(p) ? 20 : 0),
     by = match.players.filter(p => p.active && hyp(c.x - p.x, c.y - p.y) < near(p));
   if (c.z > 0) {
+    if (c.loose) return;
     // in the air it drifts along with whoever lifted it, so it can be lifted again
     const p = by.find(q => q.idx === last?.p);
     if (!p || p.stagger > 0) return;
@@ -148,8 +150,20 @@ export function send(match: Match, p: PlayerS, help: boolean) {
       return;
     }
   } else if (help) [ax, ay] = helpAim(p.team, ax, ay, c);
-  const kind = strikeKindOf(c.z, p.windKind);
-  hit(match, p, ax, ay, p.strikePower * (kind === STRIKE_KIND.volley ? TUNE.volley : 1), kind);
+  if (p.fin === 2) {
+    if (hit(match, p, ax, ay, TUNE.finPower, STRIKE_KIND.finisher)) finisher(match, p, ax, ay);
+    return;
+  }
+  const flip = p.windKind === STRIKE_KIND.dash && p.dashCarry && c.z <= TUNE.volleyHeight,
+    kind = flip ? STRIKE_KIND.flip : strikeKindOf(c.z, p.windKind),
+    more = kind === STRIKE_KIND.volley ? TUNE.volley : kind === STRIKE_KIND.spike ? TUNE.spike : 1;
+  if (!hit(match, p, ax, ay, flip ? TUNE.flipPower : p.strikePower * more, kind)) return;
+  if (flip) {
+    c.z = Math.max(c.z, 1);
+    c.vz = TUNE.flipLift;
+    c.juggle = 1;
+    c.over = [];
+  } else if (kind === STRIKE_KIND.spike) c.z = c.vz = 0;
   if (kind === STRIKE_KIND.charged || kind === STRIKE_KIND.volley) bend(match, p, ax, ay);
 }
 export function inReach(match: Match, p: PlayerS, ax: number, ay: number, arcCos: number, reach: number): boolean {
@@ -158,8 +172,9 @@ export function inReach(match: Match, p: PlayerS, ax: number, ay: number, arcCos
     d = hyp(dx, dy);
   return d <= PLAYER_R + CORE_R + reach - heightLoss(match, p) && (d <= 0.001 || (dx * ax + dy * ay) / d >= arcCos);
 }
-/** the core leaves exactly along the aim; running into it adds speed, never a slice */
-export function hit(match: Match, p: PlayerS, ax: number, ay: number, power: number, kind: number) {
+/** the core leaves exactly along the aim; running into it adds speed, never a slice. False when a rival struck it in the same moment */
+export function hit(match: Match, p: PlayerS, ax: number, ay: number, power: number, kind: number): boolean {
+  if (clash(match, p)) return false;
   const c = match.core,
     run = kind === STRIKE_KIND.pass || kind === STRIKE_KIND.ram ? 0 : Math.max(0, p.vx * ax + p.vy * ay) * TUNE.carry,
     speed = Math.min(CORE_MAX, power * 1.12 + 120, power + run);
@@ -174,6 +189,7 @@ export function hit(match: Match, p: PlayerS, ax: number, ay: number, power: num
   noteTouch(match, p, 1, speed);
   match.emit({ t: 'strike', p: p.idx, power, charged: kind === STRIKE_KIND.charged, kind, speed });
   projectShot(match, p, speed);
+  return true;
 }
 
 // ------------------------------------------------------------------ stats

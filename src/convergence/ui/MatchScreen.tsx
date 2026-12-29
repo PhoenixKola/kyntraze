@@ -13,13 +13,12 @@ import { useTableView } from './match/useTableView';
 import { ResultCard, LessonOver, RoundBoard } from './match/Results';
 import type { Props, Session, OnlineSession, OnlineCtl } from './match/shared';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { place, traitStates } from '../core/match';
+import { place } from '../core/match';
 import { UNIT } from '../content/units';
 import type { OnlineNote } from '../save/save';
 import { Stage, type StageApi } from './Stage';
 import { Btn, Portrait } from './kit';
 import { Ascend } from './Ascend';
-import { TraitPanel } from './Traits';
 import { RelicGhost } from './Items';
 import { RoundBanner } from './match/RoundBanner';
 import { ChoiceOverlay } from './Choice';
@@ -194,7 +193,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
       {layout.compact && phase === 'prep' && (
         <>
           <aside className="cv-rail left" style={{ top: layout.insets.top + 6, bottom: layout.insets.bottom + 4 }} aria-label="Traits">
-            <TraitPanel states={traitStates(scoutSeat ?? me)} rail />
+            {shown.traitRail}
           </aside>
           <aside className="cv-rail right" style={{ top: layout.insets.top + 6, bottom: layout.insets.bottom + 4 }} aria-label="Standings">
             {table(true)}
@@ -253,7 +252,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
         </div>
       )}
       {banner && state.boardReady && <RoundBanner text={banner} calm={reduced} loss={m.last?.damage[0] ?? 0} />}
-      {pend && <ChoiceOverlay pending={pend} onPick={doPick} seconds={clockOn ? Math.max(0, time) : null} />}
+      {pend && <ChoiceOverlay m={m} pending={pend} onPick={doPick} seconds={clockOn ? Math.max(0, time) : null} />}
 
       <footer className={`cv-dock ${phase !== 'prep' ? 'folded' : ''}`} style={{ height: layout.insets.bottom }}>
         <Economy state={state} shown={shown} actions={actions} />

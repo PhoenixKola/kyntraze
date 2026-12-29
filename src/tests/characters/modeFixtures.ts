@@ -157,6 +157,8 @@ export function installArenaFixture() {
     familiar: 'Test Sprite',
     familiarKind: 'phoenix',
     stats: { power: 3, speed: 3, control: 3, defense: 3 },
+    finisher: 'Test Finisher',
+    finisherText: 'Test.',
     blurb: 'fixture',
     forms: [
       { id: 'base', name: 'Base', art: 'sora', threshold: 0, mods: M(1, 1, 1), blurb: '' },

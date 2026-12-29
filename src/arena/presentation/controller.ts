@@ -2,7 +2,7 @@
 import type { LinkSource } from '../../net/link';
 import { Bot } from '../core/bot';
 import { Match } from '../core/sim';
-import { DT, FIELD, HELD, NO_INPUT, PRESS, STRIKE_KIND, type Ev, type Input, type MatchCfg } from '../core/types';
+import { BIG_KINDS, DT, FIELD, HELD, NO_INPUT, PRESS, STRIKE_KIND, type Ev, type Input, type MatchCfg } from '../core/types';
 import type { Device, DockKeys } from './input';
 import { blend, viewOf, type PV, type RView } from './snapshot';
 import type { ArenaAudio } from './audio';
@@ -203,13 +203,15 @@ export class LocalSession implements Session {
       if (e.t === 'strike' && mine(e.p))
         this.hold = Math.max(
           this.hold,
-          e.kind === STRIKE_KIND.charged || e.kind === STRIKE_KIND.volley || e.kind === STRIKE_KIND.dash || e.kind === STRIKE_KIND.ability
+          BIG_KINDS.has(e.kind)
             ? 0.06 + 0.03 * Math.min(1, e.speed / 1500)
             : e.kind === STRIKE_KIND.pass
               ? 0
               : 0.03 + 0.03 * Math.min(1, Math.max(0, e.speed - 600) / 700),
         );
       else if (e.t === 'ability' && e.kind.endsWith('_hit') && mine(e.p)) this.hold = Math.max(this.hold, 0.08);
+      else if ((e.t === 'parry' && (mine(e.p) || mine(e.on))) || (e.t === 'clash' && (mine(e.p) || mine(e.on))))
+        this.hold = Math.max(this.hold, 0.12);
       else if (e.t === 'save' && mine(e.p)) this.hold = Math.max(this.hold, 0.09);
       else if (e.t === 'goal') this.hold = Math.max(this.hold, 0.12);
     }

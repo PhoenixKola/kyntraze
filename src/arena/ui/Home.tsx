@@ -13,7 +13,7 @@ export type Dest = 'quick' | 'cup' | 'online' | 'train' | 'heroes' | 'records' |
 const DOORS: { id: Dest; title: string; text: string }[] = [
   { id: 'cup', title: 'Fracture Cup', text: 'Five fixtures, one trophy' },
   { id: 'online', title: 'Online', text: 'Private rooms with friends' },
-  { id: 'train', title: 'Training', text: 'Nine drills and freeplay' },
+  { id: 'train', title: 'Training', text: 'Eleven drills and freeplay' },
   { id: 'heroes', title: 'Heroes', text: 'Abilities and forms' },
   { id: 'records', title: 'Records', text: 'Cabinet and locker room' },
 ];

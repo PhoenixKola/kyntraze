@@ -260,77 +260,6 @@
   color: var(--text);
   box-shadow: 0 10px 40px #000c;
 }
-.cv-pop header {
-  display: grid;
-  grid-template-columns: 44px 1fr;
-  gap: 0.6em;
-  align-items: center;
-}
-.cv-pop header img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-}
-.cv-pop header strong {
-  font: 700 1.3em var(--serif);
-  display: block;
-}
-.cv-pop header small {
-  color: var(--mute);
-}
-.cv-tiers {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 4px;
-}
-.cv-tiers li {
-  display: grid;
-  grid-template-columns: 1.6em 1fr auto;
-  gap: 0.5em;
-  align-items: start;
-  padding: 0.3em 0.4em;
-  border-radius: 3px;
-  background: #ffffff08;
-  color: var(--mute);
-}
-.cv-tiers li.on {
-  background: #c99a4a22;
-  color: var(--text);
-}
-.cv-tiers b {
-  font: 700 1.1em var(--serif);
-  color: var(--gold);
-}
-.cv-tiers em {
-  font: 700 max(calc(10px * var(--kz-tx, 1)), 0.7em) var(--sans);
-  font-style: normal;
-  color: #9dffb4;
-  letter-spacing: 0.1em;
-}
-.cv-members {
-  display: flex;
-  gap: 0.4em;
-  flex-wrap: wrap;
-}
-.cv-members span {
-  width: 56px;
-  text-align: center;
-}
-.cv-members .cv-face {
-  height: 42px;
-  width: auto;
-  margin: 0 auto;
-  background-color: transparent;
-}
-.cv-members i {
-  display: block;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.62em);
-  font-style: normal;
-  color: var(--mute);
-  line-height: 1.1;
-}
 .cv-gear {
   list-style: none;
   margin: 0;
@@ -389,36 +318,6 @@
 }
 .cv-eqres.bad {
   color: var(--bad);
-}
-.cv-fits {
-  list-style: none;
-  margin: 0.2em 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35em;
-}
-.cv-fits button {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-  min-height: 2.4em;
-  padding: 0.15em 0.6em 0.15em 0.2em;
-  font: 600 1em / 1.1 var(--sans);
-  color: inherit;
-  background: rgb(255 255 255 / 0.06);
-  border: 1px solid rgb(231 207 156 / 0.35);
-  border-radius: 5px;
-  cursor: pointer;
-}
-.cv-fits button:hover,
-.cv-fits button:focus-visible {
-  border-color: var(--gold);
-  background: rgb(231 207 156 / 0.16);
-}
-.cv-fits :is(img, canvas, svg) {
-  width: 2em;
-  height: 2em;
 }
 .cv-delta {
   list-style: none;
@@ -590,83 +489,6 @@
   gap: max(10px, calc(22 * var(--cu)));
   justify-content: center;
   flex-wrap: wrap;
-}
-.cv-ccard {
-  appearance: none;
-  position: relative;
-  width: clamp(150px, calc(280 * var(--cu)), 300px);
-  display: grid;
-  justify-items: center;
-  gap: 0.5em;
-  padding: 1em 0.9em 1.1em;
-  text-align: center;
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-  border: 2px solid var(--brass);
-  border-radius: 6px;
-  background: linear-gradient(180deg, #2a2142f2, #120d22f5);
-  box-shadow: 0 12px 40px #000b;
-  animation: cv-deal 0.45s cubic-bezier(0.2, 0.8, 0.25, 1) both;
-  transition:
-    transform 0.14s,
-    box-shadow 0.14s;
-}
-.cv-ccard:hover,
-.cv-ccard:focus-visible {
-  transform: translateY(-8px) scale(1.03);
-  box-shadow:
-    0 18px 50px #000,
-    0 0 30px #ffd98a55;
-  border-color: var(--brass-hi);
-  outline: none;
-}
-.cv-ccard .art {
-  width: clamp(70px, calc(150 * var(--cu)), 160px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-}
-.cv-ccard .art img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: 50%;
-  filter: drop-shadow(0 6px 10px #000c);
-}
-.cv-ccard .art .cv-ico.big {
-  width: 80%;
-  height: 80%;
-}
-.cv-ccard .k {
-  font: 700 max(calc(10px * var(--kz-tx, 1)), 0.66em) var(--sans);
-  letter-spacing: 0.3em;
-  color: var(--brass);
-}
-.cv-ccard strong {
-  font: 700 1.3em var(--serif);
-}
-.cv-ccard .tx {
-  line-height: 1.4;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.92em);
-  color: #d6ccea;
-}
-.cv-ccard kbd {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-}
-.cv-ccard.kind-economy {
-  border-color: #e6c06a;
-}
-.cv-ccard.kind-combat {
-  border-color: #ff8a7a;
-}
-.cv-ccard.kind-formation {
-  border-color: #7ee6d2;
-}
-.cv-ccard.aeth {
-  border-color: #ffe08a;
 }
 /* ------------------------------------------------------------------ compendium */
 @media (prefers-reduced-motion: reduce) {

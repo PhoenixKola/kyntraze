@@ -581,6 +581,15 @@
   .am-drill b {
     font-size: 1.05em;
     line-height: 1;
+    padding-right: 1.7em;
+  }
+  .am-drill em .extra,
+  .am-drill:not(.free) .am-board {
+    display: none;
+  }
+  .am-drill:not(.free) > span {
+    align-self: end;
+    grid-row: 2;
   }
   .am-tally {
     display: none;
@@ -684,6 +693,10 @@
   }
   .am-kit .row {
     grid-template-columns: 11em 1fr;
+    gap: 1.6em;
+  }
+  .am-kit .row b {
+    font-size: 1.15em;
   }
   .am-end {
     grid-template-columns: 26% minmax(0, 1fr);

@@ -1,5 +1,15 @@
 # Changelog
 
+## Skill moves in Arena, and a Convergence board that lives
+
+- Arena, eight new moves. **Fake**: hold a strike, then press pass; the swing never comes and your legs are quick for a moment. **Flick**: strike during a dash with the core and it jumps up and forward. **Wall pass**: a strike that meets a wall at an angle comes back faster, once. **Spike**: a charged strike at a core in the air drives it down hard. **Magnet** (hold X, or press the left stick): pulls a free core to you while you move slower. **Perfect block**: press the magnet right as a shot arrives and it flies back at the shooter, faster; too early only stops it. **Clash**: two rivals who strike in the same moment send the core straight up, and it belongs to nobody. **Finisher**: each awakening holds one special shot, armed with F, different for every hero.
+- Arena: the bots know these moves too, two new drills teach them (Skill Moves and Perfect Block), and the lift now also works in online matches, where the key did nothing before. Rules version 6 and online protocol 4: online matches need the updated game server.
+- Convergence: the trait list is one tidy line per trait, active ones first, with a card that shows every step and every unit. Pointing at a unit in the shop shows which traits it would advance, and a trait that switches on lights up everyone who carries it.
+- Convergence: relic rewards say in one number what they do, in the colour of their kind, and which of your units they suit. The hover cards have the game's own letters and colours.
+- Convergence: units that stood frozen now breathe and sway, everyone keeps moving after the round, and the last blow gets a short close-up. Pause, the three speeds and Skip share one bar.
+- The figures on the pause page of Convergence and the team lists in Beasts and Tactics have a cleaner plate.
+- Older saves keep working.
+
 ## Outplay them in Arena, and clearer battles everywhere
 
 - Arena: the core has height. V lifts it over a rival, a second press keeps it in the air, and a strike in the air is a volley. The core stays close to your feet when you run with it, charged strikes and volleys bend when you hit them while running sideways, and a dash into the rival who carries the core knocks it loose.

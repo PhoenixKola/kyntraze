@@ -1,6 +1,7 @@
 /** Read-only render snapshot of a match tick. The view, the goal replay buffer and the network interpolator all consume this shape; none of them can change rules state. */
 import { lerp } from '../../core/Math';
 import type { Match } from '../core/sim';
+import { canBank } from '../core/tricks';
 import type { FamS, FieldS, HeroId, Phase, Team, ZoneS } from '../core/types';
 
 export interface PV {
@@ -45,6 +46,10 @@ export interface PV {
   disconnected: boolean;
   lastPing: number;
   pingAge: number;
+  magT: number;
+  magArm: number;
+  fakeT: number;
+  fin: number;
 }
 export interface RView {
   tick: number;
@@ -54,7 +59,20 @@ export interface RView {
   ot: boolean;
   score: [number, number];
   players: PV[];
-  core: { x: number; y: number; vx: number; vy: number; spin: number; z: number; heat: HeroId | ''; heatP: number; holder: number };
+  core: {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    spin: number;
+    z: number;
+    heat: HeroId | '';
+    heatP: number;
+    holder: number;
+    fin: boolean /** the next angled wall gives it pace */;
+    lively: boolean;
+    loose: boolean;
+  };
   pads: number[];
   zones: ZoneS[];
   fields: FieldS[];
@@ -113,6 +131,10 @@ export function viewOf(m: Match): RView {
       disconnected: p.disconnected,
       lastPing: p.lastPing,
       pingAge: p.pingCd,
+      magT: p.magT,
+      magArm: p.magArm,
+      fakeT: p.fakeT,
+      fin: p.fin,
     })),
     core: {
       x: m.core.x,
@@ -124,6 +146,9 @@ export function viewOf(m: Match): RView {
       heat: m.core.heatT > 0 ? m.core.heat : '',
       heatP: m.core.heatP,
       holder: m.core.holder,
+      fin: m.core.fin,
+      lively: canBank(m),
+      loose: m.core.loose,
     },
     pads: m.pads.map(p => p.t),
     zones: m.zones.map(z => ({ ...z })),

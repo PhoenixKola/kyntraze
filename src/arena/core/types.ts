@@ -1,6 +1,6 @@
 /** Fracture Arena rules layer: plain data and constants only. No DOM, Phaser or clocks. Field units are logical (1600 x 900). */
 import { idsFor, type ModeCharacterId } from '../../characters/catalog';
-export const RULES_VERSION = 5;
+export const RULES_VERSION = 6;
 export const TICK_RATE = 60,
   DT = 1 / TICK_RATE;
 /** Pointer aim encodes the cursor distance in the aim vector length (1 = this many field units or more). */
@@ -37,10 +37,34 @@ export const PRESS = {
   FLICK: 1024,
 } as const;
 /** HELP is the player's own aim-help setting: it travels with the input so the server and a replayed match judge the same strike. */
-export const HELD = { STRIKE: 1, BOOST: 2, HELP: 4 } as const;
+export const HELD = { STRIKE: 1, BOOST: 2, HELP: 4, MAGNET: 8 } as const;
+/** every bit an input may carry; the wire and the rules share these */
+export const HELD_ALL = 15,
+  PRESS_ALL = 2047;
 /** Presses that wait a moment when they come too early (TUNE.buffer). */
 export const BUFFERED = PRESS.STRIKE | PRESS.PASS | PRESS.DASH | PRESS.A | PRESS.B | PRESS.SIG | PRESS.FORM | PRESS.FLICK;
-export const STRIKE_KIND = { quick: 0, charged: 1, pass: 2, ability: 4, dash: 5, ram: 6, volley: 7 } as const;
+export const STRIKE_KIND = {
+  quick: 0,
+  charged: 1,
+  pass: 2,
+  ability: 4,
+  dash: 5,
+  ram: 6,
+  volley: 7,
+  flip: 8,
+  spike: 9,
+  finisher: 10,
+} as const;
+/** strikes that deserve the full weight of picture and sound */
+export const BIG_KINDS: ReadonlySet<number> = new Set([
+  STRIKE_KIND.charged,
+  STRIKE_KIND.ability,
+  STRIKE_KIND.dash,
+  STRIKE_KIND.volley,
+  STRIKE_KIND.flip,
+  STRIKE_KIND.spike,
+  STRIKE_KIND.finisher,
+]);
 export interface Input {
   mx: number;
   my: number;
@@ -156,6 +180,12 @@ export interface PlayerS {
   dashT: number;
   dashCd: number;
   flickCd: number;
+  /** ticks the magnet has been on, the ticks left to meet a shot perfectly, and the wait before the next chance */ magT: number;
+  magArm: number;
+  magCd: number;
+  /** quick feet after a fake shot */ fakeT: number;
+  /** the dash began with the core at the feet */ dashCarry: boolean;
+  /** the finisher of this awakening: 0 none, 1 ready, 2 the next strike */ fin: number;
   dashDx: number;
   dashDy: number;
   recover: number;
@@ -246,6 +276,11 @@ export interface CoreS {
   heatT: number;
   heatP: number;
   phased: number;
+  /** who has had their lively bounce off a wall, or -1 */ bank: number;
+  /** nobody's core after a clash, and when the last one was */ loose: boolean;
+  clashAt: number;
+  /** it carries a finisher, and how often that has turned at a wall */ fin: boolean;
+  homed: number;
 }
 export interface Pad {
   id: number;
@@ -306,6 +341,14 @@ export type Ev =
   | { id: number; tick: number; t: 'flick'; p: number; n: number }
   | { id: number; tick: number; t: 'over'; p: number; over: number }
   | { id: number; tick: number; t: 'tackle'; p: number; on: number }
+  | { id: number; tick: number; t: 'parry'; p: number; on: number; speed: number }
+  | { id: number; tick: number; t: 'trap'; p: number }
+  | { id: number; tick: number; t: 'fake'; p: number }
+  | { id: number; tick: number; t: 'bank'; p: number; x: number; y: number }
+  | { id: number; tick: number; t: 'wallpass'; p: number }
+  | { id: number; tick: number; t: 'clash'; p: number; on: number; x: number; y: number }
+  | { id: number; tick: number; t: 'finarm'; p: number }
+  | { id: number; tick: number; t: 'finisher'; p: number }
   | { id: number; tick: number; t: 'ping'; p: number; kind: number }
   | { id: number; tick: number; t: 'phase'; phase: Phase }
   | { id: number; tick: number; t: 'end'; winner: Team | -1; reason: string }

@@ -3,6 +3,7 @@ import { clamp } from '../../core/Math';
 import { TUNE } from '../content/kits';
 import { attackDir, goalX } from './geometry';
 import type { Match } from './sim';
+import { gravity } from './tricks';
 import { douse, gain, kindle, noteTouch } from './touch';
 import { CORE_R, DT, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_R, STRIKE_KIND, type CoreS, type PlayerS } from './types';
 import { T, aimOf, hyp, unit } from './units';
@@ -27,13 +28,18 @@ export const newCore = (x: number, y: number): CoreS => ({
   heatT: 0,
   heatP: -1,
   phased: 0,
+  bank: -1,
+  loose: false,
+  clashAt: -9999,
+  fin: false,
+  homed: 0,
 });
 /** a core this high passes over bodies */
 export const overHead = (z: number) => z > TUNE.bodyHeight;
 /** rivals reach a high core only from right below it; whoever lifted it, and their team, keep their full reach */
 export const heightLoss = (match: Match, p: PlayerS) => {
   const last = match.touches[match.touches.length - 1];
-  return match.core.z <= 0 || last?.team === p.team ? 0 : match.core.z * TUNE.heightLoss;
+  return match.core.z <= 0 || (last?.team === p.team && !match.core.loose) ? 0 : match.core.z * TUNE.heightLoss;
 };
 
 /** Lift the core off the ground, or lift it again while it falls. */
@@ -76,7 +82,7 @@ export function moveHeight(match: Match) {
   }
   const last = match.touches[match.touches.length - 1],
     by = last && match.players[last.p];
-  if (!by || !overHead(c.z)) return;
+  if (!by || c.loose || !overHead(c.z)) return;
   for (const q of match.players)
     if (q.active && q.team !== by.team && !c.over.includes(q.idx) && hyp(q.x - c.x, q.y - c.y) < PLAYER_R + 10) {
       c.over.push(q.idx);
@@ -88,7 +94,7 @@ export function moveHeight(match: Match) {
 export function receive(match: Match, p: PlayerS): boolean {
   const c = match.core,
     last = match.touches[match.touches.length - 1];
-  if (last?.team !== p.team || last.p === p.idx || c.vz > 0) return false;
+  if (last?.team !== p.team || last.p === p.idx || c.vz > 0 || c.loose) return false;
   const pace = hyp(c.vx - p.vx, c.vy - p.vy);
   c.z = 0;
   c.vz = 0;
@@ -162,6 +168,10 @@ export function passes(match: Match, q: PlayerS): boolean {
     by = match.players[c.heatP];
   if (c.heatT <= 0 || !by || by.team === q.team) return false;
   const v = hyp(c.vx, c.vy);
+  if (c.fin && v > 260) {
+    if (c.heat === 'kai') match.stagger(q, 0.4, (c.vx / v) * 420, (c.vy / v) * 420);
+    if (c.heat === 'kai' || c.heat === 'vex') return true;
+  }
   if (c.heat === 'kai' && c.phased === q.idx + 2) return true;
   if (c.heat === 'kai' && c.phased === 1 && v > TUNE.fireSpeed && q.staggerImm <= 0) {
     match.stagger(q, 0.32, (c.vx / v) * 300, (c.vy / v) * 300);
@@ -188,16 +198,18 @@ export function heatCore(match: Match) {
   if (c.heat === 'sora' && v > 300 && c.holder < 0) {
     const [gx, gy] = guideTo(match, by);
     if (gx === 0 && gy === 0) return;
-    const turn = clamp(Math.atan2(c.vx * gy - c.vy * gx, c.vx * gx + c.vy * gy), -TUNE.guideTurn, TUNE.guideTurn),
+    const guide = TUNE.guideTurn * (c.fin ? 2.2 : 1),
+      turn = clamp(Math.atan2(c.vx * gy - c.vy * gx, c.vx * gx + c.vy * gy), -guide, guide),
       cs = Math.cos(turn),
       sn = Math.sin(turn);
     [c.vx, c.vy] = [c.vx * cs - c.vy * sn, c.vx * sn + c.vy * cs];
   } else if (c.heat === 'astra' || c.heat === 'ren') {
-    const r = c.heat === 'astra' ? 160 : 90;
+    const r = c.heat === 'astra' ? (c.fin ? 240 : 160) : 90;
     for (const q of match.players) {
       if (!q.active || q.team === by.team) continue;
       const d = hyp(q.x - c.x, q.y - c.y);
       if (d > r) continue;
+      if (c.heat === 'astra') gravity(c, q, d);
       q.zoneSlow = Math.min(q.zoneSlow, c.heat === 'astra' ? 0.62 : 0.72);
     }
   }
@@ -228,4 +240,5 @@ function guideTo(match: Match, by: PlayerS): [number, number] {
 }
 export const coreDrag = (c: CoreS) => (c.heatT > 0 && c.heat === 'kai' ? 0.85 : 1);
 export const wallBack = (c: CoreS) => (c.heatT > 0 && c.heat === 'ren' ? 1 : TUNE.wallE);
-export const strikeKindOf = (z: number, kind: number) => (z > TUNE.volleyHeight && kind !== STRIKE_KIND.pass ? STRIKE_KIND.volley : kind);
+export const strikeKindOf = (z: number, kind: number) =>
+  z <= TUNE.volleyHeight || kind === STRIKE_KIND.pass ? kind : kind === STRIKE_KIND.charged ? STRIKE_KIND.spike : STRIKE_KIND.volley;

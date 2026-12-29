@@ -44,10 +44,12 @@
   color: rgb(255 255 255 / 0.8);
 }
 .pz-run .kz-facts {
-  justify-content: space-between;
+  grid-auto-columns: auto;
   padding: 0.7em 0;
   background: none;
   border: 0;
+  border-radius: 0;
+  box-shadow: none;
   border-block: 1px solid rgb(255 255 255 / 0.16);
 }
 .pz-run .build-strip {
@@ -134,9 +136,6 @@
   }
   .pz-run .pz-dealt p {
     grid-template-columns: 6.5em minmax(0, 1fr) 2.6em;
-  }
-  .pz-run .kz-facts {
-    gap: 0.3em 1em;
   }
 }
 body:has(> .kz-pause) .game-shell [data-testid="hud"] {

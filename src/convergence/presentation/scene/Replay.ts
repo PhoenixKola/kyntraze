@@ -270,7 +270,7 @@ export class Replay {
             d = defOf(e.ability);
           if (own && !this.scene.actors.has(e.actor)) {
             const u: ViewUnit = { uid: e.actor, def: d.id, rank: 1, side: own.u.side, cell: e.cell },
-              n = new Actor(this.scene, u, this.scene.art, e.hp, e.amount, d.energy);
+              n = new Actor(this.scene, u, this.scene.art, e.hp, e.amount, d.energy, this.scene.idles);
             n.dim = 1;
             n.face = own.face;
             n.born = T;
@@ -328,6 +328,7 @@ export class Replay {
           this.scene.fx.burst(T, 14, a.u.uid, 0xffffff, 10, 1.6);
           if (this.decides(e)) {
             this.scene.weigh(720, 0.22, 0.004);
+            this.scene.lean(a.u.uid);
             if (!reduced) {
               this.wave(a, T, 3, 0xfff0c0, 1);
               this.scene.fx.shock(T, 18, a.u.uid, 0xffe2a0, 2.2);

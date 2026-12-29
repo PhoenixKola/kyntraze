@@ -1,5 +1,15 @@
-import { useEffect } from 'react';
-import { costOf, incomeBreakdown, isNeutralRound, rerollCost, traitStates, xpCostOf, RULES, pairingsFor } from '../../core/match';
+import { useEffect, useRef } from 'react';
+import {
+  costOf,
+  fieldedDefs,
+  incomeBreakdown,
+  isNeutralRound,
+  rerollCost,
+  traitStates,
+  xpCostOf,
+  RULES,
+  pairingsFor,
+} from '../../core/match';
 import { standings } from '../../core/tournament';
 import { neutralFor } from '../../content/neutrals';
 import { DOCTRINE } from '../../content/doctrines';
@@ -8,7 +18,10 @@ import { Meter } from '../Meter';
 import { TraitPanel } from '../Traits';
 import { ItemsPanel } from '../Items';
 import { Inspector } from '../Inspector';
-import { doctrineIcon, neutralIcon } from '../data';
+import { cvSfx } from '../../presentation/audio';
+import { TRAIT } from '../../content/synergy';
+import { defOf } from '../../content/units';
+import { doctrineIcon, metalOf, neutralIcon } from '../data';
 import { prepSeconds } from '../Trial';
 import { ScoutCard, Standings } from '../Standings';
 import type { Snap } from '../../core/lessons';
@@ -19,6 +32,8 @@ import type { OnlineTable } from './useOnlineTable';
 import type { TableInput } from './useTableInput';
 import type { BodyProps } from './shared';
 import type { StageApi } from '../Stage';
+/** the light of a trait step: bronze, silver, gold, prism */
+const METAL_LIGHT = [0xffffff, 0xe2a06c, 0xcfdcf0, 0xffd06a, 0xd5b8ff];
 /** Everything the screen derives from the match before it is drawn. */
 export function useTableView({
   state,
@@ -268,7 +283,29 @@ export function useTableView({
       <ItemsPanel m={m} s={me} sel={relicSel} unit={sel ?? hoverUid} onSel={setRelicSel} onEquip={doEquip} drag={startRelicDrag} />
     </>
   );
-  const traits = <TraitPanel states={traitStates(scoutSeat ?? me)} />;
+  const mine = traitStates(me),
+    shownTraits = scoutSeat ? traitStates(scoutSeat) : mine,
+    nextTraits = phase === 'prep' && !scoutSeat && state.look ? traitStates(me, [...fieldedDefs(me), state.look]) : null,
+    traits = <TraitPanel states={shownTraits} next={nextTraits} />,
+    traitRail = <TraitPanel states={shownTraits} next={nextTraits} rail />;
+  // a trait that has just gained a step lights up everyone who carries it
+  const tiers = mine.map(x => `${x.id}:${x.tier}`).join(),
+    before = useRef<Record<string, number> | null>(null);
+  useEffect(() => {
+    const all = traitStates(me),
+      now = Object.fromEntries(all.map(x => [x.id, x.tier])),
+      was = before.current;
+    before.current = now;
+    if (!was || phase !== 'prep') return;
+    const up = all.filter(x => x.tier >= 0 && x.tier > (was[x.id] ?? -1));
+    if (!up.length) return;
+    const carriers = Object.values(me.board).filter(uid => {
+      const d = defOf(me.pieces[uid].def);
+      return up.some(x => x.id === d.origin || x.id === d.role);
+    });
+    scene?.kindle(carriers, METAL_LIGHT[metalOf(up[0].tier, TRAIT[up[0].id as keyof typeof TRAIT].tiers.length)]);
+    cvSfx('trait');
+  }, [tiers, phase, scene, me]);
   const rival = (
     <>
       {t
@@ -323,6 +360,7 @@ export function useTableView({
     foeSeat,
     scoutInfo,
     traits,
+    traitRail,
     holdings,
     meter,
     sheet,

@@ -1,6 +1,8 @@
 /* Fracture Convergence: celestial war-room. Everything is scoped under .cv-*; nothing here touches another mode. --cu is one 1080p pixel at the current viewport, so layouts scale as a whole while text keeps a readable floor. */
 .cv-stage,
-.cv-layer {
+.cv-layer,
+.cv-tip,
+.cv-pop {
   --cu: min(calc(100vw / 1920), calc(100vh / 1080));
   --ink: #0b0813;
   --ink2: #130e20;
@@ -20,7 +22,11 @@
   color: var(--text);
 }
 .cv-stage *,
-.cv-layer * {
+.cv-layer *,
+.cv-tip,
+.cv-tip *,
+.cv-pop,
+.cv-pop * {
   box-sizing: border-box;
 }
 .cv-sr {
@@ -625,13 +631,17 @@
   gap: 6px;
 }
 .cv-wait {
+  justify-self: end;
+  align-self: center;
+  padding: 0.8em 1.5em;
+  border-radius: 99px;
   text-align: center;
-  color: var(--mute);
-  letter-spacing: 0.2em;
-  font-weight: 700;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.85em);
-  padding: 0.8em;
-  border: 1px solid #ffffff22;
+  font: 600 calc(var(--kz-tx, 1) * max(13px, calc(16 * var(--cu)))) / 1.2 var(--sans);
+  color: #e6def2;
+  background: #0c0819e6;
+  box-shadow:
+    inset 0 0 0 1px #ffffff1c,
+    0 6px 20px #0008;
 }
 /* ------------------------------------------------------------------ round result (right column) and modals */
 .cv-scrim {

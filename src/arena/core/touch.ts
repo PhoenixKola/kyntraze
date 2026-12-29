@@ -43,6 +43,12 @@ export function noteTouch(match: Match, p: PlayerS, kind: number, speed: number)
   }
   const c = match.core;
   if (c.heatT > 0 && match.players[c.heatP]?.team !== p.team) kindle(match, p, 0);
+  if (c.bank === p.idx && prev?.p === p.idx) {
+    gain(p, TUNE.resWallPass);
+    match.emit({ t: 'wallpass', p: p.idx });
+  }
+  c.bank = -1;
+  c.loose = false;
   match.touches.push({ p: p.idx, team: p.team, tick: match.tick, kind });
   if (match.touches.length > 8) match.touches.shift();
   match.emit({ t: 'touch', p: p.idx, speed });
@@ -59,15 +65,19 @@ export function douse(c: CoreS) {
   c.heatT = 0;
   c.heatP = -1;
   c.phased = 0;
+  c.fin = false;
+  c.homed = 0;
 }
 export const awake = (p: PlayerS) => p.formT > 0 && p.form > 0;
-/** the core takes on the element of an awakened athlete, or of an ability; any other touch puts it out */
+/** the core takes on the element of an awakened athlete, or of an ability; any other touch, or less than no time, puts it out */
 export function kindle(match: Match, p: PlayerS, seconds = 0) {
   const c = match.core,
-    s = awake(p) ? Math.max(seconds, TUNE.heatT) : seconds;
+    s = awake(p) && seconds >= 0 ? Math.max(seconds, TUNE.heatT) : seconds;
   if (s <= 0) return douse(c);
   c.heat = p.hero;
   c.heatT = T(s);
   c.heatP = p.idx;
   c.phased = 1;
+  c.fin = false;
+  c.homed = 0;
 }

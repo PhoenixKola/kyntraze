@@ -6,6 +6,7 @@ import { type ArtTables, type Clip, famSheetKey } from './art';
 import { HERO_FORMS, OVERDRIVE, FORM_COUNT, formOf, type HeroId } from '../content/forms';
 import type { Projection } from './project';
 import { RELIC_IDS, TEX } from './boardTex';
+import { IDLE_FRAMES, IDLE_SECONDS, type IdleBook } from './idle';
 
 export const DT = 1 / 20; // seconds per core tick
 /** `stage` is a hero's form, or for a familiar the form of its owner (planning and fixtures only: a real fight reads form events) */
@@ -107,6 +108,7 @@ export class Actor {
     hp: number,
     max: number,
     energy: number,
+    private readonly idles?: IdleBook,
   ) {
     this.def = defOf(u.def);
     this.seed = ((u.uid * 9301 + 49297) % 233280) / 233280;
@@ -423,6 +425,13 @@ export class Actor {
         if (t > q.t0 + q.dur * 1.35) this.pose = { kind: 'idle' };
       }
       if (this.pose.kind === 'hurt' && t > this.pose.t0 + 5) this.pose = { kind: 'idle' };
+      if (!this.def.familiar && !reduced && this.pose.kind === 'idle') {
+        const loop = this.idles?.of(key, fa.frames.idle, { x: fa.fw * ox, y: fa.fh * oy, hover: fa.hover });
+        if (loop) {
+          key = loop;
+          frame = Math.floor((((t - this.epoch) * DT) / IDLE_SECONDS + this.seed + 1) * IDLE_FRAMES) % IDLE_FRAMES;
+        }
+      }
     }
     if (this.spr.texture.key !== key) this.spr.setTexture(key);
     const fk = this.fly ? Math.min(1, Math.max(0, (t - this.fly.t0) / this.fly.dur)) : 0,

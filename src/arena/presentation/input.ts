@@ -11,6 +11,7 @@ export type Action =
   | 'boost'
   | 'dash'
   | 'flick'
+  | 'magnet'
   | 'abilityA'
   | 'abilityB'
   | 'signature'
@@ -29,6 +30,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   boost: ['ShiftLeft', 'ShiftRight'],
   dash: ['Space'],
   flick: ['KeyV'],
+  magnet: ['KeyX'],
   abilityA: ['KeyQ'],
   abilityB: ['KeyE'],
   signature: ['KeyR'],
@@ -49,6 +51,7 @@ export const SPLIT_P1: Bindings = {
   boost: ['ShiftLeft'],
   dash: ['Space'],
   flick: ['KeyV'],
+  magnet: ['KeyX'],
   abilityA: ['KeyQ'],
   abilityB: ['KeyE'],
   signature: ['KeyR'],
@@ -66,6 +69,7 @@ export const SPLIT_P2: Bindings = {
   boost: ['ShiftRight'],
   dash: ['Slash'],
   flick: ['KeyN'],
+  magnet: ['KeyJ'],
   abilityA: ['KeyK'],
   abilityB: ['KeyL'],
   signature: ['Semicolon'],
@@ -84,6 +88,7 @@ export const ACTION_LABEL: Record<Action, string> = {
   boost: 'Boost',
   dash: 'Dash',
   flick: 'Lift the core',
+  magnet: 'Magnet and block (hold)',
   abilityA: 'Ability 1',
   abilityB: 'Ability 2',
   signature: 'Signature',
@@ -106,8 +111,8 @@ export const keyLabel = (code: string) =>
     .replace('Semicolon', ';')
     .replace('Quote', "'");
 
-/** what to press for the two abilities, the signature, the awakening and the team call */
-export type DockKeys = readonly [string, string, string, string, string, string];
+/** what to press for the two abilities, the signature, the awakening, the team call, the lift and the magnet */
+export type DockKeys = readonly [string, string, string, string, string, string, string];
 export interface Device {
   id: string;
   kind: 'kbm' | 'pad';
@@ -148,6 +153,7 @@ export class KeyboardMouse implements Device {
       keyLabel(b.form[0]),
       keyLabel(b.ping[0]),
       keyLabel(b.flick[0]),
+      keyLabel(b.magnet[0]),
     ];
   }
   private act(code: string, fn: (a: Action) => void) {
@@ -258,7 +264,7 @@ export class KeyboardMouse implements Device {
     }
     const press = this.press;
     this.press = 0;
-    const held = (this.held('strike') ? HELD.STRIKE : 0) | (this.held('boost') ? HELD.BOOST : 0);
+    const held = (this.held('strike') ? HELD.STRIKE : 0) | (this.held('boost') ? HELD.BOOST : 0) | (this.held('magnet') ? HELD.MAGNET : 0);
     return { mx, my, ax, ay, held, press };
   }
   /** Mouse is used for aim only once it has moved over the pitch, so keyboard-only play falls back to move/facing aim. */
@@ -294,7 +300,7 @@ export class Pad implements Device {
     return !!this.pad()?.connected;
   }
   keys(): DockKeys {
-    return ['LB', 'RB', 'Y', 'LT', '→', 'R3'];
+    return ['LB', 'RB', 'Y', 'LT', '→', 'R3', 'L3'];
   }
   read(): Input {
     const g = this.pad();
@@ -350,7 +356,7 @@ export class Pad implements Device {
     this.prev[9] = b(9);
     const press = this.press;
     this.press = 0;
-    return { mx, my, ax, ay, held: (strike ? HELD.STRIKE : 0) | (b(7) ? HELD.BOOST : 0), press };
+    return { mx, my, ax, ay, held: (strike ? HELD.STRIKE : 0) | (b(7) ? HELD.BOOST : 0) | (b(10) ? HELD.MAGNET : 0), press };
   }
   dispose() {
     /* nothing to detach: polled */

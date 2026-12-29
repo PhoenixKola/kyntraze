@@ -1,0 +1,486 @@
+/* ------------------------------------------------------------------ traits: one plate, one row per trait, everything on the same lines */
+.cv-traits,
+.cv-items {
+  flex-shrink: 0;
+  border-radius: max(10px, calc(14 * var(--cu)));
+  background: #0c0819d9;
+  box-shadow: inset 0 0 0 1px #ffffff14;
+}
+.cv-traits ul {
+  list-style: none;
+  margin: 0;
+  padding: max(5px, calc(8 * var(--cu)));
+  display: grid;
+  gap: max(1px, calc(3 * var(--cu)));
+}
+.cv-traits li:has(.cv-trow.on) + li:has(.cv-trow:not(.on)) {
+  margin-top: max(4px, calc(7 * var(--cu)));
+  padding-top: max(4px, calc(7 * var(--cu)));
+  border-top: 1px solid #ffffff17;
+}
+.cv-trow,
+.cv-thex {
+  --metal: #8d82a6;
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  cursor: help;
+  text-align: left;
+}
+.cv-trow.m1,
+.cv-thex.m1,
+.cv-tpop.m1 {
+  --metal: #e2a06c;
+}
+.cv-trow.m2,
+.cv-thex.m2,
+.cv-tpop.m2 {
+  --metal: #cfdcf0;
+}
+.cv-trow.m3,
+.cv-thex.m3,
+.cv-tpop.m3 {
+  --metal: #ffd06a;
+}
+.cv-trow.m4,
+.cv-thex.m4,
+.cv-tpop.m4 {
+  --metal: #d5b8ff;
+}
+.cv-trow {
+  width: 100%;
+  display: grid;
+  grid-template: "i n c" auto / max(24px, calc(38 * var(--cu))) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: max(8px, calc(11 * var(--cu)));
+  padding: max(2px, calc(3 * var(--cu))) max(6px, calc(9 * var(--cu))) max(2px, calc(3 * var(--cu))) max(3px, calc(5 * var(--cu)));
+  border-radius: max(7px, calc(9 * var(--cu)));
+  transition: background 0.14s;
+}
+.cv-trow.on {
+  grid-template: "i n c" auto "i t t" auto / max(28px, calc(38 * var(--cu))) minmax(0, 1fr) auto;
+  row-gap: max(3px, calc(5 * var(--cu)));
+  padding-block: max(4px, calc(6 * var(--cu)));
+}
+.cv-trow:hover,
+.cv-trow[aria-expanded="true"] {
+  background: #ffffff12;
+}
+.cv-trow .badge,
+.cv-thex .badge {
+  grid-area: i;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: max(22px, calc(28 * var(--cu)));
+  aspect-ratio: 1;
+  border-radius: 28%;
+  color: #9e94b4;
+}
+.cv-trow.on .badge,
+.cv-thex.on .badge {
+  width: max(28px, calc(38 * var(--cu)));
+  color: #150d26;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--metal) 60%, #fff),
+    var(--metal) 55%,
+    color-mix(in srgb, var(--metal) 72%, #2a1440)
+  );
+  animation: cv-metal 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.cv-glyph {
+  width: 72%;
+  height: 72%;
+  fill: currentColor;
+}
+.cv-glyph.lines {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.cv-trow .nm {
+  grid-area: n;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 calc(var(--kz-tx, 1) * max(12px, calc(15 * var(--cu)))) / 1.2 var(--sans);
+  color: #b9afcc;
+}
+.cv-trow.on .nm {
+  font-weight: 700;
+  font-size: calc(var(--kz-tx, 1) * max(13px, calc(17 * var(--cu))));
+  color: #fff;
+}
+.cv-trow b {
+  grid-area: c;
+  font: 700 calc(var(--kz-tx, 1) * max(12px, calc(15 * var(--cu)))) / 1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: #d8cfe8;
+}
+.cv-trow.on b {
+  font-size: calc(var(--kz-tx, 1) * max(14px, calc(18 * var(--cu))));
+  color: var(--metal);
+}
+.cv-trow b small {
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.78em);
+  font-weight: 600;
+  color: #9e94b4;
+}
+.cv-trow .track {
+  display: none;
+}
+.cv-trow.on .track {
+  grid-area: t;
+  display: flex;
+  gap: 2px;
+}
+.cv-trow .track i {
+  flex: 1;
+  height: max(3px, calc(5 * var(--cu)));
+  border-radius: 2px;
+  background: #ffffff1f;
+}
+.cv-trow .track i.on {
+  background: var(--metal);
+}
+.cv-trow .track i.step:not(:last-child) {
+  margin-right: max(4px, calc(6 * var(--cu)));
+}
+/* what the unit under the pointer in the shop would add */
+.cv-traits {
+  position: relative;
+}
+.cv-trow[data-gain],
+.cv-thex[data-gain] {
+  background: #7dffc424;
+  box-shadow: inset 0 0 0 1px #7dffc480;
+}
+.cv-trow[data-gain] b,
+.cv-thex[data-gain] b {
+  color: #8dffcb;
+}
+.cv-trow[data-gain="tier"],
+.cv-thex[data-gain="tier"] {
+  background: #ffd98a2b;
+  box-shadow:
+    inset 0 0 0 1px #ffd98a,
+    0 0 16px #ffd98a55;
+}
+.cv-trow[data-gain="tier"] b,
+.cv-thex[data-gain="tier"] b {
+  color: #ffe2a3;
+}
+.cv-trow .track i.more {
+  background: #8dffcb;
+  animation: cv-more 0.7s ease-in-out infinite alternate;
+}
+@keyframes cv-more {
+  to {
+    opacity: 0.35;
+  }
+}
+.cv-fresh {
+  position: absolute;
+  z-index: 3;
+  inset: 100% 0 auto;
+  margin: 6px 0 0;
+  padding: max(6px, calc(9 * var(--cu))) max(8px, calc(12 * var(--cu)));
+  display: grid;
+  gap: 5px;
+  border-radius: max(10px, calc(12 * var(--cu)));
+  background: #10241ffa;
+  box-shadow:
+    inset 0 0 0 1px #7dffc480,
+    0 10px 26px #000a;
+}
+.cv-fresh span {
+  display: grid;
+  grid-template-columns: 1.5em 1fr auto;
+  align-items: center;
+  gap: 0.6em;
+  font: 600 calc(var(--kz-tx, 1) * max(12px, calc(15 * var(--cu)))) / 1.2 var(--sans);
+  color: #e3fff3;
+}
+.cv-fresh .cv-glyph {
+  width: 1.4em;
+  height: 1.4em;
+}
+.cv-fresh b {
+  color: #8dffcb;
+}
+.cv-rail .cv-traits {
+  padding: 3px;
+}
+.cv-rail .cv-traits ul {
+  padding: 0;
+  gap: 2px;
+}
+.cv-thex {
+  display: grid;
+  grid-template: "i c" 28px / 28px 1.1em;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+}
+.cv-thex .badge {
+  width: 22px;
+}
+.cv-thex.on .badge {
+  width: 26px;
+}
+.cv-thex b {
+  grid-area: c;
+  font: 700 calc(12px * var(--kz-tx, 1)) / 1 var(--sans);
+  color: #b9afcc;
+}
+.cv-thex.on b {
+  color: var(--metal);
+}
+@keyframes cv-metal {
+  0% {
+    transform: scale(0.7);
+    filter: brightness(2.4);
+  }
+  55% {
+    transform: scale(1.12);
+    filter: brightness(1.5);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* the card of one trait */
+.cv-pop.cv-tpop {
+  --metal: #8d82a6;
+  width: 340px;
+  gap: 12px;
+  padding: 14px;
+  border: 0;
+  border-radius: 14px;
+  background: #120c22fa;
+  box-shadow:
+    inset 0 0 0 1px #ffffff1c,
+    0 16px 48px #000d;
+}
+.cv-tpop header {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+.cv-tpop header img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--metal);
+}
+.cv-tpop header strong {
+  display: block;
+  font: 700 calc(20px * var(--kz-tx, 1)) / 1.15 var(--serif);
+  color: #fff;
+}
+.cv-tpop header small {
+  font-size: calc(13px * var(--kz-tx, 1));
+  color: #b9afcc;
+}
+.cv-tiers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.cv-tiers li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 7px 9px 7px 7px;
+  border-radius: 8px;
+  line-height: 1.4;
+  color: #a79cbd;
+}
+.cv-tiers b {
+  display: grid;
+  place-items: center;
+  height: 1.5em;
+  border-radius: 6px;
+  font: 700 calc(13px * var(--kz-tx, 1)) / 1.5 var(--sans);
+  background: #ffffff14;
+}
+.cv-tiers li.now {
+  color: #fff;
+  background: color-mix(in srgb, var(--metal) 16%, transparent);
+}
+.cv-tiers li.now b {
+  color: #150d26;
+  background: var(--metal);
+}
+.cv-members {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 6px;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff17;
+}
+.cv-members span {
+  min-width: 0;
+  text-align: center;
+}
+.cv-members .cv-face {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 3px;
+  border-radius: 10px;
+  background-color: #ffffff0d;
+  filter: grayscale(0.75) brightness(0.6);
+}
+.cv-members .in .cv-face {
+  filter: none;
+  box-shadow: 0 0 0 2px var(--metal);
+}
+.cv-members i {
+  display: block;
+  overflow-wrap: break-word;
+  font: 500 calc(11px * var(--kz-tx, 1)) / 1.25 var(--sans);
+  color: #a79cbd;
+}
+.cv-members .in i {
+  color: #fff;
+}
+@media (max-height: 520px) {
+  .cv-pop.cv-tpop {
+    gap: 8px;
+    padding: 10px;
+    width: 380px;
+  }
+  .cv-members {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    padding-top: 8px;
+  }
+  .cv-members .cv-face {
+    width: 30px;
+    height: 30px;
+  }
+  .cv-members i {
+    display: none;
+  }
+  .cv-tiers li {
+    padding-block: 4px;
+  }
+}
+/* ------------------------------------------------------------------ pause, speed and skip */
+.cv-tape {
+  justify-self: end;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: max(6px, calc(8 * var(--cu)));
+  padding: max(5px, calc(7 * var(--cu)));
+  border-radius: 99px;
+  background: #0c0819e6;
+  box-shadow:
+    inset 0 0 0 1px #ffffff1c,
+    0 6px 20px #0008;
+}
+.cv-tape button {
+  --s: max(36px, calc(46 * var(--cu)));
+  appearance: none;
+  border: 0;
+  height: var(--s);
+  border-radius: 99px;
+  background: none;
+  color: #cfc6de;
+  font: 700 calc(var(--kz-tx, 1) * max(13px, calc(16 * var(--cu)))) / 1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    color 0.14s,
+    background 0.14s,
+    transform 0.12s;
+}
+.cv-tape button:hover {
+  color: #fff;
+}
+.cv-tape button:active {
+  transform: scale(0.95);
+}
+.cv-tape button:focus-visible {
+  outline: 3px solid var(--brass-hi);
+  outline-offset: 2px;
+}
+.cv-tape svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentColor;
+}
+.cv-tape .play {
+  width: var(--s);
+  display: grid;
+  place-items: center;
+  color: #1b1204;
+  background: linear-gradient(180deg, #ffe9b8, #e3aa50);
+  box-shadow: 0 2px 10px #e3aa5055;
+}
+.cv-tape .play:hover {
+  color: #1b1204;
+  background: linear-gradient(180deg, #fff3d2, #f0ba62);
+}
+.cv-tape .play[aria-pressed="true"] {
+  animation: cv-held 1.6s ease-in-out infinite;
+}
+@keyframes cv-held {
+  50% {
+    box-shadow: 0 0 0 6px #ffd98a33;
+  }
+}
+.cv-tape .speeds {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: 99px;
+  background: #ffffff0f;
+}
+.cv-tape .speeds > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / 3);
+  border-radius: 99px;
+  background: #ffffff24;
+  box-shadow: inset 0 0 0 1px #ffffff2e;
+  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.cv-tape .speeds button {
+  position: relative;
+  min-width: max(42px, calc(54 * var(--cu)));
+  padding: 0 0.4em;
+}
+.cv-tape .speeds button[aria-checked="true"] {
+  color: #fff;
+}
+.cv-tape .skip {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0 1em 0 0.9em;
+}
+.cv-tape .skip:hover {
+  background: #ffffff14;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv-tape .play[aria-pressed="true"],
+  .cv-trow .track i.more,
+  .cv-trow.on .badge,
+  .cv-thex.on .badge {
+    animation: none;
+  }
+  .cv-tape .speeds > i {
+    transition: none;
+  }
+}

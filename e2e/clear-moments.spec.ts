@@ -178,3 +178,99 @@ test('Convergence: a relic is dragged onto a unit by its body', async ({ page })
     .poll(() => page.evaluate(() => ((window as unknown as W).__CV_MATCH__.match.seats[0].pieces[900] as { gear: string[] }).gear.length))
     .toBe(1);
 });
+
+test('Arena: X right as a shot arrives sends it back at the shooter', async ({ page }) => {
+  type Body = { idx: number; x: number; y: number; vx: number; vy: number; z: number; vz: number; team: number; stagger: number };
+  type M = {
+    phase: string;
+    tick: number;
+    core: Body;
+    players: Body[];
+    touches: { p: number; team: number; tick: number; kind: number }[];
+  };
+  type W = Window & { __arena?: { session: { match: M } } };
+  await enter(page, '/?qa=1&unlock=all', 'arena-sport-button');
+  await page.getByTestId('ar-quick').click();
+  const start = page.getByTestId('ar-start');
+  await expect(start.or(page.locator('.arh-dock')).first()).toBeVisible({ timeout: 60_000 });
+  if (await start.count()) await start.click();
+  await page.waitForFunction(() => (window as W).__arena?.session.match.phase === 'live', null, { timeout: 60_000 });
+  // the key goes down inside the page, on the frame the shot arrives, so a slow test machine cannot miss the moment
+  const back = await page.evaluate(
+    () =>
+      new Promise<number>(done => {
+        const m = (window as W).__arena!.session.match,
+          me = m.players[0],
+          rival = m.players.find(q => q.team !== me.team)!;
+        m.players.forEach((q, i) => {
+          if (i) Object.assign(q, { x: 1450, y: 100 + i * 90, stagger: 9 });
+        });
+        Object.assign(me, { x: 500, y: 450, vx: 0, vy: 0 });
+        Object.assign(m.core, { x: 1000, y: 450, vx: -1300, vy: 0, z: 0, vz: 0 });
+        m.touches.push({ p: rival.idx, team: rival.team, tick: m.tick, kind: 1 });
+        const key = (type: string) => window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyX', key: 'x' }));
+        let down = false,
+          left = 600;
+        const look = () => {
+          const gap = m.core.x - me.x;
+          if (!down && gap < 190) {
+            down = true;
+            key('keydown');
+          }
+          if (m.core.vx > 0 || --left < 0) {
+            key('keyup');
+            done(m.core.vx);
+          } else requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
+  expect(back).toBeGreaterThan(800);
+});
+
+test('Convergence: speeds sit side by side and everyone still standing moves on after the round', async ({ page }) => {
+  type Piece = { uid: number; def: string; rank: number; gear: number[] };
+  type W = Window & {
+    __CV_MATCH__: {
+      match: { seats: { level: number; pieces: Record<number, Piece>; board: Record<number, number> }[] };
+      refresh: () => void;
+    };
+    __CV_QA__: { scene: { actors: Map<number, { alive: boolean; spr: { frame: { name: string } } }> } };
+  };
+  const t = (id: string) => page.getByTestId(id);
+  await enter(page, '/?qa=1&seed=11', 'convergence-button');
+  await t('cv-play').click();
+  await t('cv-start').click();
+  await expect(t('cv-phase')).toHaveAttribute('data-phase', 'prep', { timeout: 60_000 });
+  await page.waitForFunction(() => !document.querySelector('[data-testid="cv-board-loading"]:not(.fade)'), null, { timeout: 60_000 });
+  await page.evaluate(() => {
+    const H = (window as unknown as W).__CV_MATCH__,
+      s = H.match.seats[0];
+    s.level = 6;
+    ['aegis', 'flanker', 'bruiser', 'channeler', 'cantor', 'pursuer'].forEach((def, i) => {
+      s.pieces[900 + i] = { uid: 900 + i, def, rank: 2, gear: [] };
+      s.board[36 + i] = 900 + i;
+    });
+    H.refresh();
+  });
+  const row = page.locator('.cv-trow, .cv-thex').first();
+  await row.hover();
+  await expect(page.locator('.cv-tpop .cv-members .in').first()).toBeVisible();
+  await t('cv-ready').click();
+  await expect(t('cv-speed-1.5')).toBeVisible({ timeout: 30_000 });
+  await t('cv-speed-2').click();
+  await expect(t('cv-speed-2')).toHaveAttribute('aria-checked', 'true');
+  await t('cv-ctl-skip').click();
+  await expect(t('cv-result')).toBeVisible({ timeout: 30_000 });
+  await page.waitForFunction(
+    () => {
+      const w = window as unknown as W & { seen?: Map<number, Set<string>> },
+        on = [...w.__CV_QA__.scene.actors].filter(([, a]) => a.alive);
+      w.seen ??= new Map();
+      for (const [id, a] of on) w.seen.set(id, (w.seen.get(id) ?? new Set()).add(a.spr.frame.name));
+      return on.length > 0 && on.every(([id]) => w.seen!.get(id)!.size > 2);
+    },
+    null,
+    { timeout: 20_000 },
+  );
+});

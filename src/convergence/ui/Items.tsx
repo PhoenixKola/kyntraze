@@ -6,6 +6,7 @@ import { defOf } from '../content/units';
 import { bestWearers } from '../core/fit';
 import { Portrait } from './kit';
 import { relicIcon } from './data';
+import { relicFace } from './relicFace';
 
 export function RelicIcon({ id, className = '' }: { id: string; className?: string }) {
   return <img className={`cv-relic ${className}`} src={relicIcon(id)} alt="" draggable={false} />;
@@ -70,12 +71,13 @@ export function ItemsPanel({
   const r = sel !== null && s.inventory.includes(sel) ? RELIC[m.relics[sel]] : null,
     can = r && unit !== null ? canEquip(m, s.id, sel!, unit) : null,
     pv = r && unit !== null && s.pieces[unit] ? previewStats(m, s, unit, sel) : null;
-  const fits = r ? bestWearers(m, s.id, sel!) : [];
+  const face = r && relicFace(r.id),
+    fits = r ? bestWearers(m, s.id, sel!) : [];
   if (!s.inventory.length) return null;
   return (
     <section className="cv-items" data-testid="cv-items">
       <h3>
-        RELICS
+        Relics
         <span>
           {s.inventory.length}/{INVENTORY}
         </span>
@@ -104,15 +106,17 @@ export function ItemsPanel({
       {r ? (
         <div className="cv-eqprev" data-testid="cv-eqprev">
           <strong>{r.name}</strong>
-          <p>
-            {r.text}
-            {r.rule && <em> {r.rule.text}</em>}
+          <p className="lead">
+            <b>{face!.value}</b> {face!.is}
           </p>
+          {(face!.note || face!.rule) && (
+            <p className="cv-sub">
+              {face!.note} {face!.rule}
+            </p>
+          )}
           {unit === null ? (
-            <>
-              <p className="cv-sub">
-                {fits.length ? 'Suits these units of yours best:' : 'Now choose a unit on the board or bench to equip it.'}
-              </p>
+            <div className="cv-wearers">
+              <small>{fits.length ? 'Best on' : 'Now choose a unit on the board or bench to equip it.'}</small>
               {fits.length > 0 && (
                 <ul className="cv-fits" data-testid="cv-fits">
                   {fits.map(p => (
@@ -121,16 +125,16 @@ export function ItemsPanel({
                         type="button"
                         onClick={() => onEquip(sel!, p.uid)}
                         title={`Equip ${defOf(p.def).name}`}
+                        aria-label={`Equip ${defOf(p.def).name}`}
                         data-testid={`cv-fit-${p.uid}`}
                       >
                         <Portrait def={p.def} />
-                        <span>{defOf(p.def).name}</span>
                       </button>
                     </li>
                   ))}
                 </ul>
               )}
-            </>
+            </div>
           ) : (
             <>
               <p className={`cv-eqres ${can?.ok ? 'ok' : 'bad'}`}>

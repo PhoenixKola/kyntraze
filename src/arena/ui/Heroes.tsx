@@ -108,6 +108,11 @@ export function HeroesScreen({ onBack, onTry }: { onBack: () => void; onTry: (h:
               {f.blurb}
               {f.mods.dur ? ` Lasts about ${f.mods.dur} s: ${pct(f.mods.speed)} faster, strikes ${pct(f.mods.strike)} harder.` : ''}
             </p>
+            {fi > 0 && (
+              <p>
+                <b>Finisher: {d.finisher}.</b> Awaken again while awakened, then strike. {d.finisherText}
+              </p>
+            )}
           </div>
           <button type="button" className="kz-b primary am-go" onClick={() => onTry(h)} data-testid="ar-try">
             Try {d.name} in practice

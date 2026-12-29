@@ -19,7 +19,7 @@ const OPT_TABS: readonly OptionTab<OptTab>[] = (
 ).map(([id, label, icon]) => ({ id, label, icon: <Ic n={icon} size={19} /> }));
 const BIND_GROUPS: { label: string; keys: Action[] }[] = [
   { label: 'Movement', keys: ['up', 'down', 'left', 'right'] },
-  { label: 'Combat', keys: ['strike', 'pass', 'flick', 'boost', 'dash'] },
+  { label: 'Combat', keys: ['strike', 'pass', 'flick', 'magnet', 'boost', 'dash'] },
   { label: 'Abilities', keys: ['abilityA', 'abilityB', 'signature', 'form'] },
   { label: 'Team and system', keys: ['ping', 'pause', 'skip'] },
 ];
@@ -31,6 +31,7 @@ const PAD_KEYS: readonly (readonly [string, string])[] = [
   ['RT', 'Boost'],
   ['A', 'Dash'],
   ['R3', 'Lift the core'],
+  ['L3', 'Magnet and block (hold)'],
   ['LB RB', 'Abilities'],
   ['Y', 'Signature'],
   ['LT', 'Awaken'],

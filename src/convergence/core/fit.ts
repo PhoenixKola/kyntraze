@@ -1,6 +1,6 @@
 /** Which unit gets the most out of a relic. The bots and the player's hint share this one judgement. */
 import { UNIT } from '../content/units';
-import { RELIC } from '../content/relics';
+import { RELIC, relicFits, SLOTS_PER_UNIT } from '../content/relics';
 import { canEquip, type Match, type Piece } from './match';
 
 /** how well a relic's family suits what a unit does */
@@ -14,6 +14,25 @@ export function roleFit(relic: string, def: string): number {
 }
 export const wearValue = (p: Piece, relic: string | null) =>
   -p.gear.length * 6 + UNIT[p.def].tier * 2 + p.rank * 3 + (relic ? roleFit(relic, p.def) : 0);
+/** the same judgement for a relic that is only on offer */
+export function wouldSuit(m: Match, seat: number, relic: string, n = 3): Piece[] {
+  const s = m.seats[seat],
+    on = new Set(Object.values(s.board)),
+    r = RELIC[relic],
+    v = (p: Piece) => wearValue(p, relic) + (on.has(p.uid) ? 20 : 0);
+  return Object.values(s.pieces)
+    .filter(p => {
+      const worn = p.gear.map(g => RELIC[m.relics[g]]);
+      return (
+        roleFit(relic, p.def) > 0 &&
+        relicFits(r, UNIT[p.def]).ok &&
+        worn.length < SLOTS_PER_UNIT &&
+        !worn.some(w => w.id === relic || (!!r.exclusive && w.exclusive === r.exclusive))
+      );
+    })
+    .sort((a, b) => v(b) - v(a) || a.uid - b.uid)
+    .slice(0, n);
+}
 /** the owned units that suit a relic, best first; units on the board come before the bench */
 export function bestWearers(m: Match, seat: number, inst: number, n = 3): Piece[] {
   const s = m.seats[seat],

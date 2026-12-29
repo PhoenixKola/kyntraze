@@ -217,9 +217,13 @@ function bindings(x: unknown): Bindings {
     }
   }
   // saves from before this action existed may already use its key for something else
-  if (!r.flick) {
-    const used = new Set((Object.keys(out) as Action[]).filter(a => a !== 'flick').flatMap(a => out[a]));
-    out.flick = [['KeyV', 'KeyC', 'KeyX', 'KeyB', 'KeyG', 'KeyT'].find(k => !used.has(k)) ?? 'KeyV'];
+  const late = (['flick', 'magnet'] as const).filter(a => !r[a]),
+    used = new Set((Object.keys(out) as Action[]).filter(a => !(late as readonly Action[]).includes(a)).flatMap(a => out[a]));
+  for (const a of late) {
+    const own = DEFAULT_BINDINGS[a][0],
+      key = [own, 'KeyV', 'KeyC', 'KeyX', 'KeyB', 'KeyG', 'KeyT', 'KeyZ'].find(k => !used.has(k)) ?? own;
+    out[a] = [key];
+    used.add(key);
   }
   return out;
 }

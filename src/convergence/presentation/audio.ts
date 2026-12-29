@@ -54,7 +54,8 @@ export type Sfx =
   | 'overdrive'
   | 'call'
   | 'rank2'
-  | 'rank3';
+  | 'rank3'
+  | 'trait';
 const SPEC: Record<Sfx, [number, number, OscillatorType, number][]> = {
   buy: [
     [660, 0.07, 'triangle', 0.18],
@@ -68,6 +69,11 @@ const SPEC: Record<Sfx, [number, number, OscillatorType, number][]> = {
     [440, 0.05, 'square', 0.07],
     [587, 0.05, 'square', 0.07],
     [740, 0.06, 'square', 0.07],
+  ],
+  trait: [
+    [523, 0.08, 'triangle', 0.13],
+    [784, 0.09, 'triangle', 0.13],
+    [1047, 0.2, 'sine', 0.14],
   ],
   place: [[300, 0.06, 'sine', 0.2]],
   deny: [[180, 0.12, 'sawtooth', 0.09]],

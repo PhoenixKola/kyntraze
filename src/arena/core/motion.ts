@@ -9,6 +9,7 @@ import type { Match } from './sim';
 import { ram } from './contact';
 import { noteTouch } from './touch';
 import { coreDrag, overHead, passes, receive, tackle, wallBack } from './flair';
+import { bank, homing } from './tricks';
 import { scoreGoal } from './flow';
 
 // ------------------------------------------------------------------ movement
@@ -141,9 +142,11 @@ export function collideCore(match: Match) {
       if (vn < 0) {
         const tx = -ny,
           ty = nx,
+          before = hyp(c.vx, c.vy),
           vt = c.vx * tx + c.vy * ty;
         c.vx = tx * vt * TUNE.wallTan + nx * -vn * wallBack(c);
         c.vy = ty * vt * TUNE.wallTan + ny * -vn * wallBack(c);
+        if (!homing(match)) bank(match, vn, before);
         if (-vn > 320) match.emit({ t: 'wall', x: c.x - nx * CORE_R, y: c.y - ny * CORE_R, speed: -vn });
       }
     }

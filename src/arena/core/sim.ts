@@ -4,6 +4,7 @@ import { movePlayers, moveCore, pads_ } from './motion';
 import { afterGoal, periodEnd, endShootoutRound, nextShootoutRound, resetKickoff } from './flow';
 import { callFor } from './calls';
 import { awakenBurst, flick, heatCore, moveHeight } from './flair';
+import { fake, magnet, magnetKey } from './tricks';
 import { kindle, noteTouch } from './touch';
 import { aimOf, hyp, T, unit } from './units';
 import { FNV_SEED, fnvStep } from '../../core/random';
@@ -15,8 +16,10 @@ import {
   BUFFERED,
   DT,
   HELD,
+  HELD_ALL,
   NO_INPUT,
   PRESS,
+  PRESS_ALL,
   STRIKE_KIND,
   newStats,
   type CoreS,
@@ -52,7 +55,7 @@ function sanitize(i: Input | undefined): Input {
     ax /= a;
     ay /= a;
   }
-  return { mx, my, ax, ay, held: (fin(i.held) | 0) & 7, press: (fin(i.press) | 0) & 2047 };
+  return { mx, my, ax, ay, held: (fin(i.held) | 0) & HELD_ALL, press: (fin(i.press) | 0) & PRESS_ALL };
 }
 
 const CASTS = [
@@ -132,6 +135,12 @@ export class Match {
         dashT: 0,
         dashCd: 0,
         flickCd: 0,
+        magT: 0,
+        magArm: 0,
+        magCd: 0,
+        fakeT: 0,
+        dashCarry: false,
+        fin: 0,
         dashDx: 0,
         dashDy: 0,
         recover: 0,
@@ -281,6 +290,7 @@ export class Match {
     A.zoneCore(this);
     heatCore(this);
     closeControl(this);
+    magnet(this);
     moveHeight(this);
     moveCore(this);
     if (this.phase !== 'live' && this.phase !== 'so_live') return;
@@ -305,6 +315,8 @@ export class Match {
     p.strikeCd = dec(p.strikeCd);
     p.dashCd = dec(p.dashCd);
     p.flickCd = dec(p.flickCd);
+    p.magCd = dec(p.magCd);
+    p.fakeT = dec(p.fakeT);
     p.recover = dec(p.recover);
     p.stagger = dec(p.stagger);
     p.staggerImm = dec(p.staggerImm);
@@ -320,6 +332,7 @@ export class Match {
       if (p.formT <= 0 && p.form > 0) {
         this.emit({ t: 'form', p: p.idx, form: p.form, on: false });
         p.form = 0;
+        p.fin = 0;
       }
     }
     const [ax, ay] = aimOf(p);
@@ -346,8 +359,18 @@ export class Match {
       p.formDur = T(hd.forms[f].mods.dur);
       p.formT = p.formDur;
       p.stats.forms++;
+      p.fin = 1;
       this.emit({ t: 'form', p: p.idx, form: f, on: true });
       awakenBurst(this, p);
+    } else if (press & PRESS.FORM && p.fin === 1) {
+      done(PRESS.FORM);
+      p.fin = 2;
+      this.emit({ t: 'finarm', p: p.idx });
+    }
+    magnetKey(p);
+    if (press & PRESS.PASS && p.charging) {
+      done(PRESS.PASS);
+      fake(this, p);
     }
     if (press & PRESS.PING && p.pingCd <= 0) {
       const call = callFor(this.players, this.core, p);
@@ -365,6 +388,7 @@ export class Match {
       p.dashT = T(TUNE.dashDur);
       p.dashDx = dx;
       p.dashDy = dy;
+      p.dashCarry = this.core.holder === p.idx;
       p.energy -= TUNE.dashCost;
       p.stats.boostUsed += TUNE.dashCost;
       p.dashCd = TUNE.dashCd;
@@ -400,7 +424,7 @@ export class Match {
       }
       if (press & PRESS.STRIKE_UP || !(i.held & HELD.STRIKE)) releaseStrike(p, M.strike);
     }
-    if (press & PRESS.PASS && free && !p.charging) {
+    if (press & PRESS.PASS && p.buf & PRESS.PASS && free && !p.charging) {
       done(PRESS.PASS);
       p.windT = 3;
       p.windKind = 2;
@@ -422,7 +446,8 @@ export class Match {
       p.energy = Math.max(0, p.energy - use);
       p.stats.boostUsed += use;
       p.regenDelay = TUNE.regenDelay;
-    } else if (p.regenDelay <= 0) p.energy = Math.min(TUNE.energyMax, p.energy + TUNE.regen * dt);
+    } else if (p.magT > 0) p.energy = Math.max(0, p.energy - TUNE.magnetDrain * dt);
+    else if (p.regenDelay <= 0) p.energy = Math.min(TUNE.energyMax, p.energy + TUNE.regen * dt);
     p.lowEnergy = p.energy < 20;
     if (p.dashT > 0) {
       p.dashT--;
@@ -443,7 +468,9 @@ export class Match {
       M.speed *
       p.zoneSlow *
       (p.charging ? (i.held & HELD.HELP ? TUNE.chargeSlowHelp : TUNE.chargeSlow) : 1) *
-      (p.recover > 0 ? 0.55 : 1);
+      (p.recover > 0 ? 0.55 : 1) *
+      (p.magT > 0 ? TUNE.magnetSlow : 1) *
+      (p.fakeT > 0 ? TUNE.fakeSpeed : 1);
     if (p.stagger > 0) maxS = 0;
     const dx = i.mx * maxS,
       dy = i.my * maxS,

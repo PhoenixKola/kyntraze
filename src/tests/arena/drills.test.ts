@@ -32,8 +32,8 @@ const toward = (x: number, y: number, tx: number, ty: number, extra: Partial<Inp
 };
 
 describe('practice drills', () => {
-  it('lists nine drills with sane medal thresholds', () => {
-    expect(DRILLS).toHaveLength(9);
+  it('lists eleven drills with sane medal thresholds', () => {
+    expect(DRILLS).toHaveLength(11);
     for (const d of DRILLS) {
       expect(d.gold).toBeLessThan(d.silver);
       expect(d.silver).toBeLessThan(d.limit);

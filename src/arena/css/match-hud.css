@@ -865,3 +865,23 @@ html[data-ar-text="large"] .ar-match {
     clip-path: inset(50% 0);
   }
 }
+.arh-form[data-fin="1"] kbd {
+  animation: arh-fin 0.9s ease-in-out infinite alternate;
+}
+.arh-form[data-fin="2"] {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 1.6em var(--hc);
+}
+@keyframes arh-fin {
+  to {
+    background: var(--hc);
+    color: #0a0f1c;
+    box-shadow: 0 0 0.9em var(--hc);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arh-form[data-fin="1"] kbd {
+    animation: none;
+  }
+}

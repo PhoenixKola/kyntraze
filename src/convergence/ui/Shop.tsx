@@ -29,6 +29,7 @@ export function ShopGallery({
   afford,
   plan,
   onPlan,
+  onLook,
   supply,
 }: {
   s: SeatState;
@@ -40,6 +41,7 @@ export function ShopGallery({
   afford: (def: string | null) => string | null;
   plan: string[];
   onPlan: (def: string) => void;
+  /** the offer under the pointer or the focus, so that the trait list can show what it adds */ onLook: (def: string | null) => void;
   supply: (def: string) => Supply;
 }) {
   const states = traitStates(s),
@@ -108,7 +110,14 @@ export function ShopGallery({
               data-def={def}
               aria-disabled={phase !== 'prep' || pending ? true : undefined}
               style={{ animationDelay: `${i * 55}ms`, ['--tier' as string]: TIER[d.tier].c }}
-              onClick={() => onBuy(i)}
+              onPointerEnter={() => onLook(def)}
+              onPointerLeave={() => onLook(null)}
+              onFocus={() => onLook(def)}
+              onBlur={() => onLook(null)}
+              onClick={() => {
+                onLook(null);
+                onBuy(i);
+              }}
               onContextMenu={e => {
                 e.preventDefault();
                 onPlan(def);

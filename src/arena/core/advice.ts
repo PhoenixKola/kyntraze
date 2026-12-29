@@ -16,6 +16,8 @@ export function adviceFor(r: MatchResult, seat: number): Advice | null {
   if (s.ownGoals > 0) return { text: 'You put one into your own goal. Clear the core to the sides, not across it.', drill: 'saves' };
   if (lost && against >= 3 && s.saves === 0)
     return { text: `They scored ${against} and you made no save. Drop back when they have the core.`, drill: 'saves' };
+  if (lost && s.saves >= 1 && against >= 2)
+    return { text: 'Their shots came straight at you. Press the magnet key as one arrives and it flies back.', drill: 'perfect_block' };
   if (s.shots >= 4 && s.shotsOn / s.shots < 0.4)
     return { text: `${s.shotsOn} of your ${s.shots} shots were on target. Hold the strike a moment longer and aim.`, drill: 'strikes' };
   if (most >= 10 && s.touches < most * 0.35)

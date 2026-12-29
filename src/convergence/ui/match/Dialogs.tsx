@@ -122,7 +122,7 @@ export function Paused({ state, board }: { state: TableState; board: Board }) {
             </div>
             {t && (
               <div>
-                <dt>Conductors left</dt>
+                <dt>Players left</dt>
                 <dd>{m.seats.filter(x => x.integrity > 0).length}</dd>
               </div>
             )}

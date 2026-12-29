@@ -1,6 +1,6 @@
 /** Online match session: sends normalised input at the tick rate, interpolates remote players and the core ~100 ms behind, and predicts only the local player's own movement with a small reconciliation blend. The server stays the only authority for contacts, goals, score and clock. */
 import { Match } from '../core/sim';
-import { DT, HELD, NO_INPUT, PRESS, type Input, type MatchCfg } from '../core/types';
+import { DT, HELD, HELD_ALL, NO_INPUT, PRESS, PRESS_ALL, type Input, type MatchCfg } from '../core/types';
 import type { MatchResult } from '../core/results';
 import type { ArenaAudio } from '../presentation/audio';
 import type { Device } from '../presentation/input';
@@ -193,6 +193,9 @@ export class NetSession implements Session {
       formT: me.formT,
       tier: me.tier,
       resonance: me.resonance,
+      magT: me.magT,
+      fakeT: me.fakeT,
+      fin: me.fin,
       active: true,
     });
     g.zones = [];
@@ -201,7 +204,7 @@ export class NetSession implements Session {
     rv.players.forEach((p, i) => {
       if (i !== seat) Object.assign(g.players[i], { x: p.x, y: p.y, vx: p.vx, vy: p.vy });
     });
-    Object.assign(g.core, { x: rv.core.x, y: rv.core.y, vx: rv.core.vx, vy: rv.core.vy });
+    Object.assign(g.core, { x: rv.core.x, y: rv.core.y, vx: rv.core.vx, vy: rv.core.vy, z: rv.core.z, holder: rv.core.holder });
     for (const u of this.unacked) this.stepGhost(u.inp);
     this.pred = { x: gp.x, y: gp.y, vx: gp.vx, vy: gp.vy };
     if (before) {
@@ -255,8 +258,8 @@ export class NetSession implements Session {
         my: clampU(inp.my),
         ax: clampU(inp.ax),
         ay: clampU(inp.ay),
-        h: inp.held & 7,
-        p: inp.press & 0x3ff,
+        h: inp.held & HELD_ALL,
+        p: inp.press & PRESS_ALL,
       };
     this.pending.push(w);
     this.unacked.push({ seq: s, inp: { ...inp, press: inp.press } });
@@ -328,7 +331,7 @@ export class NetSession implements Session {
               y: 450,
             }) as unknown as RView['players'][number],
         ),
-        core: { x: 800, y: 450, vx: 0, vy: 0, spin: 0, z: 0, heat: '', heatP: -1, holder: -1 },
+        core: { x: 800, y: 450, vx: 0, vy: 0, spin: 0, z: 0, heat: '', heatP: -1, holder: -1, fin: false, lively: false, loose: false },
         pads: [],
         zones: [],
         fields: [],

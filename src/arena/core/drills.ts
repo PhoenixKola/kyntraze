@@ -1,9 +1,9 @@
-/** Practice academy: nine state-checked drills. Every objective is verified from sim events and positions, never from timers alone. */
+/** Practice academy: eleven state-checked drills. Every objective is verified from sim events and positions, never from timers alone. */
 import { HEROES } from '../content/kits';
 import type { Match } from './sim';
 import { buildLineup } from './lineup';
 import { Rng } from './rng';
-import { FIELD, GOAL_BOT, GOAL_TOP, type Ev, type HeroId, type MatchCfg } from './types';
+import { FIELD, GOAL_BOT, GOAL_TOP, STRIKE_KIND, type Ev, type HeroId, type MatchCfg } from './types';
 
 export interface DrillDef {
   id: string;
@@ -85,6 +85,19 @@ export const DRILLS: DrillDef[] = [
     opponents: 'idle',
   },
   {
+    id: 'skill_moves',
+    name: 'Skill Moves',
+    blurb: 'Fake, flick, wall pass and spike.',
+    steps: 'Four moves, one after the other. The line above the pitch says which keys to press.',
+    unit: 'moves',
+    target: 4,
+    limit: 120,
+    gold: 40,
+    silver: 70,
+    mode: '1v1',
+    opponents: 'none',
+  },
+  {
     id: 'boost_intercept',
     name: 'Boost and Intercept',
     blurb: 'Cut off incoming shots.',
@@ -109,6 +122,19 @@ export const DRILLS: DrillDef[] = [
     silver: 70,
     mode: '1v1',
     opponents: 'none',
+  },
+  {
+    id: 'perfect_block',
+    name: 'Perfect Block',
+    blurb: 'Send a shot back where it came from.',
+    steps: 'Shots fly straight at you. Press X (or the left stick) right as one arrives. Too early only stops it.',
+    unit: 'blocks',
+    target: 4,
+    limit: 80,
+    gold: 25,
+    silver: 45,
+    mode: '1v1',
+    opponents: 'idle',
   },
   {
     id: 'abilities_forms',
@@ -241,6 +267,12 @@ export class Drill {
       case 'over_top':
         this.overTop(m, me, evs);
         break;
+      case 'skill_moves':
+        this.skills(m, me, evs);
+        break;
+      case 'perfect_block':
+        this.blocks(m, me, evs);
+        break;
       case 'boost_intercept':
         this.intercept(m, evs);
         break;
@@ -272,6 +304,8 @@ export class Drill {
     c.curveY = 0;
     c.z = 0;
     c.vz = 0;
+    c.bank = -1;
+    c.loose = false;
     c.lastX = x;
     c.lastY = y;
   }
@@ -304,6 +338,14 @@ export class Drill {
       case 'over_top':
         this.moveRival(m, me);
         break;
+      case 'skill_moves':
+        this.place(m, me.x + 60, me.y);
+        break;
+      case 'perfect_block': {
+        Object.assign(me, { x: 420, y: M });
+        this.wait = 1.2;
+        break;
+      }
       case 'boost_intercept':
         this.place(m, 1100, M);
         break;
@@ -438,6 +480,69 @@ export class Drill {
       this.misses++;
       this.hint = 'Closer: lift it one step in front of them.';
       this.moveRival(m, me);
+    }
+  }
+  private skills(m: Match, me: { idx: number; x: number; y: number }, evs: Ev[]) {
+    const order = ['fake', 'flick', 'wall', 'spike'],
+      say: Record<string, string> = {
+        fake: 'Fake: hold the strike, then press Pass (right click or K) to break it off.',
+        flick: 'Flick: run with the core, dash (Space) and strike during the dash.',
+        wall: 'Wall pass: strike into a wall at an angle and get to the core first.',
+        spike: 'Spike: lift the core (V), hold the strike and let go while it is in the air.',
+      },
+      at = order[this.progress];
+    for (const e of evs) {
+      const done =
+        (e.t === 'fake' && e.p === me.idx && at === 'fake') ||
+        (e.t === 'strike' && e.p === me.idx && e.kind === STRIKE_KIND.flip && at === 'flick') ||
+        (e.t === 'wallpass' && e.p === me.idx && at === 'wall') ||
+        (e.t === 'strike' && e.p === me.idx && e.kind === STRIKE_KIND.spike && at === 'spike');
+      if (!done) continue;
+      this.progress++;
+      this.flash = 1;
+      break;
+    }
+    this.hint = say[order[this.progress]] ?? '';
+    const c = m.core,
+      still = Math.hypot(c.vx, c.vy) < 40 && c.z <= 0;
+    this.idle = still && Math.hypot(c.x - me.x, c.y - me.y) > 240 ? this.idle + 1 / 60 : 0;
+    if (this.idle > 0.8) {
+      this.place(m, me.x + (me.x < FIELD.w / 2 ? 60 : -60), me.y);
+      this.idle = 0;
+    }
+  }
+  private blocks(m: Match, me: { idx: number; x: number; y: number }, evs: Ev[]) {
+    const met = evs.some(e => e.t === 'parry' && e.p === me.idx);
+    for (const e of evs) {
+      if (e.t === 'parry' && e.p === me.idx) {
+        this.progress++;
+        this.flash = 1;
+        this.fired = false;
+        this.wait = 1.3;
+        this.hint = `Perfect: ${this.progress} of ${this.def.target}.`;
+      } else if (this.fired && !met && (e.t === 'trap' || e.t === 'touch' || e.t === 'goal')) {
+        this.misses++;
+        this.fired = false;
+        this.wait = e.t === 'goal' ? 2.8 : 1.1;
+        this.hint = e.t === 'trap' ? 'A little too early. Wait until it is almost at your feet.' : 'Press X right as the core arrives.';
+      }
+    }
+    if (this.wait > 0) {
+      this.wait -= 1 / 60;
+      if (this.wait > 0) return;
+      const rival = m.players.find(p => p.team === 1)!,
+        x = Math.min(FIELD.w - 120, me.x + 560 + this.rng.range(0, 90)),
+        y = Math.max(120, Math.min(FIELD.h - 120, me.y + this.rng.range(-220, 220)));
+      Object.assign(rival, { x, y, vx: 0, vy: 0 });
+      this.markers = [{ x, y, r: 44, col: '#ff8fc0', label: '⌁' }];
+      this.fire(m, x - 130, y, me.x, me.y, 1250);
+      m.touches.push({ p: rival.idx, team: 1, tick: m.tick, kind: 1 });
+      this.fired = true;
+      return;
+    }
+    if (this.fired && Math.hypot(m.core.vx, m.core.vy) < 60) {
+      this.fired = false;
+      this.wait = 0.4;
     }
   }
   private intercept(m: Match, evs: Ev[]) {

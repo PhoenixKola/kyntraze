@@ -3,12 +3,12 @@ import { fnvHex } from '../../core/random';
 import { characterFingerprint } from '../../characters/fingerprint';
 import { AB, HEROES, TUNE } from '../content/kits';
 import { ARENAS } from '../content/progression';
-import { HERO_IDS, MODE_SIZE, RULES_VERSION, type Difficulty, type Ev, type HeroId, type ModeId } from '../core/types';
+import { HELD_ALL, HERO_IDS, MODE_SIZE, PRESS_ALL, RULES_VERSION, type Difficulty, type Ev, type HeroId, type ModeId } from '../core/types';
 import type { MatchResult } from '../core/results';
 import type { PV, RView } from '../presentation/snapshot';
 
 export const ARENA_PATH = '/arena',
-  ARENA_PROTOCOL = 3,
+  ARENA_PROTOCOL = 4,
   MAX_FRAME = 2048,
   MAX_HUMANS = 6;
 export const DURATIONS = [120, 180, 300, 420] as const;
@@ -180,8 +180,8 @@ export function parseClient(text: string): ClientMsg | null {
           my = fin(q.my, -1.01, 1.01),
           ax = fin(q.ax, -1.01, 1.01),
           ay = fin(q.ay, -1.01, 1.01),
-          h = int(q.h, 0, 7),
-          p = int(q.p, 0, 2047);
+          h = int(q.h, 0, HELD_ALL),
+          p = int(q.p, 0, PRESS_ALL);
         if (s === null || mx === null || my === null || ax === null || ay === null || h === null || p === null) return null;
         frames.push({ s, mx, my, ax, ay, h, p });
       }
@@ -225,6 +225,10 @@ const NUM: PN[] = [
   'bufT',
   'lastPing',
   'pingAge',
+  'magT',
+  'magArm',
+  'fakeT',
+  'fin',
 ];
 const BOOL: PN[] = ['boosting', 'charging', 'active', 'disconnected'];
 const r1 = (v: number) => Math.round(v * 10) / 10,
@@ -282,6 +286,9 @@ export function compactView(rv: RView): CompactView {
       rv.core.heat ? HERO_IDS.indexOf(rv.core.heat) : -1,
       rv.core.heatP,
       rv.core.holder,
+      rv.core.fin ? 1 : 0,
+      rv.core.lively ? 1 : 0,
+      rv.core.loose ? 1 : 0,
     ],
     pd: rv.pads,
     z: roundDeep(rv.zones) as unknown[],
@@ -328,6 +335,9 @@ export function expandView(k: CompactView, roster: RosterEntry[]): RView {
       heat: HERO_IDS[k.c[6]] ?? '',
       heatP: k.c[7] ?? -1,
       holder: k.c[8] ?? -1,
+      fin: !!k.c[9],
+      lively: !!k.c[10],
+      loose: !!k.c[11],
     },
     pads: k.pd,
     zones: k.z as RView['zones'],

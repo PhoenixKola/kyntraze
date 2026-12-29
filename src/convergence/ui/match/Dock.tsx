@@ -8,6 +8,7 @@ import { RELIC } from '../../content/relics';
 import { Btn, Ico, Portrait, Stars, Tip } from '../kit';
 import { ShopGallery } from '../Shop';
 import { RelicIcon } from '../Items';
+import { BattleControls } from './BattleControls';
 import { TIER } from '../data';
 import { togglePlan } from '../../save/save';
 import type { TableState } from './useTableState';
@@ -200,6 +201,7 @@ export function BenchAndShop({
           compact={layout.compact}
           afford={costFail}
           plan={state.settings.plan}
+          onLook={state.setLook}
           onPlan={def => state.onSettings({ ...state.settings, plan: togglePlan(state.settings.plan, def) })}
         />
       </div>
@@ -256,43 +258,31 @@ export function GoButtons({
       )}
       {phase === 'locked' && (
         <div className="cv-wait" data-testid="cv-locked">
-          FORMATIONS LOCKED
+          Formations locked
         </div>
       )}
       {on && phase === 'combat' && (
         <div className="cv-wait" data-testid="cv-live">
-          {played > 0 && played === H.current.fightRound ? 'WAITING FOR THE OTHER FIGHTS' : 'LIVE · 1×'}
+          {played > 0 && played === H.current.fightRound ? 'Waiting for the other fights' : 'Live, normal speed'}
         </div>
       )}
       {(phase === 'replay' || (phase === 'combat' && !on)) && (
-        <div className="cv-ctl">
-          <Btn
-            onClick={() => {
-              const pp = !paused;
-              scene?.pause(pp);
-              setPaused(pp);
-            }}
-            data-testid="cv-ctl-pause"
-          >
-            {paused ? 'RESUME' : 'PAUSE'}
-          </Btn>
-          <Btn
-            onClick={() => {
-              const n = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1;
-              setSpeed(n);
-              scene?.setSpeed(n);
-              onSettings({ ...settings, speed: n });
-            }}
-            data-testid="cv-ctl-speed"
-          >
-            SPEED {speed}×
-          </Btn>
-          <Btn v="quiet" onClick={() => scene?.skip()} data-testid="cv-ctl-skip">
-            SKIP
-          </Btn>
-        </div>
+        <BattleControls
+          paused={paused}
+          speed={speed}
+          onPause={() => {
+            scene?.pause(!paused);
+            setPaused(!paused);
+          }}
+          onSpeed={n => {
+            setSpeed(n);
+            scene?.setSpeed(n);
+            onSettings({ ...settings, speed: n });
+          }}
+          onSkip={() => scene?.skip()}
+        />
       )}
-      {phase === 'result' && <div className="cv-wait">ROUND OVER</div>}
+      {phase === 'result' && <div className="cv-wait">Round over</div>}
       {phase === 'watch' && (
         <div className="cv-ctl">
           {on ? (

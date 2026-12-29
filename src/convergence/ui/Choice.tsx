@@ -3,12 +3,24 @@ import { useEffect } from 'react';
 import { RELIC } from '../content/relics';
 import { DOCTRINE } from '../content/doctrines';
 import { NEUTRALS } from '../content/neutrals';
-import type { Pending } from '../core/match';
-import { Ico } from './kit';
+import type { Match, Pending } from '../core/match';
+import { wouldSuit } from '../core/fit';
+import { Ico, Portrait } from './kit';
+import { relicFace } from './relicFace';
 import { doctrineIcon } from './data';
 import { RelicIcon } from './Items';
 
-export function ChoiceOverlay({ pending, onPick, seconds }: { pending: Pending; onPick: (i: number) => void; seconds: number | null }) {
+export function ChoiceOverlay({
+  m,
+  pending,
+  onPick,
+  seconds,
+}: {
+  m: Match;
+  pending: Pending;
+  onPick: (i: number) => void;
+  seconds: number | null;
+}) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const n = Number(e.key);
@@ -57,7 +69,7 @@ export function ChoiceOverlay({ pending, onPick, seconds }: { pending: Pending; 
                 <span className="art">
                   <img src={doctrineIcon(d.id)} alt="" draggable={false} />
                 </span>
-                <span className="k">{d.kind.toUpperCase()}</span>
+                <span className="k">{d.kind}</span>
                 <strong>{d.name}</strong>
                 <span className="tx">{d.text}</span>
                 <kbd>{i + 1}</kbd>
@@ -77,18 +89,24 @@ export function ChoiceOverlay({ pending, onPick, seconds }: { pending: Pending; 
                 <span className="art">
                   <Ico n="aether" className="big" />
                 </span>
-                <span className="k">AETHER</span>
-                <strong>+{o.n} Aether</strong>
-                <span className="tx">Spend it on the shop, a reroll or training.</span>
+                <span className="k">Currency</span>
+                <strong>Aether</strong>
+                <span className="big">
+                  <b>+{o.n}</b>
+                  <span>Aether to spend</span>
+                </span>
+                <span className="tx">For the shop, a reroll or training.</span>
                 <kbd>{i + 1}</kbd>
               </button>
             );
-          const r = RELIC[o.relic];
+          const r = RELIC[o.relic],
+            f = relicFace(r.id),
+            fits = wouldSuit(m, 0, r.id);
           return (
             <button
               key={i}
               type="button"
-              className="cv-ccard relic"
+              className={`cv-ccard relic fam-${r.family}`}
               data-testid={`cv-choice-${i}`}
               data-id={r.id}
               onClick={() => onPick(i)}
@@ -97,11 +115,28 @@ export function ChoiceOverlay({ pending, onPick, seconds }: { pending: Pending; 
               <span className="art">
                 <RelicIcon id={r.id} />
               </span>
-              <span className="k">RELIC</span>
+              <span className="k">{f.kind}</span>
               <strong>{r.name}</strong>
-              <span className="tx">
-                {r.text}
-                {r.rule ? ` ${r.rule.text}` : ''}
+              <span className="big">
+                <b>{f.value}</b>
+                <span>{f.is}</span>
+              </span>
+              {(f.note || f.rule) && (
+                <span className="tx">
+                  {f.note} {f.rule}
+                </span>
+              )}
+              <span className="for">
+                {fits.length > 0 ? (
+                  <>
+                    <small>Best on</small>
+                    {fits.map(p => (
+                      <Portrait key={p.uid} def={p.def} />
+                    ))}
+                  </>
+                ) : (
+                  <small>None of your units needs it yet</small>
+                )}
               </span>
               <kbd>{i + 1}</kbd>
             </button>

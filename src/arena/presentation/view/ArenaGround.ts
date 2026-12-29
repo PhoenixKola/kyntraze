@@ -163,6 +163,26 @@ export class ArenaGround {
       c.arc(0, 0, PLAYER_R + 2, 0, TAU);
       glowLine(c, Math.max(local ? 4.5 : 3.4, px * 2), tc, local ? 1 : 0.85);
       c.setLineDash([]);
+      if (p.magT > 0) {
+        // lines run inward to the feet while the magnet pulls; the first moment glows white: that is the perfect block
+        const perfect = p.magArm > 0;
+        c.save();
+        c.setLineDash(calm ? [] : [26, 20]);
+        c.lineDashOffset = -now * 60;
+        for (let i = 0; i < 3; i++) {
+          const k = calm ? (i + 1) / 3 : 1 - ((now * 1.6 + i / 3) % 1);
+          c.globalAlpha = 0.75 * (1 - k * 0.7);
+          c.beginPath();
+          c.arc(0, 0, PLAYER_R + 20 + k * (TUNE.magnetR * 0.62), 0, TAU);
+          glowLine(c, perfect ? 6 : 3.5, perfect ? '#ffffff' : hc);
+        }
+        c.restore();
+        if (perfect) {
+          c.beginPath();
+          c.arc(0, 0, PLAYER_R + 22, 0, TAU);
+          glowLine(c, 8, '#ffffff');
+        }
+      }
       if (local) {
         // the outer ring is the boost that is left
         const R = PLAYER_R + 13,
@@ -221,7 +241,7 @@ export class ArenaGround {
   private drawCorePath({ c, px, now, calm }: Brush, rv: RView, me: PV) {
     const q = rv.core;
     if (Math.hypot(q.vx, q.vy) < 170 || Math.hypot(q.x - me.x, q.y - me.y) < 90) return;
-    const path = predictSamples(q.x, q.y, q.vx, q.vy, 0.05, 1.1),
+    const path = predictSamples(q.x, q.y, q.vx, q.vy, 0.05, 1.1, q.lively),
       run = me.energy > 10 ? TUNE.boostSpeed : TUNE.baseSpeed,
       meet = path.findIndex((s, i) => i > 1 && Math.hypot(s.x - me.x, s.y - me.y) - PLAYER_R - CORE_R <= run * i * 0.05);
     c.save();

@@ -152,6 +152,34 @@ export class ArenaAudio {
         this.tone('sfx', 260, 70, 0.16, 'square', 0.26 * v);
         this.hiss('sfx', 0.12, 0.4 * v, 3600, 700);
         break;
+      case 'parry':
+        for (const [i, f] of [1480, 2220, 2960].entries())
+          this.tone('sfx', f, f * 0.99, 0.45 - i * 0.1, 'triangle', (0.3 - i * 0.07) * v, i * 0.012);
+        this.tone('sfx', 200, 60, 0.2, 'sine', 0.6 * v);
+        this.hiss('sfx', 0.08, 0.45 * v, 6200, 2200);
+        break;
+      case 'trap':
+        this.tone('sfx', 240, 110, 0.12, 'sine', 0.42 * v);
+        this.hiss('sfx', 0.07, 0.16 * v, 1200, 500);
+        break;
+      case 'fake':
+        this.hiss('sfx', 0.13, 0.3 * v, 2600, 700, 0, 2);
+        this.tone('sfx', 520, 390, 0.09, 'triangle', 0.16 * v);
+        break;
+      case 'bank':
+        this.tone('sfx', 330, 720, 0.13, 'triangle', 0.32 * v);
+        this.hiss('sfx', 0.07, 0.3 * v, 2600, 900);
+        break;
+      case 'clash':
+        this.tone('sfx', 120, 34, 0.42, 'sine', 0.95 * v);
+        this.tone('sfx', 1900, 1240, 0.3, 'square', 0.13 * v);
+        this.hiss('sfx', 0.26, 0.6 * v, 5200, 700);
+        this.tone('sfx', 300, 1100, 0.5, 'triangle', 0.2 * v, 0.05);
+        break;
+      case 'arm':
+        this.tone('sfx', 392, 784, 0.24, 'sawtooth', 0.16 * v);
+        this.tone('sfx', 588, 1176, 0.3, 'triangle', 0.22 * v, 0.07);
+        break;
       case 'whiff':
         this.hiss('sfx', 0.12, 0.14 * v, 900, 2200, 0, 2);
         break;

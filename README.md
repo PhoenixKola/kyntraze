@@ -61,7 +61,7 @@ Status and what is still unverified: [B43-STATUS.md](docs/project/B43-STATUS.md)
 
 | Game | Keys |
 |---|---|
-| **Arena** | WASD move, mouse aim, left button strike (hold to charge), right button pass, Shift boost, Space dash, **V lift the core** (again to keep it in the air), Q / E abilities, R signature, F awaken, C call. All of them are listed in the options. |
+| **Arena** | WASD move, mouse aim, left button strike (hold to charge), right button pass, Shift boost, Space dash, **V lift the core** (again to keep it in the air), **X magnet** (hold to pull a free core, press as a shot arrives to send it back), pass while charging to fake, strike during a dash to flick, Q / E abilities, R signature, F awaken and then arm the finisher, C call. All of them are listed in the options. |
 | **Beasts** | 1-4 techniques, B brace, R bind, Q switch, E bag, F flee, L battle log |
 
 ## Fracture Rush

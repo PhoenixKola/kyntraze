@@ -39,6 +39,8 @@ export interface HeroDef {
   familiarKind: 'wyrm' | 'fox' | 'phoenix' | 'guardian' | 'serpent';
   stats: { power: number; speed: number; control: number; defense: number };
   blurb: string;
+  /** the one special shot of each awakening */ finisher: string;
+  finisherText: string;
   forms: FormDef[];
   abilities: [AbilityDef, AbilityDef, AbilityDef];
 }
@@ -64,6 +66,8 @@ export const HEROES: Record<string, HeroDef> = {
     familiarKind: 'wyrm',
     stats: { power: 5, speed: 3, control: 3, defense: 2 },
     blurb: 'Kai turns momentum into goals. His abilities launch him at the core and the Solar Wyrmling rockets it onward.',
+    finisher: 'Solar Breaker',
+    finisherText: 'Knocks over every rival in its path.',
     forms: [
       { id: 'base', name: 'Base', art: 'kai', threshold: 0, mods: BASE_MODS, blurb: 'Balanced striker.' },
       {
@@ -135,6 +139,8 @@ export const HEROES: Record<string, HeroDef> = {
     familiarKind: 'fox',
     stats: { power: 4, speed: 4, control: 3, defense: 3 },
     blurb: 'Ren closes space and wins the contested core. Fox Trail slows rivals; the Ember Kit darts a redirect.',
+    finisher: 'Nine-Tail Hunt',
+    finisherText: 'Turns at a wall and hunts the open corner of the goal.',
     forms: [
       { id: 'base', name: 'Base', art: 'ren', threshold: 0, mods: BASE_MODS, blurb: 'Fast, aggressive interceptor.' },
       {
@@ -198,6 +204,8 @@ export const HEROES: Record<string, HeroDef> = {
     familiarKind: 'phoenix',
     stats: { power: 3, speed: 3, control: 5, defense: 3 },
     blurb: 'Sora sets up teammates. Celestial Arc bends a pass; Phoenix Lift sweeps a lane and refills team boost.',
+    finisher: 'Comet Curve',
+    finisherText: 'Bends hard towards the open corner.',
     forms: [
       { id: 'base', name: 'Base', art: 'sora', threshold: 0, mods: BASE_MODS, blurb: 'Precise playmaker.' },
       {
@@ -261,6 +269,8 @@ export const HEROES: Record<string, HeroDef> = {
     familiarKind: 'guardian',
     stats: { power: 3, speed: 3, control: 4, defense: 5 },
     blurb: 'Vex controls space. Rift Step repositions, Void Anchor bends the core, and the Warden reverses a shot.',
+    finisher: 'Void Skip',
+    finisherText: 'Vanishes and comes back further on, past anyone in the way.',
     forms: [
       { id: 'base', name: 'Base', art: 'vex', threshold: 0, mods: BASE_MODS, blurb: 'Patient counter-player.' },
       {
@@ -325,6 +335,8 @@ export const HEROES: Record<string, HeroDef> = {
     stats: { power: 3, speed: 3, control: 5, defense: 3 },
     blurb:
       'Astra shapes the play. Gravity Drive redirects the core with a controlled bend, Orbital Field curls it around a point, and Orvath carries a previewed relay.',
+    finisher: 'Event Horizon',
+    finisherText: 'Drags every rival near its path along with it.',
     forms: [
       { id: 'base', name: 'Gravity Sovereign', art: 'astra', threshold: 0, mods: BASE_MODS, blurb: 'Patient, precise controller.' },
       {
@@ -469,6 +481,32 @@ export const TUNE = {
   bend: 1500,
   tacklePower: 430,
   tackleStagger: 0.2,
+  /** the skill moves */ magnetR: 250,
+  magnetPull: 2900,
+  magnetDrag: 0.97,
+  magnetSlow: 0.62,
+  magnetDrain: 9,
+  parryWindow: 0.2,
+  parryCd: 1.1,
+  parryGain: 1.25,
+  blockSpeed: 420,
+  resParry: 8,
+  fakeDur: 0.4,
+  fakeSpeed: 1.3,
+  bankGain: 1.12,
+  bankWindow: 1.4,
+  resWallPass: 5,
+  flipLift: 430,
+  flipPower: 1040,
+  spike: 1.5,
+  clashTicks: 3,
+  clashGap: 8,
+  clashLift: 760,
+  clashPush: 300,
+  finPower: 1560,
+  finT: 2.4,
+  finBlink: 300,
+  finPull: 150,
   /** awakening */ burstR: 260,
   burstPush: 620,
   burstStagger: 0.42,

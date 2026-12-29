@@ -180,8 +180,10 @@ describe('Arena: the lift in drills and saves', () => {
     const p = blankProfile(),
       old = JSON.parse(exportProfile({ ...p, settings: { ...p.settings, bindings: { ...DEFAULT_BINDINGS, dash: ['KeyV'] } } }));
     delete old.settings.bindings.flick;
+    delete old.settings.bindings.magnet;
     const r = parseProfile(JSON.stringify(old));
     expect(r.ok && r.profile.settings.bindings.flick).toEqual(['KeyX']);
+    expect(r.ok && r.profile.settings.bindings.magnet).toEqual(['KeyB']);
     expect(r.ok && r.profile.settings.bindings.dash).toEqual(['KeyV']);
   });
 });

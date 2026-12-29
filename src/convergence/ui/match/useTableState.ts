@@ -44,6 +44,7 @@ export function useTableState({ p, api }: { p: BodyProps; api: StageApi }) {
     [confirmSell, setConfirmSell] = useState(false),
     [sale, setSale] = useState<{ back: SaleUndo; name: string } | null>(null),
     [paused, setPaused] = useState(false),
+    [look, setLook] = useState<string | null>(null),
     [speed, setSpeed] = useState<1 | 1.5 | 2>(settings.speed),
     [hidden, setHidden] = useState(typeof document !== 'undefined' && document.visibilityState === 'hidden');
   const [scouting, setScouting] = useState<number | null>(null),
@@ -156,6 +157,8 @@ export function useTableState({ p, api }: { p: BodyProps; api: StageApi }) {
     shopRefs,
     setRelicSel,
     speed,
+    look,
+    setLook,
     setPaused,
     menu,
     hidden,
