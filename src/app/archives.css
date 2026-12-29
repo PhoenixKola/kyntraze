@@ -641,26 +641,6 @@
 }
 
 /* records and boards */
-.lib-sum {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3em 3.2em;
-}
-.lib-sum div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-.lib-sum dd {
-  font: 700 2.4em / 1.05 var(--kz-font-title);
-  color: #fff;
-  font-variant-numeric: tabular-nums;
-}
-.lib-sum dt {
-  font-size: 1.06em;
-  font-weight: 600;
-  color: var(--kz-theme);
-}
 .lib-board {
   width: 100%;
   border-collapse: collapse;
@@ -858,9 +838,6 @@
   }
   .lib-trial b {
     font-size: 1.5em;
-  }
-  .lib-sum dd {
-    font-size: 1.7em;
   }
   .lib-board td {
     padding-block: 0.3em;

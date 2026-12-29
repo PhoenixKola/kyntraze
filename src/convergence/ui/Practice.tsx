@@ -25,7 +25,7 @@ import type { ArtTables } from '../presentation/art';
 import { cvMusic, cvSfx, cvVolume } from '../presentation/audio';
 import type { Settings } from '../save/save';
 import { Stage, type StageApi } from './Stage';
-import { Portrait, Stars, unitPainting } from './kit';
+import { Portrait, Stars, cvArt, unitPainting } from './kit';
 import { OptionsPanel } from './Options';
 import { ReportButton } from './Report';
 import { heroOfFamiliar } from './Forms';
@@ -324,7 +324,12 @@ function PracticeBody({
         testId="cv-pr-relic"
         options={[
           { value: '', label: 'None' },
-          ...RELICS.filter(r => relicFits(r, chosen).ok).map(r => ({ value: r.id, label: `${r.name}: ${r.text}` })),
+          ...RELICS.filter(r => relicFits(r, chosen).ok).map(r => ({
+            value: r.id,
+            label: r.name,
+            note: r.text,
+            img: cvArt(`relics/${r.id}.webp`),
+          })),
         ]}
       />
     </label>

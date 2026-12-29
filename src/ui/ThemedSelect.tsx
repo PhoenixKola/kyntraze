@@ -6,6 +6,8 @@ import './themedSelect.css';
 export interface SelectOption {
   value: string;
   label: string;
+  /** a second line in the open list */ note?: string;
+  img?: string;
 }
 /** A styled listbox in place of the browser's own drop-down. The open list floats in a portal (so it is never clipped by a scrolling panel) and becomes the controller's pad root; left / right on the closed trigger nudges the value; letters jump within the open list. A visually hidden native select stays in step so forms, tests and assistive tools still work. */
 export function ThemedSelect({
@@ -62,17 +64,17 @@ export function ThemedSelect({
       const t = trigger.current?.getBoundingClientRect();
       if (!t) return;
       const fs = parseFloat(getComputedStyle(trigger.current!).fontSize) || 16,
-        want = Math.min(options.length * fs * 2.3 + fs, fs * 16);
+        least = fs * (options.some(o => o.note) ? 19 : 9),
+        want = Math.min(options.length * fs * 2.6 + fs, fs * 18);
       const below = window.innerHeight - t.bottom - 8,
         up = below < want && t.top > below;
-      const left = Math.max(8, Math.min(t.left, window.innerWidth - 8 - Math.max(t.width, fs * 9)));
+      const left = Math.max(8, Math.min(t.left, window.innerWidth - 8 - Math.max(t.width, least)));
       setPlace({
         position: 'fixed',
         left,
-        minWidth: t.width,
-        maxWidth: Math.min(fs * 30, window.innerWidth - left - 8),
+        width: Math.min(Math.max(t.width, least), window.innerWidth - left - 8),
         fontSize: fs,
-        maxHeight: Math.max(fs * 6, Math.min(fs * 16, (up ? t.top : below) - 8)),
+        maxHeight: Math.max(fs * 6, Math.min(fs * 18, (up ? t.top : below) - 8)),
         ...(up ? { bottom: window.innerHeight - t.top + 5 } : { top: t.bottom + 5 }),
       });
     };
@@ -83,7 +85,7 @@ export function ThemedSelect({
       window.removeEventListener('resize', put);
       window.removeEventListener('scroll', put, true);
     };
-  }, [open, options.length]);
+  }, [open, options]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: only opening and the first placement matter; following every scroll would steal the focus
   useEffect(() => {
     if (!open || !place) return;
@@ -136,6 +138,7 @@ export function ThemedSelect({
         data-select=""
         data-value={value}
       >
+        {cur?.img && <img className="ts-pic" src={cur.img} alt="" />}
         <span>{cur?.label}</span>
         <i aria-hidden="true" />
       </button>
@@ -164,7 +167,11 @@ export function ThemedSelect({
                 onClick={() => pick(o.value)}
                 {...(o.value === value ? { 'data-pad-default': true } : {})}
               >
-                {o.label}
+                {o.img && <img className="ts-pic" src={o.img} alt="" />}
+                <span>
+                  {o.label}
+                  {o.note && <small>{o.note}</small>}
+                </span>
               </button>
             ))}
             <button type="button" hidden data-pad-cancel onClick={() => close()} />

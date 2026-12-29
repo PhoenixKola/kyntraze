@@ -12,7 +12,7 @@
   z-index: -1;
   inset: 0;
   background:
-    linear-gradient(90deg, rgb(var(--kz-veil)) 14%, rgb(var(--kz-veil) / 0.8) 55%, rgb(var(--kz-veil) / 0.5)),
+    linear-gradient(90deg, rgb(var(--kz-veil)) 14%, rgb(var(--kz-veil) / 0.9) 60%, rgb(var(--kz-veil) / 0.78)),
     linear-gradient(0deg, rgb(var(--kz-veil)), transparent 45%),
     var(--kz-scene) 50% 30% / cover;
   animation: kz-fade 0.4s ease-out both;
@@ -83,7 +83,7 @@
   text-align: left;
   font: 700 1.18em / 1.15 var(--kz-font-title);
   letter-spacing: var(--kz-title-track);
-  color: rgb(255 255 255 / 0.74);
+  color: rgb(255 255 255 / 0.88);
   background: none;
   transition: color 0.14s;
 }
@@ -125,13 +125,28 @@
 .kz-optscreen .kz-opt-rows {
   animation: kz-up 0.22s var(--kz-ease) both;
 }
+.kz-optscreen :is(.kz-opt-rows, .kz-opt-pane) {
+  background: color-mix(in srgb, rgb(var(--kz-veil)) 91%, #fff);
+  border: 1px solid rgb(255 255 255 / 0.13);
+  border-radius: var(--kz-corner);
+}
+.kz-optscreen .kz-opt-rows {
+  align-self: start;
+  max-height: 100%;
+  padding: 0.9em 1.1em 1.1em;
+}
+.kz-optscreen .kz-opt-pane {
+  align-self: start;
+  max-height: 100%;
+  padding: 1.2em;
+}
 .kz-opt-note {
   margin: 0 0 0.8em;
   color: rgb(255 255 255 / 0.72);
 }
 .kz-opt h4 {
-  margin: 1.1em 0 0.4em;
-  font: 700 1.05em / 1.2 var(--kz-font-title);
+  margin: 1.7em 0 0.6em;
+  font: 700 1.2em / 1.2 var(--kz-font-title);
   letter-spacing: var(--kz-title-track);
   color: var(--kz-theme);
 }
@@ -207,7 +222,7 @@ label.kz-row {
 .kz-row-c em {
   font-style: normal;
   font-weight: 700;
-  color: rgb(255 255 255 / 0.62);
+  color: rgb(255 255 255 / 0.8);
 }
 .kz-row-c:has(:checked) em {
   color: var(--kz-theme-hi);
@@ -365,6 +380,9 @@ label.kz-row {
 .kz-pics button.on img {
   opacity: 1;
 }
+:is(.kz-row, .kz-keys) + .kz-keys {
+  margin-top: 1.9em;
+}
 .kz-keys dl {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(17em, 1fr));
@@ -485,7 +503,7 @@ label.kz-row {
 }
 .kz-say p {
   margin: 0;
-  color: rgb(255 255 255 / 0.82);
+  color: rgb(255 255 255 / 0.92);
   text-wrap: pretty;
 }
 .kz-demo {

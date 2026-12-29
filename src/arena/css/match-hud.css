@@ -428,8 +428,7 @@ html[data-ar-text="large"] .ar-match {
   background: #070a19;
 }
 .arh-form[data-ready="1"] img,
-.arh-form[data-on="1"] img,
-.arh-form[data-max="1"] img {
+.arh-form[data-on="1"] img {
   filter: none;
 }
 .arh-form[data-ready="1"] {
@@ -667,8 +666,8 @@ html[data-ar-text="large"] .ar-match {
 .arh-call[data-wait="1"] {
   opacity: 0.35;
 }
-.arh-call[data-hot="0"] {
-  opacity: 0.45;
+.arh-call[data-off="1"] {
+  opacity: 0.5;
 }
 .arh-call[data-hot="1"] kbd {
   background: var(--hc);

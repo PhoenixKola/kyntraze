@@ -42,13 +42,20 @@ export function Home({
     done = LESSONS.filter(l => save.academy.done.includes(l.id)).length,
     deck = findDeck(save, save.deck);
   const art = (n: string): CSSProperties => ({ backgroundImage: `url(${lgArt(n)})` });
-  const shelf: [Door, string, string, string, string][] = [
-    ['library', 'rs_shard', 'Collection', everything ? 'Every card is yours' : `${save.shards} Echo Shards`, 'lg-library-open'],
-    ['champions', 'ra_champion', 'Champions', 'Forms and fusions', 'lg-champions-open'],
-    ['academy', 'ac_confirm', 'Academy', save.academy.graduated ? 'Graduated' : `${done} of ${LESSONS.length} lessons`, 'lg-academy-open'],
-    ['puzzles', 'ac_attack', 'Puzzles', `${save.puzzles.length} of ${PUZZLES.length} solved`, 'lg-puzzles-open'],
-    ['lab', 'ac_react', 'Practice Lab', 'Rehearse a moment', 'lg-lab-open'],
-    ['rules', 'st_oath', 'Rules', 'How a duel works', 'lg-rules-open'],
+  const shelf: [Door, string, string, string, string, string][] = [
+    ['library', 'rs_shard', 'Collection', everything ? 'Every card is yours' : `${save.shards} Echo Shards`, 'lg-library-open', 'lib_bg'],
+    ['champions', 'ra_champion', 'Champions', 'Forms and fusions', 'lg-champions-open', 'arena_kai'],
+    [
+      'academy',
+      'ac_confirm',
+      'Academy',
+      save.academy.graduated ? 'Graduated' : `${done} of ${LESSONS.length} lessons`,
+      'lg-academy-open',
+      'academy_bg',
+    ],
+    ['puzzles', 'ac_attack', 'Puzzles', `${save.puzzles.length} of ${PUZZLES.length} solved`, 'lg-puzzles-open', 'lesson_5'],
+    ['lab', 'ac_react', 'Practice Lab', 'Try any moment', 'lg-lab-open', 'lab_bg'],
+    ['rules', 'st_oath', 'Rules', 'How a duel works', 'lg-rules-open', 'tutor'],
   ];
   return (
     <main ref={rootRef} className="lm lm-home" data-testid="lg-title">
@@ -111,11 +118,14 @@ export function Home({
             </span>
           </button>
           <div className="lm-shelf">
-            {shelf.map(([id, icon, title, line, test]) => (
+            {shelf.map(([id, icon, title, line, test, pic]) => (
               <button key={id} type="button" onClick={() => onOpen(id)} data-testid={test}>
+                <span className="pic" style={bgOf(pic)} aria-hidden="true" />
                 <Ic n={icon} />
-                <b>{title}</b>
-                <small>{line}</small>
+                <span className="say">
+                  <b>{title}</b>
+                  <small>{line}</small>
+                </span>
               </button>
             ))}
           </div>

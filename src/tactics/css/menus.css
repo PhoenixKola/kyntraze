@@ -540,6 +540,10 @@
   background: var(--plate);
   scrollbar-width: thin;
 }
+.tm-train .kz-opt-rows {
+  overflow: visible;
+  overscroll-behavior: auto;
+}
 .tm-train .tm-drill {
   display: grid;
   gap: 0.15em;

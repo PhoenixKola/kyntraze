@@ -181,7 +181,7 @@ export function Lore({ tab, onUnit }: { tab: LoreTab; onUnit: (id: string) => vo
       <article key={c.id}>
         <div className="seal" aria-hidden="true">
           <i />
-          <img src={cvArt(c.img!)} alt="" draggable={false} />
+          <img src={cvArt(`large/${c.img!}`)} alt="" draggable={false} />
         </div>
         <div className="say">
           <small>{c.tag}</small>

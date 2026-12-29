@@ -200,6 +200,7 @@
 }
 .cm-tabs button {
   position: relative;
+  isolation: isolate;
   min-height: 2.7em;
   padding: 0.3em 1.15em;
   border: 0;
@@ -214,21 +215,25 @@
 .cm-tabs button::after {
   content: "";
   position: absolute;
-  inset: auto 1em 0.1em;
-  height: 0.2em;
-  background: var(--gold);
-  clip-path: polygon(0.2em 0, calc(100% - 0.2em) 0, 100% 50%, calc(100% - 0.2em) 100%, 0.2em 100%, 0 50%);
-  scale: 0 1;
-  transition: scale 0.22s var(--kz-ease);
+  z-index: -1;
+  inset: 0.2em 0;
+  background: rgb(255 255 255 / 0.12);
+  clip-path: polygon(0.8em 0, calc(100% - 0.8em) 0, 100% 50%, calc(100% - 0.8em) 100%, 0.8em 100%, 0 50%);
+  opacity: 0;
+  transition: opacity 0.16s;
 }
 .cm-tabs button:is(:hover, .on) {
   color: #fff;
 }
+.cm-tabs button:hover::after {
+  opacity: 1;
+}
 .cm-tabs button.on {
-  color: var(--gold);
+  color: var(--kz-cta-ink);
 }
 .cm-tabs button.on::after {
-  scale: 1;
+  opacity: 1;
+  background: var(--kz-cta);
 }
 .cm-tabs em {
   margin-left: 0.45em;

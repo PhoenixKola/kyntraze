@@ -679,6 +679,49 @@
   font-size: 2.2em;
 }
 
+/* a wide window: the words, the run figure and the painting grow into the room between them */
+@media (min-aspect-ratio: 17 / 9) and (min-height: 561px) {
+  .hs-name {
+    width: 27em;
+  }
+  .hs-name h3 {
+    font-size: 7.4em;
+  }
+  .hs-name .hs-fantasy {
+    max-width: 21em;
+    font-size: 1.25em;
+  }
+  .hs-art {
+    right: 0;
+    left: 24%;
+    bottom: 4.6em;
+    width: 76%;
+    max-width: none;
+    height: calc(100% - 2.4em);
+    object-position: 46% 100%;
+  }
+  .hs-field:not(.alone) {
+    --k: calc(var(--rm) * 0.088);
+    width: 34em;
+    height: 21em;
+  }
+  .hs-field:not(.alone) .hs-stage {
+    width: 18em;
+  }
+  .hs-field:not(.alone) .hs-plinth {
+    width: 16.5em;
+    height: 20em;
+  }
+  .hs-field:not(.alone) .hs-spr {
+    margin-bottom: 3.7em;
+  }
+  .hs-field:not(.alone) .hs-fam {
+    left: 16.4em;
+    bottom: 1.4em;
+    scale: 1.35;
+    transform-origin: 0 100%;
+  }
+}
 @media (max-aspect-ratio: 8 / 5) {
   .hs-name .hs-fantasy {
     max-width: 11.5em;

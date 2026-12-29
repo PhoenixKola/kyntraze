@@ -413,6 +413,8 @@ export const formMods = (h: string, form: number): FormMods =>
   HEROES[h].forms[Math.max(0, Math.min(HEROES[h].forms.length - 1, form))].mods;
 
 /** Tuning (units per second unless stated). */
+/** the awakening that comes next; the highest one can be earned again and again */
+export const nextForm = (hero: string, tier: number) => Math.min(tier + 1, HEROES[hero].forms.length - 1);
 export const TUNE = {
   baseSpeed: 380,
   boostSpeed: 550,
@@ -538,6 +540,7 @@ export const TUNE = {
   resSelfGap: 1.2,
   resOver: 7,
   resCap: 2.0,
+  resAgain: 30,
   staggerMax: 0.45,
   staggerImm: 1.2,
   countdown: 3,

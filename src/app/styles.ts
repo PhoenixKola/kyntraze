@@ -13,6 +13,7 @@ import './modes.css';
 import './lobby.css';
 import './chronicles.css';
 import './archives.css';
+import './records.css';
 import './results.css';
 import '../ui/settingsGlobal.css';
 import './vault.css';

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Match } from '../../arena/core/sim';
+import { HEROES } from '../../arena/content/kits';
 import { predictSamples } from '../../arena/core/bot';
 import { DRILL_BY_ID, Drill, drillConfig } from '../../arena/core/drills';
 import { FIELD, HELD, NO_INPUT, PRESS, STRIKE_KIND, type Ev, type HeroId, type Input, type MatchCfg } from '../../arena/core/types';
@@ -189,6 +190,32 @@ describe('Arena skill moves', () => {
       expect(m.core.x).toBeGreaterThan(0);
       expect(m.core.x).toBeLessThan(FIELD.w);
       expect(has(step(m, { press: PRESS.FORM }, 2), 'finarm')).toHaveLength(0);
+    }
+  });
+  it('the highest awakening can be earned again after it ends', () => {
+    for (const hero of ['kai', 'ren', 'sora', 'vex', 'astra'] as const) {
+      const m = live(hero),
+        p = m.players[0],
+        top = HEROES[hero].forms.length - 1;
+      for (let f = 1; f <= top; f++) {
+        p.resonance = 100;
+        p.formT = Math.min(p.formT, 1);
+        step(m, {}, 3);
+        step(m, { press: PRESS.FORM }, 2);
+        expect(p.form, hero).toBe(f);
+      }
+      p.formT = 1;
+      step(m, {}, 3);
+      expect(p.form).toBe(0);
+      expect(p.formReady).toBe(0);
+      expect(p.resonance).toBeLessThan(HEROES[hero].forms[top].threshold);
+      expect(has(step(m, { press: PRESS.FORM }, 60), 'form')).toHaveLength(0);
+      p.resonance = HEROES[hero].forms[top].threshold;
+      step(m, {}, 2);
+      expect(p.formReady).toBe(top);
+      step(m, { press: PRESS.FORM }, 2);
+      expect(p.form, hero).toBe(top);
+      expect(p.fin).toBe(1);
     }
   });
   it('a finisher can still be blocked perfectly, and then it is over', () => {

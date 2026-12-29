@@ -9,7 +9,7 @@ import { kindle, noteTouch } from './touch';
 import { coreOf, eachCore, firstCore, type Ball } from './special';
 import { aimOf, hyp, T, unit } from './units';
 import { FNV_SEED, fnvStep } from '../../core/random';
-import { HEROES, TUNE, formMods } from '../content/kits';
+import { HEROES, TUNE, formMods, nextForm } from '../content/kits';
 import { PADS, attackDir, slotFor } from './geometry';
 import { Rng } from './rng';
 import * as A from './abilities';
@@ -346,6 +346,8 @@ export class Match {
         this.emit({ t: 'form', p: p.idx, form: p.form, on: false });
         p.form = 0;
         p.fin = 0;
+        const top = HEROES[p.hero].forms;
+        if (!top[p.tier + 1]) p.resonance = Math.min(p.resonance, top[p.tier].threshold - TUNE.resAgain);
       }
     }
     const [ax, ay] = aimOf(p);
@@ -362,8 +364,8 @@ export class Match {
         p.buf &= ~bit;
       };
     const hd = HEROES[p.hero],
-      nextT = hd.forms[p.tier + 1];
-    p.formReady = p.formT <= 0 && nextT && p.resonance >= nextT.threshold ? p.tier + 1 : 0;
+      nextF = nextForm(p.hero, p.tier);
+    p.formReady = p.formT <= 0 && p.resonance >= hd.forms[nextF].threshold ? nextF : 0;
     if (press & PRESS.FORM && p.formReady && p.abilT <= 0) {
       done(PRESS.FORM);
       const f = p.formReady;

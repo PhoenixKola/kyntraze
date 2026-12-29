@@ -45,7 +45,6 @@
 .ts-list {
   z-index: 2000;
   box-sizing: border-box;
-  width: max-content;
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -62,9 +61,13 @@
   animation: ts-pop 0.12s cubic-bezier(0.2, 0.8, 0.25, 1) both;
 }
 .ts-list [role="option"] {
-  display: block;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.7em;
   width: 100%;
-  padding: 0.55em 2em 0.55em 0.8em;
+  min-height: 2.5em;
+  padding: 0.4em 2.2em 0.4em 0.8em;
   border: 0;
   border-radius: 0.45em;
   background: none;
@@ -72,10 +75,33 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  text-wrap: pretty;
   position: relative;
+}
+.ts-pic {
+  flex: none;
+  width: 2.3em;
+  height: 2.3em;
+  object-fit: contain;
+}
+.ts-btn .ts-pic {
+  width: 1.7em;
+  height: 1.7em;
+  margin: -0.2em 0;
+}
+.ts .ts-btn > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ts-list small {
+  display: block;
+  font-size: 0.88em;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.76);
 }
 .ts-list [role="option"]:hover,
 .ts-list [role="option"]:focus-visible {

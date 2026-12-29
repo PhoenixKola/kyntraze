@@ -348,7 +348,7 @@
   grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
   gap: 2.4em;
   min-height: 0;
-  padding: 0.2em var(--pad) 1.3em;
+  padding: 1.4em var(--pad) 1.3em;
 }
 .cm-lore .list {
   display: grid;
@@ -406,7 +406,8 @@
   color: var(--gold);
 }
 .cm-lore .list .on img {
-  scale: 1.12;
+  scale: 1.1;
+  transform-origin: 50% 100%;
   filter: drop-shadow(0 0 0.8em rgb(255 217 138 / 0.8));
 }
 .cm .cm-lore .list button:focus-visible {

@@ -1,5 +1,19 @@
 # Changelog
 
+## Clear screens, and awakenings that come back
+
+- Arena: the highest awakening can be earned again. Before, F did nothing for the rest of a match once a hero had used the last form. After it ends, the ring starts part way and has to be filled again. Rules version 7: online matches need the updated game server.
+- Arena: the list beside the abilities now always says what F does: how full the ring is, awaken, ready the finisher, strike. The lift and the magnet no longer look switched off.
+- Arena: your club hangs as a banner on the front page, with its crest and last five results, and opens the locker room.
+- Vex before he awakens has black hair and plain clothes in every painting, and a pose of his own, so he no longer looks like Riftbound.
+- The options in every game stand on solid plates, with more room above each heading.
+- Convergence: the relic list shows a picture, the name and what it does, one below the other. The open tab in the compendium is a plate and no longer a line over the icons. All 57 emblems of traits, relics, doctrines, rules and encounters are redrawn at a much higher resolution.
+- Beasts: the note of a command no longer covers the other commands.
+- Tactics: the wheel scrolls the training options from anywhere in the panel.
+- Legends: the six smaller doors on the front page are painted.
+- Rush: the records have a new page with your best run and its hero beside a table that is easy to read. The hero screen uses the room of a wide window, and the Back button can be read under the pointer.
+- Older saves keep working.
+
 ## A new way to play in every game
 
 - Rush: a **practice room** on the hero screen. Pick any form, card, path and legend, choose one target, a group of six or three that attack, and read the damage per second and where it comes from. After a change it shows how much better or worse the new build does. Nothing is earned there.

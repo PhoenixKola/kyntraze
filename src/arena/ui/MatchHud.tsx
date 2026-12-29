@@ -1,7 +1,7 @@
 /** What sits over the pitch while a match runs: scoreboard, side feed, the round control emblems, the line-up card, the goal moment. Everything stays outside the part of the screen the camera plays in. */
 import { useMemo, type CSSProperties, type Ref } from 'react';
 import { formIdOf } from '../../presentation/forms/forms';
-import { HEROES, TUNE } from '../content/kits';
+import { HEROES, TUNE, nextForm } from '../content/kits';
 import { CORE_R, PLAYER_R, type Ev, type Team } from '../core/types';
 import type { FeedItem, Session } from '../presentation/controller';
 import type { DockKeys } from '../presentation/input';
@@ -208,18 +208,28 @@ export function Dock({
   ref?: Ref<HTMLElement>;
 }) {
   const h = HEROES[p.hero],
-    next = h.forms[p.tier + 1],
+    nextAt = nextForm(p.hero, p.tier),
+    next = h.forms[nextAt],
     on = inForm(p),
     ready = !!p.formReady && !on,
-    id = formIdOf(p.hero, on ? p.form : p.tier + 1),
-    fill = on ? Math.min(1, p.formT / formDur(p)) : next ? Math.min(1, p.resonance / next.threshold) : 1;
+    id = formIdOf(p.hero, on ? p.form : nextAt),
+    fill = on ? Math.min(1, p.formT / formDur(p)) : Math.min(1, p.resonance / next.threshold);
   const label = on
     ? `${h.forms[p.form].name}, ${endless(p) ? 'for the whole match' : `${Math.ceil(p.formT / 60)} seconds left`}`
     : ready
       ? `Awaken ${h.forms[p.formReady].name}`
-      : next
-        ? `Resonance ${Math.floor(p.resonance)} of ${next.threshold} for ${next.name}`
-        : 'Highest form reached';
+      : `Resonance ${Math.floor(p.resonance)} of ${next.threshold} for ${next.name}`;
+  const pct = Math.floor(fill * 100),
+    awaken =
+      p.fin === 2 && on
+        ? `Strike now: ${h.finisher}`
+        : p.fin === 1 && on
+          ? 'Ready your finisher'
+          : on
+            ? 'Awakened'
+            : ready
+              ? 'Awaken'
+              : `Awaken ${pct}%`;
   return (
     <section
       className="arh-dock"
@@ -237,19 +247,18 @@ export function Dock({
         data-ready={ready ? 1 : 0}
         data-on={on ? 1 : 0}
         data-fin={p.fin}
-        data-max={!next && !on ? 1 : 0}
         style={css({ '--f': fill })}
         title={label}
         aria-label={label}
         role="img"
       >
         <i className="arh-ring" />
-        <img src={portrait(p.hero, on ? p.form : Math.min(p.tier + 1, h.forms.length - 1))} alt="" />
+        <img src={portrait(p.hero, on ? p.form : nextAt)} alt="" />
         {on && !endless(p) && <em>{Math.ceil(p.formT / 60)}</em>}
         {ready && <kbd>{keys[3]}</kbd>}
         {ready && id && <strong>{next.name}</strong>}
         {on && p.fin === 1 && <kbd>{keys[3]}</kbd>}
-        {on && p.fin > 0 && <strong data-testid="ar-finisher">{p.fin === 2 ? 'Strike now' : 'Finisher'}</strong>}
+        {on && p.fin > 0 && <strong data-testid="ar-finisher">{p.fin === 2 ? 'Strike now' : 'Finisher ready'}</strong>}
       </div>
       {h.abilities.map((a, i) => {
         const cd = i === 2 ? p.sigCd : p.abCd[i],
@@ -295,6 +304,16 @@ export function Dock({
         <u />
       </div>
       <div className="arh-moves">
+        <div
+          className="arh-call"
+          data-hot={ready || (on && p.fin > 0) ? 1 : 0}
+          data-off={on && !p.fin ? 1 : 0}
+          data-testid="ar-awaken"
+          title="Awaken when the ring is full. While awakened, press again to ready one finisher, then strike the core."
+        >
+          {!(on && p.fin === 2) && <kbd>{keys[3]}</kbd>}
+          <span>{awaken}</span>
+        </div>
         <div
           className="arh-call"
           data-hot={lift ? 1 : 0}

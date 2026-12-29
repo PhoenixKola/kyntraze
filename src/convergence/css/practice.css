@@ -649,7 +649,7 @@
     font-size: 1em;
   }
   .cm-head .cm-tabs button::after {
-    inset-inline: 0.5em;
+    clip-path: polygon(0.4em 0, calc(100% - 0.4em) 0, 100% 50%, calc(100% - 0.4em) 100%, 0.4em 100%, 0 50%);
   }
 }
 @media (max-width: 960px) {
@@ -808,11 +808,22 @@
     --n: 4;
     --e: 15vh;
   }
-  .cm-lore.relics .list b {
+  .cm-lore:is(.relics, .doctrines) .list b {
     display: none;
   }
   .cm-lore {
     align-content: start;
+    padding-block: 0.4em;
+  }
+  .cm-lore.doctrines {
+    --e: 15vh;
+  }
+  .cm-lore .marks li {
+    width: 4em;
+    height: 3.5em;
+  }
+  .cm-lore article > .say {
+    gap: 0.35em;
   }
   .cm-lore .list {
     align-content: safe center;

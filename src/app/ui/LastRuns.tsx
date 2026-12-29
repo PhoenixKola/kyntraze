@@ -48,7 +48,7 @@ export function LastRuns({ log }: { log: RunNote[] }) {
                 </td>
                 <td className="best">{r.score.toLocaleString('en-US')}</td>
                 <td>{mmss(r.seconds)}</td>
-                <td>{r.won ? 'Won' : 'Lost'}</td>
+                <td data-won={r.won ? 1 : 0}>{r.won ? 'Won' : 'Lost'}</td>
                 <td>{r.kills.toLocaleString('en-US')}</td>
                 <td>{r.level}</td>
                 <td>{when(r.at)}</td>

@@ -17,6 +17,8 @@ const DOORS: { id: Dest; title: string; text: string }[] = [
   { id: 'heroes', title: 'Heroes', text: 'Abilities and forms' },
   { id: 'records', title: 'Records', text: 'Cabinet and locker room' },
 ];
+/** the last five results, the newest on the right */
+const FORM = [0, 1, 2, 3, 4];
 export function Home({
   profile,
   go,
@@ -49,13 +51,38 @@ export function Home({
       <header className="am-head">
         <Back onClick={onBack} label={exitLabel} />
         <div className="am-right">
-          <p className="am-badge">
-            <img src={crestArt(s.crest)} alt="" />
+          <button
+            type="button"
+            className="am-badge"
+            onClick={() => go('cosmetics')}
+            aria-label={`${s.clubName}, ${t.matches ? `${t.wins} won of ${t.matches}` : 'no matches yet'}. Open the locker room`}
+            data-testid="ar-club"
+          >
+            <i
+              className="flag"
+              style={{ backgroundImage: `url(${arArt(`cosm/banner${profile.settings.banner}.webp`)})` }}
+              aria-hidden="true"
+            >
+              <img src={crestArt(s.crest)} alt="" />
+            </i>
             <span>
               <b>{s.clubName}</b>
-              <small>{t.matches ? `${t.wins} won of ${t.matches}` : 'No matches yet'}</small>
+              {t.matches ? (
+                <small>
+                  {t.wins} won of {t.matches}
+                  {t.cupsWon > 0 && `, ${t.cupsWon} ${t.cupsWon === 1 ? 'cup' : 'cups'}`}
+                </small>
+              ) : (
+                <small>Dress your club</small>
+              )}
+              <em aria-hidden="true">
+                {FORM.map(i => {
+                  const r = profile.records[FORM.length - 1 - i];
+                  return <u key={i} data-r={!r ? '' : r.winner < 0 ? 'd' : r.winner === 0 ? 'w' : 'l'} />;
+                })}
+              </em>
             </span>
-          </p>
+          </button>
           <button type="button" className="kz-b" onClick={() => go('options')} data-testid="ar-options-btn">
             <Ic n="gear" size={19} />
             Options

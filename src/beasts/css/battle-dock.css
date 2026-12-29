@@ -343,6 +343,9 @@
   visibility: visible;
   transform: translate(-50%, 0);
 }
+.bs-acts .bs-act:is(:hover, :focus-visible) .bs-tip {
+  transform: none;
+}
 .bs-move:first-child .bs-tip {
   left: 0;
   transform: none;
@@ -357,6 +360,12 @@
   left: auto;
   right: 0;
   transform: none;
+}
+/* a tip for the lower row clears the row above it and its key caps */
+.bs-acts[data-n="6"] .bs-act:nth-child(n + 4) .bs-tip,
+.bs-acts:is([data-n="4"], [data-n="5"]) .bs-act:nth-child(n + 3) .bs-tip,
+.bs-acts[data-n="3"] .bs-act:nth-child(n + 2) .bs-tip {
+  bottom: calc(200% + 1.7em);
 }
 .bs-tip > b {
   font: 800 1.15em / 1.2 var(--serif);
@@ -450,5 +459,13 @@
   }
   .bs-acts:is([data-n="5"], [data-n="3"]) .bs-act:first-child {
     grid-column: 1 / -1;
+  }
+  .bs-acts[data-n="6"] .bs-act:nth-child(n + 3) .bs-tip,
+  .bs-acts[data-n="5"] .bs-act:nth-child(n + 2) .bs-tip {
+    bottom: calc(200% + 1.9em);
+  }
+  .bs-acts[data-n="6"] .bs-act:nth-child(n + 5) .bs-tip,
+  .bs-acts[data-n="5"] .bs-act:nth-child(n + 4) .bs-tip {
+    bottom: calc(300% + 2.8em);
   }
 }
