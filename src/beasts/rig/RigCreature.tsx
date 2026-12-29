@@ -183,11 +183,13 @@ function context(): Shared | null {
   return (shared = s);
 }
 
-function prepare(s: Shared, art: string, im: HTMLImageElement): Built {
-  let b = s.built.get(art);
+/** `key` is the frame art, or `art|picture` for a body drawn with another picture (a rare colour) */
+function prepare(s: Shared, key: string, im: HTMLImageElement): Built {
+  const art = key.split('|')[0];
+  let b = s.built.get(key);
   if (b) {
-    s.built.delete(art);
-    s.built.set(art, b);
+    s.built.delete(key);
+    s.built.set(key, b);
     return b;
   } // most recently drawn last
   while (s.built.size >= MAX_BUILT) {
@@ -239,7 +241,7 @@ function prepare(s: Shared, art: string, im: HTMLImageElement): Built {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   b = { rig, mesh, out, tex, vao, pos, uv: uvb, idx: ib };
-  s.built.set(art, b);
+  s.built.set(key, b);
   return b;
 }
 
@@ -398,7 +400,11 @@ export function RigCreature({
     let raf = 0;
     const frame = (now: number) => {
       const a = act.current;
-      if (!draw(ctx, art, ready, rig => pose(rig, a.action, (now - a.since) / 1000, (now - t0) / 1000, motion))) {
+      if (
+        !draw(ctx, url.startsWith('blob:') ? `${art}|${url}` : art, ready, rig =>
+          pose(rig, a.action, (now - a.since) / 1000, (now - t0) / 1000, motion),
+        )
+      ) {
         setFailed(true);
         return;
       }
@@ -406,7 +412,7 @@ export function RigCreature({
     };
     frame(performance.now());
     return () => cancelAnimationFrame(raf);
-  }, [art, ready, still, motion]);
+  }, [art, url, ready, still, motion]);
   const flip = facing === 'left' ? 'scaleX(-1)' : undefined;
   if (failed || still || !hasRig(id))
     return <img className={className} src={url} alt={alt} draggable={false} style={{ ...style, transform: flip }} />;

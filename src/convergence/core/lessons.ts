@@ -324,7 +324,7 @@ export const LESSONS: LessonDef[] = [
       {
         id: 'ready',
         text: 'Press READY for a normal round',
-        detail: 'Rounds 2, 3 and 4 pair you with a rival conductor. All seats fight at the same time.',
+        detail: 'Rounds 2, 3 and 4 pair you with a rival. All seats fight at the same time.',
         focus: 'ready',
         done: s => s.m.history.length >= 2,
       },

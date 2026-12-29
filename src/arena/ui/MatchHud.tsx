@@ -16,6 +16,7 @@ export interface TeamInfo {
 type Goal = Extract<Ev, { t: 'goal' }>;
 const css = (v: Record<string, string | number>) => v as CSSProperties;
 const inForm = (p: PV) => p.form > 0 && p.formT > 0,
+  /** a match with awakened rules never ends the form */ endless = (p: PV) => p.formT > 6000,
   formDur = (p: PV) => Math.max(1, (HEROES[p.hero].forms[p.form]?.mods.dur ?? 10) * 60);
 
 export function Scoreboard({
@@ -56,7 +57,7 @@ export function Scoreboard({
               data-me={session.localSeats.includes(p.idx) ? 1 : 0}
               data-away={p.disconnected ? 1 : 0}
               data-ready={p.formReady && !inForm(p) ? 1 : 0}
-              style={css({ '--hc': HEROES[p.hero].accent, '--f': inForm(p) ? p.formT / formDur(p) : 0 })}
+              style={css({ '--hc': HEROES[p.hero].accent, '--f': inForm(p) ? Math.min(1, p.formT / formDur(p)) : 0 })}
             >
               <img src={portrait(p.hero, inForm(p) ? p.form : 0)} alt={`${p.name}, ${HEROES[p.hero].name}`} />
             </span>
@@ -211,9 +212,9 @@ export function Dock({
     on = inForm(p),
     ready = !!p.formReady && !on,
     id = formIdOf(p.hero, on ? p.form : p.tier + 1),
-    fill = on ? p.formT / formDur(p) : next ? Math.min(1, p.resonance / next.threshold) : 1;
+    fill = on ? Math.min(1, p.formT / formDur(p)) : next ? Math.min(1, p.resonance / next.threshold) : 1;
   const label = on
-    ? `${h.forms[p.form].name}, ${Math.ceil(p.formT / 60)} seconds left`
+    ? `${h.forms[p.form].name}, ${endless(p) ? 'for the whole match' : `${Math.ceil(p.formT / 60)} seconds left`}`
     : ready
       ? `Awaken ${h.forms[p.formReady].name}`
       : next
@@ -244,7 +245,7 @@ export function Dock({
       >
         <i className="arh-ring" />
         <img src={portrait(p.hero, on ? p.form : Math.min(p.tier + 1, h.forms.length - 1))} alt="" />
-        {on && <em>{Math.ceil(p.formT / 60)}</em>}
+        {on && !endless(p) && <em>{Math.ceil(p.formT / 60)}</em>}
         {ready && <kbd>{keys[3]}</kbd>}
         {ready && id && <strong>{next.name}</strong>}
         {on && p.fin === 1 && <kbd>{keys[3]}</kbd>}

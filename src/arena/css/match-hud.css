@@ -796,14 +796,14 @@ html[data-ar-text="large"] .ar-match {
 .arh-count {
   position: absolute;
   left: 50%;
-  top: 45%;
+  top: 23%;
   translate: -50% -50%;
   z-index: 11;
   pointer-events: none;
   font-family: var(--head);
   font-weight: 800;
   font-style: italic;
-  font-size: 26vh;
+  font-size: 18vh;
   line-height: 1;
   color: #fff;
   -webkit-text-stroke: 0.02em #ffcf6a;

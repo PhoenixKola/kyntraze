@@ -3,6 +3,7 @@ import { fight, newMatch, resolve, alive, RULES, type Match, type Seat, type Fig
 import { simulate } from './battle';
 import type { BattleResult } from './battle/shared';
 import { playBot, AI_VERSION, DIFFICULTIES, PERSONALITIES, type BotProfile, type BotReport, type Difficulty } from './ai';
+import { SHORT } from './pace';
 import { Rng, hash32 } from './rng';
 
 export const TOURNAMENT_VERSION = 't-1.0';
@@ -127,14 +128,16 @@ export function newTournament(
   difficulty: Difficulty = 'adept',
   arena: ArenaKey = 'aether',
   mixed?: Difficulty[],
+  short = false,
 ): Tournament {
-  const m = newMatch(seed, SEATS, RULES.maxRounds),
+  const m = newMatch(seed, SEATS, short ? SHORT.rounds : RULES.maxRounds),
     ids = makeIdentities(seed, difficulty, arena);
+  if (short) m.short = true;
   if (mixed)
     for (let i = 1; i < SEATS; i++)
       ids[i].profile = { difficulty: mixed[(i - 1) % mixed.length], personality: ids[i].profile!.personality };
   return {
-    id: matchIdOf(seed, difficulty),
+    id: `${matchIdOf(seed, difficulty)}${short ? '-short' : ''}`,
     v: TOURNAMENT_VERSION,
     seed: seed >>> 0,
     difficulty,

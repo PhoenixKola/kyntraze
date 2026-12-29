@@ -16,6 +16,7 @@ export function Home({
   onContinue,
   onNew,
   onDuel,
+  onTower,
   onRecords,
   onOptions,
   onExit,
@@ -26,6 +27,7 @@ export function Home({
   onContinue: () => void;
   onNew: () => void;
   onDuel: () => void;
+  onTower: () => void;
   onRecords: () => void;
   onOptions: () => void;
   onExit: () => void;
@@ -48,7 +50,15 @@ export function Home({
       <small>{wait ?? say}</small>
     </button>
   );
-  const plate = (id: string, scene: string, team: { species: string }[], name: string, say: ReactNode, go: () => void, done?: number) => (
+  const plate = (
+    id: string,
+    scene: string,
+    team: { species: string; rare?: true }[],
+    name: string,
+    say: ReactNode,
+    go: () => void,
+    done?: number,
+  ) => (
     <button type="button" className="bm-plate" onClick={go} data-pad-default data-testid={id} style={{ '--p': done ?? 0 } as CSSProperties}>
       <i style={pic(scene)} aria-hidden="true" />
       <Standing team={team} />
@@ -114,6 +124,17 @@ export function Home({
       <nav className="bm-tags" aria-label="Fracture Beasts menu">
         {journal && tag('bs-new', 'New Journey', 'Start over', onNew)}
         {tag('bs-duel', 'Friend Duel', 'Online or practice', onDuel)}
+        {tag(
+          'bs-tower-open',
+          'Echo Tower',
+          journal?.tower.run
+            ? `Floor ${journal.tower.run.floor} waits`
+            : journal?.tower.best
+              ? `Best: floor ${journal.tower.best}`
+              : 'Climb with your team',
+          onTower,
+          journal ? undefined : 'After you begin',
+        )}
         {tag('bs-atlas-home', 'Field Journal', 'Creatures, realms, quests', onAtlas, journal ? undefined : 'After you begin')}
         {tag('bs-records', 'Records', 'All you have done', onRecords, journal ? undefined : 'After you begin')}
       </nav>

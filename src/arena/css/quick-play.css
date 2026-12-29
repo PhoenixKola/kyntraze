@@ -61,6 +61,13 @@
 .am-plan .am-pick.tall b {
   font-size: 1.2em;
 }
+.am-rule {
+  margin: -2px 0 0;
+  min-height: 1.35em;
+  font-size: calc(12.5px * var(--kz-tx, 1));
+  line-height: 1.35;
+  color: #b9c3e6;
+}
 .am-plan :is(.mates, .terms) {
   display: grid;
   grid-template-columns: 1fr 1fr;

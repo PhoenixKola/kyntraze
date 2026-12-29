@@ -4,10 +4,10 @@ import { Bot } from '../core/bot';
 import { Match } from '../core/sim';
 import { BIG_KINDS, DT, FIELD, HELD, NO_INPUT, PRESS, STRIKE_KIND, type Ev, type Input, type MatchCfg } from '../core/types';
 import type { Device, DockKeys } from './input';
-import { blend, viewOf, type PV, type RView } from './snapshot';
+import { blend, coreFirst, goalFirst, viewOf, type PV, type RView } from './snapshot';
 import type { ArenaAudio } from './audio';
 import { summarize, type MatchResult } from '../core/results';
-import { Presenter, type FeedItem, type GoalBanner } from './presenter';
+import { Presenter, type FeedItem, type GoalBanner, type Reel } from './presenter';
 
 export type { FeedItem } from './presenter';
 export interface Frame {
@@ -27,6 +27,7 @@ export interface Session {
   onEvents: ((evs: Ev[], rv: RView) => void) | null;
   feed: FeedItem[];
   goalBanner: GoalBanner;
+  /** every goal of this match with the seconds before it */ readonly reel: Reel[];
   paused: boolean;
   pause(): void;
   resume(): void;
@@ -73,6 +74,7 @@ export class LocalSession implements Session {
   private skipNext = false;
   private hold = 0;
   private slow = 0;
+  private front = false;
   private readonly calm: boolean;
   constructor(
     readonly cfg: MatchCfg,
@@ -96,6 +98,9 @@ export class LocalSession implements Session {
   }
   get feed() {
     return this.presenter.feed;
+  }
+  get reel() {
+    return this.presenter.reel;
   }
   get goalBanner() {
     return this.presenter.goalBanner;
@@ -167,13 +172,17 @@ export class LocalSession implements Session {
       const p = this.cur.players[h.seat];
       if (p) aim.set(h.seat, { x: p.aimX, y: p.aimY });
     }
-    return { rv: this.paused ? this.cur : blend(this.prev, this.cur, this.acc / DT), replay: false, focus: null, aim, rate };
+    const now = this.paused ? this.cur : blend(this.prev, this.cur, this.acc / DT),
+      rv = now.phase === 'goal' ? goalFirst(now) : coreFirst(now, now.players[this.humans[0]?.seat], this.front);
+    this.front = !!rv.other;
+    return { rv, replay: false, focus: null, aim, rate };
   }
   private replayFrame(dt: number): Frame {
     // the replay shows the past; the scoreboard and clock keep the present (the goal it is replaying already counts)
     const skip = this.skipNext;
     this.skipNext = false;
-    const r = this.presenter.replayFrame(dt, skip)!;
+    const r = this.presenter.replayFrame(dt, skip)!,
+      rv = r.rv;
     if (r.done) {
       const hs = this.humans.map(h => h.seat);
       for (const s of hs) this.match.skip.add(s);
@@ -183,9 +192,9 @@ export class LocalSession implements Session {
       this.handle(evs);
     }
     return {
-      rv: { ...r.rv, phase: 'replay', score: this.cur.score, clock: this.cur.clock, ot: this.cur.ot },
+      rv: { ...rv, phase: 'replay', score: this.cur.score, clock: this.cur.clock, ot: this.cur.ot },
       replay: true,
-      focus: { x: r.rv.core.x, y: r.rv.core.y },
+      focus: { x: rv.core.x, y: rv.core.y },
       aim: new Map(),
       rate: 1,
     };

@@ -366,7 +366,7 @@ export function parseClient(text: string): ClientMsg | null {
         ? {
             t: 'hello',
             v: m.v,
-            name: cleanName(m.name) || 'Conductor',
+            name: cleanName(m.name) || 'Player',
             hash: m.hash,
             ...(m.token === undefined ? {} : { token: m.token as string }),
           }

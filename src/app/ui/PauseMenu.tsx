@@ -16,9 +16,10 @@ interface Props {
   onHome: () => void;
   /** leaves with the run kept, to go on later; absent where a run cannot be kept */ onLater?: () => void;
   onSettings: () => void;
+  /** the practice room: its setup page; leaving loses nothing there */ onSetup?: () => void;
 }
 /** Rush pause: the hero of this run in their present form, the way out on the left, and the run so far (place, rules, numbers, build) on the right. */
-export function PauseMenu({ s, online = false, modeLabel, onResume, onHome, onLater, onSettings }: Props) {
+export function PauseMenu({ s, online = false, modeLabel, onResume, onHome, onLater, onSettings, onSetup }: Props) {
   const [ask, setAsk] = useState(false);
   const hero = HERO_BY_ID[s.hero],
     form = s.form > 0 ? hero?.forms[s.form] : null,
@@ -28,7 +29,6 @@ export function PauseMenu({ s, online = false, modeLabel, onResume, onHome, onLa
     ['Time', roundedTime(s.seconds)],
     ['Level', String(s.level)],
     ['Kills', s.kills.toLocaleString('en-US')],
-    ['Seed', String(s.seed)],
   ];
   if (ask)
     return (
@@ -56,11 +56,22 @@ export function PauseMenu({ s, online = false, modeLabel, onResume, onHome, onLa
       entries={[
         {
           id: 'resume',
-          label: 'Resume run',
+          label: onSetup ? 'Back to the room' : 'Resume run',
           hint: 'Back into the fight, exactly where it stopped.',
           testId: 'pause-resume',
           run: onResume,
         },
+        ...(onSetup
+          ? [
+              {
+                id: 'setup',
+                label: 'Practice setup',
+                hint: 'Form, targets, cards, paths and legends.',
+                testId: 'pause-setup',
+                run: onSetup,
+              },
+            ]
+          : []),
         { id: 'settings', label: 'Settings', hint: 'Sound, screen effects and controls.', testId: 'pause-settings', run: onSettings },
         ...(onLater
           ? [
@@ -73,7 +84,9 @@ export function PauseMenu({ s, online = false, modeLabel, onResume, onHome, onLa
               },
             ]
           : []),
-        { id: 'abandon', label: 'Abandon run', hint: loss, tone: 'danger', testId: 'pause-abandon', run: () => setAsk(true) },
+        onSetup
+          ? { id: 'leave', label: 'Leave the room', hint: 'Back to the runners.', testId: 'pause-leave', run: onHome }
+          : { id: 'abandon', label: 'Abandon run', hint: loss, tone: 'danger', testId: 'pause-abandon', run: () => setAsk(true) },
       ]}
       art={heroPainting(s.hero, s.form)}
       side={
@@ -84,6 +97,7 @@ export function PauseMenu({ s, online = false, modeLabel, onResume, onHome, onLa
           </header>
           <p className="pz-where">
             <b>{s.arenaName}</b>
+            <span>Seed {s.seed}</span>
             {(s.partner || online) && <span>{online ? 'Online co-op' : 'Couch co-op'}</span>}
           </p>
           {contract && (

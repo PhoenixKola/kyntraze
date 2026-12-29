@@ -42,8 +42,8 @@ export function passTarget(players: readonly Mate[], me: Mate, ax: number, ay: n
   return best;
 }
 /** direction and speed of a pass so that it arrives in front of the mate at a speed they can play */
-export function passShot(q: Mate, from: Pt): { x: number; y: number; speed: number } {
-  const k = TUNE.coreFriction;
+export function passShot(q: Mate, from: Pt, drag = 1): { x: number; y: number; speed: number } {
+  const k = TUNE.coreFriction * drag;
   let tx = q.x,
     ty = q.y,
     speed: number = TUNE.passPower;

@@ -18,6 +18,7 @@ export function End({
   tone,
   word,
   lead,
+  rare,
   onClose,
   say,
   actions,
@@ -26,19 +27,20 @@ export function End({
   tone: Tone;
   word: string;
   lead: string;
+  /** the one who fills the screen wears its rare colour */ rare?: boolean;
   onClose: () => void;
   say: ReactNode;
   actions: ReactNode;
   children?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null),
-    art = paintingUrl(lead);
+    art = rare ? null : paintingUrl(lead);
   useLayer(ref, onClose);
   return createPortal(
     <div className="kz-layer bs-layer bm-over" role="dialog" aria-modal="true" aria-label={word} data-pad-root="" ref={ref} {...sealed}>
       <div className={`bm bm-end is-${tone}`} style={affVar(lead)}>
         <div className="bm-bg" style={pic(art ?? evoSceneUrl(SPECIES_BY_ID[lead].aff))} aria-hidden="true" />
-        {!art && <CreatureImg id={lead} className="bm-last" />}
+        {!art && <CreatureImg id={lead} rare={rare} className="bm-last" />}
         <section>
           <h2>{word}</h2>
           <p className="say">{say}</p>
@@ -82,7 +84,7 @@ export function BattleResult({
     `${title} proved too strong this time. Heal up and try again.`
   ) : o.bound ? (
     <>
-      <b>{nameOf(o.bound)}</b> now walks with you.
+      <b>{nameOf(o.bound)}</b> now walks with you{o.bound.rare ? ', in its rare colour' : ''}.
     </>
   ) : (
     <>
@@ -94,6 +96,7 @@ export function BattleResult({
       tone={tone}
       word={o.blackout ? 'You blacked out' : o.fled ? 'You got away' : o.won ? 'Victory' : 'Defeat'}
       lead={o.bound?.species ?? lead}
+      rare={o.bound ? o.bound.rare : (journal.team.find(c => c.hp > 0) ?? journal.team[0]).rare}
       say={say}
       onClose={onClose}
       actions={
@@ -137,7 +140,7 @@ export function BattleResult({
               const up = o.levels[c.uid] ?? 0;
               return (
                 <li key={c.uid} className={up ? 'up' : ''} style={at(i++)}>
-                  <CreatureImg id={c.species} />
+                  <CreatureImg id={c.species} rare={c.rare} />
                   <b>{nameOf(c)}</b>
                   <span>
                     {up > 0 && (
@@ -156,7 +159,7 @@ export function BattleResult({
             <ul className="news">
               {o.bound && (
                 <li style={at(i++)}>
-                  <CreatureImg id={o.bound.species} />
+                  <CreatureImg id={o.bound.species} rare={o.bound.rare} />
                   <span>
                     <b>{nameOf(o.bound)}</b>{' '}
                     {o.boundWhere === 'team'
@@ -171,7 +174,7 @@ export function BattleResult({
                 const c = stay.find(x => x.uid === g.uid);
                 return (
                   <li key={g.uid + g.move} style={at(i++)}>
-                    {c && <CreatureImg id={c.species} />}
+                    {c && <CreatureImg id={c.species} rare={c.rare} />}
                     <span>
                       {c ? nameOf(c) : 'A creature'} learned <b>{MOVE[g.move].name}</b>
                       {g.equipped ? '.' : '. Choose it in the Party.'}

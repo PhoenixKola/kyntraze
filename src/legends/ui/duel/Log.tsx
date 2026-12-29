@@ -9,7 +9,6 @@ import { Dialog, lgArt } from '../Kit';
 import { tableArt } from '../TablePieces';
 import type { Duel } from './useDuel';
 
-const who = (s: Side) => (s === YOU ? 'You' : 'Opponent');
 const side = (s: Side) => (s === YOU ? 'you' : 'them');
 function Change({ f, onRead }: { f: Fact; onRead: (card: string) => void }) {
   const name = `${f.side === YOU ? 'Your' : 'Enemy'} ${f.card ? CARD[f.card].name : 'Core'}`,
@@ -56,7 +55,7 @@ function told(steps: Step[], over: boolean): Told[] {
     over ? { ...last, title: 'Both sides passed and the round ended', card: null, both: true } : last,
   ];
 }
-function Line({ s, onRead }: { s: Told; onRead: (card: string) => void }) {
+function Line({ s, foe, onRead }: { s: Told; foe: string; onRead: (card: string) => void }) {
   const quiet = s.kind === 'pass' && !s.facts.length;
   return (
     <li className={`step ${side(s.side)} ${s.kind} ${quiet ? 'quiet' : ''} ${s.both ? 'both' : ''}`}>
@@ -78,7 +77,7 @@ function Line({ s, onRead }: { s: Told; onRead: (card: string) => void }) {
             </>
           ) : (
             <>
-              <em>{who(s.side)}</em> {s.title}
+              <em>{s.side === YOU ? 'You' : foe}</em> {s.title}
               {s.card && s.kind !== 'attack' && <b> {CARD[s.card].name}</b>}
               {s.on && <span> {s.kind === 'play' ? `on ${s.on}` : s.on}</span>}
             </>
@@ -87,7 +86,7 @@ function Line({ s, onRead }: { s: Told; onRead: (card: string) => void }) {
         {s.words.length > 0 && (
           <ul className="words">
             {s.words.map((w, i) => (
-              <li key={i}>{w}</li>
+              <li key={i}>{w.replace(/^Opponent\b/, foe)}</li>
             ))}
           </ul>
         )}
@@ -102,8 +101,8 @@ function Line({ s, onRead }: { s: Told; onRead: (card: string) => void }) {
     </li>
   );
 }
-const drawn = (c: Chapter) =>
-  [c.drew.length ? `You drew ${c.drew.map(x => CARD[x].name).join(' and ')}` : '', c.foeDrew ? `Opponent drew ${c.foeDrew}` : '']
+const drawn = (c: Chapter, foe: string) =>
+  [c.drew.length ? `You drew ${c.drew.map(x => CARD[x].name).join(' and ')}` : '', c.foeDrew ? `${foe} drew ${c.foeDrew}` : '']
     .filter(Boolean)
     .join('. ');
 export function HistoryPanel({ duel, ctl }: { duel: Duel; ctl: DuelController }) {
@@ -126,10 +125,10 @@ function Open({ duel, ctl }: { duel: Duel; ctl: DuelController }) {
               Round {c.round}
               <small>{c.token === YOU ? 'You could attack' : 'The opponent could attack'}</small>
             </h3>
-            {drawn(c) && <p className="drew">{drawn(c)}</p>}
+            {drawn(c, ctl.foeName) && <p className="drew">{drawn(c, ctl.foeName)}</p>}
             <ol>
               {c.steps.map(s => (
-                <Line key={s.key} s={s} onRead={read} />
+                <Line key={s.key} s={s} foe={ctl.foeName} onRead={read} />
               ))}
             </ol>
           </section>

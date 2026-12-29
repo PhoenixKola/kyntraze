@@ -1,0 +1,277 @@
+/* the gauntlet between its fights */
+.tm-gaunt .tm-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25em;
+  gap: 2em;
+}
+.tm-gaunt .tm-bg {
+  background-position: 50% 24%;
+}
+.tm-gaunt .tm-bg::after {
+  background:
+    linear-gradient(180deg, rgb(var(--kz-veil) / 0.8), transparent 26%, transparent 46%, rgb(var(--kz-veil) / 0.94)),
+    linear-gradient(270deg, rgb(var(--kz-veil) / 0.7), transparent 40%);
+}
+.tm-gaunt.choosing .tm-bg::after {
+  background: rgb(var(--kz-veil) / 0.78);
+}
+.tm-gaunt .ready {
+  align-self: end;
+  display: grid;
+  justify-items: start;
+  gap: 1.4em;
+  max-width: 44em;
+  padding-bottom: 1em;
+  animation: tm-up 0.4s var(--kz-ease) both;
+}
+.tm-gaunt .ready .tale {
+  display: grid;
+  gap: 0.5em;
+  text-shadow:
+    0 0 0.5em rgb(var(--kz-veil)),
+    0 0 0.2em rgb(var(--kz-veil));
+}
+.tm-gaunt .ready u {
+  justify-self: start;
+  padding: 0.12em 0.9em;
+  font-weight: 700;
+  background: rgb(var(--kz-veil) / 0.86);
+  clip-path: polygon(0.35em 0, 100% 0, calc(100% - 0.35em) 100%, 0 100%);
+}
+.tm-gaunt .boss u {
+  color: #fff;
+  background: #b93a2b;
+}
+.tm-gaunt .ready h2 {
+  font-size: 3.6em;
+}
+.tm-gaunt .ready :is(p, li) {
+  font-size: 1.12em;
+  font-weight: 600;
+}
+.tm-gaunt .ready ul {
+  display: grid;
+  gap: 0.45em;
+}
+.tm-gaunt .ready li {
+  padding-left: 0.9em;
+  border-left: 0.2em solid var(--kz-theme);
+}
+.tm-gaunt .ready .kz-b {
+  min-height: 3.1em;
+  padding-inline: 2.6em;
+  font-size: 1.2em;
+}
+.tm-gaunt .offer {
+  align-self: center;
+  display: grid;
+  gap: 1.2em;
+}
+.tm-gaunt .offer h2 {
+  font-size: 2.6em;
+  color: var(--kz-theme-hi);
+}
+.tm-gaunt .offer h2 small {
+  font: 600 0.45em var(--kz-font);
+  color: var(--dim);
+}
+.tm-gaunt .cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1em;
+}
+.tm-gaunt .cards button {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: center;
+  gap: 0.6em;
+  min-height: 20em;
+  padding: 1.6em 1.1em 1.1em;
+  border: 0;
+  cursor: pointer;
+  text-align: center;
+  font-size: 1em;
+  line-height: 1.3;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--r, #7fe0a4) 34%, #0a161c), #0a161c 62%);
+  box-shadow: inset 0 0.3em 0 var(--r, #7fe0a4);
+  border-radius: 0.35em;
+  animation: tm-up 0.4s calc(var(--i) * 70ms) var(--kz-ease) both;
+  transition:
+    translate 0.2s var(--kz-ease),
+    filter 0.16s;
+}
+.tm-gaunt .cards button:is(:hover, :focus-visible) {
+  outline: 0.2em solid var(--r, #7fe0a4);
+  outline-offset: 0;
+  translate: 0 -0.5em;
+  filter: brightness(1.25);
+}
+.tm-gaunt .cards img {
+  width: 5.6em;
+  height: 5.6em;
+  object-fit: contain;
+}
+.tm-gaunt .cards b {
+  font: 800 1.6em / 1.05 var(--kz-font-title);
+}
+.tm-gaunt .cards span {
+  display: grid;
+  align-content: start;
+  gap: 0.25em;
+  font-size: 1.05em;
+  font-weight: 600;
+}
+.tm-gaunt aside {
+  align-self: center;
+  max-height: 100%;
+  display: grid;
+  align-content: start;
+  gap: 0.7em;
+  padding: 1.2em 1.4em 1.3em;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  background: var(--plate);
+  border-radius: 0.35em;
+}
+.tm-gaunt aside h3 {
+  font-size: 1.35em;
+  color: var(--kz-theme-hi);
+}
+.tm-gaunt aside > * + h3 {
+  margin-top: 0.35em;
+}
+.tm-gaunt aside :is(.team, .foes) {
+  display: grid;
+  gap: 0.5em;
+}
+.tm-gaunt .team li {
+  display: grid;
+  grid-template-columns: 2.9em 1fr auto;
+  column-gap: 0.7em;
+  align-items: center;
+}
+.tm-gaunt .team img {
+  grid-row: span 2;
+  width: 2.9em;
+  height: 2.9em;
+  object-fit: cover;
+  border-radius: 0.25em;
+  box-shadow: 0 0 0 2px var(--h);
+}
+.tm-gaunt .team small {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tm-gaunt .team i {
+  grid-column: 2 / -1;
+  height: 0.45em;
+  background: linear-gradient(90deg, #58d68d calc(var(--p) * 100%), rgb(255 255 255 / 0.22) 0);
+  transform: skewX(-24deg);
+}
+.tm-gaunt .worn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+}
+.tm-gaunt .worn img {
+  width: 2.4em;
+  height: 2.4em;
+  padding: 0.2em;
+  object-fit: contain;
+  background: rgb(255 255 255 / 0.09);
+  border-radius: 0.25em;
+  box-shadow: inset 0 -0.16em 0 var(--r);
+}
+.tm-gaunt .foes li {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  line-height: 1.2;
+}
+.tm-gaunt .foes .tm-face {
+  flex: none;
+  width: 2.9em;
+  height: 2.9em;
+}
+.tm-gaunt .foes b {
+  display: block;
+}
+.tm-gaunt .foes small {
+  color: #ffd0a0;
+}
+.tm-gaunt .far {
+  color: var(--dim);
+}
+.tm-gaunt dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.15em 0;
+  color: var(--dim);
+}
+.tm-gaunt dl .on {
+  color: #fff;
+}
+.tm-gaunt dd {
+  font-weight: 700;
+}
+@media (max-width: 1100px), (max-height: 560px) {
+  .tm-gaunt .tm-body {
+    grid-template-columns: minmax(0, 1fr) 19em;
+    gap: 1.2em;
+  }
+  .tm-gaunt .ready h2 {
+    font-size: 2.4em;
+  }
+  .tm-gaunt .cards button {
+    min-height: 14em;
+    padding: 1em 0.7em 0.8em;
+    gap: 0.35em;
+  }
+  .tm-gaunt .cards img {
+    width: 3.6em;
+    height: 3.6em;
+  }
+  .tm-gaunt .cards b {
+    font-size: 1.25em;
+  }
+  .tm-gaunt .cards span {
+    font-size: 0.96em;
+  }
+  .tm-gaunt .cards kbd {
+    display: none;
+  }
+  .tm-gaunt .offer {
+    gap: 0.6em;
+  }
+  .tm-gaunt .offer h2 {
+    font-size: 1.8em;
+  }
+  .tm-gaunt aside {
+    gap: 0.45em;
+    padding: 0.8em 1em 0.9em;
+  }
+  .tm-gaunt aside h3 {
+    font-size: 1.15em;
+  }
+}
+@media (max-height: 560px) {
+  .tm-gaunt:has(.team) :is(.far, dl, h3:has(+ dl)) {
+    display: none;
+  }
+  .tm-gaunt .foes small {
+    display: none;
+  }
+  .tm-gaunt .foes .tm-face {
+    width: 2em;
+    height: 2em;
+  }
+  .tm-gaunt .worn {
+    gap: 0.2em;
+  }
+  .tm-gaunt .worn img {
+    width: 1.7em;
+    height: 1.7em;
+  }
+}

@@ -11,7 +11,7 @@ export function useEvolution({ journey }: { journey: Journey }) {
   const evoPair = useMemo(() => {
     const c = evo && journal ? [...journal.team, ...journal.storage].find(x => x.uid === evo) : undefined;
     const to = c && SPECIES_BY_ID[c.species].to;
-    return c && to ? { from: c.species, to, level: c.level, name: c.nick } : null;
+    return c && to ? { from: c.species, to, level: c.level, name: c.nick, rare: c.rare } : null;
   }, [evo]);
   const onEvoCommit = useCallback(() => {
     const uid = evo,

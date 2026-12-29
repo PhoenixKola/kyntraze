@@ -34,7 +34,7 @@ import { OnlineRoot } from './Online';
 import { Records } from './Records';
 import { MatchScreen } from './MatchScreen';
 import { blankAcc, dropSuspended, loadSuspended, settle, suspend, type Acc } from '../save/suspended';
-import { neutralFor } from '../content/neutrals';
+import { neutralAt } from '../core/pace';
 import type { After, EndData } from './EndScreen';
 import { useExitLabel } from '../../ui/exitLabel';
 
@@ -63,7 +63,7 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
     [left, setLeft] = useState(() => loadSuspended(kv)),
     [after, setAfter] = useState<After | null>(null),
     [toasts, setToasts] = useState<string[]>([]),
-    cfg = useRef<{ d: Difficulty; a: ArenaId; seed: number | null }>({ d: 'adept', a: 'aether', seed: null });
+    cfg = useRef<{ d: Difficulty; a: ArenaId; seed: number | null; short: boolean }>({ d: 'adept', a: 'aether', seed: null, short: false });
   const persist = useCallback(
     (p: ConvergenceProfile) => {
       pRef.current = p;
@@ -108,14 +108,14 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
     return () => clearTimeout(t);
   }, [toasts, screen]);
 
-  const begin = (d: Difficulty, a: ArenaId, seed: number | null) => {
-    cfg.current = { d, a, seed };
+  const begin = (d: Difficulty, a: ArenaId, seed: number | null, short: boolean) => {
+    cfg.current = { d, a, seed, short };
     setAfter(null);
     const ns = { ...pRef.current.settings, arena: a };
     persist({ ...pRef.current, settings: ns, progress: { ...pRef.current.progress, difficulty: d } });
     dropSuspended(kv);
     setAcc(blankAcc());
-    setTour(newTournament(seed ?? freshSeed(), d, a));
+    setTour(newTournament(seed ?? freshSeed(), d, a, undefined, short));
     setRun(r => r + 1);
     setScreen('tournament');
   };
@@ -124,8 +124,8 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
     const x = loadSuspended(kv);
     setLeft(x);
     if (!x) return;
-    const on = settle(x, (seat, round) => (seat === null ? (neutralFor(round)?.name ?? 'Neutral') : x.t.ids[seat].name));
-    cfg.current = { d: on.t.difficulty, a: on.arena, seed: on.t.seed };
+    const on = settle(x, (seat, round) => (seat === null ? (neutralAt(x.t.match, round)?.name ?? 'Neutral') : x.t.ids[seat].name));
+    cfg.current = { d: on.t.difficulty, a: on.arena, seed: on.t.seed, short: !!on.t.match.short };
     setAfter(null);
     setAcc(on.acc);
     persist({ ...pRef.current, settings: { ...pRef.current.settings, arena: on.arena } });
@@ -133,7 +133,7 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
     setRun(r => r + 1);
     setScreen('tournament');
   };
-  const again = () => begin(cfg.current.d, arenaOk, null);
+  const again = () => begin(cfg.current.d, arenaOk, null, cfg.current.short);
   const onEnd = useCallback(
     (rec: MatchRecord, data: EndData) => {
       dropSuspended(kv);
@@ -266,7 +266,16 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
   if (screen === 'compendium')
     return <Compendium plan={s.plan} onPlan={plan => setSettings({ ...s, plan })} onExit={() => setScreen('menu')} />;
   if (screen === 'setup')
-    return <Setup progress={pr} unlockAll={unlockAll} arena={arenaOk} onStart={begin} onBack={() => setScreen('menu')} />;
+    return (
+      <Setup
+        progress={pr}
+        unlockAll={unlockAll}
+        arena={arenaOk}
+        short={cfg.current.short}
+        onStart={begin}
+        onBack={() => setScreen('menu')}
+      />
+    );
   if (screen === 'records')
     return (
       <>

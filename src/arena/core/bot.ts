@@ -6,6 +6,7 @@ import { CALL, answers } from './calls';
 import { Rng } from './rng';
 import { abilityReady } from './abilities';
 import { bankPace, canBank } from './tricks';
+import { coreOf, special } from './special';
 import {
   CORE_MAX,
   CORE_R,
@@ -106,13 +107,14 @@ export function predictSamples(
   every: number,
   seconds: number,
   /** the next angled wall gives it pace */ lively = false,
+  drag = 1,
 ): { x: number; y: number; vx: number; vy: number }[] {
   const h = 1 / 60,
     per = Math.max(1, Math.round(every / h)),
     n = Math.round(seconds / h),
     out: { x: number; y: number; vx: number; vy: number }[] = [{ x, y, vx, vy }];
   for (let i = 1; i <= n; i++) {
-    const f = Math.exp(-TUNE.coreFriction * h);
+    const f = Math.exp(-TUNE.coreFriction * drag * h);
     vx *= f;
     vy *= f;
     x += vx * h;
@@ -173,6 +175,7 @@ export function predictSamples(
   return out;
 }
 
+const near = (m: Match, q: PlayerS) => hyp(m.core.x - q.x, m.core.y - q.y) <= hyp(m.spare!.core.x - q.x, m.spare!.core.y - q.y);
 interface Plan {
   role: 0 | 1 | 2;
   tx: number;
@@ -203,6 +206,7 @@ export class Bot {
     pass: false,
   };
   private timer = 0;
+  private other = false;
   private hist: { x: number; y: number; vx: number; vy: number }[] = [];
   private holdLeft = 0;
   private striking = 0;
@@ -226,6 +230,11 @@ export class Bot {
     const p = m.players[this.seat],
       D = DIFFICULTY[this.diff];
     if (!p?.active || p.disconnected) return NO_INPUT;
+    coreOf(m, p);
+    if (m.swapped !== this.other) {
+      this.other = m.swapped;
+      this.hist = [];
+    }
     this.hist.push({ x: m.core.x, y: m.core.y, vx: m.core.vx, vy: m.core.vy });
     if (this.hist.length > 30) this.hist.shift();
     const live = m.phase === 'live' || m.phase === 'so_live';
@@ -256,7 +265,7 @@ export class Bot {
     // time to intercept: the core path a short way ahead
     let tgt = { x: c.x, y: c.y, t: 0 };
     const spd = TUNE.boostSpeed;
-    const samples = predictSamples(c.x, c.y, c.vx, c.vy, 0.1, 1.2, canBank(m));
+    const samples = predictSamples(c.x, c.y, c.vx, c.vy, 0.1, 1.2, canBank(m), special(m).drag);
     for (let k = 1; k < samples.length; k++) {
       const pr = samples[k],
         t = k * 0.1;
@@ -284,6 +293,8 @@ export class Bot {
         foeD = Math.min(...foes.map(dist), 9999);
       role = myD <= foeD * 1.15 || !coreInMyHalf ? 0 : 2;
     }
+    // with a second core about, whoever is nearest to this one goes for it
+    if (m.spare && role === 1 && !mates.some(q => q !== p && dist(q) < dist(p) && near(m, q))) role = 0;
     const caller = mates.find(q => q.human && q !== p && q.pingCd > 0),
       call = caller && answers(m.players, m.core, caller, caller.lastPing) === p.idx ? caller.lastPing : -1;
     if (call === CALL.PASS || call === CALL.SHOOT) role = 0;

@@ -10,6 +10,7 @@ import { ram } from './contact';
 import { noteTouch } from './touch';
 import { coreDrag, overHead, passes, receive, tackle, wallBack } from './flair';
 import { bank, homing } from './tricks';
+import { special } from './special';
 import { scoreGoal } from './flow';
 
 // ------------------------------------------------------------------ movement
@@ -89,11 +90,12 @@ export function contactN(s: Seg, r: { t: number; ox: number; oy: number; d2: num
 }
 export function moveCore(match: Match) {
   const c = match.core,
-    h = DT / TUNE.subSteps;
+    h = DT / TUNE.subSteps,
+    drag = special(match).drag;
   c.lastX = c.x;
   c.lastY = c.y;
   for (let s = 0; s < TUNE.subSteps; s++) {
-    const f = Math.exp(-TUNE.coreFriction * coreDrag(c) * h);
+    const f = Math.exp(-TUNE.coreFriction * coreDrag(c) * drag * h);
     c.vx *= f;
     c.vy *= f;
     if (c.curve > 0) {
@@ -130,7 +132,9 @@ export function moveCore(match: Match) {
   c.spin += (c.vx * 0.004 + c.vy * 0.0015) * DT * 6;
 }
 export function collideCore(match: Match) {
-  const c = match.core;
+  const c = match.core,
+    { mass, knocks } = special(match),
+    coreMass = TUNE.coreMass * mass;
   for (let pass = 0; pass < 2; pass++) {
     for (const s of CORE_WALLS) {
       const r = closest(s, c.x, c.y);
@@ -206,9 +210,10 @@ export function collideCore(match: Match) {
       const vn = (c.vx - p.vx) * nx + (c.vy - p.vy) * ny;
       if (vn < 0) {
         if (ram(match, p, -vn)) return;
-        const j = (-(1 + TUNE.playerE) * vn) / (1 / TUNE.coreMass + 1 / PLAYER_MASS);
-        c.vx += (nx * j) / TUNE.coreMass;
-        c.vy += (ny * j) / TUNE.coreMass;
+        if (knocks && -vn > 430 && struck?.kind === 1 && struck.team !== p.team) match.stagger(p, 0.45, -nx * 260, -ny * 260);
+        const j = (-(1 + TUNE.playerE) * vn) / (1 / coreMass + 1 / PLAYER_MASS);
+        c.vx += (nx * j) / coreMass;
+        c.vy += (ny * j) / coreMass;
         p.vx -= (nx * j) / PLAYER_MASS;
         p.vy -= (ny * j) / PLAYER_MASS;
         if (-vn > 60 && !touched) {

@@ -99,6 +99,7 @@ describe('store names', () => {
         "convergenceRun: kyntraze-convergence-run-v1",
         "beasts: kyntraze-beasts-v1",
         "arena: kyntraze-arena-v1",
+        "arenaGoals: kyntraze-arena-goals-v1",
         "nexus: kyntraze-nexus-v1",
         "bonds: kyntraze-bonds-v1",
         "nemesis: kyntraze-nemesis-v1",

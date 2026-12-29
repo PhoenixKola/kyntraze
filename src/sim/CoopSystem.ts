@@ -86,6 +86,7 @@ export const SHARED_KEYS = [
   'lastHit',
   'toll',
   'dealtBy',
+  'room',
   'nem',
   'odyssey',
   'lf',

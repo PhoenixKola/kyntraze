@@ -38,6 +38,7 @@ export interface Fighter {
   dazeImm: number;
   charging: MoveId | null;
   fainted: boolean;
+  /** drawn in its rare colour */ rare?: true;
   /** a deep bond: outlasts one felling blow per battle (2 while that blow is still landing) */ loyal?: 1 | 2;
 }
 export interface Delayed {
@@ -162,6 +163,7 @@ export function fighterFromCreature(c: Creature, opt: { duel?: boolean } = {}): 
     dazeImm: 0,
     charging: null,
     fainted: c.hp <= 0 && !opt.duel,
+    ...(c.rare && !opt.duel ? { rare: true as const } : {}),
   };
 }
 export const defaultRules = (over: Partial<Rules> = {}): Rules => ({

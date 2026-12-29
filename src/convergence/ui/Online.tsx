@@ -97,7 +97,7 @@ function Connect({
   setNet: (n: ConvergenceNet | null) => void;
   arenaOpen: ArenaKey[];
 }) {
-  const [name, setName] = useState(savedName() || 'Conductor'),
+  const [name, setName] = useState(savedName() || 'Player'),
     [code, setCode] = useState(''),
     [server, setServer] = useState(savedServer()),
     [adv, setAdv] = useState(false),
@@ -170,7 +170,7 @@ function Connect({
       label="Online tournament"
       className="cm-online"
       title="Play with friends"
-      sub="Two to eight players at one private table. AI conductors take the empty chairs."
+      sub="Two to eight players at one private table. Computer players take the empty chairs."
       scene={cvArt('home/online.webp')}
       onBack={onBack}
       backId="cv-ol-back"
@@ -396,7 +396,7 @@ function Lobby({ net, arenaOpen, onLeave }: { net: ConvergenceNet; arenaOpen: Ar
           >
             <img src={slotArt(i)} alt="" />
             <span>
-              <b>{s.kind === 'human' ? (i === room.you ? `${s.name} (you)` : s.name) : 'AI conductor'}</b>
+              <b>{s.kind === 'human' ? (i === room.you ? `${s.name} (you)` : s.name) : 'Computer'}</b>
               <small>{state(s)}</small>
             </span>
           </li>

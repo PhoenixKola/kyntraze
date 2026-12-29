@@ -33,7 +33,7 @@ export interface After {
 const LINE: Record<number, string> = {
   1: 'The board converges on you. Tournament champion.',
   2: 'One step from the crown. The final was close.',
-  3: 'A podium finish against seven conductors.',
+  3: 'A podium finish against seven rivals.',
   4: 'Top four: you read the field well.',
   5: 'Eliminated in the middle of the pack. Your build was close to turning.',
   6: 'An early exit. The shop, the economy or the front line asked more than you gave.',
@@ -154,7 +154,7 @@ export function EndScreen({
               <Face id={r.id} you={r.seat === 0} size={34} />
               <span>
                 <b>{r.seat === 0 ? 'You' : r.id.name}</b>
-                <small>{r.seat === 0 ? 'The Conductor' : online ? r.id.label : r.id.title}</small>
+                <small>{r.seat === 0 ? 'You' : online ? r.id.label : r.id.title}</small>
               </span>
               <small className="wl">
                 {r.wins} won, {r.losses} lost

@@ -12,7 +12,6 @@ import {
   fieldedDefs,
   fight,
   grantRelic,
-  isNeutralRound,
   locOf,
   newMatch,
   pairingsFor,
@@ -32,6 +31,7 @@ import { DOCTRINES } from '../../convergence/content/doctrines';
 import { NEUTRALS } from '../../convergence/content/neutrals';
 import { INVENTORY, RELICS } from '../../convergence/content/relics';
 import { activeTraits } from '../../convergence/content/synergy';
+import { neutralAt } from '../../convergence/core/pace';
 import { UNITS } from '../../convergence/content/units';
 import { simulate } from '../../convergence/core/battle';
 import { Rng } from '../../convergence/core/rng';
@@ -366,7 +366,7 @@ describe('neutrals and rounds', () => {
     });
   });
   it('rounds 1, 5, 9, 13, 17 and 21 are neutral and never damage another seat', () => {
-    expect([1, 2, 5, 9, 13, 17, 21, 22].map(isNeutralRound)).toEqual([true, false, true, true, true, true, true, false]);
+    expect([1, 2, 5, 9, 13, 17, 21, 22].map(round => !!neutralAt({ round }))).toEqual([true, false, true, true, true, true, true, false]);
     const m = newMatch(40, 3);
     for (const s of m.seats) {
       give(m, s, 'kai', 1, 40);

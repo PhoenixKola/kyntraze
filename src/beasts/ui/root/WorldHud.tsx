@@ -136,7 +136,7 @@ export function WorldPause({ journey, journal, world }: { journey: Journey; jour
             {journal.team.map(c => (
               <li key={c.uid} className={c.hp <= 0 ? 'down' : ''}>
                 <span className="pic bs-pausepic">
-                  <CreatureImg id={c.species} className="mini" />
+                  <CreatureImg id={c.species} rare={c.rare} className="mini" />
                 </span>
                 <b>{nameOf(c)}</b>
                 <em>Lv {c.level}</em>

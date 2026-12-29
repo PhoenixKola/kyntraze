@@ -11,7 +11,7 @@ import { completionPct, hasFlag, questState, zoneOpen, chapterOf } from '../core
 import { dexCounts, type Journal } from '../core/progress';
 import { AFFINITIES, type Affinity, type ZoneId } from '../core/types';
 import { statsFor } from '../core/stats';
-import { AFF_NAME, AffIcon, Coin, CreatureImg, Painting, bArt, creatureUrl } from './kit';
+import { AFF_NAME, AffIcon, Coin, CreatureImg, Painting, RareMark, bArt, creatureUrl } from './kit';
 import { Act, Book, Page, Ribbons, affVar, mapOf, pic, walk } from './Page';
 import { ROLE_SAY, STAT_NAMES } from './words';
 
@@ -58,6 +58,10 @@ export function JournalScreen({
             <dd>{cnt.owned}</dd>
           </div>
           <div>
+            <dt>rare colours</dt>
+            <dd>{Object.keys(j.rares).length}</dd>
+          </div>
+          <div>
             <dt>of the journey</dt>
             <dd>{completionPct(j)}%</dd>
           </div>
@@ -87,7 +91,8 @@ const SHOW = [
 function Species({ j }: { j: Journal }) {
   const [sel, setSel] = useState(SPECIES[0].id),
     [aff, setAff] = useState<Affinity | null>(null),
-    [only, setOnly] = useState<(typeof SHOW)[number][0]>('all');
+    [only, setOnly] = useState<(typeof SHOW)[number][0]>('all'),
+    [hue, setHue] = useState(false);
   const list = SPECIES.filter(s => (!aff || s.aff === aff) && (only === 'all' || (only === 'owned') === !!j.owned[s.id])),
     sp = SPECIES_BY_ID[sel],
     seen = !!j.seen[sel],
@@ -155,6 +160,7 @@ function Species({ j }: { j: Journal }) {
                 aria-label={j.seen[s.id] ? s.name : 'Unknown creature'}
               >
                 <CreatureImg id={s.id} silhouette={!j.seen[s.id]} />
+                {j.rares[s.id] && <RareMark title="Met in its rare colour" />}
                 <small>{j.seen[s.id] ? s.name : '?'}</small>
               </button>
             ))}
@@ -165,7 +171,12 @@ function Species({ j }: { j: Journal }) {
       right={
         <article className="bm-entry" key={sel} style={affVar(sel)}>
           <div className="art">
-            <Painting id={sel} hidden={!seen} />
+            <Painting id={sel} hidden={!seen} rare={hue && !!j.rares[sel]} />
+            {j.rares[sel] && (
+              <button type="button" className="bm-hue" aria-pressed={hue} onClick={() => setHue(h => !h)} data-testid="dex-rare">
+                <RareMark title="" /> Rare colour
+              </button>
+            )}
           </div>
           <header>
             <small>

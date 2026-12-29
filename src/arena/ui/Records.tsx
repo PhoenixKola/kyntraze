@@ -5,15 +5,19 @@ import { Num } from '../../ui/Num';
 import { HEROES } from '../content/kits';
 import { COSMETICS, COSMETIC_BY_ID, MILESTONES, type CosmeticKind, type Milestone } from '../content/progression';
 import { DRILLS } from '../core/drills';
+import { SPECIAL_TEXT } from '../core/special';
 import { HERO_IDS } from '../core/types';
 import type { Profile, RecordRow, Settings } from '../save/save';
+import type { GoalClip } from '../save/goals';
+import { Goals } from './Goals';
 import { Ic, type IconName } from './icons';
 import { Crest, Figure, Medal, Page, Pick, bg, tint } from './Page';
 import { arArt, portrait } from './kit';
 
-type Tab = 'records' | 'milestones' | 'cosmetics';
+type Tab = 'records' | 'goals' | 'milestones' | 'cosmetics';
 const TABS: { v: Tab; label: string }[] = [
   { v: 'records', label: 'Cabinet' },
+  { v: 'goals', label: 'Goals' },
   { v: 'milestones', label: 'Milestones' },
   { v: 'cosmetics', label: 'Locker room' },
 ];
@@ -208,7 +212,7 @@ function Cabinet({ profile, onPlay }: { profile: Profile; onPlay?: () => void })
                       {w === 'w' ? 'Won' : w === 'd' ? 'Drawn' : 'Lost'} with {HEROES[r.hero].name}
                     </b>
                     <small>
-                      {KIND_NAME[r.kind]}, {r.mode}
+                      {r.rule ? SPECIAL_TEXT[r.rule].name : KIND_NAME[r.kind]}, {r.mode}
                       {r.overtime ? ', overtime' : ''}, {new Date(r.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
                     </small>
                   </span>
@@ -369,13 +373,17 @@ export function RecordsScreen({
   onBack,
   onSettings,
   onPlay,
+  goals,
+  onGoals,
   initial = 'records',
 }: {
   profile: Profile;
   onBack: () => void;
   onSettings: (p: Partial<Settings>) => void;
   onPlay?: () => void;
-  initial?: 'records' | 'milestones' | 'cosmetics';
+  goals: GoalClip[];
+  onGoals: (g: GoalClip[]) => void;
+  initial?: Tab;
 }) {
   const [tab, setTab] = useState<Tab>(initial),
     done = MILESTONES.filter(m => profile.milestones[m.id]).length;
@@ -399,6 +407,7 @@ export function RecordsScreen({
               data-testid={`ar-tab-${x.v}`}
             >
               {x.label}
+              {x.v === 'goals' && goals.length > 0 && <em>{goals.length}</em>}
               {x.v === 'milestones' && (
                 <em>
                   {done}/{MILESTONES.length}
@@ -411,6 +420,8 @@ export function RecordsScreen({
     >
       {tab === 'records' ? (
         <Cabinet profile={profile} onPlay={onPlay} />
+      ) : tab === 'goals' ? (
+        <Goals goals={goals} settings={profile.settings} onGoals={onGoals} onPlay={onPlay} />
       ) : tab === 'milestones' ? (
         <Milestones profile={profile} />
       ) : (

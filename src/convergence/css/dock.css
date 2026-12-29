@@ -213,6 +213,12 @@
   translate: -50% 0;
   display: flex;
   gap: 0.6em;
+  transition: opacity 0.25s;
+}
+/* one thing at a time: the round is announced first */
+.cv-quick.wait {
+  opacity: 0;
+  pointer-events: none;
 }
 .cv-undo {
   display: flex;

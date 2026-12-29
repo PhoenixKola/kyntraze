@@ -75,7 +75,7 @@ export class ArenaView {
   parts: Particle[] = [];
   rises: Rise[] = [];
   ghosts: { x: number; y: number; idx: number; t: number }[] = [];
-  trail: Pt[] = [];
+  /** one for each core in play */ trails: [Pt[], Pt[]] = [[], []];
   lastHit: Team | -1 = -1;
   squash = 0;
   private kick = 0;
@@ -199,7 +199,7 @@ export class ArenaView {
   }
   clearFx() {
     this.parts = [];
-    this.trail = [];
+    this.trails = [[], []];
     this.ghosts = [];
     this.rises = [];
   }
@@ -234,12 +234,13 @@ export class ArenaView {
     this.ground.drawZones(b, rv);
     this.ground.drawMarkers(b);
     this.ground.drawGround(b, rv, o);
-    this.ground.drawCoreGround(b, rv);
+    const both = rv.spare ? [{ ...rv, core: rv.spare, other: !rv.other }, rv] : [rv];
+    for (const v of both) this.ground.drawCoreGround(b, v);
     this.actors.drawActors(b, rv, o);
     this.actors.drawFams(b, rv);
     this.fx.drawRises(b);
     this.fx.drawFx(b);
-    this.actors.drawCore(b, rv);
+    for (const v of both) this.actors.drawCore(b, v);
     if (!o.replay) this.actors.drawCalls(b, rv);
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.vignette();
@@ -301,20 +302,21 @@ export class ArenaView {
           tip(a, col, r + 3 * k);
           c.restore();
         });
-    mark(rv.core.x, rv.core.y, -10, (x, y, a) => {
-      c.save();
-      c.translate(x, y);
-      const im = this.imgs.cores[this.opts.coreSkin % 4];
-      light(c, 0, 0, r * 2.4, '#ffd36a', 0.8);
-      if (im) c.drawImage(im, -r, -r, r * 2, r * 2);
-      c.strokeStyle = '#fff';
-      c.lineWidth = 2;
-      c.beginPath();
-      c.arc(0, 0, r, 0, TAU);
-      c.stroke();
-      tip(a, '#ffd36a', r + 4 * k);
-      c.restore();
-    });
+    for (const q of rv.spare ? [rv.spare, rv.core] : [rv.core])
+      mark(q.x, q.y, -10, (x, y, a) => {
+        c.save();
+        c.translate(x, y);
+        const im = this.imgs.cores[this.opts.coreSkin % 4];
+        light(c, 0, 0, r * 2.4, '#ffd36a', 0.8);
+        if (im) c.drawImage(im, -r, -r, r * 2, r * 2);
+        c.strokeStyle = '#fff';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(0, 0, r, 0, TAU);
+        c.stroke();
+        tip(a, '#ffd36a', r + 4 * k);
+        c.restore();
+      });
   }
   private vig: { cv: HTMLCanvasElement; k: string } | null = null;
   private vignette() {

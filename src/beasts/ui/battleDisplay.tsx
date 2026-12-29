@@ -1,7 +1,7 @@
 import type { StatusId } from '../core/types';
 import { type BattleState, activeOf } from '../core/battle';
 import { useState, useEffect } from 'react';
-import { AFF_COLOR, AFF_NAME, AffIcon, Bar, STATUS_LABEL } from './kit';
+import { AFF_COLOR, AFF_NAME, AffIcon, Bar, RareMark, STATUS_LABEL } from './kit';
 import { Num } from '../../ui/Num';
 import type { Threat } from '../core/read';
 
@@ -76,8 +76,10 @@ export function Plate({
   hit,
   first,
   shown = [],
+  rare,
 }: {
   side: 0 | 1;
+  rare?: boolean;
   name: string;
   level: number;
   aff: keyof typeof AFF_COLOR;
@@ -105,6 +107,7 @@ export function Plate({
       </span>
       <div className="bs-plate-top">
         <b>{name}</b>
+        {rare && <RareMark />}
         <span className="lv">Lv {level}</span>
         <span className="hp">
           <Num value={left} />/{max}

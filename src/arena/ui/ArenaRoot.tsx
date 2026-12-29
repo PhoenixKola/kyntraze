@@ -21,6 +21,7 @@ import {
   type Setup,
   type Settings,
 } from '../save/save';
+import { MAX_GOALS, clearGoals, loadGoals, makeClip, writeGoals, type GoalClip } from '../save/goals';
 import type { MatchCtx, ModeApi, Screen } from './api';
 import { EndScreen } from './End';
 import { HeroesScreen } from './Heroes';
@@ -33,6 +34,7 @@ import { useAccess } from '../../ui/AccessRows';
 import { useToasts } from './kit';
 import { adviceFor, betterDifficulty } from '../core/advice';
 import { DIFFICULTY } from '../core/bot';
+import { SPECIAL_TEXT } from '../core/special';
 import { useEscapeBack } from '../../ui/useEscapeBack';
 
 const CupScreen = lazy(() => import('./CupScreen'));
@@ -48,7 +50,8 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
     [ctx, setCtx] = useState<MatchCtx | null>(null),
     [result, setResult] = useState<MatchResult | null>(null),
     [earned, setEarned] = useState<string[]>([]),
-    [ask, setAsk] = useState<string | null>(null);
+    [ask, setAsk] = useState<string | null>(null),
+    [goals, setGoals] = useState<GoalClip[]>(() => loadGoals(kv));
   const audio = useRef<ArenaAudio | null>(null),
     profileRef = useRef(profile),
     root = useRef<HTMLDivElement>(null),
@@ -192,6 +195,7 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
       arena: st.arena,
       duration: st.duration,
       goalLimit: st.goalLimit,
+      rule: st.rule,
       humanName: 'You',
       p2Name: 'P2',
     });
@@ -206,6 +210,7 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
           { name: 'Opposition', crest: (st.crest + 3) % 8 },
         ],
         again: startQuick,
+        subtitle: st.rule && SPECIAL_TEXT[st.rule].name,
         setup: true,
       },
       wantP2 && pads.length ? pads[0] : null,
@@ -220,7 +225,7 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
     let p = profileRef.current;
     const got: string[] = [];
     if (c.record !== false) {
-      const a = applyMatch(p, r, { seat: ses.localSeats[0] ?? 0, kind: c.kind, id: c.id });
+      const a = applyMatch(p, r, { seat: ses.localSeats[0] ?? 0, kind: c.kind, id: c.id, rule: ses.cfg.rule });
       p = a.profile;
       got.push(...a.earned);
     }
@@ -255,8 +260,31 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
   }, [profile.cup]);
   const doReset = useCallback(() => {
     clearProfile(kv);
+    clearGoals(kv);
+    setGoals([]);
     commit(blankProfile());
   }, [commit]);
+  const reel = session?.reel ?? [],
+    reelOf = (i: number) => reel.find(x => x.ev.scorer === result?.goals[i].scorer && x.ev.time === result.goals[i].time),
+    clipId = (i: number) => `${ctx?.id}-${i}`,
+    putGoals = (next: GoalClip[]) => {
+      setGoals(next);
+      if (!writeGoals(kv, next)) toasts.push('This goal is kept only until you close the game: the browser has no room left.');
+    };
+  const keep = result && {
+    can: result.goals.map((_, i) => (reelOf(i)?.frames.length ?? 0) > 20),
+    kept: result.goals.map((_, i) => goals.some(g => g.id === clipId(i))),
+    full: goals.length >= MAX_GOALS,
+    toggle: (i: number) => {
+      const id = clipId(i),
+        r = reelOf(i);
+      if (goals.some(g => g.id === id)) return putGoals(goals.filter(g => g.id !== id));
+      const before = result.goals.slice(0, i + 1),
+        count = (t: number) => before.filter(g => g.team === t).length,
+        clip = r && makeClip(id, r.ev, session!.cfg, r.frames, [count(0), count(1)]);
+      if (clip) putGoals([clip, ...goals]);
+    },
+  };
   const offline = !!ctx && (ctx.kind === 'quick' || ctx.kind === 'cup'),
     seat = session?.localSeats[0] ?? 0,
     level = result && ctx?.setup ? betterDifficulty(result, seat, profile.setup.difficulty) : null;
@@ -330,6 +358,7 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
               },
             }
           }
+          keep={keep ?? undefined}
           onSetup={ctx.setup ? () => leave('setup') : undefined}
           onMenu={() => leave(ctx.back === 'setup' ? 'home' : ctx.back)}
         />
@@ -350,6 +379,8 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
           onBack={() => setScreen('home')}
           onSettings={settings}
           onPlay={() => setScreen('setup')}
+          goals={goals}
+          onGoals={putGoals}
         />
       )}
       <Suspense

@@ -26,6 +26,8 @@ interface EndProps {
   /** one thing to practise */ advice?: Advice | null;
   onDrill?: (id: string) => void;
   /** a closer game after a one-sided one */ other?: { name: string; go: () => void } | null;
+  /** which goals can go into the collection, and which are in it */
+  keep?: { can: boolean[]; kept: boolean[]; full: boolean; toggle: (i: number) => void };
 }
 export function EndScreen({
   result: r,
@@ -40,6 +42,7 @@ export function EndScreen({
   advice,
   onDrill,
   other,
+  keep,
 }: EndProps) {
   const mine = (r.players.find(p => playerSeats.includes(p.idx))?.team ?? 0) as Team,
     won = r.winner === mine,
@@ -138,6 +141,27 @@ export function EndScreen({
                     >
                       {Math.round(g.speed / 10)} km/h
                     </em>
+                    {keep?.can[i] && (
+                      <button
+                        type="button"
+                        className="keep"
+                        aria-pressed={keep.kept[i]}
+                        aria-disabled={keep.full && !keep.kept[i]}
+                        onClick={() => (keep.kept[i] || !keep.full) && keep.toggle(i)}
+                        title={
+                          keep.kept[i]
+                            ? 'In your goal collection. Press to take it out.'
+                            : keep.full
+                              ? 'Your collection is full. Take a goal out under Records, Goals.'
+                              : 'Keep this goal. Watch it again under Records, Goals.'
+                        }
+                        aria-label={`Keep the goal at ${fmtClock(g.time)}`}
+                        data-testid={`ar-keep-${i}`}
+                      >
+                        <Ic n="star" size={14} />
+                        {keep.kept[i] ? 'Kept' : 'Keep'}
+                      </button>
+                    )}
                   </li>
                 ))
               ) : (

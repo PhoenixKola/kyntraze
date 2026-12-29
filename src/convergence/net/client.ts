@@ -26,7 +26,7 @@ const SPEC = {
   fatal: ['version', 'content', 'disabled'],
   words: linkWords('Convergence', 'table', {
     not_host: 'Only the host can do that.',
-    few: 'At least two connected players are needed. AI conductors fill the rest.',
+    few: 'At least two connected players are needed. Computer players fill the rest.',
     started: 'That tournament has already started.',
     disabled: 'Online Convergence is switched off on this server.',
     bad_message: 'The server did not understand that.',

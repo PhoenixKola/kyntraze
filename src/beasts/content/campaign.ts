@@ -93,6 +93,8 @@ export function wildTable(zone: ZoneId): WildEntry[] {
     return { species: s.id, weight: RW[s.rarity], lmin: late ? Math.min(hi, lo + 2) : lo, lmax: hi };
   });
 }
+/** Whatever lives wild, and what it grows into, can wear its rare colour; echoes never do. */
+export const canBeRare = (id: string) => SPECIES.some(s => s.id === id && s.rarity !== 'legend');
 export const STORY = {
   title: 'Fracture Beasts',
   chapters: [

@@ -28,6 +28,7 @@ import { CoachHint, LessonCoach } from './Coach';
 import { LessonComplete, type LessonEnd } from './Academy';
 import { LegendsOptions, Rules } from './Panels';
 import { AdventureResult, BossPanel, CueOverlay, type AdventureEnd } from './AdventureHud';
+import { PuzzlePlate, PuzzleResult, type PuzzleEnd } from './Puzzles';
 import { LinkNotice } from '../../ui/LinkNotice';
 import { OnlineBar, OnlineResult } from './OnlineHud';
 import { Dialog, Medal, lgArt } from './Kit';
@@ -55,8 +56,10 @@ export function DuelScreen({
   lesson,
   adventure,
   online,
+  puzzle,
 }: {
   /** set during an online friend duel */ online?: { session: OnlineSession; onTable: () => void };
+  /** a table to win this round */ puzzle?: PuzzleEnd;
   ctl: DuelController;
   onSettings: (s: Settings) => void;
   onRematch: () => void;
@@ -266,13 +269,14 @@ export function DuelScreen({
           {/* your hand */}
           <Hand duel={duel} choice={choice} reading={reading} dragging={dragging} ctl={ctl} />
           <RoundSign shown={shown} />
-          <StackView duel={duel} choice={choice} low={!!online} />
+          <StackView duel={duel} choice={choice} low={!!online} foe={ctl.foeName} />
           <Outcome duel={duel} reading={reading} />
           <div className="lg-left">
             {adventure && <BossPanel ctl={ctl} onInspect={card => setInspect({ card, at: 'field' })} />}
+            {puzzle && !ctl.over && <PuzzlePlate end={puzzle} />}
             {!ctl.run && <History feed={ctl.feed} log={ctl.log} onOpen={() => setHistory(true)} />}
           </div>
-          {!ctl.run && !adventure && <Talk ctl={ctl} foe={foeHero} />}
+          {!ctl.run && !adventure && !puzzle && <Talk ctl={ctl} foe={foeHero} />}
           <ActionButtons choice={choice} duel={duel} reading={reading} ctl={ctl} />
           {shownHint && !menu && !sel && (
             <CoachHint
@@ -355,7 +359,8 @@ export function DuelScreen({
               closeTestId="lg-look-x"
             />
           )}
-          <DuelPause duel={duel} reading={reading} ctl={ctl} adventure={adventure} online={online} onLeave={onLeave} />
+          <DuelPause duel={duel} reading={reading} ctl={ctl} adventure={adventure} online={online} puzzle={puzzle} onLeave={onLeave} />
+          {puzzle && ctl.over && <PuzzleResult ctl={ctl} end={puzzle} hero={stood(ctl.missed ? null : YOU)} onLeave={onLeave} />}
           {menu === 'concede' && !ctl.over && (
             <Ask
               title="Give up this duel?"

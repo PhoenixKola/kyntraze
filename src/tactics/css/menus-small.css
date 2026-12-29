@@ -796,3 +796,15 @@
 .tx-world.calm .tx-world-toast {
   animation-duration: 0.01s;
 }
+@media (max-height: 430px) {
+  .tm-title .col:has(.more > :nth-child(5)) header p {
+    display: none;
+  }
+  .tm-title .col:has(.more > :nth-child(5)) .door {
+    min-height: 6.6em;
+  }
+  .tm-title .more:has(> :nth-child(5)) button {
+    min-height: 2.8em;
+    padding-block: 0.25em;
+  }
+}

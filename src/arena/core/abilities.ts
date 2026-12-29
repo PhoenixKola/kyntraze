@@ -5,6 +5,7 @@ import type { Match } from './sim';
 import { gain, kindle } from './touch';
 import { AB, HEROES, TUNE, formMods } from '../content/kits';
 import { strikeArc } from './aim';
+import { coreNear } from './special';
 import { AIM_RANGE, CORE_R, DT, FIELD, HELD, PLAYER_R, type FamS, type FieldS, type PlayerS } from './types';
 
 /** Distance the pointer asked for, clamped to the ability's own range; pads and keyboards (no pointer) use the default. */
@@ -485,6 +486,7 @@ export function tickObjects(m: Match) {
     f.x = px;
     f.y = py;
     if (!f.used) {
+      coreNear(m, px, py);
       const c = m.core;
       let inReach = false;
       if (f.kind === 'phoenix') {

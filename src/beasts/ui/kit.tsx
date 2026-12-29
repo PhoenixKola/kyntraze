@@ -4,11 +4,12 @@ import { Meter } from '../../ui/Meter';
 import { Num } from '../../ui/Num';
 import { useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ASSET_BASE } from '../../app/assetBase';
+import { GD, bArt, creatureUrl } from './creatureUrl';
+import { useCreatureUrl } from './rare';
 import type { Affinity, Creature, StatusId } from '../core/types';
 import { SPECIES_BY_ID } from '../content/species';
 
-export const bArt = (p: string) => `${ASSET_BASE}art/beasts/${p}`;
+export { bArt, creatureUrl };
 export const AFF_COLOR: Record<Affinity, string> = {
   flame: '#e0602a',
   tide: '#2c9bb0',
@@ -244,26 +245,6 @@ export function Bar({
     </Meter>
   );
 }
-const GD = new Set([
-  'moss_golem',
-  'briar_sentinel',
-  'ember_warden',
-  'cinder_colossus',
-  'brine_leviathan',
-  'tide_oracle',
-  'nimbus_hawk',
-  'tempest_roc',
-  'obsidian_titan',
-  'gloom_weaver',
-  'aegis_hound',
-  'fracture_avatar',
-  'fold_seraph',
-]);
-/** a species draws the frame art it declares (a registered species may reuse an existing body) */
-export const creatureUrl = (id: string) => {
-  const art = SPECIES_BY_ID[id]?.art ?? id;
-  return bArt(`${GD.has(art) ? 'gd' : 'sp'}/${art}.webp`);
-};
 /** The creature illustration. `facing` flips the right-facing art; scale keeps small species smaller than evolved ones. */
 export function CreatureImg({
   id,
@@ -271,18 +252,21 @@ export function CreatureImg({
   className = '',
   scale,
   silhouette,
+  rare,
 }: {
   id: string;
   facing?: 'left' | 'right';
   className?: string;
   scale?: boolean;
   silhouette?: boolean;
+  rare?: boolean;
 }) {
-  const sp = SPECIES_BY_ID[id];
+  const sp = SPECIES_BY_ID[id],
+    url = useCreatureUrl(id, rare);
   return (
     <img
       className={`bs-creature ${className} ${silhouette ? 'sil' : ''}`}
-      src={creatureUrl(id)}
+      src={url ?? undefined}
       alt={silhouette ? 'Unknown creature' : (sp?.name ?? id)}
       draggable={false}
       style={{ transform: facing === 'left' ? 'scaleX(-1)' : undefined, ...(scale && sp ? { ['--sc' as string]: sp.scale } : {}) }}
@@ -320,12 +304,24 @@ export const paintingUrl = (id: string) => {
 export const evoSceneUrl = (a: Affinity) => bArt(`reveal/evo_${a}.webp`);
 const warmed = new Map<string, HTMLImageElement>();
 /** A creature's painting, or the creature standing in its element's painted place when it has no painting of its own. */
-export function Painting({ id, hidden }: { id: string; hidden?: boolean }) {
-  const own = hidden ? null : paintingUrl(id);
+/** marks a creature in its rare colour */
+export const RareMark = ({ title = 'Rare colour' }: { title?: string }) => (
+  <i className="bs-rare" role="img" aria-label={title} title={title} />
+);
+/** what glitters around a creature in its rare colour */
+export const Glints = () => (
+  <span className="bs-glints" aria-hidden="true">
+    {Array.from({ length: 7 }, (_, i) => (
+      <i key={i} style={{ left: `${(i * 37 + 8) % 92}%`, top: `${(i * 53 + 6) % 78}%`, animationDelay: `${i * 0.43}s` }} />
+    ))}
+  </span>
+);
+export function Painting({ id, hidden, rare }: { id: string; hidden?: boolean; rare?: boolean }) {
+  const own = hidden || rare ? null : paintingUrl(id);
   return (
     <div className={`bs-paint ${own ? '' : 'place'}`}>
       <img src={own ?? evoSceneUrl(SPECIES_BY_ID[id].aff)} alt="" draggable={false} />
-      {!own && <CreatureImg id={id} silhouette={hidden} />}
+      {!own && <CreatureImg id={id} silhouette={hidden} rare={rare} />}
     </div>
   );
 }

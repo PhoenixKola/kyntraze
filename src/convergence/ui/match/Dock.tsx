@@ -170,7 +170,7 @@ export function BenchAndShop({
         })}
       </div>
       {phase === 'prep' && !drag && !scoutSeat && (state.sale || free > 0) && (
-        <div className="cv-quick">
+        <div className={`cv-quick ${state.banner ? 'wait' : ''}`}>
           {state.sale && (
             <button type="button" className="cv-undo" onClick={actions.doUndo} data-testid="cv-undo-sale">
               <kbd>Z</kbd>

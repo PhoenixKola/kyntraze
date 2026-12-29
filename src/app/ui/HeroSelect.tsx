@@ -228,6 +228,7 @@ interface Props {
   onProgress: (tab: ProgressTab) => void;
   onBack: () => void;
   onStart: () => void;
+  onPractise: () => void;
   seed: string;
   onSeed: (value: string) => void;
   arena: ArenaId;
@@ -244,6 +245,7 @@ export function HeroSelect({
   onProgress,
   onBack,
   onStart,
+  onPractise,
   seed,
   onSeed,
   arena,
@@ -303,7 +305,7 @@ export function HeroSelect({
         <header className="hs-name">
           <p className="hs-title">{sel.title.charAt(0) + sel.title.slice(1).toLowerCase()}</p>
           <h3>{sel.name}</h3>
-          <p className="hs-style">{STYLE[sel.id] ?? view?.style ?? sel.role}</p>
+          <p className="hs-style">{(STYLE[sel.id] ?? view?.style ?? sel.role).replaceAll(' · ', '\u00a0· ')}</p>
           <p className="hs-fantasy">{FANTASY[sel.id] ?? view?.fantasy ?? ''}</p>
         </header>
         {art && (
@@ -477,6 +479,15 @@ export function HeroSelect({
           <Cta onClick={onStart} testId="start-run" sub={`${nice(sel.name)} · ${nice(modeName ?? 'Classic')}`}>
             Deploy
           </Cta>
+          <button
+            type="button"
+            className="hs-practise"
+            onClick={onPractise}
+            data-testid="practice-room"
+            title="Any form and build, targets that never fall, damage per second"
+          >
+            Practice room
+          </button>
         </div>
       </aside>
       <ArtCover />

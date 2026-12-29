@@ -7,6 +7,7 @@ import { COSMETICS, FREE_COSMETICS, MILESTONES, isArena, type ArenaId } from '..
 import { DEFAULT_BINDINGS, type Action, type Bindings } from '../presentation/input';
 import { DEFAULT_LEVELS } from '../presentation/audio';
 import { DRILLS } from '../core/drills';
+import { isRule, type SpecialRule } from '../core/special';
 import { HERO_IDS, type Difficulty, type HeroId, type ModeId } from '../core/types';
 
 export const SAVE_VERSION = 1,
@@ -52,6 +53,7 @@ export interface Setup {
   mate: HeroId | null;
   mate2: HeroId | null;
   p2: boolean;
+  /** a special rule, or none */ rule?: SpecialRule;
   clubName: string;
   crest: number;
 }
@@ -71,6 +73,7 @@ export interface RecordRow {
   reason: string;
   arena: string;
   overtime: boolean;
+  rule?: SpecialRule;
   abandoned?: boolean;
 }
 export interface Totals {
@@ -276,6 +279,7 @@ export function parseProfile(text: string): { ok: true; profile: Profile } | { o
     mate: su.mate ? hero(su.mate, 'ren') : null,
     mate2: su.mate2 ? hero(su.mate2, 'sora') : null,
     p2: bool(su.p2, false),
+    rule: isRule(su.rule) ? su.rule : undefined,
     clubName: typeof su.clubName === 'string' ? su.clubName.trim().slice(0, 18) || ds.clubName : ds.clubName,
     crest: Math.round(num(su.crest, 0, 7, 0)),
   };
@@ -306,6 +310,7 @@ export function parseProfile(text: string): { ok: true; profile: Profile } | { o
         reason: String(q.reason ?? '').slice(0, 20),
         arena: String(q.arena ?? '').slice(0, 16),
         overtime: bool(q.overtime, false),
+        rule: isRule(q.rule) ? q.rule : undefined,
         abandoned: q.abandoned === true || undefined,
       };
     })

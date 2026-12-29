@@ -155,8 +155,15 @@ export class Overheads {
           .setText(note)
           .setPosition(x, under + (a.statuses.length ? 34 : 9))
           .setVisible(true);
-      const named = on || v.boss;
-      if (named) o.name.setPosition(x, y - 12).setVisible(true);
+      // everyone is named; the one you aim at stands out
+      const lit = on || v.boss,
+        named = lit || picking;
+      if (named)
+        o.name
+          .setPosition(x, y - 12)
+          .setScale(lit ? 1 : 0.84)
+          .setAlpha(lit ? 1 : 0.85)
+          .setVisible(true);
       if (aim) {
         o.dmg
           .setText(aim.shield <= 0 ? '0' : `${aim.total}`)
@@ -186,11 +193,16 @@ export class Overheads {
         .setPosition(x, iy)
         .setDisplaySize(r * 1.55, r * 1.55)
         .setVisible(true);
-      if (on)
+      if (picking) {
         o.act
           .setText(ab.name)
-          .setPosition(x + r + 7, iy)
-          .setVisible(true);
+          .setScale(on ? 1 : 0.84)
+          .setAlpha(on ? 1 : 0.85)
+          .setPosition(x + r + 7, iy);
+        const end = x + r + 9 + o.act.displayWidth,
+          crowded = [...this.scene.foes].some(([q, f]) => q !== id && !f.ko && f.x > x && f.x - 20 < end && Math.abs(f.y - v.y) < 60);
+        o.act.setVisible(on || (!crowded && end < SW - 8));
+      }
       if (picking)
         for (const t of it.targets) {
           const hv = this.scene.heroes.get(t);

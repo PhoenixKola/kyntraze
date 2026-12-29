@@ -12,6 +12,16 @@ import type { Difficulty } from '../content/contracts';
 import { ENCOUNTERS } from '../content';
 import { battleTitle, mark, newCampaign, roster, settle, wake } from '../campaign/state';
 import { blankProfile, claimVictory, contractOptions, contractSeed, spendSupplies, type Reward } from '../progression/profile';
+import {
+  fightAt,
+  gauntletOptions,
+  gauntletSeed,
+  settleFight,
+  startGauntlet,
+  takeOffer,
+  type Fought,
+  type GauntletRun,
+} from '../progression/gauntlet';
 import { BattleController, type Result, type TacticsSettings } from '../presentation/BattleController';
 import { BattleScene } from '../presentation/BattleScene';
 import { txDuck, txMusic, txStop } from '../presentation/audio';
@@ -25,11 +35,12 @@ import { FormReveal } from '../../ui/FormReveal';
 import { art } from './format';
 import type { MenuTab } from './CampMenu';
 import { PartySelect } from './PartySelect';
+import { Gauntlet, fights } from './Gauntlet';
 import { Practice } from './Practice';
 import { TacticsTitle } from './TacticsTitle';
 import { WorldScreen, type Origin } from './WorldScreen';
 
-type Mode = 'practice' | 'contract';
+type Mode = 'practice' | 'contract' | 'gauntlet';
 interface Run {
   id: string;
   seed: number;
@@ -42,6 +53,7 @@ interface Run {
   restore?: string;
   bag?: Record<string, number>;
   /** the timing trainer against one attack */ drill?: DrillMove;
+  /** which fight of a gauntlet this is */ place?: number;
   serial: number;
 }
 interface Pick {
@@ -49,8 +61,9 @@ interface Pick {
   mode: Mode;
   from: Origin;
   needs?: string;
+  /** the gauntlet run this party would start */ seed?: number;
 }
-type Screen = 'title' | 'world' | 'practice';
+type Screen = 'title' | 'world' | 'practice' | 'gauntlet';
 const seedNow = () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) & 0x7fffffff;
 
 function Battle({
@@ -77,15 +90,17 @@ function Battle({
   onWake: () => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
-  const [reward, setReward] = useState<Reward | null>(null);
+  const [reward, setReward] = useState<Reward | null>(null),
+    [fought, setFought] = useState<Fought | null>(null);
   const contract = run.mode === 'contract',
+    gauntlet = run.mode === 'gauntlet',
     story = contract && run.from === 'story';
   // biome-ignore lint/correctness/useExhaustiveDependencies: a battle is created once per run; settings are applied live below
   const ctl = useMemo(() => {
     // what the bag held at the last write: only the difference is taken from the profile
     let bag = { ...(run.bag ?? run.options?.supplies ?? {}) };
-    // a practice battle never overwrites or clears a suspended story battle
-    const keeps = () => !contract && saveRef.current.session?.mode === 'contract';
+    // a practice battle never overwrites or clears a suspended story battle, and a gauntlet keeps its own place
+    const keeps = () => gauntlet || (!contract && saveRef.current.session?.mode === 'contract');
     const hooks = {
       onSafe: (json: string, st: BattleState) => {
         if (keeps()) return;
@@ -101,7 +116,7 @@ function Battle({
             party: run.party,
             snapshot: json,
             at: Date.now(),
-            mode: run.mode,
+            mode: contract ? 'contract' : 'practice',
             from: run.from,
             bag,
           },
@@ -109,6 +124,12 @@ function Battle({
       },
       // the reward, the record and the cleared battle are one write: a reload can never claim it twice or lose it
       onOver: (r: Result, st: BattleState) => {
+        if (gauntlet) {
+          const done = settleFight(saveRef.current.gauntlet, st);
+          persist({ ...saveRef.current, gauntlet: done.gauntlet });
+          setFought(done.fought);
+          return;
+        }
         let profile = saveRef.current.profile;
         if (contract && r.outcome === 'won') {
           const c = claimVictory(profile, run.id, st, bag);
@@ -180,6 +201,13 @@ function Battle({
     };
   }, [ctl]);
   const endings = (outcome: 'won' | 'lost'): Ending[] => {
+    if (gauntlet)
+      return outcome === 'won'
+        ? [{ id: 'tx-gauntlet-next', label: 'Choose what to take along', run: onBack }]
+        : [
+            { id: 'tx-retry', label: 'Start a new run', run: onRetry },
+            { id: 'tx-exit', label: 'Back to the gauntlet', run: onBack },
+          ];
     const again: Ending = { id: 'tx-retry', label: outcome === 'won' ? 'Fight again' : 'Try again', run: onRetry },
       back: Ending = {
         id: 'tx-exit',
@@ -190,9 +218,15 @@ function Battle({
     return outcome === 'won' ? [back] : [again, { id: 'tx-wake', label: 'Wake at the last rest point', run: onWake }];
   };
   const campaign = saveRef.current.campaign;
-  const note = !contract
-    ? 'Practice battle: no rewards, nothing here touches your story or Fracture Rush.'
-    : 'No reward. Supplies you used are gone; your party is as it was before the fight.';
+  const note = gauntlet
+    ? fought?.won
+      ? fought.best
+        ? 'Your longest run so far.'
+        : 'Health carries over to the next fight.'
+      : `The run ends after ${fights(fought?.cleared ?? 0)} won.`
+    : !contract
+      ? 'Practice battle: no rewards, nothing here touches your story or Fracture Rush.'
+      : 'No reward. Supplies you used are gone; your party is as it was before the fight.';
   return (
     <div className="tx-wrap" style={{ '--bg': `url(${art(`${ENCOUNTERS[run.id].arena}_bg.webp`)})` } as CSSProperties}>
       <div className="tx-bleed" aria-hidden="true" />
@@ -202,12 +236,19 @@ function Battle({
           ctl={ctl}
           settings={settings}
           contract={contract}
+          gauntlet={gauntlet}
           reward={reward}
-          title={contract ? battleTitle(run.id) : undefined}
+          title={contract ? battleTitle(run.id) : gauntlet ? `Fight ${run.place}: ${ENCOUNTERS[run.id].name}` : undefined}
           joined={contract && campaign ? roster(campaign) : undefined}
           note={note}
           endings={endings}
-          leaveLabels={contract ? ['Save and quit to title', 'Retreat'] : ['Save and leave', run.drill ? 'End training' : 'End practice']}
+          leaveLabels={
+            contract
+              ? ['Save and quit to title', 'Retreat']
+              : gauntlet
+                ? ['Save and leave', 'End this run']
+                : ['Save and leave', run.drill ? 'End training' : 'End practice']
+          }
           onRetry={onRetry}
           onSettings={onSettings}
           onSuspend={onSuspend}
@@ -266,7 +307,29 @@ export function TacticsRoot({ onExit, entry }: { onExit: () => void; entry?: str
   useCalm(save.settings.reduced);
   const settings = save.settings;
   const setSettings = (s: TacticsSettings) => persist({ ...saveRef.current, settings: s });
+  const gauntletFight = (g: GauntletRun) => {
+    setPicking(null);
+    setRun({
+      id: fightAt(g),
+      seed: gauntletSeed(g),
+      training: false,
+      party: g.party,
+      mode: 'gauntlet',
+      from: 'archive',
+      options: gauntletOptions(g),
+      place: g.fight,
+      serial: ++serial.current,
+    });
+  };
+  const newGauntlet = (party: string[], seed = seedNow()) => {
+    const g = startGauntlet(seed, party);
+    persist({ ...saveRef.current, gauntlet: { ...saveRef.current.gauntlet, run: g } });
+    setScreen('gauntlet');
+    gauntletFight(g);
+  };
+  const endGauntlet = () => persist({ ...saveRef.current, gauntlet: { ...saveRef.current.gauntlet, run: null } });
   const start = (p: Pick, party: string[], tr = training) => {
+    if (p.mode === 'gauntlet') return newGauntlet(party, p.seed);
     if (p.mode === 'practice') {
       setPicking(null);
       setRun({ id: p.id, seed: seedNow(), training: tr, party, mode: p.mode, from: p.from, serial: ++serial.current });
@@ -324,7 +387,7 @@ export function TacticsRoot({ onExit, entry }: { onExit: () => void; entry?: str
   const newGame = (difficulty: Difficulty) => {
     const s = saveRef.current;
     const fresh = unlocked ? unlockedNewGame(difficulty) : { profile: { ...blankProfile(), difficulty }, campaign: newCampaign() };
-    persist({ ...blankSave(), settings: s.settings, records: s.records, ...fresh });
+    persist({ ...blankSave(), settings: s.settings, records: s.records, gauntlet: s.gauntlet, ...fresh });
     setMenu(null);
     setScreen('world');
   };
@@ -348,7 +411,7 @@ export function TacticsRoot({ onExit, entry }: { onExit: () => void; entry?: str
   );
   if (run) {
     const back = () =>
-      leaveRun(run.mode === 'practice' ? 'practice' : 'world', run.from === 'archive' && run.mode === 'contract' ? 'archive' : null);
+      leaveRun(run.mode === 'contract' ? 'world' : run.mode, run.from === 'archive' && run.mode === 'contract' ? 'archive' : null);
     return (
       <Battle
         key={run.serial}
@@ -361,6 +424,10 @@ export function TacticsRoot({ onExit, entry }: { onExit: () => void; entry?: str
         onSuspend={() => leaveRun(run.mode === 'practice' ? 'practice' : 'title')}
         onLeave={() => {
           if (run.drill) return back();
+          if (run.mode === 'gauntlet') {
+            endGauntlet();
+            return back();
+          }
           if (run.mode === 'contract' || saveRef.current.session?.mode !== 'contract') persist({ ...saveRef.current, session: null });
           back();
         }}
@@ -386,7 +453,7 @@ export function TacticsRoot({ onExit, entry }: { onExit: () => void; entry?: str
         profile={story ? save.profile : undefined}
         joined={joined}
         required={picking.needs}
-        title={story ? battleTitle(picking.id) : undefined}
+        title={story ? battleTitle(picking.id) : picking.mode === 'gauntlet' ? 'Who fights the gauntlet?' : undefined}
         notice={said}
         onBack={() => {
           setPicking(null);
@@ -421,6 +488,23 @@ export function TacticsRoot({ onExit, entry }: { onExit: () => void; entry?: str
         }}
       />
     );
+  if (screen === 'gauntlet')
+    return (
+      <Gauntlet
+        kept={save.gauntlet}
+        onStart={() => {
+          const seed = seedNow();
+          setPicking({ id: fightAt(startGauntlet(seed, save.party)), mode: 'gauntlet', from: 'archive', seed });
+        }}
+        onFight={() => save.gauntlet.run && gauntletFight(save.gauntlet.run)}
+        onTake={id => {
+          const g = saveRef.current.gauntlet;
+          if (g.run) persist({ ...saveRef.current, gauntlet: { ...g, run: takeOffer(g.run, id) } });
+        }}
+        onStop={endGauntlet}
+        onBack={() => setScreen('title')}
+      />
+    );
   if (screen === 'practice')
     return (
       <Practice
@@ -450,12 +534,14 @@ export function TacticsRoot({ onExit, entry }: { onExit: () => void; entry?: str
     <TacticsTitle
       campaign={save.campaign}
       profile={save.profile}
+      gauntlet={save.gauntlet}
       settings={settings}
       note={note}
       onNote={() => setNote('')}
       onContinue={cont}
       onNew={newGame}
       onPractice={() => setScreen('practice')}
+      onGauntlet={() => setScreen('gauntlet')}
       onSettings={setSettings}
       onExit={onExit}
       unlocked={unlocked}

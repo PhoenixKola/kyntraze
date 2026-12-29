@@ -13,6 +13,7 @@ import { PAY, cap, starterOwned } from '../collection/economy';
 import { isStandard } from '../content/cards';
 import { ALL_DECKS } from '../content/decks';
 import type { HeroId } from '../core/types';
+import { PUZZLES } from '../tutorial/puzzles';
 import { blankAdventure, validateProfile, validateRun, type AdventureSave } from '../adventure/store';
 
 export const SAVE_VERSION = 4,
@@ -68,6 +69,7 @@ export interface LegendsSave {
   ledger: string[];
   decks: Preset[];
   academy: Academy;
+  /** solved "win this round" tables */ puzzles: string[];
   lab: Lab;
   /** B50: the run in progress (at most one) and what you have ever done on the paths */ adventure: AdventureSave;
 }
@@ -94,6 +96,7 @@ export const blankSave = (): LegendsSave => ({
   ledger: [],
   decks: [],
   academy: { done: [], mistakes: {}, graduated: false },
+  puzzles: [],
   lab: { deck: 'kai', foe: 'ren', tier: 'adept', scenario: 'duel', speed: 'normal' },
   adventure: blankAdventure(),
 });
@@ -169,6 +172,7 @@ export function validate(raw: unknown): LegendsSave | null {
       ),
       graduated: ac.graduated === true,
     },
+    puzzles: Array.isArray(o.puzzles) ? PUZZLES.map(p => p.id).filter(id => (o.puzzles as unknown[]).includes(id)) : [],
     lab: {
       deck: known(lb.deck) ? lb.deck : 'kai',
       foe: ALL_DECKS.some(d => d.id === lb.foe) ? (lb.foe as string) : 'ren',

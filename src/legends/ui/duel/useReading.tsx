@@ -106,8 +106,8 @@ export function useReading({
         ? `Waiting for ${online.session.foe}`
         : ctl.thinking
           ? ctl.thought
-            ? `Opponent: ${ctl.thought.toLowerCase()}…`
-            : 'Opponent is thinking…'
+            ? `${ctl.foeName}: ${ctl.thought.toLowerCase()}…`
+            : `${ctl.foeName} is thinking…`
           : '';
     if (def && sel?.kind === 'card') {
       if (needSlot && sel.slot === null) return `Choose a slot for ${def.name}`;
@@ -125,7 +125,7 @@ export function useReading({
     if (view.phase === 'window')
       return view.stack.length ? 'Answer with a Reactive Technique, or let it resolve' : 'Answer the attack, or let it resolve';
     return ctl.lastPass === THEM
-      ? 'Opponent passed. Passing now ends the round'
+      ? `${ctl.foeName} passed. Passing now ends the round`
       : awakening
         ? 'Your champion can awaken'
         : fusion
@@ -214,7 +214,7 @@ export function useReading({
       <Medallion
         side={side}
         seat={shown.players[side]}
-        name={side === YOU ? 'YOU' : online ? online.session.foe : (view.pve?.name ?? 'OPPONENT')}
+        name={side === YOU ? 'YOU' : online ? online.session.foe : ctl.foeName}
         face={side === YOU ? faceOf(ctl.deck.heroes[0]) : foeFace}
         token={shown.token === side ? (shown.tokenUsed ? 'spent' : 'ready') : null}
         threat={threat}

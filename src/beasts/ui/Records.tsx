@@ -19,6 +19,8 @@ export function Records({ journal: j, onClose }: { journal: Journal; onClose: ()
     ['Creatures that fell', `${r.faints}`],
     ['Bindings made', `${r.binds}`],
     ['Evolutions', `${r.evolutions}`],
+    ['Echo Tower', j.tower.best ? `Floor ${j.tower.best}` : 'Not climbed'],
+    ['Rare colours', `${Object.keys(j.rares).length}`],
     ['Friend duels', `${r.duelWins} won, ${r.duelLosses} lost`],
     ['Steps walked', Math.round(r.steps / 40).toLocaleString('en')],
     ['Time on the road', `${Math.floor(mins / 60)} h ${mins % 60} min`],

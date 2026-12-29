@@ -139,11 +139,11 @@ export const Book = ({ left, right, turn, className = '' }: { left: ReactNode; r
   </div>
 );
 /** Creatures standing side by side on painted ground, each on its own shadow. */
-export const Standing = ({ team, className = '' }: { team: readonly Pick<Creature, 'species'>[]; className?: string }) => (
+export const Standing = ({ team, className = '' }: { team: readonly Pick<Creature, 'species' | 'rare'>[]; className?: string }) => (
   <span className={`bm-standing ${className}`} aria-hidden="true">
     {team.map((c, i) => (
       <span key={i} style={{ '--i': i } as CSSProperties}>
-        <CreatureImg id={c.species} scale />
+        <CreatureImg id={c.species} rare={c.rare} scale />
       </span>
     ))}
   </span>

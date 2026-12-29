@@ -1,5 +1,6 @@
 /** Fracture Arena rules layer: plain data and constants only. No DOM, Phaser or clocks. Field units are logical (1600 x 900). */
 import { idsFor, type ModeCharacterId } from '../../characters/catalog';
+import type { SpecialRule } from './special';
 export const RULES_VERSION = 6;
 export const TICK_RATE = 60,
   DT = 1 / TICK_RATE;
@@ -99,6 +100,7 @@ export interface MatchCfg {
   /** practice only: kits free to switch, no clock */ noClock?: boolean;
   fixture?: boolean;
   debugForms?: boolean;
+  /** offline quick matches only */ rule?: SpecialRule;
 }
 export interface ZoneS {
   id: number;

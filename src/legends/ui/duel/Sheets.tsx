@@ -11,6 +11,7 @@ import type { Duel } from './useDuel';
 import type { Reading } from './useReading';
 import type { AdventureEnd } from '../AdventureHud';
 import type { OnlineSession } from '../../net/session';
+import type { PuzzleEnd } from '../Puzzles';
 /** The card you are reading, full size. */
 export function FocusCard({ reading, duel, ctl }: { reading: Reading; duel: Duel; ctl: DuelController }) {
   const { focusCard, marksOf } = reading;
@@ -133,6 +134,7 @@ export function DuelPause({
   ctl,
   adventure,
   online,
+  puzzle,
   onLeave,
 }: {
   duel: Duel;
@@ -140,6 +142,7 @@ export function DuelPause({
   ctl: DuelController;
   adventure: AdventureEnd | undefined;
   online: { session: OnlineSession; onTable: () => void } | undefined;
+  puzzle: PuzzleEnd | undefined;
   onLeave: () => void;
 }) {
   const { menu, view, setMenu } = duel;
@@ -171,32 +174,52 @@ export function DuelPause({
             testId: 'lg-pause-options',
             run: () => setMenu('options'),
           },
-          ...(ctl.run
-            ? []
-            : [
+          ...(puzzle
+            ? [
                 {
-                  id: 'concede',
-                  label: 'Concede',
-                  hint: adventure ? 'Gives up this duel and ends the run.' : 'Gives up this duel.',
-                  tone: 'danger' as const,
-                  testId: 'lg-concede',
-                  run: () => setMenu('concede'),
+                  id: 'retry',
+                  label: 'Start again',
+                  hint: 'Sets the table as it was.',
+                  testId: 'lg-puzzle-again',
+                  run: puzzle.onRetry,
                 },
-              ]),
+              ]
+            : ctl.run
+              ? []
+              : [
+                  {
+                    id: 'concede',
+                    label: 'Concede',
+                    hint: adventure ? 'Gives up this duel and ends the run.' : 'Gives up this duel.',
+                    tone: 'danger' as const,
+                    testId: 'lg-concede',
+                    run: () => setMenu('concede'),
+                  },
+                ]),
           {
             id: 'leave',
-            label: ctl.run ? 'Leave the lesson' : online ? 'Leave the table' : adventure ? 'Back to the paths' : 'Leave',
-            hint: ctl.run
-              ? 'Return to the Academy.'
-              : online
-                ? 'This forfeits the duel.'
-                : adventure
-                  ? ctl.options.onMove
-                    ? 'Your place is kept: the duel continues when you return.'
-                    : 'This practice is not kept.'
-                  : ctl.options.onMove
-                    ? 'Your place is kept: continue from the Legends title.'
-                    : 'The duel is not saved.',
+            label: puzzle
+              ? 'Back to the puzzles'
+              : ctl.run
+                ? 'Leave the lesson'
+                : online
+                  ? 'Leave the table'
+                  : adventure
+                    ? 'Back to the paths'
+                    : 'Leave',
+            hint: puzzle
+              ? 'Choose another table.'
+              : ctl.run
+                ? 'Return to the Academy.'
+                : online
+                  ? 'This forfeits the duel.'
+                  : adventure
+                    ? ctl.options.onMove
+                      ? 'Your place is kept: the duel continues when you return.'
+                      : 'This practice is not kept.'
+                    : ctl.options.onMove
+                      ? 'Your place is kept: continue from the Legends title.'
+                      : 'The duel is not saved.',
             testId: 'lg-leave',
             run: onLeave,
           },
@@ -233,6 +256,7 @@ export function DuelResult({
   return (
     ctl.over &&
     !ctl.run &&
+    !ctl.options.puzzle &&
     !adventure &&
     !online &&
     view.outcome && (

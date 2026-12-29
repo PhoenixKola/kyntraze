@@ -5,6 +5,7 @@ import { ARENAS, type ArenaId } from '../save/save';
 import { arenaCard } from '../presentation/arenaArt';
 import { MILESTONES, unlockedArenas, type Progress } from '../core/progress';
 import { RULES } from '../core/match';
+import { SHORT } from '../core/pace';
 import { UNITS } from '../content/units';
 import { cvArt } from './kit';
 import { Act, Page, bg } from './Page';
@@ -33,13 +34,15 @@ export function Setup({
   progress,
   unlockAll,
   arena,
+  short: was,
   onStart,
   onBack,
 }: {
   progress: Progress;
   unlockAll: boolean;
   arena: ArenaId;
-  onStart: (d: Difficulty, a: ArenaId, seed: number | null) => void;
+  /** the length played last */ short: boolean;
+  onStart: (d: Difficulty, a: ArenaId, seed: number | null, short: boolean) => void;
   onBack: () => void;
 }) {
   const rec = recommended(progress),
@@ -47,7 +50,8 @@ export function Setup({
     [d, setD] = useState<Difficulty>(progress.played ? progress.difficulty : rec.d),
     [a, setA] = useState<ArenaId>(open.includes(arena) ? arena : open[0]),
     [seedText, setSeed] = useState(''),
-    [adv, setAdv] = useState(false);
+    [adv, setAdv] = useState(false),
+    [short, setShort] = useState(was);
   const seed = /^\d{1,10}$/.test(seedText.trim()) && Number(seedText) > 0 && Number(seedText) <= 4294967295 ? Number(seedText) : null,
     badSeed = seedText.trim() !== '' && seed === null;
   return (
@@ -56,7 +60,7 @@ export function Setup({
       label="Tournament setup"
       className="cm-setup"
       title="New tournament"
-      sub="Eight conductors, one shared pool of units. The last one standing wins."
+      sub="Eight players, one shared pool of units. The last one standing wins."
       scene={cvArt(`board/${a}.webp`)}
       onBack={onBack}
       backId="cv-setup-back"
@@ -91,15 +95,32 @@ export function Setup({
       </section>
       <aside className="cm-format" aria-label="Match rules">
         <h2>The format</h2>
+        <div className="length" role="radiogroup" aria-label="Length">
+          {[false, true].map(x => (
+            <button
+              key={String(x)}
+              type="button"
+              role="radio"
+              aria-checked={short === x}
+              className={short === x ? 'on' : ''}
+              onClick={() => setShort(x)}
+              data-testid={`cv-length-${x ? 'short' : 'full'}`}
+            >
+              <b>{x ? 'Short' : 'Full'}</b>
+              <small>{x ? 'About 10 minutes' : '20 to 30 minutes'}</small>
+            </button>
+          ))}
+        </div>
         <ul>
           <li>
-            <b>8</b> conductors draw from one pool of {UNITS.length} units
+            <b>8</b> players draw from one pool of {UNITS.length} units
           </li>
           <li>
-            <b>30</b> rounds at most, about 20 to 30 minutes
+            <b>{short ? SHORT.rounds : RULES.maxRounds}</b>{' '}
+            {short ? 'rounds at most: levels and Aether come faster, losses cost more' : 'rounds at most'}
           </li>
           <li>
-            <b>{RULES.prepSeconds} s</b> to plan each round
+            <b>{short ? SHORT.prepSeconds : RULES.prepSeconds} s</b> to plan each round
           </li>
           <li>
             <b>{RULES.integrity}</b> Integrity each. At zero you are out
@@ -154,7 +175,7 @@ export function Setup({
         <Act
           main
           big
-          onClick={() => onStart(d, a, seed)}
+          onClick={() => onStart(d, a, seed, short)}
           why={badSeed ? 'Fix the seed first.' : undefined}
           data-testid="cv-start"
           data-pad-default

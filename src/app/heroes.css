@@ -168,6 +168,7 @@
 }
 .hs-name .hs-fantasy {
   margin-top: 0.5em;
+  max-width: 14.5em;
   font-size: 1.12em;
   line-height: 1.42;
   color: rgb(255 255 255 / 0.82);
@@ -652,13 +653,36 @@
 }
 .hs-deploy .b29-cta {
   flex: 1;
-  padding-block: 0.9em;
+  min-width: 0;
+  padding: 0.9em 1em;
+}
+.hs-practise {
+  flex: none;
+  width: 6.4em;
+  margin-left: 0.6em;
+  border: 0;
+  border-radius: 0.3em;
+  font: 700 1.1em / 1.2 var(--kz-font);
+  color: #fff;
+  background: rgb(255 255 255 / 0.14);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.hs-practise:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 0.3);
+  outline: none;
+}
+.hs-practise:focus-visible {
+  box-shadow: 0 0 0 2px #fff;
 }
 .hs-deploy .b29-cta b {
   font-size: 2.2em;
 }
 
 @media (max-aspect-ratio: 8 / 5) {
+  .hs-name .hs-fantasy {
+    max-width: 11.5em;
+  }
   .hs .b29-body {
     grid-template-columns: 15em minmax(0, 1fr) 23em;
     gap: 1em;

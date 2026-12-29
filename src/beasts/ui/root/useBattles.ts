@@ -10,13 +10,14 @@ import { Rng, hash32 } from '../../core/rng';
 import { areaOf } from '../../world/areaData';
 import { sfx } from '../../presentation/audio';
 import type { Line } from '../Misc';
+import { rareUrl } from '../rare';
 import type { Journey } from './useJourney';
 /** Starting battles and what follows from their result. */
 export function useBattles({ journey }: { journey: Journey }) {
   const { jr, edit, setBattle, setScreen, setResult, setShop, setSanct, commit, afterChange, battle, enterWorld, posRef, announce, say } =
     journey;
   // ---------- battles
-  const startWild = useCallback(() => {
+  const startWild = useCallback(async () => {
     const j = jr.current!;
     const rng = new Rng(hash32(j.seed, j.records.battles, Math.floor(j.records.steps)));
     const foe = wildCreature(j, j.zone, rng);
@@ -26,6 +27,7 @@ export function useBattles({ journey }: { journey: Journey }) {
     edit(x => {
       x.seen[foe.species] = 1;
     });
+    if (foe.rare) await rareUrl(foe.species);
     setBattle({ state, zone: j.zone, wildFoe: foe, title: `a wild ${SPECIES_BY_ID[foe.species].name}`, seed });
     setScreen('battle');
     sfx('switch');
@@ -62,11 +64,12 @@ export function useBattles({ journey }: { journey: Journey }) {
         const o = OPPONENT_BY_ID[id];
         if (o) startOpponent(o);
       },
-      wild: async (species: string, level: number) => {
+      wild: async (species: string, level: number, rare?: true) => {
         const j = jr.current;
         if (!j) return;
         const { makeCreature, newJournal } = await import('../../core/progress');
-        const foe = makeCreature(newJournal('x'), species, level, j.zone);
+        const foe = { ...makeCreature(newJournal('x'), species, level, j.zone), ...(rare ? { rare } : {}) };
+        if (rare) await rareUrl(species);
         const seed = hash32(j.seed, j.records.battles, 7);
         setBattle({ state: wildBattle(j, foe, seed), zone: j.zone, wildFoe: foe, title: `a wild ${SPECIES_BY_ID[species].name}`, seed });
         setScreen('battle');

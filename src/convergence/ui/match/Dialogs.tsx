@@ -20,8 +20,8 @@ export function OutCard({ state, bout }: { state: TableState; bout: Fight }) {
             Your Integrity reached zero in round {m.history[m.history.length - 1]?.round}. You placed{' '}
             <b>{ordinal(m.seats.filter(s => !s.eliminated).length + 1)}</b> or lower.{' '}
             {on
-              ? 'The other conductors keep fighting. Stay to watch the standings change round by round, or leave the table.'
-              : 'Rival Conductors keep fighting; you can watch every remaining round, or go straight to the final result.'}
+              ? 'The other players keep fighting. Stay to watch the standings change round by round, or leave the table.'
+              : 'The other players keep fighting; you can watch every remaining round, or go straight to the final result.'}
           </p>
           <div className="cv-modal-actions">
             <Btn

@@ -8,7 +8,7 @@ function Hit({ b }: { b: Blow }) {
     was = b.left - b.change;
   return (
     <span className={`bl-blow ${b.change > 0 ? 'heal' : 'hurt'}`}>
-      <CreatureImg id={b.species} />
+      <CreatureImg id={b.species} rare={b.rare} />
       <b>{b.change > 0 ? `+${b.change}` : b.change === 0 ? '0' : `−${-b.change}`}</b>
       <i aria-hidden="true">
         <u style={{ width: pc(Math.min(b.left, was)) }} />
@@ -48,7 +48,7 @@ export function BattleLog({ rows, opening, onClose }: { rows: LogRow[]; opening:
                 .map(r => (
                   <li key={r.id} className={`bl-row ${r.side ? 'foe' : 'me'} ${r.fell ? 'fell' : ''}`} data-testid="bs-log-row">
                     <span className="bl-face">
-                      <CreatureImg id={r.species} />
+                      <CreatureImg id={r.species} rare={r.rare} />
                     </span>
                     <p>
                       <b>{r.name}</b> {r.verb}{' '}

@@ -5,7 +5,7 @@ import type { wildCreature } from '../../core/session';
 import { SECRETS } from '../../content/quests';
 import { STORY } from '../../content/campaign';
 
-export type Screen = 'home' | 'new' | 'world' | 'battle' | 'party' | 'journal' | 'records' | 'credits' | 'duel';
+export type Screen = 'home' | 'new' | 'world' | 'battle' | 'party' | 'journal' | 'records' | 'credits' | 'duel' | 'tower';
 export interface BattleCtx {
   state: BattleState;
   zone: Journal['zone'];
@@ -13,6 +13,7 @@ export interface BattleCtx {
   wildFoe?: ReturnType<typeof wildCreature>;
   title: string;
   seed: number;
+  /** a floor of the Echo Tower: it never touches the journey */ tower?: boolean;
 }
 export const clone = <T>(x: T): T => structuredClone(x);
 export const story_secret = (id: string) => SECRETS.find(s => s.id === id)!;

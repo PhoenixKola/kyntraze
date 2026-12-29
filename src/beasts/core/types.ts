@@ -76,6 +76,7 @@ export interface Creature {
   caught: ZoneId | 'gift' | 'starter' | 'trial';
   evoReady: boolean;
   deferred: boolean;
+  /** met in its rare colour; kept through every evolution */ rare?: true;
 }
 export const AFFINITIES: Affinity[] = ['flame', 'verdant', 'stone', 'storm', 'tide', 'umbral'];
 export const ZONES: ZoneId[] = ['haven', 'canopy', 'ashen', 'basin', 'spire', 'quarry', 'rift', 'heart'];

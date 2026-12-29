@@ -2,7 +2,7 @@
 import { BIG_KINDS, STRIKE_KIND, type Ev, type Team } from '../core/types';
 import { onPost } from '../core/geometry';
 import type { ArenaAudio } from './audio';
-import { blend, type RView } from './snapshot';
+import { blend, goalFirst, inFront, type RView } from './snapshot';
 
 export interface FeedItem {
   id: number;
@@ -14,6 +14,11 @@ export interface FeedItem {
   form?: number;
 }
 export type GoalBanner = { ev: Extract<Ev, { t: 'goal' }>; t: number } | null;
+/** a goal and the frames that led to it */
+export interface Reel {
+  ev: Extract<Ev, { t: 'goal' }>;
+  frames: RView[];
+}
 export interface Who {
   name: string;
   team: Team;
@@ -23,8 +28,9 @@ export class Presenter {
   feed: FeedItem[] = [];
   goalBanner: GoalBanner = null;
   private feedId = 0;
+  readonly reel: Reel[] = [];
   private ring: RView[] = [];
-  private replay: { frames: RView[]; at: number } | null = null;
+  private replay: { frames: RView[]; at: number; spare: boolean } | null = null;
   constructor(
     private audio: ArenaAudio | null,
     private who: (i: number) => Who | undefined,
@@ -70,6 +76,7 @@ export class Presenter {
         case 'goal':
           this.goalBanner = { ev: e, t: 3.2 };
           this.lastGoal = e;
+          if (!this.practice) this.reel.push({ ev: e, frames: this.ring.slice(-130) });
           break;
         case 'save':
           this.note(`Save · ${this.nm(e.p)}`, 'save', [e.p]);
@@ -215,7 +222,11 @@ export class Presenter {
     if (!this.replaysOn || this.practice) return false;
     const frames = this.ring.slice(Math.max(0, this.ring.length - 1 - Math.round(3.2 * 30)));
     if (frames.length < 20) return false;
-    this.replay = { frames: frames.concat(frames.slice(-1).flatMap(f => [f, f, f, f, f, f])), at: 0 };
+    this.replay = {
+      frames: frames.concat(frames.slice(-1).flatMap(f => [f, f, f, f, f, f])),
+      at: 0,
+      spare: !!goalFirst(frames[frames.length - 1]).other,
+    };
     return true;
   }
   /** Advances the replay; `done` means it finished (or was skipped) and the live feed resumes. */
@@ -224,7 +235,7 @@ export class Presenter {
     if (!r) return null;
     r.at += dt * 30;
     const i = Math.min(r.frames.length - 1, Math.floor(r.at)),
-      rv = blend(r.frames[i], r.frames[Math.min(r.frames.length - 1, i + 1)], r.at - i),
+      rv = inFront(blend(r.frames[i], r.frames[Math.min(r.frames.length - 1, i + 1)], r.at - i), r.spare),
       done = r.at >= r.frames.length - 1 || skip;
     if (done) this.replay = null;
     return { rv, done };

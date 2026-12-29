@@ -34,8 +34,9 @@ export const stateShape = () => {
   shape ||= `1.${PLAN_VERSION}.${fnv1a(JSON.stringify([keysOf(makeState(1)), UPGRADES.map(u => u.id)])).toString(36)}`;
   return shape;
 };
-/** The run is over, or was never one to come back to (co-op, online, the dojo). */
-export const canKeep = (s: GameState) => !s.party && !s.plan.dojo && s.phase !== 'dead' && s.phase !== 'victory' && s.time > 3;
+/** The run is over, or was never one to come back to (co-op, online, the dojo, the practice room). */
+export const canKeep = (s: GameState) =>
+  !s.party && !s.plan.dojo && !s.plan.room && s.phase !== 'dead' && s.phase !== 'victory' && s.time > 3;
 
 const key = () => profileKey(STORES.rushRun);
 const slot = saveSlot<KeptRun>({

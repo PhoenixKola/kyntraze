@@ -30,6 +30,7 @@ import { noteDuel } from '../collection/rates';
 import { deckById } from '../content/decks';
 import { LESSONS, lessonById } from '../tutorial/lessons';
 import { finishLesson, graduate } from '../tutorial/rewards';
+import { PUZZLES, type Puzzle } from '../tutorial/puzzles';
 import { scenarioById } from '../tutorial/scenarios';
 import { Academy } from './Academy';
 import { Adventure } from './Adventure';
@@ -40,6 +41,7 @@ import { encounterById } from '../adventure/encounters';
 import { fightSetup, settleFight, type Fight, type Run } from '../adventure/run';
 import { DuelScreen } from './DuelScreen';
 import { Lab } from './Lab';
+import { Puzzles } from './Puzzles';
 import { LegendsOptions, Profile, Rules } from './Panels';
 import { OptionsScreen } from '../../ui/Options';
 
@@ -76,7 +78,7 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
   const [session, setSession] = useState<OnlineSession | null>(null),
     sessionRef = useRef<OnlineSession | null>(null),
     [, bump] = useState(0),
-    [screen, setScreen] = useState<'title' | 'academy' | 'lab' | 'preview' | 'library' | 'adventure' | 'online'>(
+    [screen, setScreen] = useState<'title' | 'academy' | 'puzzles' | 'lab' | 'preview' | 'library' | 'adventure' | 'online'>(
       entry === 'academy' || entry === 'adventure' || entry === 'online' ? entry : 'title',
     ),
     [advNotes, setAdvNotes] = useState<string[]>([]),
@@ -240,6 +242,29 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
     start(ctl, 'gloam');
     setScreen('academy');
   };
+  const beginPuzzle = (puzzle: Puzzle) => {
+    end();
+    setPanel(null);
+    setNote('');
+    lgSound(saveRef.current.settings.sound);
+    lgVolume(VOLUME[saveRef.current.settings.volume]);
+    const ctl = new DuelController(
+      deckById(puzzle.hero),
+      seedFrom(),
+      { ...saveRef.current.settings, coach: false },
+      {
+        puzzle,
+        practice: true,
+        opponent: puzzle.foe,
+        onOver: s => {
+          const done = saveRef.current.puzzles;
+          if (s.outcome!.winner === YOU && !done.includes(puzzle.id)) persist({ ...saveRef.current, puzzles: [...done, puzzle.id] });
+        },
+      },
+    );
+    start(ctl);
+    setScreen('puzzles');
+  };
   const startLab = (you: Deck, foe: Deck, lab: LabSave) => {
     const sc = scenarioById(lab.scenario);
     begin(you, {
@@ -376,9 +401,13 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
       comeBack = () => {
         end();
         setPanel(null);
-        setScreen(run ? 'academy' : duel.options.lab ? 'lab' : duel.options.adventure ? 'adventure' : 'title');
+        setScreen(
+          run ? 'academy' : duel.options.puzzle ? 'puzzles' : duel.options.lab ? 'lab' : duel.options.adventure ? 'adventure' : 'title',
+        );
         if (duel.options.adventure) setAdvBack(true);
-      };
+      },
+      puzzle = duel.options.puzzle,
+      after = puzzle && PUZZLES[PUZZLES.indexOf(puzzle) + 1];
     return (
       <DuelScreen
         key={duel.seed}
@@ -413,6 +442,13 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
                     : 'See the end of the run',
               }
             : undefined
+        }
+        puzzle={
+          puzzle && {
+            puzzle,
+            onRetry: () => beginPuzzle(puzzle),
+            onNext: after ? () => beginPuzzle(after) : null,
+          }
         }
         lesson={
           run
@@ -468,6 +504,7 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
         onBack={() => setScreen('title')}
       />
     );
+  if (screen === 'puzzles') return <Puzzles done={save.puzzles} onPick={beginPuzzle} onBack={() => setScreen('title')} />;
   if (screen === 'lab')
     return (
       <Lab

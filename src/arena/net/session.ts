@@ -81,6 +81,9 @@ export class NetSession implements Session {
   get feed() {
     return this.presenter.feed;
   }
+  get reel() {
+    return this.presenter.reel;
+  }
   get goalBanner() {
     return this.presenter.goalBanner;
   }

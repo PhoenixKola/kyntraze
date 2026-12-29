@@ -40,7 +40,7 @@ export function SwapChoice({
               data-testid={`swap-${i}`}
               data-pad-default={i === 0 ? '' : undefined}
             >
-              <CreatureImg id={x.species} />
+              <CreatureImg id={x.species} rare={x.rare} />
               <span>
                 <b>{nameOf(x)}</b>
                 <small>

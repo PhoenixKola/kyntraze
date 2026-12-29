@@ -4,19 +4,20 @@ import { Acts, MoveCards } from './battle/BattleDock';
 import { BattleLog } from './battle/BattleLog';
 import { useCommands } from './battle/useCommands';
 import { BindSheet, SwitchSheet, BagSheet } from './battle/BattleSheets';
-import { useBattleStage } from './battle/useBattleStage';
+import { openingOf, useBattleStage } from './battle/useBattleStage';
 import { usePlayback } from './battle/usePlayback';
 import { type Mood, Countdown, Plate } from './battleDisplay';
 import { FxView, FX_COLOR } from './battleFx';
-import { type BattleState, activeOf } from '../core/battle';
+import type { BattleState } from '../core/battle';
 import { firstToAct, threats } from '../core/read';
 import { SPECIES_BY_ID } from '../content/species';
 import { OPPONENTS } from '../content/opponents';
 import { motionOf } from '../content/motion';
 import { stageAction } from './stageAction';
 import type { Options } from '../core/progress';
-import { bArt, creatureUrl, paintingUrl } from './kit';
+import { Glints, bArt, creatureUrl, paintingUrl } from './kit';
 import { RigCreature } from '../rig/RigCreature';
+import { useCreatureUrl } from './rare';
 export function Battle({
   start,
   mood,
@@ -75,6 +76,8 @@ export function Battle({
     seen,
   } = stage;
 
+  const foeUrl = useCreatureUrl(foe.species, foe.rare) ?? creatureUrl(foe.species),
+    meUrl = useCreatureUrl(me.species, me.rare) ?? creatureUrl(me.species);
   const playback = usePlayback({ stage, options, onDone, net, seed, onItemsChange });
 
   const commands = useCommands({ stage, playback, canBind });
@@ -101,7 +104,7 @@ export function Battle({
             {net
               ? 'Friend duel'
               : canBind
-                ? `Wild · ${owned ? 'already bound' : 'not bound yet'}`
+                ? `Wild · ${foe.rare ? 'rare colour' : owned ? 'already bound' : 'not bound yet'}`
                 : ace
                   ? 'Guardian battle'
                   : 'Keeper battle'}
@@ -144,6 +147,7 @@ export function Battle({
         <Plate
           side={1}
           name={theirs.f.nick}
+          rare={theirs.f.rare}
           level={theirs.f.level}
           aff={foeSp.aff}
           hp={theirs.hp}
@@ -167,10 +171,11 @@ export function Battle({
           }}
         >
           <div className="bs-shadow" />
+          {foe.rare && <Glints />}
           <RigCreature
             key={`${foe.species}:${lastBeat.current[1]}`}
             id={foe.species}
-            url={creatureUrl(foe.species)}
+            url={foeUrl}
             alt={foeSp.name}
             facing="left"
             className="bs-creature bs-fighter foe"
@@ -199,10 +204,11 @@ export function Battle({
           }}
         >
           <div className="bs-shadow" />
+          {me.rare && <Glints />}
           <RigCreature
             key={`${me.species}:${lastBeat.current[0]}`}
             id={me.species}
-            url={creatureUrl(me.species)}
+            url={meUrl}
             alt={mySp.name}
             facing="right"
             className="bs-creature bs-fighter me"
@@ -222,6 +228,7 @@ export function Battle({
         <Plate
           side={0}
           name={mine.f.nick}
+          rare={mine.f.rare}
           level={mine.f.level}
           aff={mySp.aff}
           hp={mine.hp}
@@ -270,13 +277,7 @@ export function Battle({
       <div className="bs-narr" role="status" aria-live="polite" data-testid="bs-line">
         {line}
       </div>
-      {shown && (
-        <BattleLog
-          rows={log}
-          opening={start.rules.wild ? `A wild ${activeOf(start, 1).nick} appeared.` : `${start.sides[1].name} wanted to battle.`}
-          onClose={() => setShown(false)}
-        />
-      )}
+      {shown && <BattleLog rows={log} opening={openingOf(start, true)} onClose={() => setShown(false)} />}
       <footer role="group" className="bs-dock" aria-label="Commands" data-ready={ready || undefined}>
         <MoveCards commands={commands} playback={playback} stage={stage} options={options} />
         <Acts stage={stage} playback={playback} commands={commands} />

@@ -89,6 +89,7 @@ export default function App() {
     setRun,
     lockedHero,
     start,
+    practise,
     seedInput,
     setSeedInput,
     progTab,
@@ -419,6 +420,7 @@ export default function App() {
                   onHero={chooseHero}
                   onBack={back('select', 'nexus')}
                   onStart={() => start()}
+                  onPractise={() => practise(lockedHero ?? save.hero ?? 'kai')}
                   seed={seedInput}
                   onSeed={setSeedInput}
                   arena={arena}
@@ -484,7 +486,7 @@ export default function App() {
                 arena={run.arena}
                 pad={pad.connected}
                 modeLabel={chronId ? `CHRONICLE · ${CHRONICLE_BY_ID[chronId].name}`.toUpperCase() : modeName}
-                onHome={home}
+                onHome={run.setup.plan?.room ? () => go('select') : home}
                 onLobby={note => {
                   setLobbyNote(note ?? '');
                   setLobbyNet(null);

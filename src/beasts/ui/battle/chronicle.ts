@@ -6,6 +6,7 @@ import type { MoveAffinity, StatusId } from '../../core/types';
 export interface Blow {
   side: 0 | 1;
   species: string;
+  rare?: boolean;
   name: string;
   /** below zero: health lost, above zero: health gained */
   change: number;
@@ -21,6 +22,7 @@ export interface LogRow {
   turn: number;
   side: 0 | 1;
   species: string;
+  rare?: boolean;
   name: string;
   verb: string;
   what?: string;
@@ -47,6 +49,7 @@ export function chronicle(rows: LogRow[], e: Ev, after: BattleState, active: [nu
     turn,
     side,
     species: at(side, idx).species,
+    rare: at(side, idx).rare,
     name: at(side, idx).nick,
     verb,
     blows: [],
@@ -68,7 +71,7 @@ export function chronicle(rows: LogRow[], e: Ev, after: BattleState, active: [nu
   const blow = (r: LogRow, side: 0 | 1, change: number, left: number, idx?: number) => {
     const f = at(side, idx),
       i = r.blows.findIndex(b => b.side === side && b.name === f.nick && b.change > 0 === change > 0),
-      b: Blow = { side, species: f.species, name: f.nick, change: change + (r.blows[i]?.change ?? 0), left, max: f.max.hp };
+      b: Blow = { side, species: f.species, rare: f.rare, name: f.nick, change: change + (r.blows[i]?.change ?? 0), left, max: f.max.hp };
     if (i < 0) r.blows.push(b);
     else r.blows[i] = b;
   };

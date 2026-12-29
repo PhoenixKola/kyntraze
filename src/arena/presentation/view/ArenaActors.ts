@@ -148,7 +148,7 @@ export class ArenaActors {
       a.wear.update({
         dt: b.dt,
         id: gathering ? null : id,
-        left: p.formT / dur,
+        left: Math.min(1, p.formT / dur),
         x: p.x,
         y: p.y + 6,
         k,
@@ -369,18 +369,20 @@ export class ArenaActors {
       ang = Math.atan2(q.vy, q.vx),
       skin = this.view.opts.coreSkin % 4,
       tail = heat ? heat[0] : this.view.lastHit >= 0 ? TEAM_COL(this.view.lastHit as Team, this.view.opts.colorblind) : CORE_COLS[skin],
-      last = this.view.trail[this.view.trail.length - 1];
-    if (last && Math.hypot(q.x - last.x, q.y - last.y) > 190) this.view.trail = [];
-    if (b.dt > 0) this.view.trail.push({ x: q.x, y: q.y });
-    while (this.view.trail.length > (sp > 120 ? 20 + Math.min(14, Math.max(0, sp - 700) / 50) : 2)) this.view.trail.shift();
+      k = rv.other ? 1 : 0,
+      last = this.view.trails[k][this.view.trails[k].length - 1];
+    if (last && Math.hypot(q.x - last.x, q.y - last.y) > 190) this.view.trails[k] = [];
+    const trail = this.view.trails[k];
+    if (b.dt > 0) trail.push({ x: q.x, y: q.y });
+    while (trail.length > (sp > 120 ? 20 + Math.min(14, Math.max(0, sp - 700) / 50) : 2)) trail.shift();
     this.view.squash = Math.max(0, this.view.squash - b.dt * 6.5);
     if (sp > 120) {
       const a = clamp((sp - 120) / 420, 0, 1);
       c.save();
       c.globalCompositeOperation = 'lighter';
-      ribbon(c, this.view.trail, CORE_R * (q.fin ? 5.4 : heat ? 3.6 : 2.5), tail, a * (heat ? 0.85 : 0.6));
-      ribbon(c, this.view.trail, CORE_R * 1.25, heat ? heat[1] : TRAIL_COLS[this.view.opts.trail % 4], a * 0.85);
-      ribbon(c, this.view.trail, CORE_R * 0.5, '#ffffff', a * 0.8);
+      ribbon(c, trail, CORE_R * (q.fin ? 5.4 : heat ? 3.6 : 2.5), tail, a * (heat ? 0.85 : 0.6));
+      ribbon(c, trail, CORE_R * 1.25, heat ? heat[1] : TRAIL_COLS[this.view.opts.trail % 4], a * 0.85);
+      ribbon(c, trail, CORE_R * 0.5, '#ffffff', a * 0.8);
       const im = this.view.imgs.trails[this.view.opts.trail % 4];
       if (im && sp > 560 && !b.plain) {
         const L = 110 + Math.min(230, (sp - 560) * 0.28),

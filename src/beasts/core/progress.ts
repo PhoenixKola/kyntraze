@@ -1,6 +1,7 @@
 /** Journal (the whole save payload), creature growth, evolution, bond, team and storage rules. Pure and serialisable. */
 import type { Creature, MoveId, SpeciesId, ZoneId } from './types';
-import { SPECIES_BY_ID, SPECIES, learnset } from '../content/species';
+import type { Tower } from './tower';
+import { SPECIES_BY_ID, SPECIES, STARTERS, learnset } from '../content/species';
 import { ITEM } from '../content/items';
 import { LEVEL_CAP, maxHp, xpToNext, hpAt } from './stats';
 
@@ -53,6 +54,8 @@ export interface Journal {
   seed: number;
   restBerries: number;
   academy: string[];
+  /** species that have walked with you in their rare colour */ rares: Record<SpeciesId, 1>;
+  /** the Echo Tower: best floor, the climb under way and what it paid */ tower: Tower;
   fixture?: boolean;
 }
 export const defaultOptions = (): Options => ({
@@ -102,6 +105,8 @@ export function newJournal(name: string, look: 0 | 1 | 2 = 0, seed = 1): Journal
     seed: seed >>> 0 || 1,
     restBerries: 0,
     academy: [],
+    rares: {},
+    tower: { best: 0, run: null, paid: [] },
   };
 }
 export const nextUid = (j: Journal): string => `b${(j.uidSeq++).toString(36)}`;
@@ -195,9 +200,11 @@ export function evolve(j: Journal, c: Creature): { ok: boolean; from: SpeciesId;
   c.hp = Math.max(1, Math.round(maxHp(c) * ratio));
   j.seen[c.species] = 1;
   j.owned[c.species] = 1;
+  if (c.rare) j.rares[c.species] = 1;
   j.records.evolutions++;
   return { ok: true, from, to: c.species };
 }
+export const chosenStarter = (j: Journal): string => STARTERS[(j.flags.chosen_starter_idx ?? 1) - 1];
 /** Declining an evolution never loses it: the creature can evolve later from its detail page. */
 export function deferEvolution(c: Creature) {
   c.deferred = true;
@@ -210,6 +217,7 @@ export const bondTier = (b: number): 0 | 1 | 2 | 3 => (b >= 75 ? 3 : b >= 45 ? 2
 
 export type Roster = 'team' | 'storage' | 'full';
 export function addToRoster(j: Journal, c: Creature): Roster {
+  if (c.rare) j.rares[c.species] = 1;
   j.seen[c.species] = 1;
   j.owned[c.species] = 1;
   if (j.team.length < TEAM_MAX) {

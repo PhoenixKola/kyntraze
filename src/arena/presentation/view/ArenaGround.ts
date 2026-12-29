@@ -4,6 +4,7 @@ import { UI_FONT } from '../../../ui/fonts';
 import { TUNE, formMods } from '../../content/kits';
 import { helpAim, passTarget, strikeArc, strikeReach } from '../../core/aim';
 import { predictSamples } from '../../core/bot';
+import { factorsOf } from '../../core/special';
 import { CORE_R, FIELD, PLAYER_R } from '../../core/types';
 import { imgNow } from '../assets';
 import { TAU, clamp, glowLine, light, ribbon, type Brush } from '../paint';
@@ -241,7 +242,7 @@ export class ArenaGround {
   private drawCorePath({ c, px, now, calm }: Brush, rv: RView, me: PV) {
     const q = rv.core;
     if (Math.hypot(q.vx, q.vy) < 170 || Math.hypot(q.x - me.x, q.y - me.y) < 90) return;
-    const path = predictSamples(q.x, q.y, q.vx, q.vy, 0.05, 1.1, q.lively),
+    const path = predictSamples(q.x, q.y, q.vx, q.vy, 0.05, 1.1, q.lively, factorsOf(rv.rule).drag),
       run = me.energy > 10 ? TUNE.boostSpeed : TUNE.baseSpeed,
       meet = path.findIndex((s, i) => i > 1 && Math.hypot(s.x - me.x, s.y - me.y) - PLAYER_R - CORE_R <= run * i * 0.05);
     c.save();

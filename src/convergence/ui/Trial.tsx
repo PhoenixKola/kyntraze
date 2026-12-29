@@ -2,9 +2,11 @@
 import type { ReactNode } from 'react';
 import { Sheet } from '../../ui/Frame';
 import { RULES } from '../core/match';
+import { SHORT } from '../core/pace';
 import type { Settings } from '../save/save';
 
-export const prepSeconds = (s: Settings) => (s.prepTimer === 'off' ? 0 : s.prepTimer === 'long' ? 90 : RULES.prepSeconds);
+export const prepSeconds = (s: Settings, short = false) =>
+  s.prepTimer === 'off' ? 0 : (s.prepTimer === 'long' ? 2 : 1) * (short ? SHORT.prepSeconds : RULES.prepSeconds);
 
 export const Modal = ({
   title,

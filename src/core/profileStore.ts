@@ -19,6 +19,7 @@ export const STORES = {
   convergenceRun: storeKeys('kyntraze-convergence-run-v1'),
   beasts: storeKeys('kyntraze-beasts-v1'),
   arena: storeKeys('kyntraze-arena-v1'),
+  arenaGoals: storeKeys('kyntraze-arena-goals-v1'),
   nexus: storeKeys('kyntraze-nexus-v1'),
   bonds: storeKeys('kyntraze-bonds-v1'),
   nemesis: storeKeys('kyntraze-nemesis-v1'),

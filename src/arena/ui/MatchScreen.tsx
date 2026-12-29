@@ -15,7 +15,7 @@ import { ArenaView, preloadHeroes, type ViewOpts } from '../presentation/view';
 import { TEAM_COL } from '../presentation/view/colours';
 import { loadArenaImages } from '../presentation/assets';
 import type { Session } from '../presentation/controller';
-import type { RView } from '../presentation/snapshot';
+import { coreAt, type RView } from '../presentation/snapshot';
 import { keyLabel, type Bindings } from '../presentation/input';
 import type { ArenaAudio } from '../presentation/audio';
 import { Dock, Feed, GoalMoment, LineUp, liftOf, magnetOf, Scoreboard, type TeamInfo } from './MatchHud';
@@ -86,7 +86,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
       view.current = v;
       session.onEvents = (evs, r) => {
         for (const e of evs) {
-          v.fx.event(e, r);
+          v.fx.event(e, 'p' in e ? coreAt(r, e.p) : r);
           if (e.t === 'form' && e.on && session.localSeats.includes(e.p)) {
             const p = r.players[e.p],
               id = p && formIdOf(p.hero, e.form);
@@ -154,10 +154,12 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
         spots =
           f.rv.phase === 'goal'
             ? []
-            : [f.rv.core, ...session.localSeats.map(i => f.rv.players[i]).filter(p => p?.active)].map((p, i) => ({
-                ...v.toScreen(p.x, p.y),
-                up: i ? 130 * v.s * v.zoom : 20,
-              }));
+            : [f.rv.core, ...(f.rv.spare ? [f.rv.spare] : []), ...session.localSeats.map(i => f.rv.players[i]).filter(p => p?.active)].map(
+                p => ({
+                  ...v.toScreen(p.x, p.y),
+                  up: 'idx' in p ? 130 * v.s * v.zoom : 20,
+                }),
+              );
       for (const el of [boardRef.current, feedRef.current, dockRef.current, dock2Ref.current]) {
         if (!el) continue;
         const r = el.getBoundingClientRect(),

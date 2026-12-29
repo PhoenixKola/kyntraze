@@ -83,7 +83,7 @@ export function Home({ pr, tables, why, failed, unlockAll, exitLabel, onExit, on
           'cv-play',
           'home/play.webp',
           'Play tournament',
-          pr.played ? 'Outlast seven rival conductors.' : 'Your first tournament: outlast seven rivals.',
+          pr.played ? 'Outlast seven rivals.' : 'Your first tournament: outlast seven rivals.',
           why,
         )}
         {door(
@@ -106,7 +106,7 @@ export function Home({ pr, tables, why, failed, unlockAll, exitLabel, onExit, on
           why,
         )}
         {door('compendium', 'compendium', 'cv-compendium-btn', 'units/leviathan.webp', 'Compendium', `${UNITS.length} units, every relic`)}
-        {door('records', 'records', 'cv-records-btn', 'records/hall.webp', 'Hall of Conductors', `${pr.badges.length} of 12 badges`)}
+        {door('records', 'records', 'cv-records-btn', 'records/hall.webp', 'Hall of Records', `${pr.badges.length} of 12 badges`)}
       </nav>
       {left && !why && (
         <button type="button" className="kz-b primary cm-resume" onClick={onResume} data-testid="cv-resume-run">

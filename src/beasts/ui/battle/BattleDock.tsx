@@ -1,5 +1,5 @@
 import { FX_COLOR } from '../battleFx';
-import { fleeChance } from '../../core/battle';
+import { bindChance, fleeChance } from '../../core/battle';
 import { AFF_NAME, ActBtn, AffIcon, Icon } from '../kit';
 import type { Commands } from './useCommands';
 import type { Playback } from './usePlayback';
@@ -108,6 +108,10 @@ export function Acts({ stage, playback, commands }: { stage: BattleStage; playba
   const { busy, st, setMenu } = stage;
   const { commit } = playback;
   const { canSwitch, bagItems, seals, canSeal, sealWhy, canFlee } = commands;
+  const best = Math.max(
+    0,
+    ...seals.map(([k]) => bindChance(stage.foe, st.rules.rarity, k, k === 'seal_aff' ? stage.foeSp.aff : undefined)),
+  );
   return (
     <div className="bs-acts" data-n={3 + Number(canSeal) + Number(canFlee)}>
       <ActBtn
@@ -121,13 +125,14 @@ export function Acts({ stage, playback, commands }: { stage: BattleStage; playba
       />
       {canSeal && (
         <ActBtn
-          tone="gold"
+          tone={best >= 0.5 ? 'gold' : undefined}
           icon="seal"
           label="Bind"
           hot="R"
-          sub={`×${seals.reduce((n, [, c]) => n + c, 0)}`}
+          sub={sealWhy ? `×${seals.reduce((n, [, c]) => n + c, 0)}` : `${Math.round(best * 100)}%`}
           disabled={busy || !!sealWhy}
           why={sealWhy}
+          title={`Best chance with the ${seals.reduce((n, [, c]) => n + c, 0)} seals you carry. It grows as the creature weakens.`}
           onClick={() => setMenu('bind')}
           data-testid="act-bind"
         />

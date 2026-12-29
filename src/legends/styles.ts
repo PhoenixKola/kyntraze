@@ -16,3 +16,4 @@ import './css/paths.css';
 import './css/paths-pages.css';
 import './css/duel-end.css';
 import './css/field-guide.css';
+import './css/puzzles.css';

@@ -1,5 +1,18 @@
 # Changelog
 
+## A new way to play in every game
+
+- Rush: a **practice room** on the hero screen. Pick any form, card, path and legend, choose one target, a group of six or three that attack, and read the damage per second and where it comes from. After a change it shows how much better or worse the new build does. Nothing is earned there.
+- Tactics: the **Gauntlet**, fight after fight with one party. Health carries over, every win offers a piece of gear or a rest, and each fifth fight is a boss.
+- Convergence: a **short tournament** of at most 12 rounds, about ten minutes, with its own records.
+- Legends: **puzzles**. A table is given and it has to be won this round. Each has a hint and can be started again at once.
+- Beasts: the **Echo Tower**, floor after floor with one team and a prize every fifth floor. One wild creature in forty now comes in a rare colour, and the journal keeps count.
+- Arena: **special rules** for quick matches against bots (low gravity, heavy core, two cores, awakened), and a **goal collection** that keeps up to 12 of your goals to watch again.
+- Tactics: every foe you can choose shows its name and its next attack. Beasts: Bind shows the best chance with the seals you carry.
+- Arena: the countdown no longer covers the core. Convergence: the back row and its health bars are free of the dock and the banners. Legends: the opponent is called by name everywhere.
+- Rush: the text on the hero screen keeps clear of the figure, and the pause page shows the whole seed.
+- Older saves keep working. Online rules and protocols are unchanged.
+
 ## Skill moves in Arena, and a Convergence board that lives
 
 - Arena, eight new moves. **Fake**: hold a strike, then press pass; the swing never comes and your legs are quick for a moment. **Flick**: strike during a dash with the core and it jumps up and forward. **Wall pass**: a strike that meets a wall at an angle comes back faster, once. **Spike**: a charged strike at a core in the air drives it down hard. **Magnet** (hold X, or press the left stick): pulls a free core to you while you move slower. **Perfect block**: press the magnet right as a shot arrives and it flies back at the shooter, faster; too early only stops it. **Clash**: two rivals who strike in the same moment send the core straight up, and it belongs to nobody. **Finisher**: each awakening holds one special shot, armed with F, different for every hero.

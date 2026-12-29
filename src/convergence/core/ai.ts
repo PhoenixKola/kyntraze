@@ -18,7 +18,6 @@ import {
   copies,
   costOf,
   equip,
-  isNeutralRound,
   locOf,
   pairingsFor,
   place,
@@ -37,6 +36,7 @@ import {
 } from './match';
 import { cellId, colOf, rowOf, COLS } from './hex';
 import { simulate } from './battle';
+import { neutralAt, planRound } from './pace';
 import { Rng, hash32 } from './rng';
 
 export const AI_VERSION = 'ai-1.0';
@@ -319,7 +319,7 @@ function spend(c: Ctx) {
   const { m, s, seat } = c,
     p = c.prof.personality;
   for (let guard = 0; guard < 24 && tick(c, 3); guard++) {
-    const rsv = Math.round(c.d.interest ? reserve(p, m.round, s.integrity) * c.d.rmul : 0);
+    const rsv = Math.round(c.d.interest ? reserve(p, planRound(m), s.integrity) * c.d.rmul : 0);
     const offers = s.shop.map((def, i) => ({ def, i })).filter((o): o is { def: string; i: number } => !!o.def);
     const cands = offers
       .map(o => {
@@ -334,7 +334,7 @@ function spend(c: Ctx) {
       if (o.score < threshold && !o.merge) continue;
       const after = s.aether - o.cost;
       if (after < 0) continue;
-      if (!o.merge && after < rsv && m.round >= 3 && s.integrity >= 30) continue;
+      if (!o.merge && after < rsv && planRound(m) >= 3 && s.integrity >= 30) continue;
       if (!canBuy(m, seat, o.i).ok) {
         if (s.bench.includes(null)) continue;
         if (!makeRoom(c, o.score)) continue;
@@ -364,11 +364,11 @@ function makeRoom(c: Ctx, offerScore: number): boolean {
 function economy(c: Ctx) {
   const { m, s, seat } = c,
     p = c.prof.personality,
-    rsv = Math.round(c.d.interest ? reserve(p, m.round, s.integrity) * c.d.rmul : 0);
+    rsv = Math.round(c.d.interest ? reserve(p, planRound(m), s.integrity) * c.d.rmul : 0);
   // train toward the personality's level curve, never below the reserve
   for (let g = 0; g < 4 && tick(c); g++) {
     const spare = c.d.chase && s.aether >= rsv + RULES.xpCost + 10 ? 1 : 0;
-    if (s.level >= RULES.maxLevel || s.level >= wantLevel(p, m.round) + c.d.levelOffset + spare) break;
+    if (s.level >= RULES.maxLevel || s.level >= wantLevel(p, planRound(m)) + c.d.levelOffset + spare) break;
     const cost = xpCostOf(s);
     if (s.aether < cost || (s.aether - cost < Math.min(rsv, c.d.plan ? 20 : 0) && s.integrity >= 30)) break;
     if (!tryDone(c, buyXp(m, seat))) break;
@@ -377,16 +377,16 @@ function economy(c: Ctx) {
 function rolls(c: Ctx) {
   const { m, s, seat } = c,
     p = c.prof.personality,
-    rsv = Math.round(c.d.interest ? reserve(p, m.round, s.integrity) * c.d.rmul : 0);
+    rsv = Math.round(c.d.interest ? reserve(p, planRound(m), s.integrity) * c.d.rmul : 0);
   // reroll for a better shop only while there is room to improve and Aether to spare
   while (c.rerolls < c.d.rerolls && tick(c, 4)) {
     const rc = rerollCost(s),
       slots = cap(s) - Object.keys(s.board).length,
       best = Math.max(-99, ...s.shop.filter((x): x is string => !!x).map(x => wantScore(c, x)));
     const progress = owned(s).some(x => equiv(s, x.def) % 3 >= 1 && !s.shop.includes(x.def)),
-      hungry = slots > 0 || best < 18 + (m.round > 8 ? 4 : 0) || (c.d.chase && progress && best < 34);
+      hungry = slots > 0 || best < 18 + (planRound(m) > 8 ? 4 : 0) || (c.d.chase && progress && best < 34);
     if (!hungry) break;
-    const floor = c.d.chase && m.round >= 4 && m.round < 18 && s.integrity >= 30 ? Math.max(rsv, 30) : rsv;
+    const floor = c.d.chase && planRound(m) >= 4 && planRound(m) < 18 && s.integrity >= 30 ? Math.max(rsv, 30) : rsv;
     if (s.aether - rc < floor + (p === 'tempo' ? -4 : 0) || s.aether < rc) break;
     if (!tryDone(c, reroll(m, seat))) break;
     c.rerolls++;
@@ -594,7 +594,7 @@ export function playBot(m: Match, seat: Seat, prof: BotProfile): BotReport {
     why: [],
     rerolls: 0,
     focus: null,
-    foe: foeSeat !== null && !isNeutralRound(m.round) ? m.seats[foeSeat] : null,
+    foe: foeSeat !== null && !neutralAt(m) ? m.seats[foeSeat] : null,
   };
   resolvePending(c);
   if (d.waste && c.rng.next() < d.waste && m.round > 2) {

@@ -15,13 +15,18 @@ import type { Options } from '../../core/progress';
 import type { LogRow } from './chronicle';
 /** an open log stays open from one battle to the next */
 let logOpen = false;
+/** the first line of a battle */
+export const openingOf = (s: BattleState, past = false) => {
+  const f = activeOf(s, 1),
+    who = `A wild ${f.nick} ${past ? 'appeared' : 'appears'}`;
+  if (!s.rules.wild) return `${s.sides[1].name} ${past ? 'wanted' : 'wants'} to battle${past ? '.' : '!'}`;
+  return f.rare ? `${who}, in a rare colour!` : `${who}${past ? '.' : '!'}`;
+};
 /** The state of a battle on screen and the small motions it is made of. */
 export function useBattleStage({ start, options, title }: { start: BattleState; options: Options; title: string }) {
   const [st, setSt] = useState<BattleState>(start),
     [disp, setDisp] = useState<Disp>(() => snap(start)),
-    [line, setLine] = useState<string>(
-      start.rules.wild ? `A wild ${activeOf(start, 1).nick} appears!` : `${start.sides[1].name} wants to battle!`,
-    );
+    [line, setLine] = useState<string>(() => openingOf(start));
   const [reveal, setReveal] = useState(
     () => !options.reducedMotion && !systemReducedMotion() && (ECHOES.includes(activeOf(start, 1).species) || !!aceOf(start, title)),
   );
@@ -66,7 +71,12 @@ export function useBattleStage({ start, options, title }: { start: BattleState; 
   }, []);
   // every creature that can appear in this battle is meshed and uploaded in idle time before it is needed
   useEffect(
-    () => prewarm([...start.sides[0].fighters, ...start.sides[1].fighters].map(f => ({ id: f.species, url: creatureUrl(f.species) }))),
+    () =>
+      prewarm(
+        [...start.sides[0].fighters, ...start.sides[1].fighters]
+          .filter(f => !f.rare)
+          .map(f => ({ id: f.species, url: creatureUrl(f.species) })),
+      ),
     [start],
   );
   useEffect(() => {
@@ -75,7 +85,7 @@ export function useBattleStage({ start, options, title }: { start: BattleState; 
   const endReveal = useCallback(() => {
     setReveal(false);
     setBusy(false);
-    setLine(start.rules.wild ? `A wild ${activeOf(start, 1).nick} appears!` : `${start.sides[1].name} wants to battle!`);
+    setLine(openingOf(start));
   }, [start]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the entrance plays once per battle
   useEffect(() => {

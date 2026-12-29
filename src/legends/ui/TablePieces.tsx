@@ -42,7 +42,7 @@ export function Medallion({
       role="group"
       className={`lg-player ${you ? 'you' : 'them'}`}
       data-testid={`lg-player-${side}`}
-      aria-label={`${you ? 'You' : 'Opponent'}: Core ${core}, energy ${seat.energy} of ${seat.maxEnergy}, reserve ${seat.reserve}, ${seat.handCount} cards in hand, ${seat.deckCount} in deck`}
+      aria-label={`${you ? 'You' : name}: Core ${core}, energy ${seat.energy} of ${seat.maxEnergy}, reserve ${seat.reserve}, ${seat.handCount} cards in hand, ${seat.deckCount} in deck`}
     >
       <div className="lg-plate">
         <strong>
@@ -70,10 +70,6 @@ export function Medallion({
               />
             )}
           </span>
-          <b>
-            {core}
-            <small>/{RULES.core}</small>
-          </b>
         </span>
         <span className="lg-energy" title="Energy">
           <b data-testid={`lg-energy-${side}`}>

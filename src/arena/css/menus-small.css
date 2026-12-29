@@ -721,7 +721,13 @@
     height: 1.8em;
   }
   .am-full .goals {
+    contain: size;
+  }
+  .am-full .goals :is(em, small) {
     display: none;
+  }
+  .am-full .goals .keep {
+    margin-left: auto;
   }
   .am-full .won {
     gap: 0.3em;

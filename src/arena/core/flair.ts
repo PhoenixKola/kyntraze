@@ -3,6 +3,7 @@ import { clamp } from '../../core/Math';
 import { TUNE } from '../content/kits';
 import { attackDir, goalX } from './geometry';
 import type { Match } from './sim';
+import { coreOf, special } from './special';
 import { gravity } from './tricks';
 import { douse, gain, kindle, noteTouch } from './touch';
 import { CORE_R, DT, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_R, STRIKE_KIND, type CoreS, type PlayerS } from './types';
@@ -69,7 +70,7 @@ export function flick(match: Match, p: PlayerS): boolean {
 export function moveHeight(match: Match) {
   const c = match.core;
   if (c.z <= 0 && c.vz <= 0) return;
-  c.vz -= TUNE.gravity * DT;
+  c.vz -= TUNE.gravity * special(match).gravity * DT;
   c.z += c.vz * DT;
   if (c.z <= 0) {
     c.z = 0;
@@ -124,9 +125,10 @@ export function bend(match: Match, p: PlayerS, ax: number, ay: number) {
 }
 /** A dash into the athlete who carries the core knocks it loose. */
 export function tackle(match: Match, a: PlayerS, b: PlayerS) {
-  const c = match.core;
   if (a.team === b.team) return;
   const [by, on] = a.dashT > 0 ? [a, b] : [b, a];
+  coreOf(match, on);
+  const c = match.core;
   if (by.dashT <= 0 || on.dashT > 0 || c.holder !== on.idx || c.z > 0) return;
   c.holder = -1;
   c.vx = by.dashDx * TUNE.tacklePower;

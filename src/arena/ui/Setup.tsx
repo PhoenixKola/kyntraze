@@ -3,6 +3,7 @@ import { useMemo, type CSSProperties } from 'react';
 import { HEROES } from '../content/kits';
 import { ARENAS, type ArenaId } from '../content/progression';
 import { DIFFICULTY } from '../core/bot';
+import { SPECIAL_RULES, SPECIAL_TEXT } from '../core/special';
 import { HERO_IDS, MODE_SIZE, type Difficulty, type HeroId, type ModeId } from '../core/types';
 import type { Setup } from '../save/save';
 import { Crest, Faces, Figure, Page, Pick, bg, tint } from './Page';
@@ -135,6 +136,17 @@ export function SetupScreen({
               onChange={(d: Difficulty) => set({ difficulty: d })}
               options={LEVELS}
             />
+            <h3>Rules</h3>
+            <Pick
+              label="Special rules"
+              value={setup.rule ?? ''}
+              onChange={r => set({ rule: r || undefined })}
+              options={[{ v: '' as const, label: 'Standard' }, ...SPECIAL_RULES.map(v => ({ v, label: SPECIAL_TEXT[v].name }))]}
+              testId="ar-rule"
+            />
+            <p className="am-rule" aria-live="polite">
+              {setup.rule ? SPECIAL_TEXT[setup.rule].text : 'The match as it is played in the Cup and online.'}
+            </p>
             <div className="terms">
               <div>
                 <h3>Match clock</h3>

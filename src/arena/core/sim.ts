@@ -6,6 +6,7 @@ import { callFor } from './calls';
 import { awakenBurst, flick, heatCore, moveHeight } from './flair';
 import { fake, magnet, magnetKey } from './tricks';
 import { kindle, noteTouch } from './touch';
+import { coreOf, eachCore, firstCore, type Ball } from './special';
 import { aimOf, hyp, T, unit } from './units';
 import { FNV_SEED, fnvStep } from '../../core/random';
 import { HEROES, TUNE, formMods } from '../content/kits';
@@ -81,6 +82,9 @@ export class Match {
   fams: FamS[] = [];
   touches: Touch[] = [];
   pending: PendingShot | null = null;
+  /** the second core of a two-core match, and whether the two have changed places for the moment */
+  spare: Ball | null = null;
+  swapped = false;
   evId = 0;
   events: Ev[] = [];
   winner: Team | -1 = -1;
@@ -183,8 +187,9 @@ export class Match {
       });
       const p = this.players[idx],
         last = HEROES[s.hero].forms.length - 1;
-      if (cfg.debugForms && s.form) {
-        p.tier = Math.min(s.form, last);
+      const form = cfg.rule === 'awakened' ? last : cfg.debugForms ? s.form : 0;
+      if (form) {
+        p.tier = Math.min(form, last);
         p.form = p.tier;
         p.formDur = T(999);
         p.formT = p.formDur;
@@ -255,6 +260,7 @@ export class Match {
         if (--this.phaseT <= 0) nextShootoutRound(this);
         break;
     }
+    firstCore(this);
     return this.events;
   }
   /** an early press waits for its moment instead of being lost; the newest press replaces an older one */
@@ -279,25 +285,32 @@ export class Match {
 
   // ------------------------------------------------------------------ live tick
   private live() {
-    for (const p of this.players) if (p.active) this.updatePlayer(p);
+    for (const p of this.players)
+      if (p.active) {
+        coreOf(this, p);
+        this.updatePlayer(p);
+      }
     movePlayers(this);
     for (const p of this.players)
       if (p.active) {
+        coreOf(this, p);
         A.tickAction(this, p);
         contactWindow(this, p);
       }
     A.tickObjects(this);
-    A.zoneCore(this);
-    heatCore(this);
-    closeControl(this);
-    magnet(this);
-    moveHeight(this);
-    moveCore(this);
+    eachCore(this, () => {
+      A.zoneCore(this);
+      heatCore(this);
+      closeControl(this);
+      magnet(this);
+      moveHeight(this);
+      moveCore(this);
+      if ((this.phase === 'live' || this.phase === 'so_live') && this.core.curve > 0) this.core.curve--;
+    });
     if (this.phase !== 'live' && this.phase !== 'so_live') return;
     pads_(this);
     this.resonanceTick();
     for (const pd of this.pads) if (pd.t > 0) pd.t--;
-    if (this.core.curve > 0) this.core.curve--;
     if (this.phase === 'so_live') {
       if (this.so && --this.so.t <= 0) endShootoutRound(this, false);
       return;
@@ -528,9 +541,10 @@ export class Match {
     this.emit({ t: 'stagger', p: q.idx });
   }
   private resonanceTick() {
-    const c = this.core;
     for (const p of this.players) {
       if (!p.active || p.disconnected) continue;
+      coreOf(this, p);
+      const c = this.core;
       let g = TUNE.resPassive * DT;
       if (hyp(p.vx, p.vy) > 150 && hyp(p.x - c.x, p.y - c.y) < 450) g += TUNE.resNear * DT;
       p.resonance = Math.min(100, p.resonance + g);
@@ -552,6 +566,10 @@ export class Match {
     mix(this.core.vx);
     mix(this.core.vy);
     mix(this.core.z);
+    if (this.spare) {
+      mix(this.spare.core.x);
+      mix(this.spare.core.y);
+    }
     for (const p of this.players) {
       mix(p.x);
       mix(p.y);

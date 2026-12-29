@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import { canEquip, canPlace, isNeutralRound, neutralSpecs } from '../../core/match';
+import { canEquip, canPlace, neutralSpecs } from '../../core/match';
 import { mirror, NEAR_CELLS } from '../../core/hex';
 import { defOf } from '../../content/units';
-import { neutralFor } from '../../content/neutrals';
+import { neutralAt } from '../../core/pace';
 import type { ViewUnit } from '../../presentation/Actor';
 import type { TableState } from './useTableState';
 import type { StageApi } from '../Stage';
@@ -27,7 +27,7 @@ export function useBoard({ state, api }: { state: TableState; api: StageApi }) {
   const lead = [...onBoard, ...me.bench.filter(b => b !== null).map(pieceView)].sort(
     (a, b) => b.rank * 10 + defOf(b.def).tier - a.rank * 10 - defOf(a.def).tier,
   )[0];
-  const encounter = phase === 'prep' && isNeutralRound(m.round) ? neutralFor(m.round) : null;
+  const encounter = phase === 'prep' ? neutralAt(m) : null;
   const scoutSeat = scouting !== null && phase === 'prep' ? m.seats[scouting] : null;
   const foeView: ViewUnit[] = scoutSeat
     ? Object.entries(scoutSeat.board).map(([c, u]) => ({

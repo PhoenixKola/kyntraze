@@ -85,6 +85,7 @@ export function BattleHud({
   ctl,
   settings,
   contract = false,
+  gauntlet = false,
   reward = null,
   title,
   note,
@@ -99,6 +100,7 @@ export function BattleHud({
   ctl: BattleController;
   settings: TacticsSettings;
   contract?: boolean;
+  /** one fight of a gauntlet: no second try, and leaving starts this fight over */ gauntlet?: boolean;
   reward?: Reward | null;
   /** the campaign's own name for the fight */ title?: string;
   /** who has joined, for the rewards */ joined?: string[];
@@ -738,19 +740,25 @@ export function BattleHud({
             ...(ctl.drill
               ? []
               : [
-                  {
-                    id: 'restart',
-                    label: 'Restart battle',
-                    hint: contract
-                      ? 'From the first turn, with the same party. Supplies used stay used.'
-                      : 'From the first turn, with the same party.',
-                    testId: 'tx-restart',
-                    run: onRetry,
-                  },
+                  ...(gauntlet
+                    ? []
+                    : [
+                        {
+                          id: 'restart',
+                          label: 'Restart battle',
+                          hint: contract
+                            ? 'From the first turn, with the same party. Supplies used stay used.'
+                            : 'From the first turn, with the same party.',
+                          testId: 'tx-restart',
+                          run: onRetry,
+                        },
+                      ]),
                   {
                     id: 'suspend',
                     label: leaveLabels[0],
-                    hint: 'Your place in this battle is kept, so you can resume it.',
+                    hint: gauntlet
+                      ? 'Your run is kept. This fight starts over when you come back.'
+                      : 'Your place in this battle is kept, so you can resume it.',
                     testId: 'tx-tomenu',
                     run: onSuspend,
                   },
@@ -763,7 +771,9 @@ export function BattleHud({
                 ? 'Back to the training ground.'
                 : contract
                   ? 'Gives up the battle: no reward, and supplies used stay used.'
-                  : 'Discards this practice battle.',
+                  : gauntlet
+                    ? 'Gives up the whole run. Your longest runs are kept.'
+                    : 'Discards this practice battle.',
               testId: 'tx-leave',
               run: onLeave,
             },

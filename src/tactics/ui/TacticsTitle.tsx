@@ -5,6 +5,7 @@ import { AREAS } from '../campaign/areas';
 import { chapterOf, completed, roster, type CampaignState } from '../campaign/state';
 import { CHAPTERS } from '../campaign/story';
 import { DIFFICULTY, type Difficulty } from '../content/contracts';
+import type { Gauntlet } from '../progression/gauntlet';
 import { levelOf, type Profile } from '../progression/profile';
 import { portraitUrl } from '../presentation/views';
 import type { TacticsSettings } from '../presentation/BattleController';
@@ -18,12 +19,14 @@ import { useExitLabel } from '../../ui/exitLabel';
 interface Props {
   campaign: CampaignState | null;
   profile: Profile;
+  gauntlet: Gauntlet;
   settings: TacticsSettings;
   note: string;
   onNote: () => void;
   onContinue: () => void;
   onNew: (difficulty: Difficulty) => void;
   onPractice: () => void;
+  onGauntlet: () => void;
   onSettings: (s: TacticsSettings) => void;
   onExit: () => void /** `?unlock=all` */;
   unlocked: boolean;
@@ -56,12 +59,14 @@ const Item = ({
 export function TacticsTitle({
   campaign,
   profile,
+  gauntlet,
   settings,
   note,
   onNote,
   onContinue,
   onNew,
   onPractice,
+  onGauntlet,
   onSettings,
   onExit,
   unlocked,
@@ -159,6 +164,13 @@ export function TacticsTitle({
               <Item id="tx-open-all" icon="menu_map" label="All adventures" note="Every realm, every fight" run={onOpenAll} />
             )}
             <Item id="tx-tab-practice" icon="menu_tactics" label="Training ground" note="Any fight, every form" run={onPractice} />
+            <Item
+              id="tx-tab-gauntlet"
+              icon="menu_quest"
+              label="Gauntlet"
+              note={gauntlet.run ? `Fight ${gauntlet.run.fight} waits` : 'Fight after fight'}
+              run={onGauntlet}
+            />
             <Item id="tx-title-options" icon="menu_settings" label="Options" note="Timing, pace, effects" run={() => setPanel('options')} />
           </div>
         </nav>

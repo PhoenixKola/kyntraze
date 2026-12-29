@@ -11,4 +11,5 @@ import './css/quests.css';
 import './css/world.css';
 import './css/battle-end.css';
 import './css/camp-options.css';
+import './css/gauntlet.css';
 import './css/menus-small.css';

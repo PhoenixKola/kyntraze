@@ -175,6 +175,16 @@
   grid-auto-columns: minmax(0, 1fr);
   gap: 0.5em;
 }
+.tm-title .more:has(> :nth-child(5)) {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.tm-title .more:has(> :nth-child(5)) > * {
+  grid-column: span 2;
+}
+.tm-title .more:has(> :nth-child(5)) > :nth-child(-n + 2) {
+  grid-column: span 3;
+}
 .tm-title .more button {
   display: flex;
   align-items: center;

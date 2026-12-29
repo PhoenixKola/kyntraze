@@ -162,6 +162,7 @@ function parseRecord(x: unknown): MatchRecord | null {
     fusions: num(r.fusions, 0, 999, 0) | 0,
     ts: num(r.ts, 0, 8.64e15, 0),
     field: strs(r.field, 8),
+    ...(r.short === true ? { short: true as const } : {}),
   };
 }
 function parseOnline(x: unknown): OnlineNote[] {

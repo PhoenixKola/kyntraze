@@ -68,7 +68,7 @@ function nextUp(s: GameState): { label: string; in: number } {
 }
 /** The thin rail on the clock panel: time toward the last step, fights won in a chained gauntlet, or the current Endless cycle. */
 function trackOf(s: GameState): RunTrack | null {
-  if (s.odyssey || s.plan?.dojo || s.plan?.mode === 'rival_hunt') return null;
+  if (s.odyssey || s.plan?.dojo || s.plan?.room || s.plan?.mode === 'rival_hunt') return null;
   const e = s.b22?.endless;
   if (e) {
     const cyc = Math.max(0, Math.floor((s.time - e.fromT) / ENDLESS_CYCLE)),
@@ -128,13 +128,15 @@ export function runHud(s: GameState): RunHud {
       s.announce && s.time - s.announce.at < BANNER_S ? { text: s.announce.text, sub: s.announce.sub, age: s.time - s.announce.at } : null,
     objText: s.plan?.dojo
       ? 'MASTERY DOJO · PRACTICE'
-      : mode === 'campaign'
-        ? campaignObjective(s)
-        : mode === 'rival_hunt'
-          ? rivalObjective(s)
-          : s.odyssey
-            ? s.odyssey.node.name.toUpperCase()
-            : undefined,
+      : s.plan?.room
+        ? 'PRACTICE ROOM'
+        : mode === 'campaign'
+          ? campaignObjective(s)
+          : mode === 'rival_hunt'
+            ? rivalObjective(s)
+            : s.odyssey
+              ? s.odyssey.node.name.toUpperCase()
+              : undefined,
     beaten: lastBeaten(s),
     wonText: s.phase === 'victory' ? wonText(s) : '',
     bossTotal: stepsOf(s).filter(st => st.kind === 'boss').length,

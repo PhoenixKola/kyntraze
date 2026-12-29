@@ -25,11 +25,11 @@ Each game keeps its own progress: clearing or resetting one leaves the others un
 
 ## Fracture Legends
 
-A card duel where each unit rises from its card as a living projection. It has 144 cards, five starter decks (Kai, Ren, Sora, Vex, Astra), five mixed decks and one-against-the-computer duels at three difficulties (decks of 30 to 40 cards, up to three copies of each), an Academy of eight interactive lessons with a graduation duel, and a Practice Lab. From round 10 the Fracture Surge damages both Cores each round, so duels end in about a dozen rounds. Each champion awakens through its forms during a duel by meeting visible conditions, and at its highest form can fuse with its familiar for an Overdrive that lasts that round and three more. Collection and decks, the Fractured Paths adventure and online friend duels (a shared 6-character table code against a server, unranked, with a server-owned clock and reconnect) are built; see [B51-STATUS.md](docs/project/B51-STATUS.md) and the Legends section of [SERVER.md](docs/b22/SERVER.md) for hosting. Its save is `kyntraze-legends-v1`. Click a card, then its slot or target, then confirm; `1`–`8` pick a hand card, `A` attacks, `W` awakens, `F` fuses, `P` passes, `T` speaks to the opponent, `U` takes a move back (three times a duel against the computer), `S` skips, `Esc` cancels or opens the menu. Click any unit, field or listed card to read it in full. With `?unlock=all` the deck screen offers a showcase duel (full energy, champion and familiar in hand, no awakening conditions) for trying every transformation quickly. Starter decks are owned from the start; other cards are earned or crafted under **Collection & Decks**, and Practice duels use any card. Status: [B48-STATUS.md](docs/project/B48-STATUS.md).
+A card duel where each unit rises from its card as a living projection. It has 144 cards, five starter decks (Kai, Ren, Sora, Vex, Astra), five mixed decks and one-against-the-computer duels at three difficulties (decks of 30 to 40 cards, up to three copies of each), an Academy of eight interactive lessons with a graduation duel, a set of puzzles (win the round from a given table), and a Practice Lab. From round 10 the Fracture Surge damages both Cores each round, so duels end in about a dozen rounds. Each champion awakens through its forms during a duel by meeting visible conditions, and at its highest form can fuse with its familiar for an Overdrive that lasts that round and three more. Collection and decks, the Fractured Paths adventure and online friend duels (a shared 6-character table code against a server, unranked, with a server-owned clock and reconnect) are built; see [B51-STATUS.md](docs/project/B51-STATUS.md) and the Legends section of [SERVER.md](docs/b22/SERVER.md) for hosting. Its save is `kyntraze-legends-v1`. Click a card, then its slot or target, then confirm; `1`–`8` pick a hand card, `A` attacks, `W` awakens, `F` fuses, `P` passes, `T` speaks to the opponent, `U` takes a move back (three times a duel against the computer), `S` skips, `Esc` cancels or opens the menu. Click any unit, field or listed card to read it in full. With `?unlock=all` the deck screen offers a showcase duel (full energy, champion and familiar in hand, no awakening conditions) for trying every transformation quickly. Starter decks are owned from the start; other cards are earned or crafted under **Collection & Decks**, and Practice duels use any card. Status: [B48-STATUS.md](docs/project/B48-STATUS.md).
 
 ## Fracture Convergence
 
-Draft from 32 units, combine origins and roles, equip relics and outlast seven rivals. An Academy of six lessons teaches the rules.
+Draft from 32 units, combine origins and roles, equip relics and outlast seven rivals. An Academy of six lessons teaches the rules. The **short tournament** plays the same game in at most 12 rounds, about ten minutes.
 
 **Online:** host or join a private six-letter table for up to eight players from Convergence -> PLAY WITH FRIENDS. Run `npm run server` locally (see `docs/b22/SERVER.md`); the official server path is `/convergence`. Friend results are private, unranked notes.
 
@@ -55,7 +55,16 @@ A finite story of five chapters, set after Fracture Chronicles. Walk five realms
 
 The Training ground has a **timing trainer** (one enemy attack again and again, with your error in milliseconds), and each hero can keep three gear sets.
 
+The **Gauntlet** on the title page is fight after fight with one party. Health carries over, each win offers gear or a rest, and every fifth fight is a boss. It never touches the story.
+
 Status and what is still unverified: [B43-STATUS.md](docs/project/B43-STATUS.md).
+
+## Extras in Arena and Beasts
+
+- **Arena, special rules** (offline quick matches): low gravity, a heavy core, two cores or everyone awakened.
+- **Arena, goal collection:** keep your goals from the replay and watch them again in the Records, up to 12.
+- **Beasts, Echo Tower:** floor after floor against stronger teams with one team, with a prize every fifth floor. It does not train or cost your own creatures.
+- **Beasts, rare colours:** one wild creature in forty has a different colour.
 
 ## Battle keys of the other games
 
@@ -134,6 +143,8 @@ Fracture Marks are earned at the end of every run (once per run, never duplicate
 | Fly (transformed) | Left Alt (Ctrl in local co-op) | Back |
 | Level-up: pick / reroll / banish | click or 1-3; R rerolls; Shift+1-3 banishes (modules from the Armory) | D-pad + A |
 | Pause | Esc | Start |
+
+The hero screen also leads to the **practice room**: any form, card, path and legend of that hero against targets that never fall, with the damage per second and what it comes from. `T` opens its setup, nothing is earned there.
 
 Settings (Master / Music / Effects / Interface volume, Mute, Reduced Effects, Effect strength, Pause on blur) are stored locally. Touch-screen play is **not** a supported input.
 

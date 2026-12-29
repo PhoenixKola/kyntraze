@@ -52,8 +52,12 @@ export function resetKickoff(match: Match) {
     p.resonance *= 0.85;
     p.touchCd = 0;
     p.inp = NO_INPUT;
+    if (match.cfg.rule === 'awakened') p.fin = 1;
   }
-  match.core = newCore(FIELD.w / 2, FIELD.h / 2);
+  const twin = match.cfg.rule === 'twin' ? 150 : 0;
+  match.core = newCore(FIELD.w / 2, FIELD.h / 2 - twin);
+  match.spare = twin ? { core: newCore(FIELD.w / 2, FIELD.h / 2 + twin), touches: [], pending: null } : null;
+  match.swapped = false;
   match.zones = [];
   match.fields = [];
   match.fams = [];
@@ -205,6 +209,8 @@ export function setupShootoutRound(match: Match) {
   dp.fx = -dir;
   dp.fy = 0;
   match.core = newCore(ap.x + dir * 70, ap.y);
+  match.spare = null;
+  match.swapped = false;
   match.zones = [];
   match.fields = [];
   match.fams = [];

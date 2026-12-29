@@ -8,6 +8,7 @@ import type { HeroId } from '../../content/heroes';
 import { DEFAULT_ARENA, isArenaId, type ArenaId, CLASSIC_ARENAS, REALM_ARENAS } from '../../content/arenas';
 import type { ModeChoice } from '../ui/ModeSelect';
 import { migrateB22 } from '../../b22/save';
+import { roomPlan } from '../../b22/plan';
 import { chapterStory, type StoryBeat } from '../../b22/story';
 import { CHRONICLE_BY_ID, type ChronicleId } from '../../b31/chronicles';
 import type { ProgressTab } from '../ui/ProgressionScreen';
@@ -48,7 +49,7 @@ export function useRushRun({ shell }: { shell: Shell }) {
         challengeId: run.setup.challengeId,
         hero: run.setup.hero,
       });
-    if (!run.setup.coop && !run.setup.net) {
+    if (!run.setup.coop && !run.setup.net && !run.setup.plan?.dojo && !run.setup.plan?.room) {
       const { plan, odyssey, challengeId, startRelic, hero } = run.setup;
       b.setMenu({ mode, setup: { plan, odyssey, challengeId, startRelic, hero }, chronId } satisfies Menu);
     }
@@ -113,6 +114,16 @@ export function useRushRun({ shell }: { shell: Shell }) {
     setChronId(null);
     const next = prepareRun(mode, arena, seedInput, Date.now());
     setRun(s => ({ seed: next.seed, serial: s.serial + 1, arena: next.arena, setup: next.setup }));
+    setView('game');
+  };
+  const practise = (hero: HeroId) => {
+    setChronId(null);
+    setRun(s => ({
+      seed: parseSeed(''),
+      serial: s.serial + 1,
+      arena: CLASSIC_ARENAS.includes(arena) ? arena : CLASSIC_ARENAS[0],
+      setup: { plan: roomPlan(), hero },
+    }));
     setView('game');
   };
   // read again whenever the player is back on a menu
@@ -185,6 +196,7 @@ export function useRushRun({ shell }: { shell: Shell }) {
   };
   return {
     kept,
+    practise,
     continueRun,
     start,
     openProgress,

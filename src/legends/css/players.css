@@ -181,7 +181,7 @@
 /* the Core as a bar: how much is left, and what the coming blow would take */
 .lg-life {
   display: grid;
-  grid-template-columns: calc(17 * var(--u)) minmax(0, 1fr) auto;
+  grid-template-columns: calc(17 * var(--u)) minmax(0, 1fr);
   align-items: center;
   gap: calc(5 * var(--u));
 }
@@ -212,20 +212,6 @@
   bottom: 0;
   background: #fff;
   animation: lg-pulse 0.7s ease-in-out infinite;
-}
-.lg-life b {
-  font-size: calc(var(--kz-tx, 1) * max(12px, calc(17 * var(--u))));
-  font-weight: 900;
-  line-height: 1;
-  color: #fff;
-}
-.lg-life.low b {
-  color: #ffb09a;
-}
-.lg-life small {
-  font-size: max(10px, 0.66em);
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.72);
 }
 .lg-energy {
   display: flex;

@@ -28,6 +28,8 @@ import { statSheet } from './statSheet';
 import { systemReducedMotion } from '../core/format';
 import { canKeep, dropKeptRun, storeKeptRun, type KeptRun } from '../sim/keptRun';
 import { tollView } from './tollView';
+import { roomView } from './roomView';
+import { roomCommand, type RoomCmd } from '../sim/practiceRoom';
 import { artFor } from '../bonds/runtime';
 import { masteryHud } from '../sim/mastery/hooks';
 import { dojoCommand } from '../sim/mastery/dojo';
@@ -50,7 +52,7 @@ import { ARENAS } from '../content/arenas';
 import { RIFT } from '../content/stillfire';
 import { formChoices, selectedForm, activateForm, SELECTOR_MAX } from '../sim/FormSystem';
 import { storeSave, type SaveV1, type GameSettings } from '../sim/SaveSystem';
-import { bankUnlocks, progressConfig } from '../sim/heroProgress';
+import { bankUnlocks, progressConfig, UNLOCK_ALL_PROGRESS } from '../sim/heroProgress';
 import { CHRONICLE_BY_ID, chronicleOfPlan, type ChronicleId } from '../b31/chronicles';
 import { MARKS_CAP, blankMeta, finalizeRun, contractAvailable, type RunReward, type RunResult } from '../sim/MetaSystem';
 import { NO_CONFIG, toolCharges, type RunConfig } from '../sim/RunConfig';
@@ -110,6 +112,7 @@ export class GameBridge {
       const a = artFor(this.config.hero ?? 'kai');
       if (a) this.config = { ...this.config, bondArt: a };
     }
+    if (plan.room) this.config = { ...this.config, ...UNLOCK_ALL_PROGRESS, ...NO_CONFIG, hero: this.config.hero, plan, startRelic: null };
     this.challengeId = opts.challengeId;
   }
   getB22Grant() {
@@ -382,6 +385,7 @@ export class GameBridge {
       map: withAlly(s, miniMap(s)),
       mastery: masteryHud(s),
       dojo: this.dojoView(s),
+      room: roomView(s, offerCard),
       masteryNews: this.masteryNews,
       kit: kitSnap(s),
       cdMax: this.peaks[0].read(p),
@@ -503,6 +507,11 @@ export class GameBridge {
   }
   dojo(cmd: string) {
     if (this.sim && !this.net) dojoCommand(this.sim.state, cmd);
+  }
+  room(cmd: RoomCmd) {
+    if (!this.sim || this.net) return;
+    roomCommand(this.sim.state, cmd);
+    this.publish(true);
   }
   /** B69: a finished Mastery run updates its own cosmetic tallies and feats (never practice, never the Dojo, never online) */
   private finalizeMastery(s: GameState) {

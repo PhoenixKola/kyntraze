@@ -1,6 +1,7 @@
 /** Compendium reference pages: traits, relics, doctrines, the core rules and the six neutral encounters. A wall of emblems on the left, the chosen one in full on the right; all values come from the same content tables the match reads. */
 import { useState } from 'react';
 import { RULES } from '../core/match';
+import { SHORT } from '../core/pace';
 import { TRAITS } from '../content/synergy';
 import { RELICS, type RelicFamily } from '../content/relics';
 import { DOCTRINES, DOCTRINE_ROUNDS } from '../content/doctrines';
@@ -63,7 +64,7 @@ const MECH: Card[] = [
     name: 'The shared pool',
     tag: 'Shop',
     text: [
-      'All eight conductors draw from one finite pool. When a rival buys a unit it is gone from your shop; sold units return to the pool.',
+      'All eight players draw from one finite pool. When a rival buys a unit it is gone from your shop; sold units return to the pool.',
       'Scouting what rivals field tells you which units you can still find.',
     ],
     img: 'ico/hero.webp',
@@ -73,7 +74,7 @@ const MECH: Card[] = [
     name: 'Integrity and damage',
     tag: 'Survival',
     text: [
-      `Every conductor starts with ${RULES.integrity} Integrity. Losing a fight costs ${RULES.dmgBase} plus one for every ${RULES.dmgRamp} rounds played plus your opponent's surviving units, capped at ${RULES.dmgCap}.`,
+      `Every player starts with ${RULES.integrity} Integrity. Losing a fight costs ${RULES.dmgBase} plus one for every ${RULES.dmgRamp} rounds played plus your opponent's surviving units, capped at ${RULES.dmgCap}.`,
       'At 0 Integrity you are out. Placements are fixed by elimination order, then by Integrity.',
     ],
     img: 'ico/integrity.webp',
@@ -83,8 +84,8 @@ const MECH: Card[] = [
     name: 'Pairings and the echo',
     tag: 'Rounds',
     text: [
-      'Each round pairs the surviving conductors. With an odd number, one conductor fights an echo of another board.',
-      'The echo gives no extra reward and costs the echoed conductor nothing.',
+      'Each round pairs the players still in. With an odd number, one player fights an echo of another board.',
+      'The echo gives no extra reward and costs the echoed player nothing.',
     ],
     img: 'ico/combat.webp',
   },
@@ -102,7 +103,10 @@ const MECH: Card[] = [
     id: 'cap',
     name: 'The round cap',
     tag: 'Rounds',
-    text: [`A tournament lasts at most ${RULES.maxRounds} rounds. If more than one conductor is left, placements follow Integrity.`],
+    text: [
+      `A tournament lasts at most ${RULES.maxRounds} rounds. If more than one player is left, placements follow Integrity.`,
+      `A short tournament lasts at most ${SHORT.rounds}: you earn ${SHORT.income} more Aether and more XP each round, losses cost more, and there are ${SHORT.prepSeconds} seconds to plan.`,
+    ],
     img: 'ico/lock.webp',
   },
 ];

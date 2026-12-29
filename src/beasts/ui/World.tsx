@@ -5,7 +5,7 @@ import { ZONE_BY_ID } from '../content/campaign';
 import { OPPONENT_BY_ID } from '../content/opponents';
 import { MAP_H, MAP_W, buildGrid, depthScale, dist, findPath, inAny, slide, type Pt } from '../world/walk';
 import type { Area, Spot } from '../world/areas';
-import { AFF_COLOR, Icon, bArt, creatureUrl } from './kit';
+import { AFF_COLOR, CreatureImg, Icon, bArt, creatureUrl } from './kit';
 import { exitToward, type Goal } from './goal';
 import { zoneOpen } from '../core/session';
 import { MOOD_OF } from './battleDisplay';
@@ -403,12 +403,11 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
         >
           <i className="bs-kshadow" />
           {lead && (
-            <img
+            <CreatureImg
+              id={lead.species}
+              rare={lead.rare}
               className={`bs-follow ${face === 1 ? '' : 'flip'}`}
-              src={creatureUrl(lead.species)}
-              alt=""
-              draggable={false}
-              style={{ transform: `scaleX(${face})` }}
+              facing={face === 1 ? 'right' : 'left'}
             />
           )}
           <img src={bArt(`npc/keeper${journal.keeper.look}.webp`)} alt="" draggable={false} style={{ transform: `scaleX(${face})` }} />
@@ -463,7 +462,7 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
               aria-label={`${c.nick || SPECIES_BY_ID[c.species].name}, level ${c.level}, ${c.hp} of ${mh} health`}
             >
               <span className="bs-ts-img">
-                <img src={creatureUrl(c.species)} alt="" draggable={false} />
+                <CreatureImg id={c.species} rare={c.rare} />
               </span>
               <em>{c.level}</em>
             </div>

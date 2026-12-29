@@ -5,12 +5,13 @@ import { ArtCover } from '../../ui/ArtCover';
 import { useExitLabel } from '../../ui/exitLabel';
 import { findDeck } from '../collection/economy';
 import { LESSONS } from '../tutorial/lessons';
+import { PUZZLES } from '../tutorial/puzzles';
 import type { LegendsSave } from '../save/save';
 import type { Kept } from '../save/suspended';
 import { deckById } from '../content/decks';
 import { Ic, Painting, bgOf, lgArt } from './Kit';
 
-export type Door = 'duel' | 'adventure' | 'online' | 'academy' | 'library' | 'lab' | 'champions' | 'rules' | 'options';
+export type Door = 'duel' | 'adventure' | 'online' | 'academy' | 'puzzles' | 'library' | 'lab' | 'champions' | 'rules' | 'options';
 
 export function Home({
   save,
@@ -45,6 +46,7 @@ export function Home({
     ['library', 'rs_shard', 'Collection', everything ? 'Every card is yours' : `${save.shards} Echo Shards`, 'lg-library-open'],
     ['champions', 'ra_champion', 'Champions', 'Forms and fusions', 'lg-champions-open'],
     ['academy', 'ac_confirm', 'Academy', save.academy.graduated ? 'Graduated' : `${done} of ${LESSONS.length} lessons`, 'lg-academy-open'],
+    ['puzzles', 'ac_attack', 'Puzzles', `${save.puzzles.length} of ${PUZZLES.length} solved`, 'lg-puzzles-open'],
     ['lab', 'ac_react', 'Practice Lab', 'Rehearse a moment', 'lg-lab-open'],
     ['rules', 'st_oath', 'Rules', 'How a duel works', 'lg-rules-open'],
   ];

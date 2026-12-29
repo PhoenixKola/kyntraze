@@ -1,6 +1,7 @@
 /** Builds legal rosters for a match: unique hero per team, original bot aliases, club names. */
 import { HERO_IDS, MODE_SIZE, type Difficulty, type HeroId, type MatchCfg, type ModeId, type SeatCfg } from './types';
 import { Rng } from './rng';
+import type { SpecialRule } from './special';
 export const ALIASES = [
   'Rook',
   'Vale',
@@ -43,6 +44,7 @@ export interface LineupOpts {
   humanName?: string;
   p2Name?: string;
   edge?: number;
+  rule?: SpecialRule;
 }
 const others = (taken: HeroId[], rng: Rng) => (rng.int(100) >= 0 ? HERO_IDS.filter(h => !taken.includes(h)) : []);
 export function buildLineup(o: LineupOpts): MatchCfg {
@@ -83,5 +85,6 @@ export function buildLineup(o: LineupOpts): MatchCfg {
     practice: !!o.practice,
     arena: o.arena,
     fixture: o.fixture,
+    ...(o.rule ? { rule: o.rule } : null),
   };
 }

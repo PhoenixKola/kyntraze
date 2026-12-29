@@ -105,6 +105,7 @@ export function EvolutionScene({
   to,
   level,
   nick,
+  rare,
   still,
   onCommit,
   onDone,
@@ -113,6 +114,7 @@ export function EvolutionScene({
   to: string;
   level: number;
   nick?: string;
+  rare?: boolean;
   still?: boolean;
   onCommit: () => void;
   onDone: (go: boolean) => void;
@@ -167,7 +169,7 @@ export function EvolutionScene({
       style={{ ['--evo' as string]: AFF_COLOR[B.aff] }}
     >
       <img className="bs-evo-bg" src={evoSceneUrl(B.aff)} alt="" draggable={false} />
-      <CreatureImg id={to} className="bs-evo-loom" />
+      <CreatureImg id={to} rare={rare} className="bs-evo-loom" />
       <div className="bs-evo-stage" aria-hidden>
         <span className="bs-evo-beam" />
         {(stage === 'charge' || stage === 'morph') &&
@@ -181,12 +183,16 @@ export function EvolutionScene({
               }}
             />
           ))}
-        {!showTo && <CreatureImg id={from} className="evo-from" />}
-        {stage === 'morph' && <CreatureImg id={to} className="evo-to" />}
+        {!showTo && <CreatureImg id={from} rare={rare} className="evo-from" />}
+        {stage === 'morph' && <CreatureImg id={to} rare={rare} className="evo-to" />}
       </div>
       {showTo && (
         <div className="bs-evo-art">
-          <img src={paintingUrl(to) ?? creatureUrl(to)} alt={B.name} draggable={false} />
+          {rare ? (
+            <CreatureImg id={to} rare className="evo-rare" />
+          ) : (
+            <img src={paintingUrl(to) ?? creatureUrl(to)} alt={B.name} draggable={false} />
+          )}
         </div>
       )}
       {stage === 'burst' && <div className="bs-evo-flash" aria-hidden />}

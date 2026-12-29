@@ -12,6 +12,7 @@ import { keyHint } from './keyHint';
 import { Hud } from './ui/Hud';
 import { FormReveal } from '../ui/FormReveal';
 import { MasteryCue, DojoPanel } from './ui/MasteryUi';
+import { PracticeMeter, PracticeSetup } from './ui/PracticeRoom';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { AscensionPicker } from './ui/AscensionPicker';
 import { LevelUpScreen } from './ui/LevelUpScreen';
@@ -61,10 +62,27 @@ export function GameStage({
     () => bridge.snapshot(),
   );
   const [outroSeen, setOutroSeen] = useState(false);
+  const [ready, setReady] = useState(false);
   const onHome = () => {
     bridge.getNet()?.close();
     leaveToTitle();
   };
+  const [setup, setSetup] = useState(false);
+  const openSetup = () => {
+    setSetup(true);
+    bridge.pause();
+  };
+  const canSetup = ready && !!snapshot.room && snapshot.phase === 'running';
+  useEffect(() => {
+    if (!canSetup) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.code !== 'KeyT' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      setSetup(true);
+      bridge.pause();
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [canSetup, bridge]);
   const net = bridge.getNet(),
     [, netTick] = useState(0);
   useEffect(() => {
@@ -103,7 +121,6 @@ export function GameStage({
     if (!leaving.current && (snapshot.phase === 'upgrade' || snapshot.phase === 'paused')) bridge.keep();
   }, [snapshot.phase, bridge]);
   const [progress, setProgress] = useState(0);
-  const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!ready) return;
     const h = bridge.loadingHeroes(),
@@ -158,7 +175,7 @@ export function GameStage({
   const hint = (slot: Parameters<typeof keyHint>[0]) =>
     keyHint(slot, { pad, chooser: snapshot.party?.chooser ?? 0, coop: !!snapshot.party && !bridge.getNet() });
   return (
-    <div className={`game-shell ${snapshot.dojo ? 'in-dojo' : ''}`} data-testid="game-shell">
+    <div className={`game-shell ${snapshot.dojo || snapshot.room ? 'in-dojo' : ''}`} data-testid="game-shell">
       <div role="group" className="arena-viewport" ref={setHost} aria-label="Playable Kyntraze arena" />
       {ready && (
         <Hud
@@ -174,6 +191,21 @@ export function GameStage({
       {ready && snapshot.mastery && <MasteryCue m={snapshot.mastery} reduced={bridge.calm()} />}
       {ready && snapshot.dojo && snapshot.phase === 'running' && (
         <DojoPanel d={snapshot.dojo} onCmd={c => bridge.dojo(c)} onExit={onHome} />
+      )}
+      {ready && snapshot.room && snapshot.phase === 'running' && (
+        <PracticeMeter v={snapshot.room} onSetup={openSetup} onReset={() => bridge.room({ do: 'reset' })} onLeave={onHome} />
+      )}
+      {snapshot.room && setup && snapshot.phase === 'paused' && (
+        <PracticeSetup
+          v={snapshot.room}
+          hero={HERO_BY_ID[snapshot.hero].name}
+          send={c => bridge.room(c)}
+          onClose={() => {
+            setSetup(false);
+            bridge.togglePause();
+          }}
+          onLeave={onHome}
+        />
       )}
       {!ready && (
         <LoadingScreen
@@ -262,11 +294,12 @@ export function GameStage({
             />
           );
         })()}
-      {snapshot.phase === 'paused' && !settingsOpen && (
+      {snapshot.phase === 'paused' && !settingsOpen && !setup && (
         <PauseMenu
           s={snapshot}
           online={!!bridge.getNet()}
-          modeLabel={bridge.getNet() ? undefined : snapshot.dojo ? 'MASTERY DOJO' : modeLabel}
+          modeLabel={bridge.getNet() ? undefined : snapshot.dojo ? 'MASTERY DOJO' : snapshot.room ? 'PRACTICE ROOM' : modeLabel}
+          onSetup={snapshot.room ? () => setSetup(true) : undefined}
           onResume={() => bridge.togglePause()}
           onLater={
             bridge.keeps()

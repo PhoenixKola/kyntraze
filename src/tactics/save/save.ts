@@ -5,6 +5,7 @@ export { browserKV, type KV } from '../../core/profileStore';
 import { normalizeParty } from '../core/actors';
 import { DEFAULT_SETTINGS, type TacticsSettings } from '../presentation/BattleController';
 import { blankProfile, sanitiseProfile, type Profile } from '../progression/profile';
+import { blankGauntlet, sanitiseGauntlet, type Gauntlet } from '../progression/gauntlet';
 import { sanitiseCampaign, type CampaignState } from '../campaign/state';
 export const SAVE_VERSION = 3;
 export const SAVE_KEY = STORES.tactics.normal,
@@ -35,6 +36,7 @@ export interface TacticsSave {
   session: Session | null;
   profile: Profile;
   campaign: CampaignState | null;
+  gauntlet: Gauntlet;
 }
 export const blankSave = (): TacticsSave => ({
   v: SAVE_VERSION,
@@ -44,6 +46,7 @@ export const blankSave = (): TacticsSave => ({
   session: null,
   profile: blankProfile(),
   campaign: null,
+  gauntlet: blankGauntlet(),
 });
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 /** Accepts any parsed JSON and returns a valid current save, or null when it is unusable (unknown version, wrong shape). */
@@ -95,6 +98,7 @@ export function validate(raw: unknown): TacticsSave | null {
     session,
     profile,
     campaign: sanitiseCampaign(o.campaign),
+    gauntlet: sanitiseGauntlet(o.gauntlet),
   };
 }
 export interface Loaded {

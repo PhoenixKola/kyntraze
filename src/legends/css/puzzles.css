@@ -1,0 +1,173 @@
+/* the page of tables */
+.lm-puz .lm-body {
+  overflow-y: auto;
+  padding-block: 0.6em 1.4em;
+}
+.lm-puz .tables {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9em;
+  max-width: 78em;
+  margin: 0 auto;
+}
+.lm-puz .tables button {
+  --h: var(--hero, #8f7bd8);
+  position: relative;
+  display: block;
+  height: clamp(8em, 25vh, 13em);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.9em;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--h) 62%, #1c1436), #1c1436 78%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h) 45%, transparent);
+  transition:
+    translate 0.18s var(--kz-ease),
+    box-shadow 0.18s;
+}
+.lm-puz .tables .kai {
+  --h: #ff8a3d;
+}
+.lm-puz .tables .ren {
+  --h: #ff4d5e;
+}
+.lm-puz .tables .sora {
+  --h: #5cb8ff;
+}
+.lm-puz .tables .vex {
+  --h: #b06bff;
+}
+.lm-puz .tables .astra {
+  --h: #ffcf5c;
+}
+.lm-puz .pic {
+  position: absolute;
+  inset: 0;
+}
+.lm-puz .pic .lm-fig {
+  inset: auto -10% auto auto;
+  top: -6%;
+  height: 190%;
+  max-width: none;
+  filter: none;
+}
+.lm-puz .tables button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(20 12 42 / 0.86), rgb(20 12 42 / 0.1) 66%);
+}
+.lm-puz .say {
+  position: absolute;
+  z-index: 1;
+  inset: auto 38% 0.85em 1em;
+  display: grid;
+  gap: 0.1em;
+  line-height: 1.2;
+}
+.lm-puz .say b {
+  font-size: 1.18em;
+}
+.lm-puz .say small {
+  font-size: 0.9em;
+  color: #d9d2ee;
+}
+.lm-puz .tables i {
+  position: absolute;
+  z-index: 1;
+  top: 0.6em;
+  left: 0.75em;
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  font-style: normal;
+  font-weight: 800;
+  background: rgb(20 12 42 / 0.75);
+}
+.lm-puz .tables .done i {
+  color: #17240f;
+  background: #9be37a;
+}
+.lm-puz .tables .next {
+  box-shadow: inset 0 0 0 2px var(--h);
+}
+.lm-puz .tables button:is(:hover, :focus-visible) {
+  translate: 0 -0.25em;
+  box-shadow:
+    inset 0 0 0 2px var(--h),
+    0 0.6em 1.4em rgb(10 4 26 / 0.5);
+}
+
+/* beside the table */
+.lg-left:has(.lg-puz) {
+  left: calc(10 * var(--u));
+  width: max(92px, calc(142 * var(--u)));
+  overflow: visible;
+}
+.lg-puz {
+  position: relative;
+  display: grid;
+  gap: calc(6 * var(--u));
+  padding: calc(10 * var(--u));
+  font-size: calc(var(--kz-tx, 1) * max(10px, calc(14 * var(--u))));
+  line-height: 1.2;
+  text-align: center;
+  color: #fff;
+  background: var(--plate);
+  border: 1px solid rgba(255, 217, 138, 0.5);
+  border-radius: calc(12 * var(--u));
+}
+.lg-puz b {
+  color: #ffd98a;
+}
+.lg-puz button {
+  padding: calc(6 * var(--u)) calc(4 * var(--u));
+  border: 0;
+  border-radius: calc(8 * var(--u));
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  background: rgb(120 96 186 / 0.45);
+}
+.lg-puz button:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: #221338;
+  background: #ffd98a;
+}
+.lg-puz p {
+  position: absolute;
+  z-index: 60;
+  left: calc(100% + 222 * var(--u));
+  top: calc(-196 * var(--u));
+  width: calc(440 * var(--u));
+  margin: 0;
+  padding: calc(10 * var(--u)) calc(14 * var(--u));
+  text-align: left;
+  line-height: 1.35;
+  background: #1c1436;
+  border: 1px solid rgba(255, 217, 138, 0.5);
+  border-radius: calc(10 * var(--u));
+}
+.lg-left:has(.lg-puz) .lg-feed {
+  justify-self: start;
+  width: calc(48 * var(--u));
+}
+@media (max-width: 760px), (max-height: 430px) {
+  .lm-puz .tables {
+    gap: 0.5em;
+  }
+  .lm-puz .tables button {
+    height: 6.4em;
+  }
+  .lm-puz .say {
+    inset: auto 24% 0.5em 0.7em;
+  }
+  .lm-puz .say b {
+    font-size: 1em;
+  }
+}

@@ -1,4 +1,4 @@
-/** The Hall of Conductors: your best finish and most trusted unit, every stored tournament with its team, twelve badges, what you wear, and the save file itself. All numbers derive from stored results. */
+/** The Hall of Records: your best finish and most trusted unit, every stored tournament with its team, twelve badges, what you wear, and the save file itself. All numbers derive from stored results. */
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ThemedSelect } from '../../ui/ThemedSelect';
 import { DIFFICULTIES, DIFFICULTY_INFO, type Difficulty } from '../core/ai';
@@ -105,7 +105,7 @@ export function Records({
       testId="cv-records"
       label="Records"
       className={`cm-hall ${tab}`}
-      title="Hall of Conductors"
+      title="Hall of Records"
       scene={cvArt('records/hall.webp')}
       onBack={onBack}
       backId="cv-records-back"
@@ -280,7 +280,7 @@ export function Records({
                     <span className="when">
                       <b>{DIFFICULTY_INFO[h.difficulty].name}</b>
                       <small>
-                        {new Date(h.ts).toLocaleDateString()}, {h.rounds} rounds
+                        {new Date(h.ts).toLocaleDateString()}, {h.rounds} rounds{h.short && ', short'}
                       </small>
                     </span>
                     <span className="team">

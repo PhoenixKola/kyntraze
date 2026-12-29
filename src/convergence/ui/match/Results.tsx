@@ -2,7 +2,7 @@
 import type { Tournament } from '../../core/tournament';
 import type { FightLog, Match } from '../../core/match';
 import { Modal } from '../Trial';
-import { neutralFor } from '../../content/neutrals';
+import { neutralAt } from '../../core/pace';
 import { Face } from '../Standings';
 import { Btn } from '../kit';
 import type { BattleResult } from '../../core/battle/shared';
@@ -40,7 +40,7 @@ export function RoundBoard({
         {out.map((o, i) => {
           const f = m.fights.find(x => x.a === o.a && x.b === o.b && x.neutral === o.neutral),
             label = o.neutral
-              ? `${nm(o.a)} vs ${neutralFor(round)?.name ?? 'Neutral'}`
+              ? `${nm(o.a)} vs ${neutralAt(m, round)?.name ?? 'Neutral'}`
               : `${nm(o.a)} vs ${o.b !== null ? nm(o.b) : `${nm(o.a)}'s echo`}`;
           const win = o.winner === null ? 'Draw' : o.neutral ? (o.winner === o.a ? 'Cleared' : 'Failed') : `${nm(o.winner)} won`;
           return (
@@ -91,7 +91,7 @@ export function ResultCard({
 }) {
   const L = m.last!,
     you = L.winner === 0 ? 'win' : L.winner !== null || (L.kind === 'neutral' && L.damage[0] > 0) ? 'loss' : 'draw',
-    n = L.kind === 'neutral' ? neutralFor(L.round) : null,
+    n = L.kind === 'neutral' ? neutralAt(m, L.round) : null,
     foeName = n ? n.name : nameOf(L.foe ?? -1);
   const gain = L.income[0] ?? 0,
     me = m.seats[0],

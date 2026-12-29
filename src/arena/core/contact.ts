@@ -9,6 +9,7 @@ import type { Match } from './sim';
 import { clash, finisher } from './tricks';
 import { bend, heightLoss, strikeKindOf } from './flair';
 import { awake, gain, kindle, noteTouch, onTarget } from './touch';
+import { special } from './special';
 
 export function releaseStrike(p: PlayerS, strikeMod: number) {
   const held = p.heldT;
@@ -85,7 +86,7 @@ export function closeControl(match: Match) {
   c.holder = -1;
   if (last && last.kind === 1 && match.tick - last.tick < 14) return;
   const near = (p: PlayerS) => PLAYER_R + CORE_R + TUNE.controlReach + (awake(p) ? 20 : 0),
-    by = match.players.filter(p => p.active && hyp(c.x - p.x, c.y - p.y) < near(p));
+    by = match.players.filter(p => p.active && match.spare?.core.holder !== p.idx && hyp(c.x - p.x, c.y - p.y) < near(p));
   if (c.z > 0) {
     if (c.loose) return;
     // in the air it drifts along with whoever lifted it, so it can be lifted again
@@ -145,7 +146,7 @@ export function send(match: Match, p: PlayerS, help: boolean) {
   if (p.windKind === STRIKE_KIND.pass) {
     const to = passTarget(match.players, p, ax, ay, c);
     if (to >= 0) {
-      const s = passShot(match.players[to], c);
+      const s = passShot(match.players[to], c, special(match).drag);
       hit(match, p, s.x, s.y, s.speed, p.windKind);
       return;
     }
@@ -176,8 +177,9 @@ export function inReach(match: Match, p: PlayerS, ax: number, ay: number, arcCos
 export function hit(match: Match, p: PlayerS, ax: number, ay: number, power: number, kind: number): boolean {
   if (clash(match, p)) return false;
   const c = match.core,
+    force = kind === STRIKE_KIND.pass ? power : power * special(match).power,
     run = kind === STRIKE_KIND.pass || kind === STRIKE_KIND.ram ? 0 : Math.max(0, p.vx * ax + p.vy * ay) * TUNE.carry,
-    speed = Math.min(CORE_MAX, power * 1.12 + 120, power + run);
+    speed = Math.min(CORE_MAX, force * 1.12 + 120, force + run);
   c.vx = ax * speed;
   c.vy = ay * speed;
   c.curve = 0;

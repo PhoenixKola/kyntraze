@@ -1,0 +1,315 @@
+/* rare colours */
+.bs-rare {
+  flex: none;
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  background: conic-gradient(from 20deg, #ff8fc7, #ffd76a, #8dffb8, #7fd0ff, #c69bff, #ff8fc7);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+.bm-star-of h2 .bs-rare {
+  width: 0.7em;
+  height: 0.7em;
+}
+.bs-plate-top .bs-rare {
+  align-self: center;
+  width: 1.2em;
+  height: 1.2em;
+}
+.bm-wall button > .bs-rare {
+  position: absolute;
+  top: 0.35em;
+  right: 0.7em;
+  width: 1.3em;
+  height: 1.3em;
+}
+.bm-entry .art {
+  position: relative;
+}
+.bm-hue {
+  position: absolute;
+  z-index: 2;
+  top: 0.8em;
+  right: 0.8em;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.35em 0.9em 0.4em;
+  border: 0;
+  border-radius: 1.2em;
+  cursor: pointer;
+  font: 700 1em var(--sans, inherit);
+  color: #fff6de;
+  background: rgb(var(--kz-veil) / 0.78);
+}
+.bm-hue:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  color: var(--ink);
+  background: #ffe9ae;
+}
+.bs-glints {
+  position: absolute;
+  z-index: 3;
+  inset: -4% 6% 12%;
+  pointer-events: none;
+}
+.bs-glints i {
+  position: absolute;
+  width: 3.4vh;
+  height: 3.4vh;
+  background: radial-gradient(circle, #fff 12%, #ffeeb0 32%, transparent 72%);
+  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%);
+  animation: bs-glint 3s linear infinite both;
+}
+@keyframes bs-glint {
+  0%,
+  34%,
+  100% {
+    opacity: 0;
+    scale: 0.2;
+    rotate: 0deg;
+  }
+  14% {
+    opacity: 1;
+    scale: 1;
+    rotate: 40deg;
+  }
+}
+.rm .bs-glints i {
+  opacity: 0.8;
+  animation: none;
+}
+.bs-evo-art img.evo-rare {
+  width: 62%;
+  height: 92%;
+  margin: 4% 0 0 38%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+
+/* the Echo Tower */
+.bm-tower {
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1em 1.4em;
+  padding-bottom: 1.4em;
+}
+.bm-tower > .bm-head {
+  grid-column: 1 / -1;
+}
+.bm-tower .floor {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.6em;
+  min-height: 0;
+  margin-left: var(--pad);
+  padding: 1.6em 2em 1.7em;
+  animation: bm-side 0.4s var(--kz-ease) both;
+  --from: -2em;
+}
+.bm-tower .floor header {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.bm-tower .floor header img {
+  width: 6.2em;
+  height: 6.2em;
+  object-fit: cover;
+  object-position: 50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #cbb6e6, #6d568f);
+}
+.bm-tower .floor header :is(small, p) {
+  font-size: 1.05em;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.bm-tower .floor h2 {
+  font-size: 2.9em;
+  line-height: 1;
+}
+.bm-tower .floor ul {
+  display: flex;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 0;
+}
+.bm-tower .floor li {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  min-width: 0;
+  max-width: 17em;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--aff) 38%, transparent), transparent 70%);
+}
+.bm-tower .floor li img {
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+  object-fit: contain;
+}
+.bm-tower .floor li b {
+  font: 800 1.3em / 1.1 var(--kz-font-title);
+}
+.bm-tower .floor li small {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 1em;
+  font-weight: 600;
+}
+.bm-tower .floor > .kz-b {
+  justify-self: center;
+}
+.bm-tower .camp {
+  align-self: start;
+  max-height: 100%;
+  display: grid;
+  align-content: start;
+  gap: 0.75em;
+  min-height: 0;
+  margin-right: var(--pad);
+  padding: 1.5em 1.8em 1.6em;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  animation: bm-side 0.4s 0.06s var(--kz-ease) both;
+  --from: 2em;
+}
+.bm-tower .camp h3 {
+  font: 800 1.7em / 1 var(--kz-font-title);
+}
+.bm-climbers {
+  display: grid;
+  gap: 0.35em;
+}
+.bm-climbers li {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr) minmax(5em, 1.1fr) 4.8em;
+  align-items: center;
+  gap: 0.7em;
+}
+.bm-climbers img {
+  width: 3em;
+  height: 2.6em;
+  object-fit: contain;
+}
+.bm-climbers b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 800 1.2em / 1.15 var(--kz-font-title);
+}
+.bm-climbers .bs-bar {
+  border-color: var(--ink2);
+  background: rgb(74 45 16 / 0.22);
+}
+.bm-climbers small {
+  text-align: right;
+  font-size: 1em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 1;
+}
+.bm-climbers .down img {
+  filter: grayscale(0.9) opacity(0.7);
+}
+.bm-tower :is(.bag, .bm-goods),
+.bm-floorend .bm-goods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 1.1em;
+  font-size: 1.05em;
+  font-weight: 600;
+}
+:is(.bm-tower .bag, .bm-goods) > span:not(.bs-coin) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+:is(.bm-tower .bag, .bm-goods) img {
+  width: 1.9em;
+  height: 1.9em;
+  object-fit: contain;
+}
+.bm-tower .bm-goods .bs-coin,
+.bm-floorend .bm-goods .bs-coin {
+  color: inherit;
+}
+.bm-tower .prize {
+  display: grid;
+  gap: 0.35em;
+  padding: 0.75em 1em 0.85em;
+  background: rgb(214 160 50 / 0.24);
+  border-radius: 0.7em;
+}
+.bm-tower .prize > b {
+  font: 800 1.25em / 1.1 var(--kz-font-title);
+}
+.bm-tower .prize .rare {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 1.05em;
+  font-weight: 700;
+  color: var(--red);
+}
+.bm-tower .how {
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--ink2);
+}
+.bm-tower .camp > .kz-b {
+  justify-self: start;
+}
+.bm-floorend .got {
+  display: grid;
+  gap: 0.5em;
+  padding-bottom: 0.6em;
+  border-bottom: 1px solid var(--rule);
+}
+.bm-floorend .got p {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  font-size: 1.1em;
+}
+.bm-floorend .got p img {
+  width: 4.2em;
+  height: 3.6em;
+  object-fit: contain;
+}
+@media (max-width: 760px), (max-height: 430px) {
+  .bm-tower {
+    gap: 0.5em 0.7em;
+    padding-bottom: 0.6em;
+  }
+  .bm-tower .floor {
+    gap: 0.3em;
+    padding: 0.8em 1.1em 0.9em;
+  }
+  .bm-tower .floor header img {
+    width: 3.4em;
+    height: 3.4em;
+  }
+  .bm-tower .floor header p {
+    display: none;
+  }
+  .bm-tower .floor h2 {
+    font-size: 1.8em;
+  }
+  .bm-tower .camp {
+    gap: 0.45em;
+    padding: 0.8em 1em 1em;
+  }
+  .bm-climbers li {
+    grid-template-columns: 2.2em minmax(0, 1fr) minmax(3em, 0.8fr) 4.4em;
+    gap: 0.4em;
+  }
+  .bm-climbers img {
+    width: 2.2em;
+    height: 1.9em;
+  }
+}

@@ -2,6 +2,7 @@ import { HEROES } from '../content/kits';
 /** Idempotent progression: real finished matches update totals, records and milestones. Rewards are cosmetic only. */
 import { MILESTONE_BY_ID, COSMETIC_BY_ID } from '../content/progression';
 import type { MatchResult } from '../core/results';
+import type { SpecialRule } from '../core/special';
 import { HERO_IDS, type Team } from '../core/types';
 import type { Profile, RecordRow } from './save';
 
@@ -40,7 +41,11 @@ export interface Applied {
   earned: string[];
 }
 /** Counts only a real finished, non-practice match; `seat` is the local human's seat; `unlockAll` fixtures never touch milestones. */
-export function applyMatch(prev: Profile, r: MatchResult, o: { seat: number; kind: RecordRow['kind']; id: string }): Applied {
+export function applyMatch(
+  prev: Profile,
+  r: MatchResult,
+  o: { seat: number; kind: RecordRow['kind']; id: string; rule?: SpecialRule },
+): Applied {
   if (r.practice || prev.fixture) return { profile: prev, earned: [] };
   const p: Profile = JSON.parse(JSON.stringify(prev)) as Profile,
     earned: string[] = [];
@@ -66,7 +71,8 @@ export function applyMatch(prev: Profile, r: MatchResult, o: { seat: number; kin
   t.byMode[r.mode] = (t.byMode[r.mode] ?? 0) + 1;
   const def = maxDeficit(r, me.team);
   if (won) t.maxDeficitWin = Math.max(t.maxDeficitWin, def);
-  const final = me.tier >= finalTier(me.hero);
+  // a form the rules hand out is not a form that was earned
+  const final = o.rule !== 'awakened' && me.tier >= finalTier(me.hero);
   if (final) t.finalForms++;
   p.records.unshift({
     id: o.id,
@@ -84,6 +90,7 @@ export function applyMatch(prev: Profile, r: MatchResult, o: { seat: number; kin
     reason: r.reason,
     arena: r.arena,
     overtime: r.overtime,
+    rule: o.rule,
   });
   p.records = p.records.slice(0, 120);
   if (s.goals >= 1) grant(p, 'first_goal', earned);

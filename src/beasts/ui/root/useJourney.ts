@@ -14,6 +14,7 @@ import { playMusic, setMood, setVolumes, stopAll } from '../../presentation/audi
 import { MOOD_OF } from '../battleDisplay';
 import type { Line } from '../Misc';
 import { creatureUrl } from '../kit';
+import { rareUrl } from '../rare';
 
 /** The journal in play, what is open on screen, and how both are saved. */
 export function useJourney({ entry }: { entry: string | undefined }) {
@@ -77,6 +78,10 @@ export function useJourney({ entry }: { entry: string | undefined }) {
     setToast(t);
     window.setTimeout(() => setToast(x => (x === t ? '' : x)), 2600);
   }, []);
+  // the pictures of your own rare creatures are made before a battle asks for them
+  useEffect(() => {
+    for (const c of journal?.team ?? []) if (c.rare) void rareUrl(c.species);
+  }, [journal?.team]);
   useCalm(!!journal?.options.reducedMotion);
   const { largeText } = useAccess();
   // biome-ignore lint/correctness/useExhaustiveDependencies: only the options matter here

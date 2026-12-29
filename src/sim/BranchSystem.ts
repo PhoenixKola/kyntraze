@@ -233,11 +233,9 @@ export function offerBranch(s: GameState): boolean {
   s.b22.branchOffer = { slot, a: a.id, b: b.id };
   return true;
 }
-export function chooseBranch(s: GameState, id: BranchId): boolean {
-  const o = s.b22.branchOffer;
-  if (!o || (o.a !== id && o.b !== id) || s.phase !== 'upgrade') return false;
-  const def = BRANCH_BY_ID[id],
-    t = def.tradeoff,
+/** What a path costs or adds in plain numbers, from the moment it is taken. */
+export function applyBranch(s: GameState, id: BranchId) {
+  const t = BRANCH_BY_ID[id].tradeoff,
     p = s.player;
   if (t.qDamage) p.qDamage *= t.qDamage;
   if (t.beamDamage) s.mods.beamDamage *= t.beamDamage;
@@ -249,8 +247,13 @@ export function chooseBranch(s: GameState, id: BranchId): boolean {
   if (t.qCd) p.qCooldown = Math.max(p.qCooldown, 0);
   if (id === 'seismic_impact') p.qRadius *= 0.85;
   if (id === 'celestial_collapse') s.mods.sphereDamage *= 0.6;
+}
+export function chooseBranch(s: GameState, id: BranchId): boolean {
+  const o = s.b22.branchOffer;
+  if (!o || (o.a !== id && o.b !== id) || s.phase !== 'upgrade') return false;
+  applyBranch(s, id);
   s.b22.branches.push(id);
-  s.b22.branchDone.push(def.slot);
+  s.b22.branchDone.push(BRANCH_BY_ID[id].slot);
   s.b22.branchOffer = null;
   s.phase = 'running';
   return true;

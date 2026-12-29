@@ -712,6 +712,17 @@
     position: absolute;
     opacity: 0;
   }
+  .cm-boards button:not(.kz-b) > span {
+    inset: auto 1.2em 0;
+    height: 100%;
+    align-content: center;
+  }
+  .cm-boards b {
+    font-size: 1em;
+  }
+  .cm-boards small {
+    display: none;
+  }
   .cm-lore article h2 {
     font-size: 2em;
   }

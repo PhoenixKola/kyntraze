@@ -1,7 +1,7 @@
 /** Glue between the Journal and the battle engine: new journeys, encounters, battle set-up and the result that flows back (xp, coins, bond, binding, flags). Pure. */
 import type { Creature, ZoneId } from './types';
 import { SPECIES_BY_ID, STARTERS, SPECIES } from '../content/species';
-import { wildTable } from '../content/campaign';
+import { canBeRare, wildTable } from '../content/campaign';
 import { QUESTS, MILESTONES, SECRETS } from '../content/quests';
 import { OPPONENTS, opponentCreature, type Opponent } from '../content/opponents';
 import { defaultRules, fighterFromCreature, newBattle, type BattleState, type Fighter, type Rules } from './battle';
@@ -10,6 +10,7 @@ import {
   bondTier,
   addItem,
   addToRoster,
+  chosenStarter,
   evolutionReady,
   gainXp,
   makeCreature,
@@ -20,6 +21,7 @@ import {
   type Journal,
 } from './progress';
 import type { Rng } from './rng';
+import { TOWER_ALL } from './tower';
 import { RESERVE_SHARE, hpAt, maxHp } from './stats';
 
 export const hasFlag = (j: Journal, f: string) => (j.flags[f] ?? 0) > 0;
@@ -34,7 +36,6 @@ export function startJourney(name: string, look: 0 | 1 | 2, starter: (typeof STA
   j.flags.chosen_starter_idx = STARTERS.indexOf(starter) + 1;
   return j;
 }
-export const chosenStarter = (j: Journal): string => STARTERS[(j.flags.chosen_starter_idx ?? 1) - 1];
 function pickWild(zone: ZoneId, rng: Rng): { species: string; level: number } | null {
   const t = wildTable(zone);
   if (!t.length) return null;
@@ -47,10 +48,13 @@ function pickWild(zone: ZoneId, rng: Rng): { species: string; level: number } | 
   const e = t[0];
   return { species: e.species, level: e.lmin };
 }
+/** one wild creature in forty comes in its rare colour */
+export const RARE_CHANCE = 1 / 40;
 export function wildCreature(j: Journal, zone: ZoneId, rng: Rng): Creature | null {
   const w = pickWild(zone, rng);
   if (!w) return null;
   const c = makeCreatureTemp(w.species, w.level, zone);
+  if (rng.next() < RARE_CHANCE) c.rare = true;
   j.seen[w.species] = 1;
   return c;
 }
@@ -262,6 +266,8 @@ export const completionPct = (j: Journal): number => {
 };
 /** ?unlock=all leaves nothing to earn: every quest, secret, opponent and milestone counts as done. */
 function completeAll(j: Journal) {
+  j.tower = { best: Math.max(TOWER_ALL.best, j.tower.best), run: j.tower.run, paid: [...new Set([...TOWER_ALL.paid, ...j.tower.paid])] };
+  for (const s of SPECIES) if (canBeRare(s.id)) j.rares[s.id] = 1;
   for (const o of OPPONENTS) if (!j.beaten.includes(o.id)) j.beaten.push(o.id);
   for (const q of QUESTS) {
     j.quests[q.id] = 'done';

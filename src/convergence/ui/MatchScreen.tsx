@@ -344,7 +344,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
         />
       )}
       <LeaveAsk state={state} />
-      {state.boardReady && live && onBoard.length === 0 && !pend && !p.coach && (
+      {state.boardReady && live && onBoard.length === 0 && !pend && !banner && !toast && !p.coach && (
         <p className="cv-coach" role="status">
           {me.bench.some(b => b !== null)
             ? 'Select a unit on your bench, then a cell on your half of the board.'

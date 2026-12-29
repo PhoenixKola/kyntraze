@@ -1,9 +1,9 @@
 import { useCallback, useEffect } from 'react';
-import { battleSpecs, fight, isNeutralRound, resolve, traitStates, type FightLog, pairingsFor } from '../../core/match';
+import { battleSpecs, fight, resolve, traitStates, type FightLog, pairingsFor } from '../../core/match';
 import { prepareBot } from '../../core/bot';
 import { finishRound, isOver, playRound, replayFight, spectateToEnd, standings } from '../../core/tournament';
 import { defOf } from '../../content/units';
-import { neutralFor } from '../../content/neutrals';
+import { neutralAt } from '../../core/pace';
 import type { BattleResult } from '../../core/battle/shared';
 import type { MatchRecord } from '../../core/progress';
 import type { ViewUnit } from '../../presentation/Actor';
@@ -147,14 +147,14 @@ export function useFight({ state, online, p }: { state: TableState; online: Onli
   const pausedClock = !!menu || hidden || !boardReady;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a table is online or not for its whole life
   useEffect(() => {
-    if (on || phase !== 'prep' || !prepSeconds(settings) || pausedClock) return;
+    if (on || phase !== 'prep' || !prepSeconds(settings, m.short) || pausedClock) return;
     const id = setInterval(() => setTime(x => x - 1), 1000);
     return () => clearInterval(id);
-  }, [phase, settings, pausedClock]);
+  }, [phase, settings, pausedClock, m.short]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a table is online or not for its whole life
   useEffect(() => {
-    if (!on && phase === 'prep' && prepSeconds(settings) && time <= 0 && !pausedClock) ready();
-  }, [time, phase, settings, pausedClock, ready]);
+    if (!on && phase === 'prep' && prepSeconds(settings, m.short) && time <= 0 && !pausedClock) ready();
+  }, [time, phase, settings, pausedClock, ready, m.short]);
 
   const finishMatch = useCallback(() => {
     if (endSent.current || !t) return;
@@ -186,6 +186,7 @@ export function useFight({ state, online, p }: { state: TableState; online: Onli
       fusions: acc.current.fusions,
       ts: Date.now(),
       field: defs,
+      ...(m.short ? { short: true as const } : {}),
     };
     recRef.current = rec;
     const data: EndData = {
@@ -198,7 +199,7 @@ export function useFight({ state, online, p }: { state: TableState; online: Onli
     };
     setEnd(data);
     onEnd?.(rec, data);
-  }, [t, me, settings.arena, onEnd, setPhase, setEnd, endSent, acc, recRef]);
+  }, [t, me, settings.arena, onEnd, setPhase, setEnd, endSent, acc, recRef, m.short]);
   // a tournament continued after its last fight goes straight to the final result
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, for the match this screen opened with
   useEffect(() => {
@@ -207,7 +208,7 @@ export function useFight({ state, online, p }: { state: TableState; online: Onli
   const record = (res: BattleResult | null) => {
     const L = m.last;
     if (!L || !res) return;
-    const foe = L.kind === 'neutral' ? (neutralFor(L.round)?.name ?? 'Neutral') : nameOf(L.foe ?? -1);
+    const foe = L.kind === 'neutral' ? (neutralAt(m, L.round)?.name ?? 'Neutral') : nameOf(L.foe ?? -1);
     const won = L.winner === 0;
     acc.current.hist.push({
       round: L.round,
@@ -234,8 +235,8 @@ export function useFight({ state, online, p }: { state: TableState; online: Onli
       setPhase('out');
     } else {
       setPhase('prep');
-      setTime(prepSeconds(settings));
-      const n = isNeutralRound(m.round) ? neutralFor(m.round) : null,
+      setTime(prepSeconds(settings, m.short));
+      const n = neutralAt(m),
         pr = pairingsFor(m).find(x => x.a === 0 || x.b === 0),
         foeId = pr ? (pr.a === 0 ? pr.b : pr.a) : null;
       setBanner(

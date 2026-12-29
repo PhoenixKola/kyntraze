@@ -3,6 +3,7 @@ import { BADGES } from '../adventure/store';
 import { RELICS, RUN } from '../adventure/data';
 import { BOSSES, ENCOUNTERS } from '../adventure/encounters';
 import { LESSONS } from '../tutorial/lessons';
+import { PUZZLES } from '../tutorial/puzzles';
 import type { LegendsSave } from './save';
 
 export function withEverything(save: LegendsSave): LegendsSave {
@@ -10,6 +11,7 @@ export function withEverything(save: LegendsSave): LegendsSave {
   return {
     ...save,
     academy: { ...save.academy, done: LESSONS.map(l => l.id), graduated: true },
+    puzzles: PUZZLES.map(p => p.id),
     adventure: {
       ...save.adventure,
       profile: {

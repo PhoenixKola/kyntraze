@@ -176,7 +176,7 @@ export function Sanctuary({ journal, edit, onClose }: { journal: Journal; edit: 
             <ul className="bm-beds" aria-label="Team health">
               {journal.team.map((c, i) => (
                 <li key={c.uid} className={c.hp <= 0 ? 'down' : ''} style={{ '--i': i } as CSSProperties}>
-                  <CreatureImg id={c.species} />
+                  <CreatureImg id={c.species} rare={c.rare} />
                   <b>{nameOf(c)}</b>
                   <Bar value={c.hp} max={maxHp(c)} kind="hp" label={`${nameOf(c)} health`} />
                   <small>

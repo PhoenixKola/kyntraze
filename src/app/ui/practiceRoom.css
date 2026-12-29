@@ -1,0 +1,265 @@
+/* The practice room. The meter uses the Dojo panel's frame and place; the setup page is a shared sheet. */
+.pr-meter {
+  width: calc(210 * var(--u));
+}
+.pr-meter p,
+.pr-meter dl,
+.pr-meter ul {
+  margin: 0;
+  padding: 0 calc(10 * var(--u));
+}
+.pr-meter .pr-now {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding-top: calc(6 * var(--u));
+}
+.pr-now b {
+  font-size: 2.6em;
+  line-height: 1;
+  color: #fff1d6;
+  font-variant-numeric: tabular-nums;
+}
+.pr-now span,
+.pr-facts dt {
+  color: #a9c0ca;
+}
+.pr-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(6 * var(--u));
+}
+.pr-meter .pr-facts {
+  padding-block: calc(6 * var(--u));
+}
+.pr-facts dd {
+  margin: 0;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.pr-meter .pr-before {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding-bottom: calc(5 * var(--u));
+}
+.pr-before b.up {
+  color: #8ff0ad;
+}
+.pr-before b.down {
+  color: #ff9c92;
+}
+.pr-meter .pr-rows {
+  list-style: none;
+  padding-block: calc(6 * var(--u)) 0;
+  border-top: 1px solid var(--ma-line);
+  overflow: hidden auto;
+  min-height: 0;
+}
+.pr-rows li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8em;
+  padding-bottom: 0.5em;
+  margin-bottom: 0.25em;
+}
+.pr-rows li::before,
+.pr-rows li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.1);
+}
+.pr-rows li::after {
+  width: calc(var(--p) * 100%);
+  background: var(--ma-cy);
+}
+.pr-rows li.none {
+  color: #a9c0ca;
+}
+.pr-rows li.none::before,
+.pr-rows li.none::after {
+  display: none;
+}
+.pr-meter kbd {
+  margin-left: 0.35em;
+  padding: 0 0.35em;
+  font: inherit;
+  font-weight: 700;
+  border: 1px solid currentColor;
+  border-radius: 0.25em;
+  opacity: 0.75;
+}
+@media (max-height: 420px) {
+  .pr-meter .pr-rows li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+.pr-setup h3 {
+  margin: 0 0 0.45em;
+  font-size: 1.1em;
+  line-height: 1.2;
+  color: var(--kz-theme-hi);
+}
+.pr-setup button {
+  font-family: inherit;
+  cursor: pointer;
+}
+.pr-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 1.2em 2em;
+  align-items: start;
+}
+.pr-side {
+  display: grid;
+  gap: 1.1em;
+}
+.pr-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
+}
+.pr-choice,
+.pr-pick,
+.pr-card button {
+  border: 0;
+  color: #fff;
+  background: rgb(255 255 255 / 0.12);
+  border-radius: 0.3em;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.pr-choice {
+  min-height: 2.2em;
+  padding: 0.3em 0.9em;
+  font-size: 1em;
+  font-weight: 600;
+}
+.pr-setup :is(.pr-choice, .pr-pick, .pr-card button):is(:hover, :focus-visible):not(:disabled) {
+  background: rgb(255 255 255 / 0.26);
+}
+.pr-setup :is(.pr-choice, .pr-pick, .pr-card button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.pr-setup .pr-choice[aria-pressed="true"] {
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+}
+.pr-path {
+  display: grid;
+  grid-template-columns: 1.8em minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.45em;
+  align-items: stretch;
+  margin-bottom: 0.45em;
+}
+.pr-path kbd {
+  align-self: center;
+  font: 800 1.15em / 1 var(--kz-font);
+  text-align: center;
+  color: var(--kz-theme-hi);
+}
+.pr-legends {
+  display: grid;
+  gap: 0.45em;
+}
+.pr-pick {
+  display: block;
+  padding: 0.5em 0.75em;
+  text-align: left;
+  font-size: 1em;
+  line-height: 1.35;
+}
+.pr-pick b,
+.pr-pick small,
+.pr-pick em {
+  display: block;
+}
+.pr-pick small {
+  font-size: 0.92em;
+  color: rgb(255 255 255 / 0.82);
+}
+.pr-pick em {
+  font-size: 0.92em;
+  font-style: normal;
+  color: #ffcf86;
+}
+.pr-setup .pr-pick[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--kz-theme) 34%, transparent);
+  box-shadow: inset 0 0 0 2px var(--kz-theme-hi);
+}
+.pr-cards {
+  columns: 2;
+  column-gap: 1.6em;
+}
+.pr-cards section {
+  break-inside: avoid;
+  margin-bottom: 1em;
+}
+.pr-cards h3 {
+  color: var(--c);
+}
+.pr-card {
+  display: grid;
+  grid-template-columns: 2.1em minmax(0, 1fr) 1.9em 2.2em 1.9em;
+  gap: 0.35em;
+  align-items: center;
+  padding: 0.25em 0;
+}
+.pr-card img {
+  width: 2.1em;
+  height: 2.1em;
+  object-fit: contain;
+  opacity: 0.6;
+}
+.pr-card.on img {
+  opacity: 1;
+}
+.pr-card span b,
+.pr-card span small {
+  display: block;
+  line-height: 1.25;
+}
+.pr-card span b {
+  color: rgb(255 255 255 / 0.86);
+}
+.pr-card.on span b {
+  color: #fff;
+}
+.pr-card span small {
+  font-size: 0.9em;
+  color: rgb(255 255 255 / 0.68);
+}
+.pr-card output {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 0.7);
+}
+.pr-card.on output {
+  font-weight: 700;
+  color: var(--c);
+}
+.pr-card button {
+  height: max(24px, 1.9em);
+  padding: 0;
+  font-size: 1em;
+  font-weight: 700;
+}
+.pr-card button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@media (max-width: 1000px) {
+  .pr-cards {
+    columns: 1;
+  }
+}

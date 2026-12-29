@@ -9,4 +9,5 @@ import './css/training.css';
 import './css/online.css';
 import './css/quick-play.css';
 import './css/full-time.css';
+import './css/goals.css';
 import './css/menus-small.css';

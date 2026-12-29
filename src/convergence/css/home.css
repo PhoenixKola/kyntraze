@@ -394,6 +394,38 @@
   scrollbar-width: none;
   animation: cm-side 0.4s var(--kz-ease) both;
 }
+.cm-format .length {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2em;
+}
+.cm-format .length button {
+  display: grid;
+  gap: 0.1em;
+  padding: 0.6em 0.4em 0.7em;
+  border: 0;
+  cursor: pointer;
+  text-align: center;
+  font-size: 1em;
+  line-height: 1.2;
+  background: rgb(var(--kz-veil) / 0.74);
+  clip-path: polygon(0.9em 0, calc(100% - 0.9em) 0, 100% 50%, calc(100% - 0.9em) 100%, 0.9em 100%, 0 50%);
+}
+.cm-format .length b {
+  font: 700 1.35em / 1.1 var(--kz-font-title);
+}
+.cm .cm-format .length button:not(.on):is(:hover, :focus-visible) {
+  outline: none;
+  background: rgb(255 255 255 / 0.2);
+}
+.cm .cm-format .length button.on {
+  outline: none;
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+}
+.cm .cm-format .length button.on:focus-visible {
+  background: linear-gradient(180deg, #fffaf0, #ffd27a);
+}
 .cm-format ul {
   display: grid;
   gap: 0.8em;

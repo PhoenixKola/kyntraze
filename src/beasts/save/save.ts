@@ -42,6 +42,7 @@ function creature(x: unknown): Creature | null {
         : 'haven',
     evoReady: bool(r.evoReady, false),
     deferred: bool(r.deferred, false),
+    ...(r.rare === true ? { rare: true as const } : {}),
   };
 }
 const numMap = (x: unknown, max = 9999): Record<string, number> => {
@@ -57,6 +58,29 @@ const strs = (x: unknown, n = 200): string[] =>
         .slice(0, n)
         .map(s => s.slice(0, 40))
     : [];
+const levels = (x: unknown) =>
+  (Array.isArray(x) ? x : []).filter((n): n is number => Number.isInteger(n) && n > 0 && n < 10_000).slice(0, 200);
+function tower(x: unknown): Journal['tower'] {
+  const r = rec(x),
+    c = rec(r.run),
+    team = (Array.isArray(c.team) ? c.team : [])
+      .map(creature)
+      .filter((t): t is Creature => !!t)
+      .slice(0, 4);
+  return {
+    best: Math.round(num(r.best, 0, 9999, 0)),
+    paid: [...new Set(levels(r.paid))],
+    run: team.some(t => t.hp > 0)
+      ? {
+          floor: Math.round(num(c.floor, 1, 9999, 1)),
+          team,
+          items: numMap(c.items, 99),
+          level: Math.round(num(c.level, 1, 30, 5)),
+          seed: Math.round(num(c.seed, 0, 4294967295, 1)),
+        }
+      : null,
+  };
+}
 export function parseJournal(text: string): { ok: true; journal: Journal } | { ok: false; why: string } {
   if (text.length > SIZE_LIMIT) return { ok: false, why: 'too large' };
   let raw: unknown;
@@ -95,6 +119,8 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
     owned[c.species] = 1;
     seen[c.species] = 1;
   }
+  const rares: Record<string, 1> = {};
+  for (const id of Object.keys(rec(r.rares))) if (SPECIES_BY_ID[id]) rares[id] = 1;
   const quests: Journal['quests'] = {};
   for (const [q, v] of Object.entries(rec(r.quests)).slice(0, 40)) if (v === 'open' || v === 'done') quests[q.slice(0, 40)] = v;
   const opts: Options = {
@@ -146,6 +172,8 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
       seed: Math.round(num(r.seed, 1, 4294967295, 1)),
       restBerries: Math.round(num(r.restBerries, 0, 9, 0)),
       academy: strs(r.academy, 20),
+      rares,
+      tower: tower(r.tower),
       fixture: r.fixture === true || undefined,
     },
   };

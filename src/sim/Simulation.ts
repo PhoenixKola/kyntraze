@@ -26,6 +26,7 @@ import { initOdyssey } from './odysseyStage';
 import type { ArenaId } from '../content/arenas';
 import { applyRunConfig, NO_CONFIG, type RunConfig, type RunConfig as RunCfg } from './RunConfig';
 import { updateB22, beginEndlessLeg, continueEndless, extractNow } from './B22Tick';
+import { openRoom, updateRoom } from './practiceRoom';
 import { chooseBranch, chooseLegendary, dueBranch, offerBranch, offerLegendary, onCast } from './BranchSystem';
 import { startUltimate, ultReady } from './UltimateSystem';
 import { chooseRelic, offerRelic } from './B22Encounters';
@@ -156,6 +157,7 @@ export class Simulation {
     setActiveArena(arenaId);
     this.state = makeState(seed, arenaId, cometUnlocked, apexUnlocked);
     applyRunConfig(this.state, config);
+    if (config.plan?.room) openRoom(this.state);
     if (config.plan?.mode === 'odyssey')
       initOdyssey(this.state, config.odyssey?.entry ?? (arenaId === 'ashen' ? 'ashen' : 'gloam'), config.odyssey?.runId);
     startLiving(this.state);
@@ -273,6 +275,7 @@ export class Simulation {
     moveEnemies(s, dt);
     updateLifts(s);
     updateMastery(s, dt); // B69
+    updateRoom(s, dt);
     updateEnemyShots(s, dt);
     updateArenaHazards(s);
     updateHazards(s, dt);

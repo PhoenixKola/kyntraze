@@ -5,6 +5,7 @@ import { useSaves } from './root/useSaves';
 import { WorldHud, WorldPause } from './root/WorldHud';
 import { useJourney } from './root/useJourney';
 import { useBattles } from './root/useBattles';
+import { useTower } from './root/useTower';
 import { useWorld } from './root/useWorld';
 import { Credits } from './root/Credits';
 import { story_chapter } from './root/shared';
@@ -27,6 +28,7 @@ import { BattleResult } from './End';
 import { Btn, Modal, bArt, creatureUrl } from './kit';
 import { Ask } from '../../ui/Frame';
 import { Duel } from './Duel';
+import { TowerScreen } from './Tower';
 import { goalOf } from './goal';
 
 export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entry?: string }) {
@@ -72,7 +74,8 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   } = journey;
 
   const battles = useBattles({ journey });
-  const { onBattleDone, startWild } = battles;
+  const { onBattleDone, startWild } = battles,
+    tower = useTower({ journey });
 
   const world = useWorld({ journey, battles });
   const { openJournal, backToWorld, goBack, spotVisible, spotDone, onSpot, onExitZone, onMove, worldPaused, travel } = world;
@@ -119,6 +122,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
           }}
           onNew={() => (journal ? setConfirmNew(true) : setScreen('new'))}
           onDuel={() => setScreen('duel')}
+          onTower={() => setScreen('tower')}
           onRecords={() => {
             recordsBack.current = 'home';
             setScreen('records');
@@ -179,6 +183,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
         onContinue={() => undefined}
         onNew={() => setScreen('new')}
         onDuel={() => setScreen('duel')}
+        onTower={() => undefined}
         onRecords={() => undefined}
         onOptions={() => undefined}
         onExit={onExit}
@@ -207,6 +212,20 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
         onClose={() => goBack(journalBack.current === 'world' && (journal.records.battles || journal.team.length) ? 'world' : 'home')}
       />,
     );
+  if (screen === 'tower')
+    return wrap(
+      <TowerScreen
+        journal={journal}
+        done={tower.done}
+        onFight={tower.fight}
+        onStop={tower.stop}
+        onRead={() => tower.setDone(null)}
+        onClose={() => {
+          tower.setDone(null);
+          setScreen('home');
+        }}
+      />,
+    );
   if (screen === 'records') return wrap(<Records journal={journal} onClose={() => goBack(recordsBack.current)} />);
   if (screen === 'credits')
     return wrap(
@@ -222,13 +241,13 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
       <Battle
         key={battle.seed}
         start={battle.state}
-        mood={MOOD_OF[battle.zone] ?? 'meadow'}
+        mood={battle.tower ? 'rift' : (MOOD_OF[battle.zone] ?? 'meadow')}
         options={journal.options}
         title={battle.title}
         seed={battle.seed}
         canBind={!battle.opponent}
         owned={!!journal.owned[activeOf(battle.state, 1).species]}
-        onDone={onBattleDone}
+        onDone={battle.tower ? tower.onFloorDone : onBattleDone}
         portrait={
           battle.opponent &&
           (SPECIES_BY_ID[battle.opponent.portrait] ? creatureUrl(battle.opponent.portrait) : bArt(`npc/${battle.opponent.portrait}.webp`))
@@ -294,6 +313,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
           to={evoPair.to}
           level={evoPair.level}
           nick={evoPair.name}
+          rare={evoPair.rare}
           still={journal.options.reducedMotion || systemReducedMotion()}
           onCommit={onEvoCommit}
           onDone={onEvoChoice}

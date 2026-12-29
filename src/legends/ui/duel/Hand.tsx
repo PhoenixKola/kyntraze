@@ -88,7 +88,7 @@ export function Hand({
 }
 
 /** What waits to resolve. */
-export function StackView({ duel, choice, low }: { duel: Duel; choice: Choices; low: boolean }) {
+export function StackView({ duel, choice, low, foe }: { duel: Duel; choice: Choices; low: boolean; foe: string }) {
   const { shown, sel, setInspect, setLook, units, inspect } = duel;
   const nameOf = (t: string) => {
     const x = units.find(y => t === `u:${y.iid}`);
@@ -145,7 +145,7 @@ export function StackView({ duel, choice, low }: { duel: Duel; choice: Choices; 
                 <span>
                   <b>{CARD[i.inst.card].name}</b>
                   <small>
-                    {i.side === YOU ? 'You cast it' : 'Opponent casts it'}
+                    {i.side === YOU ? 'You cast it' : `${foe} casts it`}
                     {i.targets.length ? ` on ${i.targets.map(nameOf).join(', ')}` : ''}
                   </small>
                 </span>

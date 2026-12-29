@@ -1,8 +1,9 @@
 /** Match rules for ruleset cv-0.2: 2 to 8 seats (seat 0 is the local human), one shared finite pool, Aether economy, 5-offer shop, 8-cell bench, board cap equal to level plus doctrine bonuses, relics, doctrines, neutral rounds, pairings with an echo for the odd seat, elimination and final placements.
  *  Every action validates first and mutates only on success; a refused action changes nothing. Purchases and sales that can merge are simulated on a copy of the seat and committed atomically, so gear is never lost and the bench is never overfilled. */
 import { RANK_STAT, TIER_COUNT, UNIT, UNITS, ORIGINS, ROLES } from '../content/units';
-import { DOCTRINE, DOCTRINES, DOCTRINE_ROUNDS, type Economy } from '../content/doctrines';
-import { neutralFor, NEUTRAL_ROUNDS, type Neutral } from '../content/neutrals';
+import { DOCTRINE, DOCTRINES, type Economy } from '../content/doctrines';
+import type { Neutral } from '../content/neutrals';
+import { SHORT, doctrineAfter, lossRound, neutralAt } from './pace';
 import { addMods, type Mods } from '../content/mods';
 import { INVENTORY, RELIC, RELICS, SLOTS_PER_UNIT, relicFits } from '../content/relics';
 import { TRAIT, activeTraits, traitsOf, type TraitId, type TraitState } from '../content/synergy';
@@ -109,6 +110,7 @@ export interface Match {
   rules: string;
   seed: number;
   round: number;
+  /** the short tournament, see pace.ts */ short?: true;
   roundCap: number;
   phase: 'prep' | 'combat' | 'over';
   seats: SeatState[];
@@ -179,9 +181,9 @@ export const xpToNext = (s: SeatState) => (s.level >= RULES.maxLevel ? 0 : RULES
 export const interest = (s: SeatState) => Math.min(econ(s).interestCap, Math.floor(s.aether / 10));
 const streakBonus = (n: number) => (n >= 5 ? 2 : n >= 3 ? 1 : 0);
 /** what the next round pays for sure, and what a result would add on top; nothing here assumes a future win */
-export function incomeBreakdown(s: SeatState) {
+export function incomeBreakdown(s: SeatState, short = false) {
   const e = econ(s),
-    base = RULES.baseIncome,
+    base = RULES.baseIncome + (short ? SHORT.income : 0),
     intr = interest(s),
     sure = base + intr + e.income,
     sk = s.streak.kind;
@@ -686,7 +688,7 @@ export function neutralSpecs(n: Neutral): BattleSpec[] {
 }
 /** the specs the local seat fights this round (used by the Trial to preview and by tests) */
 export function battleSpecs(m: Match, seat: Seat = 0): BattleSpec[] {
-  const n = neutralFor(m.round);
+  const n = neutralAt(m);
   if (n) return [...seatSpecs(m, m.seats[seat], 0), ...neutralSpecs(n)];
   const foe = pairingsFor(m).find(p => p.a === seat || p.b === seat);
   if (!foe) return seatSpecs(m, m.seats[seat], 0);
@@ -694,7 +696,6 @@ export function battleSpecs(m: Match, seat: Seat = 0): BattleSpec[] {
     other = foe.a === seat ? (foe.b ?? echoOf(m, seat)) : foe.a;
   return [...seatSpecs(m, m.seats[mine], 0), ...seatSpecs(m, m.seats[other!], 1)];
 }
-export const isNeutralRound = (round: number) => (NEUTRAL_ROUNDS as readonly number[]).includes(round);
 export const echoOf = (m: Match, seat: Seat): Seat | null => {
   const others = alive(m).filter(s => s.id !== seat);
   return others.length ? others[hash32(m.seed, 'echo', m.round, seat) % others.length].id : null;
@@ -737,7 +738,7 @@ export function fight(m: Match, seat: Seat = 0, tap?: (f: FightLog, r: BattleRes
       if (!choose(m, s.id, firstLegal(s)).ok) s.pending.shift();
     }
   m.phase = 'combat';
-  const neutral = neutralFor(m.round),
+  const neutral = neutralAt(m),
     outcome: PairOutcome[] = [];
   let view: BattleResult | null = null,
     viewPair: PairOutcome | null = null;
@@ -798,7 +799,7 @@ export function fight(m: Match, seat: Seat = 0, tap?: (f: FightLog, r: BattleRes
       if (r.winner !== null) {
         winner = r.winner === 0 ? p.a : other;
         const lose = r.winner === 0 ? 1 : 0;
-        dmg[lose] = lossDamage(m.round, sv[r.winner]);
+        dmg[lose] = lossDamage(lossRound(m), sv[r.winner]);
       } else dmg[0] = dmg[1] = 1;
       outcome.push({
         a: p.a,
@@ -925,7 +926,7 @@ function eliminate(m: Match, s: SeatState) {
 export function resolve(m: Match): Done {
   if (m.phase !== 'combat' || !m.outcome || !m.last) return no('There is no round to resolve.');
   const before = m.seats.map(s => s.integrity),
-    neutral = neutralFor(m.round);
+    neutral = neutralAt(m);
   for (const o of m.outcome) {
     const a = m.seats[o.a],
       b = o.b !== null ? m.seats[o.b] : null;
@@ -954,7 +955,7 @@ export function resolve(m: Match): Done {
   }
   for (const s of alive(m)) {
     const e = econ(s);
-    let inc = RULES.baseIncome + interest(s) + e.income;
+    let inc = RULES.baseIncome + (m.short ? SHORT.income : 0) + interest(s) + e.income;
     const o = m.outcome.find(x => x.a === s.id || x.b === s.id);
     if (!neutral && o) {
       const won = o.winner === s.id,
@@ -965,7 +966,7 @@ export function resolve(m: Match): Done {
     }
     m.last.income[s.id] = inc;
     s.aether += inc;
-    gainXp(s, RULES.xpPerRound);
+    gainXp(s, m.short ? SHORT.xp : RULES.xpPerRound);
   }
   const newly = m.seats
     .filter(s => !s.eliminated && s.integrity <= 0)
@@ -991,7 +992,7 @@ export function resolve(m: Match): Done {
   m.phase = 'prep';
   for (const s of live) {
     s.freeUsed = false;
-    if ((DOCTRINE_ROUNDS as readonly number[]).includes(m.round - 1)) s.pending.push(doctrineFor(m, s, m.round - 1));
+    if (doctrineAfter(m, m.round - 1)) s.pending.push(doctrineFor(m, s, m.round - 1));
     if (!s.locked) rollShop(m, s);
   }
   return ok;

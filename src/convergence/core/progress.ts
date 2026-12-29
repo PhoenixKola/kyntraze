@@ -24,6 +24,7 @@ export interface MatchRecord {
   fusions: number;
   ts: number;
   field: string[];
+  /** a tournament of the short kind */ short?: true;
 }
 export interface Progress {
   played: number;
@@ -166,7 +167,7 @@ export const MILESTONES: readonly Milestone[] = [
   {
     id: 'ascendant',
     name: 'Ascendant Rival',
-    text: 'Place top four against Ascendant conductors.',
+    text: 'Place top four against Ascendant rivals.',
     category: 'skill',
     reward: { kind: 'banner', id: 'ascendant' },
     icon: 10,
@@ -174,7 +175,7 @@ export const MILESTONES: readonly Milestone[] = [
   },
   {
     id: 'veteran',
-    name: 'Veteran Conductor',
+    name: 'Veteran',
     text: 'Finish ten tournaments.',
     category: 'play',
     reward: { kind: 'crest', id: 'veteran' },

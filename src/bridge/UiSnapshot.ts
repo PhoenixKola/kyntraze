@@ -130,6 +130,7 @@ export interface UiSnapshot {
   crest: string | null;
   /** B69 Mastery Rules: the live chain / opening / cue view for this fighter (absent in Standard runs), the Dojo view and what a finished run earned */ mastery?: import('../sim/mastery/hooks').MasteryHud;
   dojo?: DojoView | null;
+  room?: import('./roomView').RoomView | null;
   masteryNews?: string[];
   /** B31B Living Fractures: events, live boons / curses, announcements and the result summary (null when the rule is off) */ lf: LfHud | null;
   /** B55 Fracture Odyssey (null in every other mode) */ ody: OdyHud | null;

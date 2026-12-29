@@ -86,6 +86,7 @@ export interface RunPlan {
   /** B68: the opt-in Bond Arts rule: companions may use a chosen technique. A distinct seed contract and record set, never ranked. */ bondArts?: boolean;
   /** B69: the opt-in Mastery Rules ruleset (advanced combat). A distinct seed contract and record set, never ranked. */ mastery?: boolean /** B69: the Mastery Dojo practice plan */;
   dojo?: boolean;
+  /** the practice room: free choice of form and build against targets that never fall */ room?: boolean;
 }
 
 export const mk = (p: Partial<RunPlan> & Pick<RunPlan, 'mode' | 'id' | 'name' | 'steps'>): RunPlan => ({
@@ -440,6 +441,18 @@ export const dojoPlan = (): RunPlan =>
     unlocks: false,
     mastery: true,
     dojo: true,
+  });
+export const roomPlan = (): RunPlan =>
+  mk({
+    mode: 'classic',
+    id: 'classic_room',
+    name: 'Practice room',
+    blurb: 'Any form and any build against targets that never fall.',
+    steps: [],
+    mobs: 'none',
+    breathers: false,
+    practice: true,
+    room: true,
   });
 /** B67 Rival Hunt: a short deterministic warm-up, then one duel. Unranked, its own seed contract (`rules` 1 + the plan id), no Classic unlocks. Training (`practice`) writes no rewards. */
 export const RIVAL_WARMUP = 45;

@@ -33,7 +33,7 @@ export function SwitchSheet({ stage, playback, options }: { stage: BattleStage; 
                   onClick={() => (st.phase === 'replace' ? replace(i) : commit({ t: 'switch', to: i }))}
                   data-testid={`pick-${i}`}
                 >
-                  <CreatureImg id={f.species} className="mini" />
+                  <CreatureImg id={f.species} rare={f.rare} className="mini" />
                   <span>
                     <b>{f.nick}</b>
                     <small>
@@ -113,7 +113,7 @@ export function BagSheet({ stage, commands, playback }: { stage: BattleStage; co
                 return (
                   <li key={i}>
                     <button type="button" onClick={() => commit({ t: 'item', item: bagItem, target: i })} data-testid={`bag-target-${i}`}>
-                      <CreatureImg id={f.species} className="mini" />
+                      <CreatureImg id={f.species} rare={f.rare} className="mini" />
                       <span>
                         <b>{f.nick}</b>
                         <Bar value={disp.hp[0][i] ?? f.hp} max={f.max.hp} kind="hp" />

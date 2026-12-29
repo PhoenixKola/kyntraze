@@ -1,17 +1,7 @@
 import { useEffect, useRef } from 'react';
-import {
-  costOf,
-  fieldedDefs,
-  incomeBreakdown,
-  isNeutralRound,
-  rerollCost,
-  traitStates,
-  xpCostOf,
-  RULES,
-  pairingsFor,
-} from '../../core/match';
+import { costOf, fieldedDefs, incomeBreakdown, rerollCost, traitStates, xpCostOf, RULES, pairingsFor } from '../../core/match';
 import { standings } from '../../core/tournament';
-import { neutralFor } from '../../content/neutrals';
+import { neutralAt } from '../../core/pace';
 import { DOCTRINE } from '../../content/doctrines';
 import { Stat, Tip } from '../kit';
 import { Meter } from '../Meter';
@@ -132,7 +122,7 @@ export function useTableView({
                 : phase === 'replay'
                   ? 'REPLAY'
                   : 'FINISHED';
-  const clockOn = on ? true : !!prepSeconds(settings),
+  const clockOn = on ? true : !!prepSeconds(settings, m.short),
     fmt = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
   const timeText = on
     ? phase === 'prep'
@@ -142,7 +132,7 @@ export function useTableView({
         : phase === 'combat' || phase === 'locked'
           ? 'LIVE'
           : ''
-    : phase === 'prep' && prepSeconds(settings)
+    : phase === 'prep' && prepSeconds(settings, m.short)
       ? `${Math.floor(Math.max(0, time) / 60)}:${String(Math.max(0, time) % 60).padStart(2, '0')}`
       : phase === 'prep'
         ? 'NO LIMIT'
@@ -152,14 +142,14 @@ export function useTableView({
             : `${speed}×`
           : '';
   const costFail = (def: string | null) => (def && me.aether < costOf(def) ? `Need ${costOf(def) - me.aether} more Aether` : null);
-  const inc = incomeBreakdown(me),
+  const inc = incomeBreakdown(me, m.short),
     pend = phase === 'prep' && !scoutSeat ? me.pending[0] : undefined,
     rc = rerollCost(me),
     xc = xpCostOf(me),
     blocked = phase !== 'prep' || !!pend || !!scoutSeat;
   const why = (x?: string) =>
     blocked ? (scoutSeat ? 'Return to your board first.' : pend ? 'Make your choice first.' : 'Combat has started.') : x;
-  const pr = !on && t && phase === 'prep' && !isNeutralRound(m.round) ? pairingsFor(m).find(x => x.a === 0 || x.b === 0) : null,
+  const pr = !on && t && phase === 'prep' && !neutralAt(m) ? pairingsFor(m).find(x => x.a === 0 || x.b === 0) : null,
     nextSeat = on
       ? phase === 'prep' && view && view.foe !== null && !view.neutral
         ? loc(view.foe)
@@ -312,7 +302,7 @@ export function useTableView({
         ? table(false)
         : encounter || (phase !== 'prep' && m.last?.kind === 'neutral' && phase !== 'locked')
           ? (() => {
-              const n = encounter ?? neutralFor(m.last!.round)!;
+              const n = encounter ?? neutralAt(m, m.last!.round)!;
               return (
                 <section className="cv-card rival neutral" data-testid="cv-neutral">
                   <h3>NEUTRAL ENCOUNTER</h3>

@@ -58,16 +58,18 @@ export function Verdict({
       <section>
         <h2>{title}</h2>
         <p className="why">{line}</p>
-        <dl>
-          {stats.map(([name, value]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>
-                <Num value={value} from={0} />
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {stats.length > 0 && (
+          <dl>
+            {stats.map(([name, value]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>
+                  <Num value={value} from={0} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
         {rewards.length > 0 && (
           <ul data-testid={rewardsTestId}>
             {rewards.map((r, i) => (

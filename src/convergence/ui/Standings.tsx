@@ -81,7 +81,7 @@ export function Standings({
                             : pm.ready
                               ? 'Ready'
                               : 'Still planning'
-                        : 'AI conductor'
+                        : 'Computer'
                     }
                   >
                     {pres}

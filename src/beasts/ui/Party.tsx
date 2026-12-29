@@ -23,7 +23,7 @@ import {
 } from '../core/progress';
 import { healPlan, healTeam, sortStorage, type StorageOrder } from '../core/care';
 import { maxHp, statsFor, xpToNext, LEVEL_CAP } from '../core/stats';
-import { AffIcon, AFF_NAME, Bar, Btn, CreatureImg, Icon, Modal, evoSceneUrl, nameOf, paintingUrl, type IconId } from './kit';
+import { AffIcon, AFF_NAME, Bar, Btn, CreatureImg, Icon, Modal, RareMark, evoSceneUrl, nameOf, paintingUrl, type IconId } from './kit';
 import { Act, Page, affVar, walk } from './Page';
 import { SwapChoice, TeachChoice } from './PartyChoices';
 import { ROLE_SAY, STAT_NAMES } from './words';
@@ -96,7 +96,7 @@ export function Party({
   const c = all.find(x => x.uid === sel) ?? journal.team[0],
     sp = c ? SPECIES_BY_ID[c.species] : null,
     inTeam = !!c && journal.team.some(x => x.uid === c.uid),
-    art = c ? paintingUrl(c.species) : null,
+    art = c && !c.rare ? paintingUrl(c.species) : null,
     storage = sortStorage(journal.storage, order, find).filter(x => !aff || SPECIES_BY_ID[x.species].aff === aff),
     { count } = healPlan(journal),
     doses = (['seed', 'draught', 'tonic'] as const).filter(k => count[k] > 0);
@@ -125,11 +125,12 @@ export function Party({
       data-testid={`slot-${x.uid}`}
       aria-label={`${nameOf(x)} level ${x.level}`}
     >
-      <CreatureImg id={x.species} />
+      <CreatureImg id={x.species} rare={x.rare} />
       <span>
         <b>{nameOf(x).replace(/,.*| Echo$/, '')}</b>
         <small>
           <i>Level</i> {x.level}
+          {x.rare && <RareMark />}
           {x.fav && <Icon n="star" size={14} />}
           {x.lock && <Icon n="lock" size={14} />}
         </small>
@@ -165,7 +166,7 @@ export function Party({
       backId="party-close"
       className={`bm-party ${art ? 'own' : ''}`}
     >
-      {c && !art && <CreatureImg key={c.species} id={c.species} className="bm-star" />}
+      {c && !art && <CreatureImg key={c.species} id={c.species} rare={c.rare} className="bm-star" />}
       <section className="bm-paper bm-roster" aria-label="Team and storage" onKeyDown={walk}>
         <div className="team">
           {journal.team.map(x => slot(x, true))}
@@ -247,7 +248,9 @@ export function Party({
       {c && sp && (
         <>
           <section className="bm-star-of" style={affVar(c.species)} key={c.uid}>
-            <h2>{nameOf(c)}</h2>
+            <h2>
+              {nameOf(c)} {c.rare && <RareMark />}
+            </h2>
             <p className="kind">
               <AffIcon a={sp.aff} size={20} />
               {AFF_NAME[sp.aff]} · {ROLE_SAY[sp.role]} · {sp.temperament}

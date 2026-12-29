@@ -12,7 +12,9 @@ import { eventsFor, viewFor } from '../core/view';
 import type { ClockInfo, EndInfo } from '../net/protocol';
 import type { Settings } from '../save/save';
 import type { Fixture } from '../tutorial/fixtures';
+import type { Puzzle } from '../tutorial/puzzles';
 import { LessonRun, type Lesson } from '../tutorial/runner';
+import { Solver } from '../tutorial/solver';
 import { TableTalk } from './table-talk';
 import { Tale } from './tale';
 
@@ -69,8 +71,8 @@ const STEP: Partial<Record<GameEvent['type'], Feed['kind']>> = {
 const MARKS = { brand: 'Ash Brand', trace: 'Star Trace', oath: 'Oath Mark', weight: 'Gravity Weight' } as const;
 
 /** One readable line for an event, from your side of the table. */
-export function describe(e: GameEvent, snap: Snap): string {
-  const who = (s: Side) => (s === YOU ? 'You' : 'Opponent'),
+export function describe(e: GameEvent, snap: Snap, foe = 'Opponent'): string {
+  const who = (s: Side) => (s === YOU ? 'You' : foe),
     does = (s: Side, verb: string) => `${who(s)} ${verb}${s === YOU ? '' : verb.endsWith('s') ? 'es' : 's'}`;
   const name = (iid: number) => {
     for (const p of snap.players)
@@ -97,9 +99,9 @@ export function describe(e: GameEvent, snap: Snap): string {
     case 'round':
       return `Round ${e.round}: ${e.token === YOU ? 'your' : 'the opponent’s'} attack`;
     case 'draw':
-      return e.inst ? `You draw ${CARD[e.inst.card].name}` : 'Opponent draws a card';
+      return e.inst ? `You draw ${CARD[e.inst.card].name}` : `${foe} draws a card`;
     case 'burn':
-      return e.inst ? `Hand full: ${CARD[e.inst.card].name} is burned` : 'Opponent’s hand is full: a card is burned';
+      return e.inst ? `Hand full: ${CARD[e.inst.card].name} is burned` : `${foe}’s hand is full: a card is burned`;
     case 'deckout':
       return `${e.side === YOU ? 'Your' : 'The opponent’s'} deck is empty`;
     case 'play':
@@ -174,9 +176,11 @@ export interface Options {
   /** a duel left half way: its actions are replayed before it is shown */ resume?: { record: Record1; matchId: string };
   /** the other side's deck; chosen from the seed when left out */ opponent?: string;
   /** the unlock-all demonstration duel */ showcase?: boolean;
+  /** the name over the other side of an authored position */ rival?: string;
   /** all cards, no rewards */ practice?: boolean;
   /** the unassisted graduation duel: hints stay off */ graduation?: boolean;
   /** a practice-lab duel: it keeps its own speed */ lab?: boolean;
+  /** one fixed table that has to be won this round */ puzzle?: Puzzle;
   /** a Fractured Paths encounter (B50) */ adventure?: Adventure;
   /** an online friend duel (B51): the server is the table, this controller only shows it and sends intents */ remote?: Remote;
 }
@@ -217,6 +221,8 @@ export class DuelController {
   link: 'ok' | 'reconnecting' | 'lost' = 'ok';
   foeLink = true;
   streak = 0;
+  /** a puzzle's round went by without the win */ missed = false;
+  private readonly solver: Solver | null = null;
   readonly talk: TableTalk;
   deeds = new Deeds();
   readonly tale = new Tale();
@@ -236,10 +242,10 @@ export class DuelController {
     this.talk = new TableTalk(
       () => this.touch(),
       options.remote?.say ? k => options.remote!.say!(k) : null,
-      !options.remote && !options.lesson && !options.adventure,
+      !options.remote && !options.lesson && !options.adventure && !options.puzzle,
     );
     this.run = options.lesson ? new LessonRun(options.lesson) : null;
-    const fixed = options.lesson?.stage() ?? options.setup?.();
+    const fixed = options.lesson?.stage() ?? options.puzzle?.build() ?? options.setup?.();
     if (options.remote) {
       const st = options.remote.start;
       this.state = null as unknown as State;
@@ -255,6 +261,7 @@ export class DuelController {
       this.shown = snapshot(fixed.state);
       this.view = viewFor(fixed.state, YOU);
       this.busy = false;
+      if (options.puzzle) this.solver = new Solver(fixed.state);
     } else if (options.resume) {
       const kept = options.resume.record,
         m = createMatch(kept);
@@ -293,11 +300,20 @@ export class DuelController {
     }
     this.run?.settle(this.view);
   }
+  /** who sits across the table, by name */
+  get foeName(): string {
+    const o = this.options;
+    if (o.remote) return o.remote.foe;
+    if (o.adventure) return o.adventure.name;
+    if (o.lesson || o.rival) return o.rival ?? 'Opponent';
+    const name = CARD[deckById(this.opponent).champion].name.split(',')[0];
+    return this.deck.heroes[0] === deckById(this.opponent).heroes[0] ? `Rival ${name}` : name;
+  }
   /** what already happened, without its pictures: the log, the history strip and the tally */
   private recall(events: GameEvent[]) {
     this.deeds.feed(events);
     for (const e of events) {
-      this.note(e, describe(e, e.snap));
+      this.note(e, describe(e, e.snap, this.foeName));
       if (e.type === 'pass') this.lastPass = e.side;
       else if (e.type === 'play' || e.type === 'attack' || e.type === 'round') this.lastPass = null;
     }
@@ -397,6 +413,11 @@ export class DuelController {
         return why;
       }
     }
+    // the last pass gives the round away, and a puzzle has only this one
+    if (this.solver && a.type === 'pass' && this.state.phase === 'main') {
+      this.miss();
+      return null;
+    }
     const mark = this.takesBack && a.type !== 'mulligan' && a.type !== 'concede' ? this.mark() : null,
       err = this.apply(a);
     if (!err && mark) {
@@ -404,6 +425,13 @@ export class DuelController {
       if (this.marks.length > BACKS) this.marks.shift();
     }
     return err;
+  }
+  private miss() {
+    window.clearTimeout(this.timer);
+    this.missed = true;
+    this.busy = false;
+    this.over = true;
+    this.touch();
   }
   /** Taking a move back is for duels against the computer: not online, not in a lesson, not in the graduation. */
   get takesBack() {
@@ -632,7 +660,7 @@ export class DuelController {
     while (this.queue.length && !this.dead) {
       const e = this.queue.shift()!,
         before = this.shown,
-        line = describe(e, e.type === 'death' || e.type === 'return' ? before : e.snap);
+        line = describe(e, e.type === 'death' || e.type === 'return' ? before : e.snap, this.foeName);
       this.note(e, line);
       if (e.type === 'pass') this.lastPass = e.side;
       else if (e.type === 'play' || e.type === 'attack' || e.type === 'round' || e.type === 'awaken' || e.type === 'fuse')
@@ -702,6 +730,7 @@ export class DuelController {
   }
   /** The opponent's choice, made from its own view alone (or by the lesson's script). */
   private foeChoice(): { action: Action; note: string; nodes: number } {
+    if (this.solver) return { action: this.solver.defend(this.state), note: '', nodes: 0 };
     const v = viewFor(this.state, THEM),
       lesson = this.options.lesson;
     if (lesson) {
@@ -763,6 +792,10 @@ export class DuelController {
     if (this.run?.finished) {
       this.busy = false;
       this.touch();
+      return;
+    }
+    if (this.solver && s.phase === 'main' && s.tokenUsed && s.priority === YOU && !this.solver.wins(s)) {
+      later(() => this.miss(), 500);
       return;
     }
     const theirs = s.phase === 'mulligan' ? !s.players[THEM].mulliganed : s.priority === THEM;
