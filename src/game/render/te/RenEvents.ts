@@ -36,13 +36,20 @@ export class RenEvents {
         if (step === 0)
           st.fx('b_cone', hand.x, hand.y, { w: 50, w1: 74, life: 0.14, rot: al, ox: 0.08, a: 0.9 }); // lead hand: a compact impact funnel
         else if (!fin)
-          st.fx('b_arc', (hand.x + hx) / 2, (hand.y + hy) / 2, { w: 70, w1: 84, life: 0.15, rot: al + (step % 2 ? 0.55 : -0.55), a: 0.95 }); // crossing arc of compressed air
+          st.fx('b_arc', (hand.x + hx) / 2, (hand.y + hy) / 2, {
+            w: 70,
+            w1: 84,
+            life: 0.15,
+            rot: al + (step % 2 ? 0.55 : -0.55),
+            flipX: true,
+            a: 0.95,
+          }); // crossing arc of compressed air
         if (hits > 0)
           st.fx('b_impact', hx, hy, { w: fin ? 64 : 34, w1: fin ? 96 : 50, life: fin ? 0.24 : 0.14, rot: al, a: 1 }); // the hit point flashes, not Ren's centre
         else st.fx('b_streak', hand.x, hand.y, { w: 40, w1: 56, life: 0.12, rot: al, ox: 0.9, a: 0.6 });
         if (fin && hits > 0) {
           // only the real finisher: the asymmetric pressure break and a crown of grit
-          st.fx('b_arc', hx - Math.cos(al) * 14, hy, { w: 96, w1: 120, life: 0.2, rot: al + 0.3, a: 0.9 });
+          st.fx('b_arc', hx - Math.cos(al) * 14, hy, { w: 96, w1: 120, life: 0.2, rot: al + 0.3, flipX: true, a: 0.9 });
           st.fx('b_ring', e.x, e.y + GY, { w: 50, w1: 130, life: 0.3, ground: true, a: 0.8 });
           if (!red) {
             st.fx('b_debris', hx, hy - 4, { w: 60, w1: 90, life: 0.4, vy: -40, ay: 160, a: 0.95 });
@@ -74,7 +81,7 @@ export class RenEvents {
             w1: 66 + 6 * i,
             life: 0.13,
             rot: al + side * 0.7,
-            flipX: side > 0,
+            flipX: true,
             a: 0.75,
           });
         if (hit && !last)
@@ -206,6 +213,7 @@ export class RenEvents {
             w1: 96,
             life: 0.17,
             rot: al + 0.35,
+            flipX: true,
             vx: Math.cos(al) * 160,
             vy: Math.sin(al) * 80,
             a: 0.95,
@@ -415,22 +423,23 @@ export class RenEvents {
           hx = tx,
           hy = ty + BODY;
         if (hits <= 0) {
-          st.fx('f2_arc', hand.x, hand.y, { w: 40, w1: 56, life: 0.12, rot: al, add: false, a: 0.4 });
+          st.fx('f2_arc', hand.x, hand.y, { w: 40, w1: 56, life: 0.12, rot: al, flipX: true, add: false, a: 0.4 });
           break;
         }
         if (beat === 0)
-          st.fx('f2_arc', hx, hy, { w: 76, w1: 96, life: 0.17, rot: al + 0.5, add: false, a: 0.95 }); // feral hook
+          st.fx('f2_arc', hx, hy, { w: 76, w1: 96, life: 0.17, rot: al + 0.5, flipX: true, add: false, a: 0.95 }); // feral hook
         else if (beat === 1)
-          st.fx('f2_arc', hx, ty + GY - 10, { w: 90, w1: 112, life: 0.17, rot: al - 0.2, sy: 0.55, add: false, a: 0.95 }); // low kick sweeping the ground
+          st.fx('f2_arc', hx, ty + GY - 10, { w: 90, w1: 112, life: 0.17, rot: al - 0.2, sy: 0.55, flipX: true, add: false, a: 0.95 }); // low kick sweeping the ground
         else if (beat === 2)
           for (const sg of [-1, 1])
-            st.fx('f2_claw', hx, hy, { w: 70, w1: 88, life: 0.18, rot: al + sg * 0.6, flipX: sg > 0, add: false, a: 0.95 }); // crossing claw
+            st.fx('f2_claw', hx, hy, { w: 70, w1: 88, life: 0.18, rot: al + sg * 0.6, sy: sg, add: false, a: 0.95 }); // crossing claw
         else {
           st.fx('f2_arc', hx, hy - 10, {
             w: 90,
             w1: 120,
             life: 0.22,
             rot: -Math.PI / 2 + (Math.cos(al) < 0 ? -0.3 : 0.3),
+            flipX: true,
             add: false,
             a: 0.95,
           });
@@ -482,7 +491,7 @@ export class RenEvents {
             w1: 84,
             life: 0.14,
             rot: al + (k % 2 ? 0.45 : -0.45),
-            flipX: k % 2 === 1,
+            sy: k % 2 ? -1 : 1,
             add: false,
             a: hits > 0 ? 0.95 : 0.4,
           });
@@ -628,7 +637,7 @@ export class RenEvents {
       }
       // ---- Eclipse Fang
       case 'ash_v_release':
-        st.fx('f2_arc', hand.x, hand.y, { w: 50, w1: 90, life: 0.16, rot: ang(tx - e.x, ty - e.y), add: false, a: 0.9 });
+        st.fx('f2_arc', hand.x, hand.y, { w: 50, w1: 90, life: 0.16, rot: ang(tx - e.x, ty - e.y), flipX: true, add: false, a: 0.9 });
         break;
       case 'ash_v_hit':
         st.fx('f2_arc', e.x, e.y + BODY, {
@@ -636,6 +645,7 @@ export class RenEvents {
           w1: 70 + 14 * (n & 3),
           life: 0.14,
           rot: ang(tx, ty) + 0.35,
+          flipX: true,
           add: false,
           a: 1,
         });

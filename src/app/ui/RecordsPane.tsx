@@ -33,7 +33,7 @@ export function RecordsPane({ rows, log }: { rows: Row[]; log: RunNote[] }) {
     runs = rows.reduce((n, [, r]) => n + r.runs, 0),
     wins = rows.reduce((n, [, r]) => n + r.wins, 0);
   return (
-    <div className="rec">
+    <div className="rec-pane">
       <aside className="rec-top" aria-label="Your best run">
         {art && <img src={art.src} alt="" draggable={false} />}
         <div>

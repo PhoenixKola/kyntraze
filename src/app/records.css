@@ -1,7 +1,7 @@
 .b29.lit.lib:is(.at-records, .at-boards) .b29-veil {
   background: rgb(3 7 13 / 0.86);
 }
-.rec {
+.rec-pane {
   flex: 1;
   min-height: 0;
   display: grid;
@@ -145,7 +145,7 @@
   color: #24120a;
   background: linear-gradient(180deg, #eab58a, #a0603a);
 }
-.rec .lib-board td.best::after {
+.rec-pane .lib-board td.best::after {
   content: "";
   display: block;
   width: 5em;
@@ -153,7 +153,7 @@
   margin: 0.25em 0 0 auto;
   background: linear-gradient(270deg, var(--kz-theme-hi) calc(var(--v, 0) * 100%), rgb(255 255 255 / 0.18) 0);
 }
-.rec [data-testid="last-runs"] td.best::after {
+.rec-pane [data-testid="last-runs"] td.best::after {
   display: none;
 }
 .lib-board [data-won="1"] {
@@ -168,12 +168,12 @@
   color: rgb(255 255 255 / 0.8);
 }
 @media (max-aspect-ratio: 7 / 5) {
-  .rec {
+  .rec-pane {
     grid-template-columns: 18em minmax(0, 1fr);
   }
 }
 @media (max-height: 560px) {
-  .rec {
+  .rec-pane {
     grid-template-columns: 17em minmax(0, 1fr);
     gap: 0.9em;
   }
@@ -192,17 +192,17 @@
   }
 }
 @media (max-width: 760px) {
-  .rec {
+  .rec-pane {
     grid-template-columns: 13em minmax(0, 1fr);
   }
-  .lib .rec .lib-board :is(td, th) {
+  .lib .rec-pane .lib-board :is(td, th) {
     padding-inline: 0.4em;
   }
-  .rec .lib-board :is(td, th):nth-last-child(-n + 2),
-  .rec [data-testid="last-runs"] :is(td, th):nth-last-child(-n + 3):not(:last-child) {
+  .rec-pane .lib-board :is(td, th):nth-last-child(-n + 2),
+  .rec-pane [data-testid="last-runs"] :is(td, th):nth-last-child(-n + 3):not(:last-child) {
     display: none;
   }
-  .rec [data-testid="last-runs"] :is(td, th):last-child {
+  .rec-pane [data-testid="last-runs"] :is(td, th):last-child {
     display: table-cell;
   }
   .lib .lib-board td.place {

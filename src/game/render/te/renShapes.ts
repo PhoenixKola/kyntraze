@@ -8,10 +8,8 @@ export type RenUltEvent = 'ult_start' | 'ult_charge' | 'ult_collapse';
 type Ring = { x: number; y: number; r: number; t: number; kind: string };
 
 export const renShapes = {
-  /** Crimson Break: reach is the live Q radius (Ascendant used a longer reach), the arc is the sim's half-angle */
+  /** Crimson Break: reach is the live Q radius (Ascendant used a longer reach) */
   breakReach: (qRadius: number, form: number) => qRadius * (form === 1 ? REN.q.formReach : 1),
-  breakArc: (REN.q.arcDeg * Math.PI) / 180,
-  breakBeats: (form: number) => (form === 1 ? REN.q.formBeats : REN.q.beats),
   /** Meteor Rush strike radius: a confirmed hop vs the fallback rush, with the beam-width mod */
   rushBlast: (confirmed: boolean, form: number, beamWidth: number) =>
     (confirmed ? REN.e.blast : REN.e.fallbackBlast) * beamWidth * (form === 1 ? REN.e.formBlast : 1),

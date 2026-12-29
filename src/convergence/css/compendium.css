@@ -315,7 +315,7 @@
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 27em minmax(0, 1fr);
+  grid-template-columns: 32em minmax(0, 1fr);
   gap: 1.4em;
   min-height: 0;
   background: center / cover;
@@ -332,8 +332,16 @@
 .cm-teams .say {
   align-self: center;
   display: grid;
-  gap: 0.4em;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4em 1em;
   padding: 0.3em 0 0.3em 2.4em;
+}
+.cm-teams .say > :is(p, .cv-chips) {
+  grid-column: 1 / -1;
+}
+.cm-teams .say .kz-b {
+  grid-area: 1 / 2;
 }
 .cm-teams h2 {
   font-size: 1.9em;

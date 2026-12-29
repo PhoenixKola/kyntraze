@@ -78,6 +78,7 @@
 }
 .cm-path {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   padding: 0 calc(var(--pad) * 0.5) 1.1em;
@@ -89,6 +90,7 @@
 .cm-path li:not(:first-child)::before {
   content: "";
   position: absolute;
+  z-index: -1;
   top: calc(clamp(2.9em, 10vh, 6.6em) * 0.5 + 0.6em);
   left: -50%;
   width: 100%;

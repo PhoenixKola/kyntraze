@@ -125,7 +125,7 @@ test('Rush: the records stand on their own plates and the back button can be rea
   await page.getByTestId('nexus-archives').click();
   await page.getByTestId('arc-records').click();
   await expect(page.locator('.rec-top strong')).toHaveText('5,615');
-  await expect(page.locator('.rec .lib-board tbody tr')).toHaveCount(2);
+  await expect(page.locator('.rec-pane .lib-board tbody tr')).toHaveCount(2);
   const back = page.locator('.b29-back');
   await back.hover();
   await expect(back).toHaveCSS('color', 'rgb(28, 18, 4)');

@@ -109,7 +109,7 @@ export class SoraVfx {
         seen = this.boltSeen.get(b.id);
       if (b.kind === 'needle' || b.kind === 'volley') {
         // a tapered azure needle: clear tip, pearl centre, a narrow tail on the real velocity
-        const w = b.kind === 'volley' ? 40 : 32;
+        const w = b.kind === 'volley' ? 60 : 32;
         st.draw('b_needle', b.x, b.y, { w, rot: al, ox: 0.72, a: 0.95 });
         if (!red && !c.crowded)
           st.draw('b_needle', b.x - Math.cos(al) * w * 0.4, b.y - Math.sin(al) * w * 0.4, {
@@ -142,8 +142,9 @@ export class SoraVfx {
   private contact(kind: string, x: number, y: number, al: number, lance: boolean, red: boolean) {
     const st = this.st;
     if (kind === 'needle' || kind === 'volley') {
-      st.fx('b_shard', x, y, { w: 26, w1: 40, life: 0.16, rot: al, a: 0.95 });
-      if (!red) st.fx('b_lens', x, y, { w: 10, w1: 30, life: 0.12, a: 0.7 });
+      const big = kind === 'volley' ? 1.6 : 1;
+      st.fx('b_shard', x, y, { w: 26 * big, w1: 40 * big, life: 0.16, rot: al, a: 0.95 });
+      if (!red) st.fx('b_lens', x, y, { w: 10 * big, w1: 30 * big, life: 0.12, a: 0.7 });
     } else if (kind === 'blade') {
       st.fx('f1_shards', x, y, { w: 34, w1: 52, life: 0.18, rot: al, a: 0.95 });
     } else {
@@ -555,7 +556,8 @@ export class SoraVfx {
         break;
       case 'volley_fire': {
         const al = a ? ang(a.dirX, a.dirY) : 0;
-        st.fx('b_burst', hand.x, hand.y, { w: 20, w1: 60, life: 0.16, a: 0.7 });
+        st.fx('b_burst', hand.x, hand.y, { w: 40, w1: 120, life: 0.2, a: 0.85 });
+        st.shake(0.0014, red);
         if (!red)
           st.fx('b_lens', hand.x + Math.cos(al) * 16, hand.y + Math.sin(al) * 16, { w: 30, w1: 70, life: 0.14, rot: al, sy: 0.5, a: 0.6 });
         break;

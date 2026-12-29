@@ -1,5 +1,12 @@
 # Changelog
 
+## Hands, tails and slashes
+
+- Ren: seen from behind, his tails grow out of his back and lie over him; before, they stood behind the whole figure. His slashes curve toward the enemy and no longer look as if they fly at him. The thin line around Crimson Break is gone.
+- Sora: his hands are on the right way round when he faces away, in every form, movement and outfit.
+- Sora: Azure Volley is much stronger. It fires nine bolts instead of seven, each does almost twice the damage, bends toward enemies and passes through the first one it hits. Online co-op needs the updated game server.
+- Convergence: the line of the academy runs behind the lesson pictures, the next lesson stands in line with the others, and the button "Plan this team" is no longer cut off.
+
 ## Clear screens, and awakenings that come back
 
 - Arena: the highest awakening can be earned again. Before, F did nothing for the rest of a match once a hero had used the last form. After it ends, the ring starts part way and has to be filled again. Rules version 7: online matches need the updated game server.

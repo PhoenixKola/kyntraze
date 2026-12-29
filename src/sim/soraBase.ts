@@ -87,8 +87,8 @@ export function updateAzureVolley(s: GameState, c: HeroCast) {
       damage: dmg,
       radius: SORA.q.radius,
       kind: 'volley',
-      pierce: form ? 1 : 0,
-      homing: form ? SORA.q.formHoming : 0,
+      pierce: SORA.q.pierce,
+      homing: form ? SORA.q.formHoming : SORA.q.homing,
     });
     if (k === 0) emit(s, 'volley_fire', o.x, o.y, n);
   }

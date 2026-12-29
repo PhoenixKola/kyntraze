@@ -138,14 +138,16 @@ export function layoutRegalia(id: FormId, w: Sway, out: Item[]): Item[] {
       const n = p.n ?? 1,
         mid = -w.side * 0.85,
         spread = (p.spread ?? 1) * (w.side ? 0.62 : 1) * Math.min(1, w.open) * (1 - 0.35 * Math.max(0, fold)),
-        off = p.off ?? 0;
+        off = p.off ?? 0,
+        over = w.away && !off; // seen from behind, tails grow toward the camera: over the body, foreshortened and parted so his back and head stay clear
       const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => Math.abs(b - (n - 1) / 2) - Math.abs(a - (n - 1) / 2)); // the outer ones lie under the middle ones
       for (const i of order) {
         const u = n > 1 ? (i / (n - 1)) * 2 - 1 : 0,
-          a = mid + u * spread + w.lean * (1 + Math.abs(u)) + (p.flap ?? 0) * Math.sin(w.t * TAU * (p.beat ?? 0.5) + i * 1.3) * (1 + w.air),
+          reach = over ? Math.sign(u) * (0.86 + (spread + 0.3 - 0.86) * Math.abs(u)) : u * spread,
+          a = mid + reach + w.lean * (1 + Math.abs(u)) + (p.flap ?? 0) * Math.sin(w.t * TAU * (p.beat ?? 0.5) + i * 1.3) * (1 + w.air),
           hover = off ? 5 * Math.sin(w.t * 2.1 + i * 1.7) : 0,
           r = off * (0.35 + 0.65 * Math.min(1.1, w.open)) + hover,
-          k = s * (off ? 1 : 1 - 0.16 * Math.abs(u));
+          k = s * (off ? 1 : over ? (u ? 0.52 + 0.28 * Math.abs(u) : 0.34) : 1 - 0.16 * Math.abs(u));
         out.push({
           art: p.art,
           frame: frame(i),
@@ -155,7 +157,7 @@ export function layoutRegalia(id: FormId, w: Sway, out: Item[]): Item[] {
           sx: (u < 0 ? -1 : 1) * k,
           sy: k,
           a: 1,
-          front: false,
+          front: over,
           shade: off ? 0 : 0.3 * Math.abs(u),
         });
       }
@@ -190,7 +192,8 @@ export function layoutRegalia(id: FormId, w: Sway, out: Item[]): Item[] {
           shade: depth < 0 ? 0.3 : 0,
         });
       }
-    if (p.dim) for (let k = from; k < out.length; k++) out[k].shade = 1 - (1 - out[k].shade) * (1 - p.dim);
+    if (p.dim && !(w.away && p.kind === 'fan' && !p.off))
+      for (let k = from; k < out.length; k++) out[k].shade = 1 - (1 - out[k].shade) * (1 - p.dim);
   });
   return out;
 }

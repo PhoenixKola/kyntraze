@@ -27,14 +27,6 @@ export class RenLive {
       bodyY = c.feetY - 34 - c.lift,
       hand = c.hand ?? { x: c.feetX + a.dirX * 16, y: bodyY };
     switch (a.act) {
-      case 'crimson_break': {
-        // the combination's real reach and arc while it runs
-        const R = S.breakReach(p.qRadius, a.form),
-          al = ang(a.dirX, a.dirY),
-          u = clamp01(a.beats / S.breakBeats(a.form));
-        st.arc(p.x, p.y + GY, R, al - S.breakArc, (S.breakArc * 2) / (Math.PI * 2), E, 0.25 + 0.35 * u, 1.6, false);
-        break;
-      }
       case 'meteor_rush': {
         if (a.hop >= a.hops.length) break;
         const h = a.hops[a.hop],

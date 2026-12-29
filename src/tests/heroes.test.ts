@@ -187,6 +187,18 @@ describe('Sora', () => {
     run(m.sim, 0.2, idle({ x: 1 }));
     expect(m.s.player.x - x0).toBeGreaterThan(15);
   });
+  it('Azure Volley is worth its cooldown: several bolts reach one foe, and they pass through to the next', () => {
+    const { sim, s } = setup('sora', [
+      [1330, 800, 5000],
+      [1430, 800, 5000],
+    ]);
+    s.player.attackClock = 99;
+    tap(sim, { q: true });
+    run(sim, 1);
+    const lost = s.enemies.map(e => 5000 - e.hp);
+    expect(lost[0]).toBeGreaterThan(s.player.qDamage);
+    expect(lost[1]).toBeGreaterThan(0);
+  });
   it('Celestial Lance charges while held, tiers scale damage and width, pierces every enemy, and a hit cancels the charge', () => {
     const lane = (hold: number) => {
       const { sim, s } = setup('sora', [
