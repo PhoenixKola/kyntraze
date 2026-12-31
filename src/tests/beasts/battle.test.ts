@@ -63,8 +63,8 @@ function sim(a: Creature[], b: Creature[], seed: number): BattleState {
 
 describe('beasts content', () => {
   it('has the required inventory', () => {
-    expect(SPECIES.length).toBe(32);
-    expect(FAMILIES.length).toBe(17);
+    expect(SPECIES.length).toBe(39);
+    expect(FAMILIES.length).toBe(23);
     expect(STARTERS.length).toBe(3);
     expect(ECHOES.length).toBe(5);
     expect(MOVES.length).toBeGreaterThanOrEqual(48);

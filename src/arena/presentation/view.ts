@@ -1,6 +1,7 @@
 /** Canvas renderer for the pitch. One camera (field units -> screen) serves the stage, the athletes, the core, the effects, the aim marks and pointer picking. Presentation only: it reads RView and never changes rules state. */
 import { ArenaFx } from './view/ArenaFx';
 import { ArenaGround } from './view/ArenaGround';
+import { ArenaGuests } from './view/ArenaGuests';
 import { ArenaActors } from './view/ArenaActors';
 import { SkyStage } from './sky';
 import { TEAM_COL } from './view/colours';
@@ -75,6 +76,7 @@ export class ArenaView {
   readonly fx = new ArenaFx(this);
   readonly ground = new ArenaGround(this);
   readonly actors = new ArenaActors(this);
+  readonly guests = new ArenaGuests(this);
   readonly ctx: CanvasRenderingContext2D;
   w = 1;
   h = 1;
@@ -330,11 +332,17 @@ export class ArenaView {
   private hint = 0;
   /** everyone and everything on one of the two floors */
   private floor(b: Brush, rv: RView, both: RView[], o: DrawOpts, sky: boolean) {
+    if (!sky) this.guests.drawGround(b, rv);
     this.ground.drawGround(b, rv, o, sky);
+    if (!sky) this.lift(b, 0);
     for (const v of both) this.ground.drawCoreGround(b, v, sky);
     this.actors.drawActors(b, rv, o, sky);
     this.actors.drawFams(b, rv, sky);
     this.fx.drawRises(b, sky);
+    if (!sky && rv.guest) {
+      this.lift(b, 0);
+      this.guests.drawAir(b, rv);
+    }
     for (const v of both) if (v.core.alt >= 0.5 === sky) this.actors.drawCore(b, v);
   }
   /** what the close camera leaves out: a golden arrow for the core, a face for every athlete */

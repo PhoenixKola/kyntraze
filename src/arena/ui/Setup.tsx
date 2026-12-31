@@ -142,6 +142,7 @@ export function SetupScreen({
               value={setup.rule ?? ''}
               onChange={r => set({ rule: r || undefined })}
               options={[{ v: '' as const, label: 'Standard' }, ...SPECIAL_RULES.map(v => ({ v, label: SPECIAL_TEXT[v].name }))]}
+              className="six"
               testId="ar-rule"
             />
             <p className="am-rule" aria-live="polite">

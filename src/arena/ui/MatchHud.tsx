@@ -1,4 +1,7 @@
 /** What sits over the pitch while a match runs: scoreboard, side feed, the round control emblems, the line-up card, the goal moment. Everything stays outside the part of the screen the camera plays in. */
+import { GUEST, GUEST_TEXT } from '../core/guests';
+import { GUEST_COL } from '../presentation/view/colours';
+import { ASSET_BASE } from '../../app/assetBase';
 import { useEffect, useMemo, useRef, type CSSProperties, type Ref } from 'react';
 import { formIdOf } from '../../presentation/forms/forms';
 import { HEROES, TUNE, nextForm } from '../content/kits';
@@ -165,6 +168,20 @@ export function Feed({
         );
       })}
     </ul>
+  );
+}
+
+/** Who has just come onto the pitch and what it does, until it has done it once. */
+export function GuestNote({ rv }: { rv: RView }) {
+  const g = rv.guest;
+  if (!g || rv.phase !== 'live' || g.acts < GUEST.acts || g.st === 'fall') return null;
+  const t = GUEST_TEXT[g.kind];
+  return (
+    <div className="arh-guest" key={g.kind} style={css({ '--gc': GUEST_COL[g.kind] })} data-testid="ar-guest" role="status">
+      <img src={`${ASSET_BASE}art/b22/${g.kind}_f0.png`} alt="" />
+      <b>{t.name}</b>
+      <span>{t.does}</span>
+    </div>
   );
 }
 

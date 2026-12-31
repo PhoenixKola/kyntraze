@@ -15,6 +15,7 @@ import { airTick, slideSteal, slideTick, sonicTick, startDash, startSlide } from
 import { PADS, attackDir, slotFor } from './geometry';
 import { Rng } from './rng';
 import * as A from './abilities';
+import { guestsTick, newGuests, type Guests } from './guests';
 import {
   BUFFERED,
   DT,
@@ -87,6 +88,7 @@ export class Match {
   /** the second core of a two-core match, and whether the two have changed places for the moment */
   spare: Ball | null = null;
   swapped = false;
+  /** the visitors of a match with the special rule for them */ guests?: Guests;
   evId = 0;
   events: Ev[] = [];
   winner: Team | -1 = -1;
@@ -225,6 +227,7 @@ export class Match {
       }
     });
     this.pads = PADS.map(p => ({ ...p, t: 0 }));
+    if (cfg.rule === 'guests') this.guests = newGuests(cfg.seed);
     resetKickoff(this);
     this.phase = 'countdown';
     this.phaseT = T(TUNE.countdown);
@@ -328,6 +331,7 @@ export class Match {
         contactWindow(this, p);
       }
     A.tickObjects(this);
+    guestsTick(this);
     eachCore(this, () => {
       A.zoneCore(this);
       heatCore(this);
@@ -618,6 +622,10 @@ export class Match {
     if (this.spare) {
       mix(this.spare.core.x);
       mix(this.spare.core.y);
+    }
+    if (this.guests?.one) {
+      mix(this.guests.one.x);
+      mix(this.guests.one.y);
     }
     for (const p of this.players) {
       mix(p.x);

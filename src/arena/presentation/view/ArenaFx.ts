@@ -29,6 +29,9 @@ export class ArenaFx {
       mine = (i: number) => this.view.opts.localSeats.includes(i);
     this.alt = 'p' in e && P(e.p) ? P(e.p).alt : rv.core.alt;
     switch (e.t) {
+      case 'guest':
+        this.view.guests.event(e, rv);
+        break;
       case 'touch': {
         const p = P(e.p);
         if (p) this.view.lastHit = p.team;
@@ -683,13 +686,13 @@ export class ArenaFx {
   add(p: Partial<Particle> & Pick<Particle, 'x' | 'y' | 'life' | 'size' | 'col' | 'kind'>) {
     this.view.parts.push({ alt: this.alt, vx: 0, vy: 0, rot: 0, grow: 1, flat: 1, max: p.life, ...p });
   }
-  private ring(x: number, y: number, col: string, size: number, life: number, flat = 1) {
+  ring(x: number, y: number, col: string, size: number, life: number, flat = 1) {
     this.add({ x, y, life, size, col, kind: 'ring', flat });
   }
-  private bloom(x: number, y: number, col: string, size: number) {
+  bloom(x: number, y: number, col: string, size: number) {
     this.add({ x, y, life: 0.32, size, col, kind: 'bloom' });
   }
-  private word(x: number, y: number, text: string, col: string, size = 34) {
+  word(x: number, y: number, text: string, col: string, size = 34) {
     this.add({
       x: clamp(x, 130, FIELD.w - 130),
       y: Math.max(this.view.clearTop() + 30, y),
@@ -701,7 +704,7 @@ export class ArenaFx {
       text,
     });
   }
-  private sparks(x: number, y: number, col: string, n: number, sp: number) {
+  sparks(x: number, y: number, col: string, n: number, sp: number) {
     if (this.view.opts.reducedFx) return;
     for (let i = 0; i < n; i++) {
       const a = Math.random() * TAU,

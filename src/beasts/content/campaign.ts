@@ -89,7 +89,7 @@ const RW = { starter: 6, common: 10, uncommon: 3, rare: 2, legend: 0 } as const;
 export function wildTable(zone: ZoneId): WildEntry[] {
   const [lo, hi] = ZONE_BY_ID[zone].levels;
   return SPECIES.filter(s => s.habitat.includes(zone)).map(s => {
-    const late = s.rarity === 'uncommon';
+    const late = s.rarity === 'uncommon' || s.rarity === 'rare';
     return { species: s.id, weight: RW[s.rarity], lmin: late ? Math.min(hi, lo + 2) : lo, lmax: hi };
   });
 }

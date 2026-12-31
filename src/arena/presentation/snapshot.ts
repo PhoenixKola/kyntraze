@@ -2,6 +2,7 @@
 import { lerp } from '../../core/Math';
 import type { Match } from '../core/sim';
 import { canBank } from '../core/tricks';
+import type { GuestS } from '../core/guests';
 import type { SpecialRule } from '../core/special';
 import { FIELD, type CoreS, type FamS, type FieldS, type HeroId, type Phase, type Team, type ZoneS } from '../core/types';
 
@@ -107,6 +108,8 @@ export interface RView {
   /** the other core of a two-core match; `other` tells which of the two is in front */ spare?: CoreV;
   other?: boolean;
   rule?: SpecialRule;
+  /** the visitor from the rift and its cubs */ guest?: GuestS;
+  cubs?: { x: number; y: number; vx: number; vy: number; t: number }[];
   pads: number[];
   zones: ZoneS[];
   fields: FieldS[];
@@ -216,6 +219,7 @@ export function viewOf(m: Match): RView {
     core: coreView(m.core, canBank(m)),
     ...(m.spare ? { spare: coreView(m.spare.core, false) } : null),
     ...(m.cfg.rule ? { rule: m.cfg.rule } : null),
+    ...(m.guests ? { guest: m.guests.one ? { ...m.guests.one } : undefined, cubs: m.guests.cubs.map(q => ({ ...q })) } : null),
     pads: m.pads.map(p => p.t),
     zones: m.zones.map(z => ({ ...z })),
     fields: m.fields.map(f => ({ ...f })),
@@ -242,6 +246,7 @@ export function blend(a: RView | null, b: RView, t: number): RView {
       return { ...p, x: lerp(q.x, p.x, tt), y: lerp(q.y, p.y, tt), alt: lerp(q.alt, p.alt, tt) };
     }),
     core: glide(a.core, b.core),
+    ...(a.guest && b.guest ? { guest: { ...b.guest, x: lerp(a.guest.x, b.guest.x, tt), y: lerp(a.guest.y, b.guest.y, tt) } } : null),
     ...(a.spare && b.spare ? { spare: glide(a.spare, b.spare) } : null),
   };
 }

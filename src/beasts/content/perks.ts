@@ -74,6 +74,22 @@ const FAMILY: PerkDef[] = [
     landed: [{ k: 'energy', n: -6, to: 'foe' }],
   }),
   P('family', 'duskbell', 'Long Night', 'States it causes last one turn longer.', { linger: 1 }),
+  P('family', 'shardbrood', 'Many Small Feet', 'Hits 12% harder while its partner stands, and gains 8 energy when struck.', {
+    dealt: h => (h.paired ? 1.12 : 1),
+    struck: [{ k: 'energy', n: 8 }],
+  }),
+  P('family', 'pulsemender', 'Steady Pulse', 'Restores 3% health to the whole team every turn.', {
+    turn: [{ k: 'heal', pct: 3, to: 'team' }],
+  }),
+  P('family', 'cindermortar', 'Long Range', 'Hits 18% harder when the foe’s partner stands behind it.', {
+    dealt: h => (h.covered ? 1.18 : 1),
+  }),
+  P('family', 'riftburrow', 'Under the Floor', 'Two more stance damage with every strike that lands.', { breaks: 2 }),
+  P('family', 'chainwarden', 'Gatekeeper', 'Whoever strikes it loses 6 energy.', { struck: [{ k: 'energy', n: -6, to: 'foe' }] }),
+  P('family', 'nullherald', 'Hush', 'Never Silenced, and takes 12 energy from a foe when it comes in.', {
+    immune: ['silence'],
+    enter: [{ k: 'energy', n: -12, to: 'foe' }],
+  }),
   P('family', 'solar_wyrmling_echo', 'Solar Crown', 'Super effective techniques hit 12% harder.', {
     dealt: h => (h.mul === 'advantage' ? 1.12 : 1),
   }),

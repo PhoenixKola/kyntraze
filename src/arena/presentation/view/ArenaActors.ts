@@ -135,7 +135,15 @@ export class ArenaActors {
       list = rv.players.filter(p => p.active && p.alt >= 0.5 === sky).sort((x, y) => x.y - y.y);
     if (!sky) for (const g of this.view.ghosts) g.t -= b.dt;
     this.view.ghosts = this.view.ghosts.filter(g => g.t > 0);
+    const guests = sky ? [] : this.view.guests.bodies(b, rv).sort((x, y) => x.y - y.y),
+      upTo = (y: number) => {
+        while (guests.length && guests[0].y <= y) {
+          this.view.lift(b, 0);
+          guests.shift()!.draw();
+        }
+      };
     for (const p of list) {
+      upTo(p.y);
       this.view.lift(b, p.alt);
       this.view.fx.alt = p.alt;
       const px = b.px,
@@ -238,6 +246,7 @@ export class ArenaActors {
       }
       c.restore();
     }
+    upTo(Infinity);
   }
   /** knocked out: stars go round over the head */
   private stars({ c, now, calm }: Brush, p: PV) {

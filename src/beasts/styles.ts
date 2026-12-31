@@ -1,6 +1,7 @@
 /** Every stylesheet of this part of the app in cascade order. Imported first, so moving code around can never reorder the rules. */
 import './css/signatures-day.css';
 import './css/signatures-night.css';
+import './css/signatures-rift.css';
 import './fam.css';
 import './css/base.css';
 import './css/battle-effects.css';

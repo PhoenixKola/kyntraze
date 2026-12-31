@@ -58,7 +58,7 @@ export function floorFoe(run: Climb, floor = run.floor): Opponent {
     level = Math.max(3, Math.round(run.level - 4 + floor * 0.4)),
     grown = SPECIES.filter(s => {
       if (s.rarity === 'legend') return false;
-      const from = s.from && SPECIES_BY_ID[s.from].evo!.level,
+      const from = s.from ? SPECIES_BY_ID[s.from].evo!.level : s.rarity === 'rare' ? 18 : 0,
         until = s.to && s.evo!.level;
       return (!from || level >= from) && (!until || level < until + 3);
     });

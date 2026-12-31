@@ -261,6 +261,45 @@ export class ArenaAudio {
         for (const [i, f] of [1046, 1318, 1568, 2093, 2637].entries())
           this.tone('sfx', f, f * 1.003, 0.9, 'triangle', 0.15 * v, 0.12 + i * 0.07);
         break;
+      case 'guest_come':
+        this.tone('sfx', 70, 210, 0.7, 'sawtooth', 0.22 * v);
+        this.tone('sfx', 420, 210, 0.6, 'sine', 0.2 * v, 0.1);
+        this.hiss('sfx', 0.6, 0.35 * v, 300, 2600, 0, 2);
+        break;
+      case 'guest_warn':
+        for (const i of [0, 1]) this.tone('sfx', 620, 560, 0.1, 'triangle', 0.2 * v, i * 0.16);
+        break;
+      case 'guest_cinder_mortar':
+      case 'guest_rift_burrower':
+        this.tone('sfx', 130, 30, 0.45, 'sine', 0.9 * v);
+        this.hiss('sfx', 0.4, 0.6 * v, 2600, 240);
+        break;
+      case 'guest_chain_warden':
+        this.hiss('sfx', 0.24, 0.45 * v, 1200, 6200, 0, 4);
+        for (let i = 0; i < 5; i++) this.tone('sfx', 1700 - i * 130, 1500 - i * 130, 0.05, 'square', 0.09 * v, i * 0.045);
+        this.tone('sfx', 150, 60, 0.2, 'square', 0.22 * v, 0.2);
+        break;
+      case 'guest_null_herald':
+        for (const [i, f] of [233, 466, 701, 1170].entries()) this.tone('sfx', f, f * 0.995, 1.5 - i * 0.25, 'sine', (0.34 - i * 0.07) * v);
+        break;
+      case 'guest_pulse_mender':
+        for (const [i, f] of [523, 784, 1046].entries()) this.tone('sfx', f, f, 0.5, 'sine', 0.18 * v, i * 0.07);
+        break;
+      case 'guest_gift':
+        this.tone('sfx', 880, 1760, 0.22, 'triangle', 0.26 * v);
+        break;
+      case 'guest_shard_brood':
+        for (let i = 0; i < 3; i++) this.tone('sfx', 900 + i * 220, 1500 + i * 220, 0.09, 'triangle', 0.2 * v, i * 0.09);
+        break;
+      case 'guest_hit':
+        this.tone('sfx', 1250, 480, 0.09, 'triangle', 0.24 * v);
+        this.hiss('sfx', 0.08, 0.3 * v, 5000, 1500);
+        break;
+      case 'guest_fall':
+        this.tone('sfx', 140, 34, 0.5, 'sine', 0.85 * v);
+        this.hiss('sfx', 0.3, 0.55 * v, 5200, 400);
+        for (const [i, f] of [784, 988, 1318].entries()) this.tone('sfx', f, f * 1.004, 0.5, 'triangle', 0.17 * v, 0.14 + i * 0.08);
+        break;
       case 'stagger':
         this.tone('sfx', 180, 80, 0.16, 'square', 0.25 * v);
         break;

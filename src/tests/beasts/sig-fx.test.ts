@@ -4,14 +4,14 @@ import { MOVE } from '../../beasts/content/moves';
 import { SPECIES } from '../../beasts/content/species';
 import { SIGNATURE_FX } from '../../beasts/ui/sigFx';
 
-const css = ['day', 'night'].map(n => readFileSync(`src/beasts/css/signatures-${n}.css`, 'utf8')).join('\n');
+const css = ['day', 'night', 'rift'].map(n => readFileSync(`src/beasts/css/signatures-${n}.css`, 'utf8')).join('\n');
 const sigs = Object.values(MOVE)
   .filter(m => m.signature)
   .map(m => m.id);
 
 describe('Beasts signature effects', () => {
   it('every signature technique has its own composed effect and stylesheet', () => {
-    expect(sigs.length).toBe(17);
+    expect(sigs.length).toBe(23);
     for (const id of sigs) {
       expect(SIGNATURE_FX, id).toContain(id);
       expect(css, id).toContain(`.sig-${id} `);

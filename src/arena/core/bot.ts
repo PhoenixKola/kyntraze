@@ -1,4 +1,5 @@
 /** Bot brains. They only produce ordinary Inputs (same legal actions, costs, cooldowns and strike windows as a human) from the public match state, with reaction delay and aim error by difficulty. */
+import { stepClear } from './guests';
 import { clamp } from '../../core/Math';
 import { TUNE } from '../content/kits';
 import { CORE_WALLS, FUEL_PADS, POSTS, SKY_ORBS, SKY_POSTS, SKY_WALLS, attackDir, goalX } from './geometry';
@@ -256,7 +257,9 @@ export class Bot {
       this.timer = D.reaction;
       this.decide(m, p);
     }
-    return this.act_(m, p);
+    const out = this.act_(m, p),
+      clear = this.diff === 'initiate' || p.air > 0 ? null : stepClear(m, p, this.diff === 'adept' ? 0.55 : 0.2);
+    return clear ? { ...out, mx: clear[0], my: clear[1] } : out;
   }
   private seen() {
     return this.hist[Math.max(0, this.hist.length - 1 - Math.round(DIFFICULTY[this.diff].reaction * 0.6))];

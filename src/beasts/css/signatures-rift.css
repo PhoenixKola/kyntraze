@@ -1,0 +1,546 @@
+/* Signature effects of the Rift host (see ui/sigFx.tsx and signatures-day.css for the shared pieces) */
+/* Shared Heartbeat: a crystal heart beats twice, its pulse rolls outward and the warmth flows back to the mender */
+.sig-shared_heartbeat .heart path {
+  fill: color-mix(in srgb, #ff5fa8 78%, #fff);
+  stroke: #fff;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 10px #ff5fa8);
+}
+.sig-shared_heartbeat .heart {
+  animation: sg-beat calc(1.2s * var(--u)) ease-in-out both;
+}
+@keyframes sg-beat {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  18%,
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  34%,
+  66% {
+    transform: scale(0.92);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.sig-shared_heartbeat .ring {
+  left: -3.6em;
+  top: -3.6em;
+  width: 7.2em;
+  height: 7.2em;
+  border-radius: 50%;
+  border: 0.32em solid color-mix(in srgb, #ff9ccb 60%, #fff);
+  box-shadow:
+    0 0 1.2em #ff7fbc,
+    inset 0 0 1em color-mix(in srgb, var(--c) 60%, transparent);
+  animation: sg-pop calc(0.75s * var(--u)) ease-out calc(var(--d) * var(--u)) both;
+}
+.sig-shared_heartbeat .petal {
+  left: -0.35em;
+  top: -0.35em;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 60% 0;
+  background: #ffc4df;
+  box-shadow: 0 0 0.6em #ff7fbc;
+  animation: sg-home calc(0.8s * var(--u)) ease-in calc(var(--d) * var(--u)) both;
+}
+@keyframes sg-home {
+  0% {
+    transform: translate(0, 0) rotate(0) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(calc(var(--sx) * 0.55), calc(var(--sy) * 0.55 + var(--o))) rotate(160deg) scale(1.2);
+  }
+  100% {
+    transform: translate(var(--sx), var(--sy)) rotate(320deg) scale(0.5);
+    opacity: 0;
+  }
+}
+.sig-shared_heartbeat .home {
+  left: -3.4em;
+  top: -3.4em;
+  width: 6.8em;
+  height: 6.8em;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, color-mix(in srgb, #ff9ccb 70%, transparent) 45%, transparent 70%);
+  translate: var(--sx) var(--sy);
+  animation: sg-pop calc(0.7s * var(--u)) ease-out calc(1.15s * var(--u)) both;
+}
+/* Falling Star: the landing place is marked on the ground, the shell drops out of the sky and the ground jumps */
+.sig-falling_star .mark {
+  left: -4.6em;
+  top: 1.4em;
+  width: 9.2em;
+  height: 3.4em;
+  border-radius: 50%;
+  border: 0.26em dashed #ffb648;
+  box-shadow: inset 0 0 1.4em rgba(255, 90, 20, 0.7);
+  animation: sg-aim calc(0.55s * var(--u)) ease-in both;
+}
+.sig-falling_star .mark.m2 {
+  border-style: solid;
+  scale: 0.5;
+}
+@keyframes sg-aim {
+  0% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  90% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+.sig-falling_star .shell {
+  left: -1.7em;
+  top: -1.7em;
+  width: 3.4em;
+  height: 3.4em;
+  border-radius: 46% 54% 50% 50%;
+  background: radial-gradient(circle at 45% 60%, #fff3b8, #ff9a2e 32%, #8d2f12 66%, #2c1712);
+  box-shadow:
+    0 -2.6em 2.4em 0.2em rgba(255, 130, 40, 0.75),
+    0 -6em 3em -0.4em rgba(255, 90, 20, 0.45),
+    0 0 1.4em #ff8a2e;
+  animation: sg-shell calc(0.5s * var(--u)) cubic-bezier(0.7, 0, 1, 0.7) calc(0.1s * var(--u)) both;
+}
+@keyframes sg-shell {
+  0% {
+    transform: translate(-7em, -30em) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  96% {
+    transform: translate(0, 0.8em) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0.8em) scale(2, 0.3);
+    opacity: 0;
+  }
+}
+.sig-falling_star .blast {
+  left: -5em;
+  top: -5em;
+  width: 10em;
+  height: 10em;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, #ffd76a 22%, #ff7a22 45%, rgba(140, 30, 10, 0.5) 62%, transparent 72%);
+  animation: sg-pop calc(0.65s * var(--u)) ease-out calc(0.56s * var(--u)) both;
+}
+.sig-falling_star .ring {
+  left: -5em;
+  top: 0.8em;
+  width: 10em;
+  height: 3.6em;
+  border-radius: 50%;
+  border: 0.4em solid #ffcf7a;
+  animation: sg-pop calc(0.7s * var(--u)) ease-out calc(0.58s * var(--u)) both;
+}
+.sig-falling_star .ember {
+  left: -0.35em;
+  top: -0.35em;
+  width: 0.7em;
+  height: 0.5em;
+  background: #ffb04a;
+  clip-path: polygon(0 40%, 60% 0, 100% 60%, 40% 100%);
+  box-shadow: 0 0 0.6em #ff7a22;
+  animation: sg-burst calc(0.9s * var(--u)) cubic-bezier(0.1, 0.7, 0.4, 1) calc(0.58s * var(--u)) both;
+}
+.sig-falling_star .smoke {
+  left: -5em;
+  top: -3em;
+  width: 10em;
+  height: 6em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(70, 50, 48, 0.6), transparent 68%);
+  filter: blur(6px);
+  animation: sg-smoke calc(1.1s * var(--u)) ease-out calc(0.75s * var(--u)) both;
+}
+@keyframes sg-smoke {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-4em) scale(1.4);
+    opacity: 0;
+  }
+}
+/* Brood Burst: five crystal cubs leap from the brood in turn and crash into the foe */
+.sig-brood_burst .cub {
+  left: -1.3em;
+  top: -1.1em;
+  width: 2.6em;
+  height: 2.2em;
+  margin-top: var(--y);
+  background: linear-gradient(120deg, #ffd0e6, #f0478f 45%, #7c1d5a);
+  clip-path: polygon(
+    0 60%,
+    18% 30%,
+    30% 44%,
+    42% 8%,
+    54% 34%,
+    72% 0,
+    78% 34%,
+    100% 52%,
+    84% 78%,
+    70% 100%,
+    60% 80%,
+    34% 82%,
+    24% 100%,
+    16% 78%
+  );
+  filter: drop-shadow(0 0 0.5em #ff6fae);
+  animation: sg-leap calc(0.45s * var(--u)) linear calc(var(--d) * var(--u)) both;
+}
+@keyframes sg-leap {
+  0% {
+    transform: translate(var(--sx), var(--sy)) rotate(-30deg) scale(0.5);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--sx) * 0.5), calc(var(--sy) * 0.5 + var(--o))) rotate(10deg) scale(1.1);
+    animation-timing-function: ease-in;
+  }
+  96% {
+    transform: translate(0, 0) rotate(60deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+.sig-brood_burst .clash {
+  left: -2em;
+  top: -2em;
+  width: 4em;
+  height: 4em;
+  margin-top: var(--y);
+  rotate: var(--q);
+  background: radial-gradient(circle, #fff, #ff86bd 50%, transparent 72%);
+  clip-path: polygon(50% 0, 58% 40%, 100% 50%, 58% 60%, 50% 100%, 42% 60%, 0 50%, 42% 40%);
+  animation: sg-pop calc(0.35s * var(--u)) ease-out calc(var(--d) * var(--u)) both;
+}
+.sig-brood_burst .splinter {
+  left: -0.3em;
+  top: -0.5em;
+  width: 1em;
+  height: 0.5em;
+  background: linear-gradient(90deg, #ffd9ea, #e63f88);
+  clip-path: polygon(0 50%, 70% 0, 100% 50%, 70% 100%);
+  animation: sg-burst calc(0.6s * var(--u)) ease-out calc(var(--d) * var(--u)) both;
+}
+/* Undermine: a furrow races along the ground, the floor opens and three claws and a fountain of rock come up */
+.sig-undermine .furrow {
+  left: 0;
+  top: 2.6em;
+  width: var(--dist);
+  height: 1.3em;
+  translate: var(--sx) var(--sy);
+  rotate: var(--sa);
+  transform-origin: 0 50%;
+  background: repeating-linear-gradient(100deg, #5b442e 0 0.6em, #8a6a45 0.6em 1em, #3c2b1d 1em 1.5em);
+  clip-path: polygon(0 40%, 96% 0, 100% 50%, 96% 100%, 0 60%);
+  animation: sg-streak calc(0.7s * var(--u)) cubic-bezier(0.4, 0, 0.9, 0.8) both;
+}
+.sig-undermine .hole {
+  left: -4em;
+  top: 1.3em;
+  width: 8em;
+  height: 2.8em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #0d0a08 40%, #3c2b1d 62%, transparent 72%);
+  animation: sg-hole calc(1.2s * var(--u)) ease-out calc(0.38s * var(--u)) both;
+}
+@keyframes sg-hole {
+  0% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  20%,
+  70% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.sig-undermine .claw {
+  left: -0.9em;
+  top: -5.6em;
+  width: 1.8em;
+  height: 8.4em;
+  margin-left: var(--x);
+  rotate: var(--q);
+  transform-origin: 50% 100%;
+  background: linear-gradient(0deg, #6b4a24, #f3d27a 30%, #fff8e4 80%);
+  clip-path: polygon(20% 100%, 0 46%, 46% 0, 100% 40%, 84% 100%);
+  filter: drop-shadow(0 0 0.6em #35dbe0);
+  animation: sg-claw calc(0.7s * var(--u)) cubic-bezier(0.1, 0.9, 0.3, 1) calc(var(--d) * var(--u)) both;
+}
+@keyframes sg-claw {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  30%,
+  65% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0.1);
+    opacity: 0;
+  }
+}
+.sig-undermine .rock {
+  left: -0.6em;
+  top: 1.4em;
+  width: 1.2em;
+  height: 1em;
+  background: linear-gradient(135deg, #b99a6b, #4a3622);
+  clip-path: polygon(25% 0, 100% 20%, 78% 100%, 0 76%);
+  animation: sg-burst calc(0.85s * var(--u)) cubic-bezier(0.1, 0.7, 0.5, 1) calc(var(--d) * var(--u)) both;
+}
+.sig-undermine .glow {
+  left: -2.6em;
+  top: -8em;
+  width: 5.2em;
+  height: 11em;
+  background: linear-gradient(0deg, rgba(53, 219, 224, 0.75), transparent);
+  filter: blur(5px);
+  animation: sg-fade calc(0.9s * var(--u)) ease-out calc(0.5s * var(--u)) both;
+  mix-blend-mode: screen;
+}
+/* Drag to Dark: the hook flies out on its chain, bites, and shackles close as the line pulls tight */
+.sig-drag_to_dark .line line {
+  stroke: #ff5a48;
+  stroke-width: 9;
+  stroke-dasharray: 15 7;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px #ff3a2a) drop-shadow(0 2px 1px #200c0c);
+  animation: sg-reel calc(1.25s * var(--u)) linear both;
+}
+@keyframes sg-reel {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  45% {
+    stroke-dashoffset: -66;
+  }
+  85% {
+    opacity: 1;
+    stroke-dashoffset: 88;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 132;
+  }
+}
+.sig-drag_to_dark .hook path {
+  fill: none;
+  stroke: #d8c3ae;
+  stroke-width: 13;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 7px #ff3a2a) drop-shadow(0 2px 1px #200c0c);
+}
+.sig-drag_to_dark .hook {
+  animation: sg-hook calc(1.25s * var(--u)) ease-in-out both;
+}
+@keyframes sg-hook {
+  0% {
+    transform: translate(var(--sx), var(--sy)) rotate(-300deg) scale(0.5);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  34% {
+    transform: translate(0, 0) rotate(0) scale(1.25);
+  }
+  42%,
+  58% {
+    transform: translate(0, 0) rotate(8deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(var(--sx) * 0.3), calc(var(--sy) * 0.3)) rotate(-20deg) scale(0.9);
+    opacity: 0;
+  }
+}
+.sig-drag_to_dark .dark {
+  left: -5em;
+  top: -5em;
+  width: 10em;
+  height: 10em;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 4, 12, 0.85), rgba(80, 12, 24, 0.5) 50%, transparent 70%);
+  animation: sg-hole calc(1.1s * var(--u)) ease-out calc(0.4s * var(--u)) both;
+}
+.sig-drag_to_dark .shackle {
+  left: -3.4em;
+  top: -0.7em;
+  width: 6.8em;
+  height: 1.7em;
+  margin-top: var(--y);
+  border-radius: 50%;
+  border: 0.42em solid #a98f7c;
+  box-shadow:
+    0 0 0.7em #ff3a2a,
+    inset 0 0 0.4em #200c0c;
+  animation: sg-clamp calc(0.6s * var(--u)) cubic-bezier(0.2, 1.6, 0.4, 1) calc(var(--d) * var(--u)) both;
+}
+@keyframes sg-clamp {
+  0% {
+    transform: scale(2.2, 1.6);
+    opacity: 0;
+  }
+  45%,
+  75% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+}
+.sig-drag_to_dark .spark {
+  left: -0.5em;
+  top: -0.15em;
+  width: 1em;
+  height: 0.3em;
+  background: linear-gradient(90deg, transparent, #ffd2a0);
+  --r: 5em;
+  animation: sg-burst calc(0.5s * var(--u)) ease-out calc(0.42s * var(--u)) both;
+}
+/* Last Toll: a great dark bell swings once; the sound is seen as rings, and the light goes out behind them */
+.sig-last_toll .hush {
+  left: -7em;
+  top: -7em;
+  width: 14em;
+  height: 14em;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(18, 12, 44, 0.85), rgba(40, 26, 92, 0.5) 52%, transparent 70%);
+  animation: sg-hole calc(1.5s * var(--u)) ease-out both;
+}
+.sig-last_toll .bell {
+  top: -4.4em;
+  scale: 1.5;
+  transform-origin: 0 -40px;
+  animation: sg-toll calc(1.4s * var(--u)) ease-in-out both;
+}
+@keyframes sg-toll {
+  0% {
+    transform: translateY(-3em) rotate(0);
+    opacity: 0;
+  }
+  15% {
+    transform: rotate(-26deg);
+    opacity: 1;
+  }
+  30% {
+    transform: rotate(24deg);
+  }
+  48% {
+    transform: rotate(-14deg);
+  }
+  66% {
+    transform: rotate(8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(0) translateY(-1em);
+    opacity: 0;
+  }
+}
+.sig-last_toll .bell .dome {
+  fill: #241c4e;
+  stroke: #f2e6c9;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 8px #9a7cff);
+}
+.sig-last_toll .bell .star,
+.sig-last_toll .bell .tongue {
+  fill: #f2e6c9;
+}
+.sig-last_toll .wave {
+  left: -3em;
+  top: -3em;
+  width: 6em;
+  height: 6em;
+  border-radius: 50%;
+  border: 0.24em solid #cfc0ff;
+  box-shadow: 0 0 1em #7a5cff;
+  animation: sg-hushwave calc(0.95s * var(--u)) ease-out calc(var(--d) * var(--u)) both;
+}
+@keyframes sg-hushwave {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.7);
+    opacity: 0;
+  }
+}
+.sig-last_toll i.star {
+  left: -0.5em;
+  top: -0.5em;
+  width: 1em;
+  height: 1em;
+  background: #f2e6c9;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: sg-goout calc(0.9s * var(--u)) ease-in calc(var(--d) * var(--u)) both;
+}
+@keyframes sg-goout {
+  0% {
+    transform: rotate(var(--a)) translateX(var(--r)) scale(0.3);
+    opacity: 0;
+  }
+  35% {
+    transform: rotate(var(--a)) translateX(var(--r)) scale(1.3);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(var(--r)) scale(0);
+    opacity: 0;
+  }
+}

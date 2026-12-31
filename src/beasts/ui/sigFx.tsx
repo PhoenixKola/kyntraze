@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import '../css/signatures-day.css';
 import '../css/signatures-night.css';
+import '../css/signatures-rift.css';
 
 /* Signature techniques each get their own composed effect (shapes, paths and timing), drawn at the target with the user's
    offset in --sx/--sy so pieces can start at the user. --u scales every duration with the battle speed. */
@@ -229,6 +230,116 @@ const PARTS: Record<string, (sx: number, sy: number) => ReactNode> = {
       </svg>
       <b className="thud" />
       <b className="dome" />
+    </>
+  ),
+  shared_heartbeat: () => (
+    <>
+      {n(3, i => (
+        <b key={i} className="ring" style={st({ '--d': `${0.1 + i * 0.28}s` })} />
+      ))}
+      <svg className="heart" width="1" height="1" overflow="visible" aria-hidden>
+        <path d="M0 40 C-52 6 -46 -36 -20 -36 C-8 -36 0 -26 0 -16 C0 -26 8 -36 20 -36 C46 -36 52 6 0 40Z" />
+      </svg>
+      <b className="home" />
+      {n(10, i => (
+        <i
+          key={i}
+          className="petal"
+          style={st({ '--t': i / 10, '--o': `${(i % 2 ? 1 : -1) * (1 + (i % 3))}em`, '--d': `${0.55 + i * 0.05}s` })}
+        />
+      ))}
+    </>
+  ),
+  falling_star: () => (
+    <>
+      <b className="mark" />
+      <b className="mark m2" />
+      <b className="shell" />
+      <b className="blast" />
+      <b className="ring" />
+      {n(14, i => (
+        <i key={i} className="ember" style={st({ '--a': `${i * 25.7}deg`, '--r': `${5 + (i % 4) * 1.5}em` })} />
+      ))}
+      <b className="smoke" />
+    </>
+  ),
+  brood_burst: () => (
+    <>
+      {n(5, i => (
+        <b key={i} className="cub" style={st({ '--o': `${-3 - (i % 3) * 1.4}em`, '--y': `${(i - 2) * 0.9}em`, '--d': `${i * 0.13}s` })} />
+      ))}
+      {n(5, i => (
+        <b
+          key={`c${i}`}
+          className="clash"
+          style={st({ '--y': `${(i - 2) * 0.9}em`, '--d': `${0.42 + i * 0.13}s`, '--q': `${i * 47}deg` })}
+        />
+      ))}
+      {n(12, i => (
+        <i
+          key={i}
+          className="splinter"
+          style={st({ '--a': `${i * 30 + 10}deg`, '--r': `${3.5 + (i % 3) * 1.6}em`, '--d': `${0.5 + (i % 5) * 0.12}s` })}
+        />
+      ))}
+    </>
+  ),
+  undermine: () => (
+    <>
+      <b className="furrow" />
+      <b className="hole" />
+      {n(3, i => (
+        <b
+          key={i}
+          className="claw"
+          style={st({ '--x': `${(i - 1) * 1.7}em`, '--q': `${(i - 1) * 16}deg`, '--d': `${0.5 + Math.abs(i - 1) * 0.05}s` })}
+        />
+      ))}
+      {n(12, i => (
+        <i
+          key={i}
+          className="rock"
+          style={st({ '--a': `${-160 + i * 12.7}deg`, '--r': `${5 + (i % 4) * 1.6}em`, '--d': `${0.52 + (i % 3) * 0.04}s` })}
+        />
+      ))}
+      <b className="glow" />
+    </>
+  ),
+  drag_to_dark: (sx, sy) => (
+    <>
+      <svg className="line" width="1" height="1" overflow="visible" aria-hidden>
+        <line x1={sx} y1={sy} x2="0" y2="0" />
+      </svg>
+      <svg className="hook" width="1" height="1" overflow="visible" aria-hidden>
+        <path d="M-34 -8 H4 C34 -8 40 34 8 38 C-8 40 -18 30 -16 18" />
+      </svg>
+      <b className="dark" />
+      {n(3, i => (
+        <b key={i} className="shackle" style={st({ '--d': `${0.72 + i * 0.09}s`, '--y': `${(i - 1) * 1.7}em` })} />
+      ))}
+      {n(8, i => (
+        <i key={i} className="spark" style={st({ '--a': `${i * 45}deg` })} />
+      ))}
+    </>
+  ),
+  last_toll: () => (
+    <>
+      <b className="hush" />
+      <svg className="bell" width="1" height="1" overflow="visible" aria-hidden>
+        <path className="dome" d="M-34 24 C-26 14 -26 -4 -22 -18 C-18 -34 -8 -40 0 -40 C8 -40 18 -34 22 -18 C26 -4 26 14 34 24Z" />
+        <path className="star" d="M0 -22 L4 -6 L18 -2 L4 2 L0 18 L-4 2 L-18 -2 L-4 -6Z" />
+        <circle className="tongue" cx="0" cy="32" r="7" />
+      </svg>
+      {n(4, i => (
+        <b key={i} className="wave" style={st({ '--d': `${0.38 + i * 0.13}s` })} />
+      ))}
+      {n(8, i => (
+        <i
+          key={i}
+          className="star"
+          style={st({ '--a': `${i * 45 + 20}deg`, '--r': `${4.5 + (i % 3) * 1.3}em`, '--d': `${0.4 + i * 0.04}s` })}
+        />
+      ))}
     </>
   ),
   leviathan_coil: () => {

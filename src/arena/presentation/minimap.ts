@@ -46,6 +46,22 @@ export function drawMap(cv: HTMLCanvasElement, rv: RView, cols: [string, string]
     c.arc(atX(p.x), atY(p.y), r * 0.8, 0, TAU);
     c.stroke();
   }
+  if (rv.guest) {
+    const x = atX(rv.guest.x),
+      y = atY(rv.guest.y);
+    c.fillStyle = '#ff8fd0';
+    c.strokeStyle = 'rgba(4,8,20,0.9)';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU - TAU / 4,
+        q = i % 2 ? r * 0.65 : r * 1.5;
+      c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+    }
+    c.closePath();
+    c.fill();
+    c.stroke();
+  }
   const list = [...rv.players].sort((a, b) => Number(local.includes(a.idx)) - Number(local.includes(b.idx)));
   for (const p of list) {
     if (!p.active) continue;

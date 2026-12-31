@@ -417,6 +417,16 @@ export type Ev =
   | { id: number; tick: number; t: 'corerise' | 'coreland'; x: number; y: number }
   | { id: number; tick: number; t: 'launchpad'; p: number; pad: number }
   | { id: number; tick: number; t: 'trick'; p: number; trick: number; n: number; fresh: boolean }
+  | {
+      id: number;
+      tick: number;
+      t: 'guest';
+      what: 'come' | 'warn' | 'act' | 'hurt' | 'fall' | 'go' | 'cub' | 'pop' | 'gift';
+      kind: number;
+      x: number;
+      y: number;
+      p: number;
+    }
   | { id: number; tick: number; t: 'ping'; p: number; kind: number }
   | { id: number; tick: number; t: 'phase'; phase: Phase }
   | { id: number; tick: number; t: 'end'; winner: Team | -1; reason: string }

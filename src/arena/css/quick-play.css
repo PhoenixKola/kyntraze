@@ -61,10 +61,34 @@
 .am-plan .am-pick.tall b {
   font-size: 1.2em;
 }
+.am-plan .am-pick.six {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+}
+.am-plan .am-pick.six button {
+  padding-inline: 0.7em;
+}
+.am-plan .am-pick.six b {
+  white-space: nowrap;
+}
+@media (max-width: 1100px), (max-height: 600px) {
+  .am-plan .am-pick.six {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .am-plan .am-pick.six button {
+    padding-inline: 0.2em;
+  }
+  .am-plan .am-pick.six b {
+    font-size: 0.92em;
+    line-height: 1.05;
+    max-width: min-content;
+    white-space: normal;
+  }
+}
 .am-rule {
   margin: -2px 0 0;
   min-height: 1.35em;
-  font-size: calc(12.5px * var(--kz-tx, 1));
+  font-size: calc(max(12.5px, 0.85em) * var(--kz-tx, 1));
   line-height: 1.35;
   color: #b9c3e6;
 }

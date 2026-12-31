@@ -18,7 +18,13 @@ const BY_FAMILY: Record<string, Motion> = {
   reedling: 'skitter',
   riftmite: 'skitter',
   mossprig: 'graceful',
+  shardbrood: 'skitter',
+  pulsemender: 'hover',
+  cindermortar: 'heavy',
+  riftburrow: 'prowl',
+  chainwarden: 'heavy',
+  nullherald: 'graceful',
 };
 /** a stage whose body differs from its family's first (a round amphibian grows into a plated sentinel; a flame cub into a winged predator) */
-const BY_SPECIES: Record<string, Motion> = { dewfin: 'graceful', solcrest: 'hover' };
+const BY_SPECIES: Record<string, Motion> = { dewfin: 'graceful', solcrest: 'hover', shardling: 'prowl' };
 export const motionOf = (species: string, family: string): Motion => BY_SPECIES[species] ?? BY_FAMILY[family] ?? 'graceful';

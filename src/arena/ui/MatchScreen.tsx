@@ -18,7 +18,7 @@ import type { Session } from '../presentation/controller';
 import { coreAt, goalFirst, type RView } from '../presentation/snapshot';
 import { keyLabel, type Bindings } from '../presentation/input';
 import type { ArenaAudio } from '../presentation/audio';
-import { Chain, Dock, Feed, GoalMoment, LineUp, liftOf, magnetOf, MiniMap, Scoreboard, type TeamInfo } from './MatchHud';
+import { Chain, Dock, Feed, GuestNote, GoalMoment, LineUp, liftOf, magnetOf, MiniMap, Scoreboard, type TeamInfo } from './MatchHud';
 import { crestArt, arArt, fmtClock, portrait, type Settings } from './kit';
 
 export type { TeamInfo } from './MatchHud';
@@ -305,6 +305,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
               <Ic n="gear" size={19} />
             </button>
           </div>
+          <GuestNote rv={rv} />
           <Feed ref={feedRef} items={session.feed} players={rv.players} local={local} tc={tc} />
           {rv.phase !== 'replay' &&
             local.map(

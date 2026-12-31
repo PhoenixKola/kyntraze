@@ -1,4 +1,5 @@
 /** The course of a match: periods, goals, kickoffs and shootouts. */
+import { sendHome } from './guests';
 import { hyp, T } from './units';
 import { TUNE } from '../content/kits';
 import { newCore } from './flair';
@@ -77,6 +78,7 @@ export function resetKickoff(match: Match) {
   match.core = newCore(FIELD.w / 2, FIELD.h / 2 - twin);
   match.spare = twin ? { core: newCore(FIELD.w / 2, FIELD.h / 2 + twin), touches: [], pending: null } : null;
   match.swapped = false;
+  if (match.guests) sendHome(match.guests);
   match.zones = [];
   match.fields = [];
   match.fams = [];

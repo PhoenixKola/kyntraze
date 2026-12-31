@@ -5,7 +5,7 @@ import { p04RunDir, report } from './p04-run';
    direction). P04_SIGS=owner:move,... narrows the set. Evidence in test-results/p04-closeout/<run>/bs-sig/. */
 type QA = { wild: (s: string, l: number) => Promise<void>; lead: (s: string, l: number) => Promise<void> };
 const ALL =
-  'solcrest:dawnfall_lance,tidemantle:tidal_bulwark,canopy_king:crown_of_briars,geodeback:fault_line,basaltusk:basalt_ram,stormsail:gale_edge,voltwing:static_storm,veilray:veilmist,thornweaver:thorn_web,pyreclaw:ashen_talons,nullmantis:null_fold,nocturne_bloom:nocturne_lull,solar_wyrmling_echo:helion_burst,ember_kit_echo:nine_tail_mirage,dawn_fledgling_echo:dawnsong,abyssal_warden_echo:wardens_anchor,orvath_echo:leviathan_coil';
+  'solcrest:dawnfall_lance,tidemantle:tidal_bulwark,canopy_king:crown_of_briars,geodeback:fault_line,basaltusk:basalt_ram,stormsail:gale_edge,voltwing:static_storm,veilray:veilmist,thornweaver:thorn_web,pyreclaw:ashen_talons,nullmantis:null_fold,nocturne_bloom:nocturne_lull,solar_wyrmling_echo:helion_burst,ember_kit_echo:nine_tail_mirage,dawn_fledgling_echo:dawnsong,abyssal_warden_echo:wardens_anchor,orvath_echo:leviathan_coil,pulsemender:shared_heartbeat,cindermortar:falling_star,shardbrood:brood_burst,riftburrow:undermine,chainwarden:drag_to_dark,nullherald:last_toll';
 const SIGS = (process.env.P04_SIGS ?? ALL).split(',').map(p => p.split(':') as [string, string]);
 const FOE_SIDE = (process.env.P04_FOE_SIGS ?? 'orvath_echo,pyreclaw,veilray').split(',').filter(Boolean);
 const [VW, VH] = (process.env.P04_VP ?? '1280x720').split('x').map(Number);

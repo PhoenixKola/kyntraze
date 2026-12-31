@@ -1,4 +1,5 @@
 /** Event presentation shared by offline and online sessions: HUD feed, goal banner, sound cues and the goal replay ring buffer. Presentation only; nothing here can change a rules outcome. */
+import { GUESTS, GUEST_TEXT } from '../core/guests';
 import { FULL_CHAIN, TRICKS, TRICK_TEXT } from '../core/chain';
 import { BIG_KINDS, STRIKE_KIND, type Ev, type Team } from '../core/types';
 import { onPost } from '../core/geometry';
@@ -115,6 +116,9 @@ export class Presenter {
           }
           if (e.fresh && LOUD.has(TRICKS[e.trick])) this.note(TRICK_TEXT[TRICKS[e.trick]].name, 'skill', [e.p]);
           break;
+        case 'guest':
+          if (e.what === 'fall' && e.p >= 0) this.note(`Sent ${GUEST_TEXT[GUESTS[e.kind]].name} home`, 'skill', [e.p]);
+          break;
         case 'finisher':
           this.note('Finisher', 'skill', [e.p]);
           break;
@@ -142,6 +146,18 @@ export class Presenter {
   }
   intensity(live: boolean, closing: boolean) {
     this.audio?.setIntensity(live ? Math.min(1, 0.3 + (closing ? 0.5 : 0)) : 0.2);
+  }
+  private guestSound(e: Extract<Ev, { t: 'guest' }>) {
+    const a = this.audio!,
+      kind = GUESTS[e.kind];
+    if (e.what === 'act') a.sfx(`guest_${kind}`);
+    else if (e.what === 'fall') {
+      a.sfx('guest_fall');
+      a.crowdRise(0.8);
+    } else if (e.what === 'pop' || e.what === 'hurt' || e.what === 'cub') a.sfx('guest_hit', e.p < 0 || this.mine(e.p) ? 1 : 0.5);
+    else if (e.what === 'gift') {
+      if (this.mine(e.p)) a.sfx('guest_gift');
+    } else if (e.what !== 'go') a.sfx(e.what === 'come' ? 'guest_come' : 'guest_warn');
   }
   private sound(e: Ev) {
     const a = this.audio;
@@ -210,6 +226,9 @@ export class Presenter {
         // each new trick of a chain rings one step higher
         if (this.mine(e.p) && e.fresh) a.trick(e.n, e.n >= FULL_CHAIN);
         if (e.n >= FULL_CHAIN && e.fresh) a.crowdRise(1);
+        break;
+      case 'guest':
+        this.guestSound(e);
         break;
       case 'stagger':
         a.sfx('stagger');

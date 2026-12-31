@@ -1,4 +1,4 @@
-/** Fracture Beasts techniques: 63 typed moves (8 neutral, 37 common across the six affinities, 17 signatures, 1 more common in B66 plus Orvath's coil). Costs: basics 0, common 5-28, signatures 35-50. Effects are data; the battle engine owns the handlers. */
+/** Fracture Beasts techniques: 69 typed moves (8 neutral, 37 common across the six affinities, 23 signatures, 1 more common in B66 plus Orvath's coil). Costs: basics 0, common 5-28, signatures 35-50. Effects are data; the battle engine owns the handlers. */
 import { GREAT_MOVES } from './bosses';
 import type { Effect, MoveAffinity, MoveDef, StatusId } from '../core/types';
 type Cat = MoveDef['cat'];
@@ -96,6 +96,79 @@ export const MOVES: MoveDef[] = [
   m('nightfall', 'Nightfall', 'umbral', 'spirit', 60, 95, 28, 'Falls on both foes and may Silence them.', [ef.inf('silence', 30, 2)], {
     spread: true,
   }),
+  // signatures of the Rift host
+  m(
+    'shared_heartbeat',
+    'Shared Heartbeat',
+    'tide',
+    'spirit',
+    44,
+    100,
+    40,
+    'A warm pulse over both foes. Heals 25% and gives Mend.',
+    [ef.heal(25), ef.inf('mend', 100, 3, 'self')],
+    { spread: true, signature: true },
+  ),
+  m(
+    'falling_star',
+    'Falling Star',
+    'flame',
+    'phys',
+    52,
+    100,
+    45,
+    'A burning shell over both foes. A second one lands on your target at the end of the turn.',
+    [ef.inf('scorch', 60, 3)],
+    { delay: 1, spread: true, signature: true },
+  ),
+  m(
+    'brood_burst',
+    'Brood Burst',
+    'stone',
+    'phys',
+    18,
+    95,
+    40,
+    'Five shardlings leap out. Each may leave the foe Exposed.',
+    [ef.inf('exposed', 25, 3)],
+    { hits: 5, signature: true },
+  ),
+  m(
+    'undermine',
+    'Undermine',
+    'stone',
+    'phys',
+    100,
+    95,
+    45,
+    'Digs down for a turn, then breaks out under the foe. May Daze it.',
+    [ef.inf('daze', 50, 1)],
+    { charge: true, signature: true },
+  ),
+  m(
+    'drag_to_dark',
+    'Drag to Dark',
+    'umbral',
+    'phys',
+    72,
+    100,
+    40,
+    'The hook drags the foe in and Snares it. Hits much harder if the foe is replaced this turn.',
+    [ef.pursuit, ef.inf('snare', 100, 3)],
+    { signature: true },
+  ),
+  m(
+    'last_toll',
+    'Last Toll',
+    'umbral',
+    'spirit',
+    52,
+    95,
+    45,
+    'One stroke of the bell over both foes. Drains 20 energy and may Silence.',
+    [ef.energy(-20, 'foe'), ef.inf('silence', 60, 2)],
+    { spread: true, signature: true },
+  ),
   // signatures (one per fully evolved family and per echo)
   m(
     'dawnfall_lance',

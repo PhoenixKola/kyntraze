@@ -3,13 +3,17 @@ import type { Match } from './sim';
 import { CORE_R, type CoreS, type PendingShot, type PlayerS, type Touch } from './types';
 import { hyp } from './units';
 
-export const SPECIAL_RULES = ['lowgrav', 'heavy', 'twin', 'awakened'] as const;
+export const SPECIAL_RULES = ['lowgrav', 'heavy', 'twin', 'awakened', 'guests'] as const;
 export type SpecialRule = (typeof SPECIAL_RULES)[number];
 export const SPECIAL_TEXT: Record<SpecialRule, { name: string; text: string }> = {
   lowgrav: { name: 'Low gravity', text: 'The core hangs in the air twice as long and rolls much further.' },
   heavy: { name: 'Heavy core', text: 'Strikes are slower, but a hard one knocks over whoever stands in its way.' },
   twin: { name: 'Two cores', text: 'Two cores are in play at once. Each goal counts and sets both back.' },
   awakened: { name: 'Awakened', text: 'Everyone plays in their last form, with one finisher after every kickoff.' },
+  guests: {
+    name: 'Rift guests',
+    text: 'Rift creatures visit. Hit one hard to send it home: full boost.',
+  },
 };
 
 interface Factors {
@@ -25,6 +29,7 @@ const PLAIN: Factors = { gravity: 1, drag: 1, power: 1, mass: 1, knocks: false }
     heavy: { gravity: 1.25, drag: 1.1, power: 0.78, mass: 3.4, knocks: true },
     twin: PLAIN,
     awakened: PLAIN,
+    guests: PLAIN,
   };
 export const factorsOf = (rule?: SpecialRule): Factors => (rule ? FACTORS[rule] : PLAIN);
 export const special = (m: Match): Factors => factorsOf(m.cfg.rule);
