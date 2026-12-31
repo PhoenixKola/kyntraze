@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { HUNT_IDS } from '../../tactics/content/encounters';
 import { ABILITIES, ENCOUNTERS, HEROES, HERO_IDS, LINK_ABILITIES, validateContent } from '../../tactics/content';
 import { CONTRACTS, OPTIONAL_CONTRACTS, MILESTONES } from '../../tactics/content/contracts';
 import { ITEMS, ITEM_IDS, SLOTS, SUPPLY_CAP } from '../../tactics/content/items';
@@ -233,7 +234,7 @@ describe('contracts and rewards', () => {
   });
   it('the whole route can be walked: every contract opens in order and every form and ultimate gets earned', () => {
     const p = clearTo(blankProfile(), 'void_sovereign', ['kai', 'ren', 'sora']);
-    expect(Object.keys(p.cleared)).toHaveLength(CONTRACTS.length);
+    expect(Object.keys(p.cleared)).toHaveLength(CONTRACTS.length - HUNT_IDS.length);
     for (const id of ['kai', 'ren', 'sora']) {
       expect(unlockedForms(p, id)).toEqual(HEROES[id].forms.map(f => f.id));
       expect(hasUltimate(p, id)).toBe(true);
@@ -246,7 +247,13 @@ describe('contracts and rewards', () => {
   });
   it('recommended levels follow the route’s own XP, with rewards inside the stated bands', () => {
     let xp = 0;
-    for (const c of CONTRACTS) {
+    for (const c of CONTRACTS.filter(q => HUNT_IDS.includes(q.id))) {
+      const after = CONTRACTS.find(q => q.id === c.after)!;
+      expect(c.level).toBe(after.level + 1);
+      expect(ENCOUNTERS[c.id].arena).toBe(ENCOUNTERS[after.id].arena);
+      expect(c.xp).toBeLessThanOrEqual(250);
+    }
+    for (const c of CONTRACTS.filter(q => !HUNT_IDS.includes(q.id))) {
       expect(c.level).toBe(levelFor(xp));
       if (!OPTIONAL_CONTRACTS.includes(c.id)) xp += c.xp;
       const t = ENCOUNTERS[c.id].tier;

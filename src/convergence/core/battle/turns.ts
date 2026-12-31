@@ -1,7 +1,8 @@
 /** Moving, choosing a target and falling. */
 import type { U, EvKind, Battlefield } from './shared';
 import { CELLS, distance, neighbors } from '../hex';
-import { ev, enemies, pr, nearest } from './field';
+import { ev, enemies, pr, nearest, freeAround } from './field';
+import { spawnSummon } from './abilities';
 
 export function stepToward(bt: Battlefield, u: U, tgt: U): number {
   const goal = (c: number) => distance(c, tgt.cell) <= u.d.range;
@@ -47,9 +48,17 @@ export function kill(bt: Battlefield, u: U, ev0: EvKind) {
     ev(bt, 'death', { actor: u.uid, target: killer, cell: u.cell });
   } else ev(bt, 'expire', { actor: u.uid, cell: u.cell });
 }
+function hatch(bt: Battlefield, u: U, h: { summon: string; n: number; ttl: number }) {
+  const room = [u.cell, ...freeAround(bt, u.cell)].filter(c => bt.occ[c] === -1).slice(0, h.n);
+  for (const c of room) spawnSummon(bt, u, h.summon, h.ttl, c).orphan = true;
+}
 export function sweepDeaths(bt: Battlefield): void {
-  for (const u of bt.units) if (u.alive && u.hp <= 0) kill(bt, u, 'death');
-  for (const u of bt.units) if (u.alive && !u.real && (!bt.units[u.owner].alive || u.ttl <= 0)) kill(bt, u, 'expire');
+  for (const u of [...bt.units])
+    if (u.alive && u.hp <= 0) {
+      kill(bt, u, 'death');
+      if (u.d.hatch && u.real) hatch(bt, u, u.d.hatch);
+    }
+  for (const u of bt.units) if (u.alive && !u.real && ((!u.orphan && !bt.units[u.owner].alive) || u.ttl <= 0)) kill(bt, u, 'expire');
 }
 export function pickTarget(bt: Battlefield, u: U): U | null {
   const foes = enemies(bt, u).filter(o => o.hp > 0),

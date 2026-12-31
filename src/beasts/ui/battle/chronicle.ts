@@ -1,4 +1,6 @@
 import type { BattleState, Ev } from '../../core/battle';
+import { BOSS } from '../../content/bosses';
+import { COMBO } from '../../content/combos';
 import { ITEM } from '../../content/items';
 import { MOVE } from '../../content/moves';
 import type { MoveAffinity, StatusId } from '../../core/types';
@@ -31,6 +33,7 @@ export interface LogRow {
   blows: Blow[];
   tags: Tag[];
 }
+const AFF: Record<string, string> = { flame: 'Flame', tide: 'Tide', verdant: 'Verdant', stone: 'Stone', storm: 'Storm', umbral: 'Umbral' };
 const SUFFERS: Record<StatusId, string> = {
   scorch: 'Scorched',
   snare: 'Snared',
@@ -40,9 +43,9 @@ const SUFFERS: Record<StatusId, string> = {
   mend: 'Mending',
   silence: 'Silenced',
 };
-/** Writes one battle event into the log. An action and everything it causes share one row; `active` is who stands on each side right now. */
-export function chronicle(rows: LogRow[], e: Ev, after: BattleState, active: [number, number], turn: number, target = 0): LogRow[] {
-  const at = (side: 0 | 1, idx = active[side]) => after.sides[side].fighters[idx],
+/** Writes one battle event into the log. An action and everything it causes share one row; `active` is who stands in each place right now. */
+export function chronicle(rows: LogRow[], e: Ev, after: BattleState, active: [number[], number[]], turn: number): LogRow[] {
+  const at = (side: 0 | 1, idx = 'i' in e && e.side === side ? e.i : active[side][0]) => after.sides[side].fighters[idx],
     foe = (side: 0 | 1): 0 | 1 => (side ? 0 : 1);
   const fresh = (side: 0 | 1, verb: string, more: Partial<LogRow> = {}, idx?: number): LogRow => ({
     id: (rows.at(-1)?.id ?? 0) + 1,
@@ -78,7 +81,38 @@ export function chronicle(rows: LogRow[], e: Ev, after: BattleState, active: [nu
   const move = (id: string) => ({ what: MOVE[id].name, aff: MOVE[id].aff });
   switch (e.k) {
     case 'use':
-      return begin(e.side, 'used', move(e.move));
+      return begin(e.side, 'used', {
+        ...move(e.move),
+        ...(e.toSide === e.side && e.to[0] !== e.i ? { tags: [{ text: `For ${at(e.side, e.to[0]).nick}`, tone: 'info' as const }] } : {}),
+      });
+    case 'joint':
+      return begin(e.side, 'strikes with', { what: COMBO[e.combo].name, tags: [{ text: 'Joint attack', tone: 'crit' }] });
+    case 'combo':
+      return extend(foe(e.side), 'joined', r => tag(r, COMBO[e.combo].name, 'up'));
+    case 'timed':
+      return e.grade
+        ? extend(e.side, 'was ready', r =>
+            tag(
+              r,
+              e.kind === 'strike' ? (e.grade === 2 ? 'Perfect press' : 'Good press') : ['', 'Blocked', 'Perfect block', 'Dodged'][e.grade],
+              'good',
+            ),
+          )
+        : rows;
+    case 'break':
+      return extend(e.side, 'loses its stance', r => tag(r, `${at(e.side).nick}: stance broken`, 'crit'));
+    case 'stunned':
+      return begin(e.side, 'is reeling and cannot act');
+    case 'cover':
+      return begin(e.side, 'protects its partner');
+    case 'shield':
+      return extend(foe(e.side), 'struck', r => tag(r, `${at(e.side).nick} stepped in`, 'info'));
+    case 'counter':
+      return extend(e.side, 'came in well', r => tag(r, 'Well switched', 'good'));
+    case 'phase':
+      return begin(e.side, 'changes:', { what: BOSS[at(e.side).boss?.id ?? '']?.phases[e.phase]?.name });
+    case 'shift':
+      return begin(e.side, 'takes on', { what: AFF[e.aff], aff: e.aff });
     case 'charge':
       return begin(e.side, 'gathers power for', move(e.move));
     case 'miss':
@@ -104,7 +138,7 @@ export function chronicle(rows: LogRow[], e: Ev, after: BattleState, active: [nu
     case 'status':
       return e.on ? extend(e.side, 'is affected', r => tag(r, `${at(e.side).nick}: ${SUFFERS[e.status]}`, 'info')) : rows;
     case 'heal':
-      return extend(e.side, 'recovers', r => blow(r, e.side, e.amount, e.hp, e.side === 0 ? target : undefined));
+      return extend(e.side, 'recovers', r => blow(r, e.side, e.amount, e.hp, undefined));
     case 'recoil':
       return extend(e.side, 'is hurt', r => {
         blow(r, e.side, -e.amount, e.hp);
@@ -129,15 +163,15 @@ export function chronicle(rows: LogRow[], e: Ev, after: BattleState, active: [nu
     case 'brace':
       return begin(e.side, 'braces and gathers energy');
     case 'item':
-      return begin(e.side, 'is given', { what: ITEM[e.item].name }, e.side === 0 ? e.target : undefined);
+      return begin(e.side, 'is given', { what: ITEM[e.item].name }, e.target);
     case 'faint':
-      return begin(e.side, 'fainted', { fell: true }, e.idx);
+      return begin(e.side, 'fainted', { fell: true });
     case 'switch':
       return begin(e.side, 'comes in', {}, e.to);
     case 'send':
       return begin(e.side, 'comes in', {}, e.idx);
     case 'bind': {
-      const next = fresh(1, e.ok ? 'is bound by a' : 'broke free of a', { what: ITEM[e.seal].name });
+      const next = fresh(1, e.ok ? 'is bound by a' : 'broke free of a', { what: ITEM[e.seal].name }, e.at);
       tag(next, `${Math.round(e.p * 100)}% chance`, e.ok ? 'good' : 'down');
       return [...rows, next];
     }

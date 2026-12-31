@@ -4,6 +4,7 @@ import { kick } from './cameraKick';
 import type { Enemy, GameState } from '../../sim/GameState';
 import { MR, tickOf } from '../../sim/mastery/rules';
 import { ENEMIES, ENEMY_KINDS, AIM_LOCK_FRACTION, groundDy, isBoss, isRealmKind, type MobKind as EnemyKind } from '../../content/enemies';
+import type { RiftKind } from '../../content/riftEnemies';
 import { FxPool, vfxKey } from './fxPool';
 import { b14Key } from './b14fx';
 import { KX, ensureKaiTextures } from './kai/kaiTex';
@@ -45,7 +46,10 @@ export interface EnemyManifest {
 const SCALE = 0.5; // sheets are authored at 2x, like Kai
 /** Per-class death payoff: a distinct fragment burst per enemy (crystal shards, fast slash-dissolve, heavy armour slabs, energy collapse). Capped by the shared 70-sprite enemy pool. */
 const DEATH_LOOK: Record<
-  Exclude<EnemyKind, 'sky_lancer' | 'halo_scribe' | 'citadel_bulwark' | 'rift_mimic' | 'phase_harrier' | 'singularity_husk' | 'halo_sigil'>,
+  Exclude<
+    EnemyKind,
+    RiftKind | 'sky_lancer' | 'halo_scribe' | 'citadel_bulwark' | 'rift_mimic' | 'phase_harrier' | 'singularity_husk' | 'halo_sigil'
+  >,
   { key: string; tint: number; n: number; v: number; lift: number; g: number; size: number; life: number; grow: number; ring: boolean }
 > = {
   pursuer: { key: 'shatter', tint: 0xc9a8ff, n: 5, v: 150, lift: 50, g: 420, size: 0.5, life: 0.34, grow: 0.7, ring: false },

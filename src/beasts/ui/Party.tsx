@@ -19,6 +19,7 @@ import {
   release,
   shareBerry,
   swapTeamStorage,
+  wearCharm,
   type Journal,
 } from '../core/progress';
 import { healPlan, healTeam, sortStorage, type StorageOrder } from '../core/care';
@@ -26,6 +27,7 @@ import { maxHp, statsFor, xpToNext, LEVEL_CAP } from '../core/stats';
 import { AffIcon, AFF_NAME, Bar, Btn, CreatureImg, Icon, Modal, RareMark, evoSceneUrl, nameOf, paintingUrl, type IconId } from './kit';
 import { Act, Page, affVar, walk } from './Page';
 import { SwapChoice, TeachChoice } from './PartyChoices';
+import { CharmChoice, Nature } from './Nature';
 import { ROLE_SAY, STAT_NAMES } from './words';
 import { sfx } from '../presentation/audio';
 
@@ -36,12 +38,12 @@ const ORDERS: readonly (readonly [StorageOrder, string])[] = [
   ['name', 'Name'],
 ];
 const TALENT: Record<string, string> = {
-  fracture: 'shatters cracked stone',
-  mistguide: 'reads fog',
-  trailsight: 'follows hidden trails',
-  wade: 'crosses shallows',
-  glide: 'crosses wind gaps',
-  lumen: 'lights dark alcoves',
+  fracture: 'Shatters cracked stone. Your ambushes hit the stance twice as hard.',
+  mistguide: 'Reads fog. Wild creatures notice you later.',
+  trailsight: 'Follows hidden trails. Shows tracks and what hides in the grass.',
+  wade: 'Crosses shallows. Pursuers give up sooner.',
+  glide: 'Crosses wind gaps. You walk faster.',
+  lumen: 'Lights dark alcoves. Rare colours show themselves twice as often.',
 };
 function Do({
   icon,
@@ -92,7 +94,9 @@ export function Party({
     [order, setOrder] = useState<StorageOrder>('new'),
     [find, setFind] = useState(''),
     [swap, setSwap] = useState(false),
-    [learn, setLearn] = useState<string | null>(null);
+    [learn, setLearn] = useState<string | null>(null),
+    [sheet, setSheet] = useState<'moves' | 'nature'>('moves'),
+    [charm, setCharm] = useState(false);
   const c = all.find(x => x.uid === sel) ?? journal.team[0],
     sp = c ? SPECIES_BY_ID[c.species] : null,
     inTeam = !!c && journal.team.some(x => x.uid === c.uid),
@@ -254,8 +258,12 @@ export function Party({
             <p className="kind">
               <AffIcon a={sp.aff} size={20} />
               {AFF_NAME[sp.aff]} · {ROLE_SAY[sp.role]} · {sp.temperament}
-              {sp.talent && ` · ${TALENT[sp.talent]}`}
             </p>
+            {sp.talent && (
+              <p className="talent">
+                <Icon n="star" size={16} /> {TALENT[sp.talent]}
+              </p>
+            )}
             <p>{sp.blurb}</p>
             <div className="grow">
               <div>
@@ -270,9 +278,7 @@ export function Party({
               </div>
               <div>
                 <b>Bond {c.bond}</b>
-                <small>
-                  {bondTier(c.bond) >= 3 ? 'Outlasts one felling blow per battle' : 'At 75 it outlasts one felling blow per battle'}
-                </small>
+                <small>{bondTier(c.bond) >= 3 ? 'All its gifts are yours' : `Next gift at ${[20, 45, 75][bondTier(c.bond)]}`}</small>
                 <Bar value={c.bond} max={100} kind="bond" label="Bond" />
               </div>
             </div>
@@ -412,43 +418,64 @@ export function Party({
                 );
               })}
             </dl>
-            <header>
-              <h3>Techniques</h3>
-              <small>{c.moves.length} of 4 in use</small>
+            <header className="turn" role="tablist" aria-label="Techniques or nature">
+              {(
+                [
+                  ['moves', 'Techniques'],
+                  ['nature', 'Nature'],
+                ] as const
+              ).map(([v, l]) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="tab"
+                  aria-selected={sheet === v}
+                  className={sheet === v ? 'on' : ''}
+                  onClick={() => setSheet(v)}
+                  data-testid={`sheet-${v}`}
+                >
+                  {l}
+                </button>
+              ))}
+              <small>{sheet === 'moves' ? `${c.moves.length} of 4 in use` : ''}</small>
             </header>
-            <ul className="bm-know" aria-label="Known techniques" onKeyDown={walk}>
-              {[...c.moves, ...c.known.filter(id => !c.moves.includes(id))].map(id => {
-                const m = MOVE[id],
-                  eq = c.moves.includes(id);
-                return (
-                  <li key={id}>
-                    <button
-                      type="button"
-                      className={eq ? 'on' : ''}
-                      aria-pressed={eq}
-                      data-testid={`known-${id}`}
-                      onClick={() => {
-                        if (!eq && c.moves.length >= 4) return setLearn(id);
-                        mut(x => {
-                          if (!eq) x.moves.push(id);
-                          else if (x.moves.length > 1) x.moves = x.moves.filter(y => y !== id);
-                        });
-                      }}
-                    >
-                      <AffIcon a={m.aff} size={24} />
-                      <span>
-                        <b>{m.name}</b>
-                        <small>{m.text}</small>
-                      </span>
-                      <em>
-                        {m.cat === 'status' ? 'Support' : m.power}
-                        <small>{m.cost} energy</small>
-                      </em>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            {sheet === 'nature' ? (
+              <Nature c={c} onCharm={() => setCharm(true)} />
+            ) : (
+              <ul className="bm-know" aria-label="Known techniques" onKeyDown={walk}>
+                {[...c.moves, ...c.known.filter(id => !c.moves.includes(id))].map(id => {
+                  const m = MOVE[id],
+                    eq = c.moves.includes(id);
+                  return (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        className={eq ? 'on' : ''}
+                        aria-pressed={eq}
+                        data-testid={`known-${id}`}
+                        onClick={() => {
+                          if (!eq && c.moves.length >= 4) return setLearn(id);
+                          mut(x => {
+                            if (!eq) x.moves.push(id);
+                            else if (x.moves.length > 1) x.moves = x.moves.filter(y => y !== id);
+                          });
+                        }}
+                      >
+                        <AffIcon a={m.aff} size={24} />
+                        <span>
+                          <b>{m.name}</b>
+                          <small>{m.text}</small>
+                        </span>
+                        <em>
+                          {m.cat === 'status' ? 'Support' : m.power}
+                          <small>{m.cost} energy</small>
+                        </em>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </section>
         </>
       )}
@@ -469,6 +496,20 @@ export function Party({
         >
           It returns to the wild. This cannot be undone.
         </Ask>
+      )}
+      {charm && c && (
+        <CharmChoice
+          c={c}
+          journal={journal}
+          onPick={id => {
+            edit(j => {
+              wearCharm(j, c.uid, id);
+            });
+            sfx('ui');
+            setCharm(false);
+          }}
+          onClose={() => setCharm(false)}
+        />
       )}
       {swap && c && !inTeam && <SwapChoice c={c} team={journal.team} onPick={swapOut} onClose={() => setSwap(false)} />}
       {learn && c && (

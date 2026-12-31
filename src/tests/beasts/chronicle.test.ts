@@ -34,15 +34,15 @@ const start = () => {
   return newBattle(side(one('cinderling', 'Ash')), side(one('dewfin', 'Brook')), defaultRules(), 11);
 };
 const write = (evs: Omit<Ev, never>[], state = start()) =>
-  evs.reduce<LogRow[]>((rows, e) => chronicle(rows, e as Ev, state, [0, 0], 1), []);
+  evs.reduce<LogRow[]>((rows, e) => chronicle(rows, e as Ev, state, [[0], [0]], 1), []);
 const ev = (e: object) => e as unknown as Ev;
 
 describe('the Beasts battle log', () => {
   const move = one('cinderling', 'Ash').moves[0];
   it('puts a move and all of its blows on one line, with the total health lost', () => {
     const hit = (n: number, hp: number) =>
-      ev({ k: 'hit', side: 1, amount: 10, absorbed: 0, hp, max: 90, mul: 'advantage', crit: n === 2, n, of: 2, move });
-    const rows = write([ev({ k: 'use', side: 0, move, free: false }), hit(1, 80), hit(2, 70)]);
+      ev({ k: 'hit', side: 1, i: 0, by: 0, amount: 10, absorbed: 0, hp, max: 90, mul: 'advantage', crit: n === 2, n, of: 2, move });
+    const rows = write([ev({ k: 'use', side: 0, i: 0, move, free: false, to: [0], toSide: 1 }), hit(1, 80), hit(2, 70)]);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ side: 0, name: 'Ash', verb: 'used' });
     expect(rows[0].blows).toEqual([expect.objectContaining({ side: 1, name: 'Brook', change: -20, left: 70 })]);
@@ -50,9 +50,9 @@ describe('the Beasts battle log', () => {
   });
   it('gives a fall its own line, and nothing that follows is written onto it', () => {
     const rows = write([
-      ev({ k: 'use', side: 0, move, free: false }),
-      ev({ k: 'faint', side: 1, idx: 0 }),
-      ev({ k: 'heal', side: 0, amount: 5, hp: 50 }),
+      ev({ k: 'use', side: 0, i: 0, move, free: false, to: [0], toSide: 1 }),
+      ev({ k: 'faint', side: 1, i: 0 }),
+      ev({ k: 'heal', side: 0, i: 0, amount: 5, hp: 50 }),
     ]);
     expect(rows.map(r => r.verb)).toEqual(['used', 'fainted', 'recovers']);
     expect(rows[1].fell).toBe(true);
@@ -62,7 +62,7 @@ describe('the Beasts battle log', () => {
       rows: LogRow[] = [];
     for (let i = 0; i < 40 && s.phase !== 'over'; i++) {
       const r = resolveTurn(s, [chooseCommand(s, 0, 1), chooseCommand(s, 1, 1)]);
-      for (const e of r.events) rows = chronicle(rows, e, r.state, [0, 0], i + 1);
+      for (const e of r.events) rows = chronicle(rows, e, r.state, [[0], [0]], i + 1);
       s = r.state;
     }
     expect(rows.length).toBeGreaterThan(3);

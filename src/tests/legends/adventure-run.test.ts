@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CARD, CARDS, UPGRADES, isStandard } from '../../legends/content/cards';
 import { DECKS, deckCards, deckProblem } from '../../legends/content/decks';
 import { BARGAINS, CHAPTERS, RELICS, RELIC_MAX, RUN, originOf, setupOf } from '../../legends/adventure/data';
-import { BOSSES, ENCOUNTERS, encounterById } from '../../legends/adventure/encounters';
+import { BOSSES, bossById, ENCOUNTERS, encounterById } from '../../legends/adventure/encounters';
 import { BOSS_SHARDS, claimBoss, finishRun, noteSeen } from '../../legends/adventure/rewards';
 import {
   abandon,
@@ -196,7 +196,7 @@ describe('content', () => {
     expect(new Set(BOSSES.map(b => b.card)).size).toBe(9);
   });
   it('keeps every adventure card out of the standard game', () => {
-    expect(CARDS.length).toBe(144);
+    expect(CARDS.length).toBe(156);
     expect(CARDS.every(c => isStandard(c.id))).toBe(true);
     expect(UPGRADES.length).toBeGreaterThan(100);
     for (const u of UPGRADES) {
@@ -403,7 +403,7 @@ describe('settlement, chapters and the end', () => {
     expect(chapters).toEqual([1, 2, 3, 4, 5]);
     expect(r.stage).toBe('over');
     expect(r.result).toBe('victory');
-    expect(r.defeated).toHaveLength(5);
+    expect(r.defeated.filter(b => !bossById(b).optional)).toHaveLength(5);
     for (const b of r.defeated) {
       const a = claimBoss(saved, b);
       saved = a.save;

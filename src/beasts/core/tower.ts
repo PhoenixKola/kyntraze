@@ -2,8 +2,8 @@
 import { GUARDIANS } from '../content/guardians';
 import { O, opponentCreature, type Opponent } from '../content/opponents';
 import { SPECIES, SPECIES_BY_ID, STARTERS } from '../content/species';
-import { defaultRules, fighterFromCreature, newBattle, type BattleState } from './battle';
-import { addItem, addToRoster, chosenStarter, makeCreature, type Journal, type Roster } from './progress';
+import { asBoss, defaultRules, fighterFromCreature, newBattle, type BattleState } from './battle';
+import { addItem, addToRoster, bondTier, chosenStarter, makeCreature, type Journal, type Roster } from './progress';
 import { Rng, hash32 } from './rng';
 import { maxHp } from './stats';
 import type { Creature } from './types';
@@ -77,17 +77,25 @@ export function floorFoe(run: Climb, floor = run.floor): Opponent {
   return O(`tower_${floor}`, name, title, 'rift', 'duelist', team, skill, 0, '', portrait, '', '');
 }
 export function floorBattle(j: Journal, run: Climb, seed: number): BattleState {
-  const o = floorFoe(run);
+  const o = floorFoe(run),
+    foes = o.team.map((_, i) => fighterFromCreature(opponentCreature(o, i, chosenStarter(j))));
+  if (o.kind === 'guardian') foes.unshift(asBoss(foes.pop()!, foes.length === 0));
   return newBattle(
-    { name: j.keeper.name, fighters: run.team.map(c => fighterFromCreature(c)), items: { ...run.items }, kind: 'player', skill: 0 },
+    {
+      name: j.keeper.name,
+      fighters: run.team.map(c => fighterFromCreature(c, { bond: bondTier(c.bond) })),
+      items: { ...run.items },
+      kind: 'player',
+      skill: 0,
+    },
     {
       name: o.name,
-      fighters: o.team.map((_, i) => fighterFromCreature(opponentCreature(o, i, chosenStarter(j)))),
+      fighters: foes,
       items: {},
       kind: 'trainer',
       skill: o.skill,
     },
-    defaultRules({ itemLimit: 99 }),
+    defaultRules({ itemLimit: 99, size: 2, timing: j.options.timing }),
     seed,
   );
 }

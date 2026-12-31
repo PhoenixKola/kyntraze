@@ -1,13 +1,15 @@
 /** Glue between the Journal and the battle engine: new journeys, encounters, battle set-up and the result that flows back (xp, coins, bond, binding, flags). Pure. */
 import type { Creature, ZoneId } from './types';
 import { SPECIES_BY_ID, STARTERS, SPECIES } from '../content/species';
-import { canBeRare, wildTable } from '../content/campaign';
+import { ZONE_BY_ID, ZONE_INFO, canBeRare, wildTable } from '../content/campaign';
 import { QUESTS, MILESTONES, SECRETS } from '../content/quests';
 import { OPPONENTS, opponentCreature, type Opponent } from '../content/opponents';
-import { defaultRules, fighterFromCreature, newBattle, type BattleState, type Fighter, type Rules } from './battle';
+import { asBoss, defaultRules, fighterFromCreature, newBattle, type BattleState, type Fighter, type Rules } from './battle';
+import { BOSS } from '../content/bosses';
 import {
   addBond,
   bondTier,
+  addCharm,
   addItem,
   addToRoster,
   chosenStarter,
@@ -21,6 +23,9 @@ import {
   type Journal,
 } from './progress';
 import type { Rng } from './rng';
+import { HUNT_BY_ID } from '../content/hunts';
+import { finishHunt } from './hunt';
+import { CHARMS, traitOf } from '../content/perks';
 import { TOWER_ALL } from './tower';
 import { RESERVE_SHARE, hpAt, maxHp } from './stats';
 
@@ -50,13 +55,24 @@ function pickWild(zone: ZoneId, rng: Rng): { species: string; level: number } | 
 }
 /** one wild creature in forty comes in its rare colour */
 export const RARE_CHANCE = 1 / 40;
-export function wildCreature(j: Journal, zone: ZoneId, rng: Rng): Creature | null {
+export function wildCreature(j: Journal, zone: ZoneId, rng: Rng, rare = RARE_CHANCE): Creature | null {
   const w = pickWild(zone, rng);
   if (!w) return null;
   const c = makeCreatureTemp(w.species, w.level, zone);
-  if (rng.next() < RARE_CHANCE) c.rare = true;
+  if (rng.next() < rare) c.rare = true;
   j.seen[w.species] = 1;
   return c;
+}
+/** Two strays from other open realms, as strong as what lives here. */
+export function denCreatures(j: Journal, zone: ZoneId, rng: Rng): Creature[] {
+  const from = ZONE_INFO.filter(z => z.id !== zone && zoneOpen(j, z.id).open && wildTable(z.id).length),
+    [lo, hi] = ZONE_BY_ID[zone].levels;
+  return [0, 1].map(() => {
+    const t = wildTable(rng.pick(from).id),
+      c = makeCreatureTemp(rng.pick(t).species, lo + 1 + rng.int(hi - lo + 1), zone);
+    if (rng.next() < RARE_CHANCE * 3) c.rare = true;
+    return c;
+  });
 }
 const makeCreatureTemp = (species: string, level: number, zone: ZoneId): Creature => {
   const j = newJournal('x');
@@ -66,11 +82,23 @@ const makeCreatureTemp = (species: string, level: number, zone: ZoneId): Creatur
 };
 
 function playerSide(j: Journal) {
-  const fighters: Fighter[] = j.team.map(c => ({ ...fighterFromCreature(c), ...(bondTier(c.bond) >= 3 ? { loyal: 1 as const } : {}) }));
+  const fighters: Fighter[] = j.team.map(c => fighterFromCreature(c, { bond: bondTier(c.bond) }));
   return { name: j.keeper.name, fighters, items: { ...j.items }, kind: 'player' as const, skill: 0 };
 }
-export function wildBattle(j: Journal, foe: Creature, seed: number): BattleState {
-  const sp = SPECIES_BY_ID[foe.species];
+/** Whoever is surprised stands on half its stance; the other side has more energy. */
+function surprise(caught: Fighter[], ready: Fighter[], hard: boolean) {
+  for (const f of caught) f.poise = Math.max(1, Math.floor(f.poiseMax * (hard ? 0.25 : 0.5)));
+  for (const f of ready) f.energy = Math.min(100, f.energy + 20);
+}
+export interface WildOpt {
+  /** who came from behind */ jump?: 0 | 1;
+  /** the team has a creature that cracks stone: an ambush goes deeper */ breaker?: boolean;
+  /** a named hunt */ hunt?: string;
+}
+/** One wild creature, or two that walk together. */
+export function wildBattle(j: Journal, foes: Creature | Creature[], seed: number, o: WildOpt = {}): BattleState {
+  const pack = Array.isArray(foes) ? foes : [foes],
+    sp = SPECIES_BY_ID[pack[0].species];
   const rules: Rules = defaultRules({
     wild: true,
     canBind: true,
@@ -78,22 +106,51 @@ export function wildBattle(j: Journal, foe: Creature, seed: number): BattleState
     rarity: sp.rarity,
     storageFull: j.team.length >= 4 && j.storage.length >= 60,
     itemLimit: 99,
+    size: 2,
+    timing: j.options.timing,
+    ...(o.jump === undefined ? {} : { jump: o.jump }),
   });
-  const f = fighterFromCreature(foe);
-  return newBattle(playerSide(j), { name: sp.name, fighters: [f], items: {}, kind: 'wild', skill: 0 }, rules, seed);
-}
-export function trainerBattle(j: Journal, o: Opponent, seed: number): BattleState {
-  const fighters = o.team.map((_, i) => fighterFromCreature(opponentCreature(o, i, chosenStarter(j))));
+  const mine = playerSide(j),
+    wild = pack.map(c => (o.hunt ? asBoss(fighterFromCreature(c), true, o.hunt) : fighterFromCreature(c)));
+  if (o.jump === 0) surprise(wild, mine.fighters, !!o.breaker);
+  else if (o.jump === 1) surprise(mine.fighters.filter(f => !f.fainted).slice(0, 2), wild, false);
   return newBattle(
-    playerSide(j),
-    { name: o.name, fighters, items: o.skill >= 2 ? { tonic: 1 } : {}, kind: 'trainer', skill: o.skill },
-    defaultRules({ itemLimit: 99 }),
+    mine,
+    { name: o.hunt ? pack[0].nick : sp.name, fighters: wild, items: {}, kind: 'wild', skill: o.hunt ? 2 : 0 },
+    rules,
     seed,
   );
 }
+/** An opponent's creatures. In the great fights the boss stands in front, with its rules, and an escort fights beside it. */
+export function foeTeam(o: Opponent, starter: string): Fighter[] {
+  const team = o.team.map((_, i) => fighterFromCreature(opponentCreature(o, i, starter)));
+  if (o.kind !== 'guardian' && o.kind !== 'trial') return team;
+  const n = team.map(f => !!BOSS[f.species]).lastIndexOf(true);
+  return n < 0 ? team : [asBoss(team[n], team.length === 1), ...team.filter((_, i) => i !== n)];
+}
+export function trainerBattle(j: Journal, o: Opponent, seed: number): BattleState {
+  const fighters = foeTeam(o, chosenStarter(j));
+  return newBattle(
+    playerSide(j),
+    { name: o.name, fighters, items: o.skill >= 2 ? { tonic: 1 } : {}, kind: 'trainer', skill: o.skill },
+    defaultRules({ itemLimit: 99, size: 2, timing: j.options.timing }),
+    seed,
+  );
+}
+/** what a guardian leaves behind when it falls for the first time */
+export const GUARDIAN_CHARM: Record<string, string> = {
+  guardian_canopy: 'ch_seedling',
+  guardian_ashen: 'ch_ember',
+  guardian_basin: 'ch_shell',
+  guardian_spire: 'ch_feather',
+  guardian_quarry: 'ch_hammer',
+  guardian_rift: 'ch_crown',
+  heart_avatar: 'ch_hunger',
+  heart_seraph: 'ch_crown',
+};
 export const xpYield = (species: string, level: number, trainer: boolean) => {
   const b = SPECIES_BY_ID[species].base;
-  return Math.floor(((b.hp + b.pow + b.grd + b.spi + b.spd) / 8 + level * 5) * (trainer ? 1.4 : 1));
+  return Math.floor(((b.hp + b.pow + b.grd + b.spi + b.spd) / 8 + level * 5) * (trainer ? 1.15 : 1));
 };
 
 export interface Outcome {
@@ -107,13 +164,14 @@ export interface Outcome {
   flags: string[];
   newMilestones: string[];
   blackout: boolean;
+  /** a charm that came with the win */ charm?: string;
   levels: Record<string, number>;
 }
 /** Folds a finished battle back into the journal. `seal` selects the affinity or item used for binding, `foe` the wild creature definition. */
 export function applyBattle(
   j: Journal,
   state: BattleState,
-  ctx: { zone: ZoneId; opponent?: Opponent; wildFoe?: Creature; turns?: number },
+  ctx: { zone: ZoneId; opponent?: Opponent; wildFoe?: Creature; pack?: Creature[]; hunt?: string },
 ): Outcome {
   const out: Outcome = { won: false, fled: false, coins: 0, xp: 0, growth: [], flags: [], newMilestones: [], blackout: false, levels: {} };
   const me = state.sides[0],
@@ -150,8 +208,9 @@ export function applyBattle(
   const foes = foe.fighters;
   let xp = 0;
   for (const f of foes) xp += xpYield(f.species, f.level, trainer);
-  if (r.reason === 'bound' && ctx.wildFoe) {
-    const c = { ...ctx.wildFoe, uid: nextUid(j), hp: Math.max(1, foes[0].hp), bond: 5, caught: ctx.zone };
+  const taken = r.reason === 'bound' ? (ctx.pack?.[r.idx ?? 0] ?? ctx.wildFoe) : undefined;
+  if (taken) {
+    const c = { ...taken, uid: nextUid(j), trait: traitOf(taken).id, hp: Math.max(1, foes[r.idx ?? 0].hp), bond: 5, caught: ctx.zone };
     out.bound = c;
     out.boundWhere = addToRoster(j, c);
     j.records.binds++;
@@ -177,6 +236,11 @@ export function applyBattle(
     out.coins = o.coins;
     j.coins += o.coins;
     if (o.item) addItem(j, o.item[0], o.item[1]);
+    const charm = GUARDIAN_CHARM[o.id];
+    if (charm && !j.beaten.includes(o.id)) {
+      addCharm(j, charm);
+      out.charm = charm;
+    }
     if (!j.beaten.includes(o.id)) j.beaten.push(o.id);
     setFlag(j, o.sets);
     out.flags.push(o.sets);
@@ -188,6 +252,10 @@ export function applyBattle(
       setFlag(j, 'first_echo');
       out.flags.push('first_echo');
     }
+  } else if (ctx.hunt) {
+    const got = finishHunt(j, HUNT_BY_ID[ctx.hunt]);
+    out.coins = got.coins;
+    if (got.charm) out.charm = got.charm;
   } else {
     const c = Math.floor(8 + (ctx.wildFoe?.level ?? 5) * 3);
     j.coins += c;
@@ -266,8 +334,10 @@ export const completionPct = (j: Journal): number => {
 };
 /** ?unlock=all leaves nothing to earn: every quest, secret, opponent and milestone counts as done. */
 function completeAll(j: Journal) {
+  j.flags.pair_lesson = 1;
   j.tower = { best: Math.max(TOWER_ALL.best, j.tower.best), run: j.tower.run, paid: [...new Set([...TOWER_ALL.paid, ...j.tower.paid])] };
   for (const s of SPECIES) if (canBeRare(s.id)) j.rares[s.id] = 1;
+  for (const c of CHARMS) j.charms[c.id] = Math.max(3, j.charms[c.id] ?? 0);
   for (const o of OPPONENTS) if (!j.beaten.includes(o.id)) j.beaten.push(o.id);
   for (const q of QUESTS) {
     j.quests[q.id] = 'done';

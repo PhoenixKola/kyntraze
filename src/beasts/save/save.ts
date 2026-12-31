@@ -7,6 +7,7 @@ import { defaultOptions, emptyRecords, type Journal, type Options } from '../cor
 import { fixtureJournal, refreshFixture } from '../core/session';
 import { SPECIES_BY_ID } from '../content/species';
 import { MOVE } from '../content/moves';
+import { CHARM, TRAIT } from '../content/perks';
 import { ZONES, type Creature } from '../core/types';
 
 export const SAVE_VERSION = 1,
@@ -43,11 +44,13 @@ function creature(x: unknown): Creature | null {
     evoReady: bool(r.evoReady, false),
     deferred: bool(r.deferred, false),
     ...(r.rare === true ? { rare: true as const } : {}),
+    ...(typeof r.trait === 'string' && TRAIT[r.trait] ? { trait: r.trait } : {}),
+    ...(typeof r.charm === 'string' && CHARM[r.charm] ? { charm: r.charm } : {}),
   };
 }
 const numMap = (x: unknown, max = 9999): Record<string, number> => {
   const o: Record<string, number> = {};
-  for (const [k, v] of Object.entries(rec(x)).slice(0, 200))
+  for (const [k, v] of Object.entries(rec(x)).slice(0, 400))
     if (typeof v === 'number' && Number.isFinite(v)) o[k.slice(0, 40)] = Math.min(max, Math.max(0, Math.floor(v)));
   return o;
 };
@@ -123,6 +126,15 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
   for (const id of Object.keys(rec(r.rares))) if (SPECIES_BY_ID[id]) rares[id] = 1;
   const quests: Journal['quests'] = {};
   for (const [q, v] of Object.entries(rec(r.quests)).slice(0, 40)) if (v === 'open' || v === 'done') quests[q.slice(0, 40)] = v;
+  const charms: Record<string, number> = {};
+  for (const [id, n] of Object.entries(numMap(r.charms, 99))) if (CHARM[id] && n > 0) charms[id] = n;
+  // a creature only wears a charm that is really there
+  const worn: Record<string, number> = {};
+  for (const c of [...team, ...storage])
+    if (c.charm) {
+      worn[c.charm] = (worn[c.charm] ?? 0) + 1;
+      if (worn[c.charm] > (charms[c.charm] ?? 0)) delete c.charm;
+    }
   const opts: Options = {
     reducedMotion: bool(o.reducedMotion, d.reducedMotion),
     battleSpeed: o.battleSpeed === 2 ? 2 : 1,
@@ -132,6 +144,7 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
     sfx: num(o.sfx, 0, 1, d.sfx),
     autoCenter: bool(o.autoCenter, d.autoCenter),
     battleHints: bool(o.battleHints, d.battleHints),
+    timing: o.timing === 'auto' ? 'auto' : 'on',
   };
   return {
     ok: true,
@@ -147,7 +160,7 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
       owned,
       items: numMap(r.items),
       coins: Math.round(num(r.coins, 0, 999999, 0)),
-      flags: numMap(r.flags, 99),
+      flags: numMap(r.flags, 999_999),
       zone: (ZONES as string[]).includes(r.zone as string) ? (r.zone as Journal['zone']) : 'haven',
       at: { x: num(at.x, 0, 2000, 0), y: num(at.y, 0, 2000, 0) },
       chapter: Math.round(num(r.chapter, 1, 5, 1)),
@@ -174,6 +187,7 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
       academy: strs(r.academy, 20),
       rares,
       tower: tower(r.tower),
+      charms,
       fixture: r.fixture === true || undefined,
     },
   };

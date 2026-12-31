@@ -374,7 +374,8 @@ export function deckIssue(deck: string[], hero: HeroId): string | null {
   if (deck.length < RUN.deckMin) return `A deck needs at least ${RUN.deckMin} cards.`;
   if (deck.length > RUN.deckMax) return `A deck holds at most ${RUN.deckMax} cards.`;
   for (const id of deck)
-    if (!CARD[id] || CARD[id].kind === 'form' || CARD[id].kind === 'overdrive' || id.startsWith('rule_')) return `Unknown card ${id}`;
+    if (!CARD[id] || CARD[id].kind === 'form' || CARD[id].kind === 'overdrive' || CARD[id].token || id.startsWith('rule_'))
+      return `Unknown card ${id}`;
   for (const id of new Set(deck.map(baseId))) {
     const n = copiesOf(deck, id),
       max = single(id) ? 1 : RUN.copies;

@@ -8,8 +8,8 @@ const size = (u: URL) => {
   return [b.readUInt32BE(16), b.readUInt32BE(20)];
 };
 describe('B23 authored enemy death animations', () => {
-  it('the six realm mobs have six death images on their own sprite canvas', () => {
-    expect(DEATH_STRIP_KINDS.length).toBe(6);
+  it('every realm mob has six death images on their own sprite canvas', () => {
+    expect(DEATH_STRIP_KINDS.length).toBe(13);
     for (const k of DEATH_STRIP_KINDS) {
       const base = size(pub(`b22/${k}.png`));
       for (let i = 0; i < 6; i++) {

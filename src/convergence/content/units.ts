@@ -1,7 +1,8 @@
-/** The 34 draftable units of ruleset cv-0.2 (32 shipped + Astra and Orvath, B66): five signature heroes (base form), five celestial familiars and 24
+/** The 40 draftable units (six of them the Rift host, riftUnits.ts): five signature heroes (base form), five celestial familiars and 30
  * inhabitants, constructs and corrupted creatures of the four realms. Pure data, no art imports. Stats are rank 1; ranks multiply HP/attack by RANK_STAT
  * and ability power by RANK_ABILITY. Every ability is a typed family plus parameters: the battle core runs the family once, the tooltip text is derived
  * from the same numbers. */
+import { riftUnits } from './riftUnits';
 export type Role = 'Vanguard' | 'Duelist' | 'Arcanist' | 'Marksman' | 'Warden' | 'Weaver';
 export type Origin = 'Gloam' | 'Ashen' | 'Aetherfall' | 'Paradox';
 export type DmgType = 'phys' | 'arcane';
@@ -53,6 +54,10 @@ export interface AbilityParams {
   /** zone pulses and the gap between them in ticks */ pulses?: number;
   gap?: number /** share of the shield or heal on the neighbours of the target */;
   side?: number;
+  /** knock: drags the farthest foe within this many cells to the caster's side */ pull?: number;
+  /** bolt: share of the damage dealt that heals the most wounded ally */ mend?: number;
+  /** burst: falls on the farthest foe within this many cells, over everyone in between */ lob?: number;
+  /** burst: energy taken from every foe it hits */ drain?: number;
 }
 export interface Ability {
   id: string;
@@ -87,6 +92,11 @@ export interface UnitDef {
   energy: number;
   /** display height in cell widths, feet to crown */ h: number;
   ability: Ability;
+  /** young that crawl out where it falls: summons, so they hold the field but never keep a lost team alive */ hatch?: {
+    summon: string;
+    n: number;
+    ttl: number;
+  };
   blurb: string;
   counter: string;
 }
@@ -95,7 +105,7 @@ export const RANK_ABILITY = [1, 1, 1.45, 2] as const;
 export const ROLES: readonly Role[] = ['Vanguard', 'Duelist', 'Arcanist', 'Marksman', 'Warden', 'Weaver'];
 export const ORIGINS: readonly Origin[] = ['Gloam', 'Ashen', 'Aetherfall', 'Paradox'];
 
-type Base = Omit<UnitDef, 'ability' | 'blurb' | 'counter' | 'target' | 'h'> & Partial<Pick<UnitDef, 'target' | 'h'>>;
+export type Base = Omit<UnitDef, 'ability' | 'blurb' | 'counter' | 'target' | 'h'> & Partial<Pick<UnitDef, 'target' | 'h'>>;
 const ab = (id: string, name: string, family: Family, power: number, windup: number, recover: number, p: AbilityParams = {}): Ability => ({
   id,
   name,
@@ -136,7 +146,7 @@ export const UNITS: UnitDef[] = [
       energy: 40,
       h: 1.12,
     },
-    ab('bulwark', 'Bulwark Rite', 'shield', 22, 8, 8, { mode: 'self', side: 0.6 }),
+    ab('bulwark', 'Bulwark Rite', 'shield', 19, 8, 8, { mode: 'self', side: 0.6 }),
     'A brass-bound sentinel that holds the line.',
     'Low damage; it only shields what stands beside it. Burst the backline instead.',
   ),
@@ -241,7 +251,7 @@ export const UNITS: UnitDef[] = [
       origin: 'Ashen',
       role: 'Arcanist',
       foe: 'channeler',
-      hp: 340,
+      hp: 370,
       atk: 40,
       type: 'arcane',
       armor: 10,
@@ -264,7 +274,7 @@ export const UNITS: UnitDef[] = [
       origin: 'Gloam',
       role: 'Duelist',
       foe: 'flanker',
-      hp: 420,
+      hp: 470,
       atk: 52,
       type: 'phys',
       armor: 20,
@@ -276,7 +286,7 @@ export const UNITS: UnitDef[] = [
       energy: 25,
       target: 'farthest',
     },
-    ab('rift_lunge', 'Rift Lunge', 'dash', 170, 7, 9, { mode: 'weakest', radius: 6 }),
+    ab('rift_lunge', 'Rift Lunge', 'dash', 185, 7, 9, { mode: 'weakest', radius: 6 }),
     'A fast raider that ignores the front and goes for the weakest foe.',
     'It needs a free cell beside its victim; a packed backline denies the lunge.',
   ),
@@ -336,7 +346,7 @@ export const UNITS: UnitDef[] = [
       origin: 'Aetherfall',
       role: 'Weaver',
       foe: 'halo_sigil',
-      hp: 440,
+      hp: 490,
       atk: 34,
       type: 'arcane',
       armor: 15,
@@ -348,7 +358,7 @@ export const UNITS: UnitDef[] = [
       energy: 40,
       h: 0.95,
     },
-    ab('attune', 'Attunement', 'energize', 0, 8, 8, { n: 3, radius: 3, energy: 40 }),
+    ab('attune', 'Attunement', 'energize', 0, 8, 8, { n: 3, radius: 3, energy: 45 }),
     'A living seal that hurries its neighbours toward their casts.',
     'No damage of its own; the team it feeds is the threat. Kill it first.',
   ),
@@ -645,7 +655,7 @@ export const UNITS: UnitDef[] = [
       energy: 35,
       h: 1.5,
     },
-    ab('oath_ward', 'Oath Ward', 'shield', 18, 9, 9, { mode: 'area', radius: 3, side: 1 }),
+    ab('oath_ward', 'Oath Ward', 'shield', 16, 9, 9, { mode: 'area', radius: 3, side: 1 }),
     'Binds the whole line to a shared ward.',
     'The ward is spread thin and expires; burst through it before it lands.',
   ),
@@ -682,7 +692,7 @@ export const UNITS: UnitDef[] = [
       role: 'Weaver',
       foe: 'chronophage',
       hp: 1000,
-      atk: 50,
+      atk: 56,
       type: 'arcane',
       armor: 35,
       resist: 55,
@@ -693,7 +703,7 @@ export const UNITS: UnitDef[] = [
       energy: 40,
       h: 1.5,
     },
-    ab('borrowed_time', 'Borrowed Time', 'energize', 0, 10, 10, { n: 8, radius: 4, energy: 35 }),
+    ab('borrowed_time', 'Borrowed Time', 'energize', 0, 10, 10, { n: 8, radius: 4, energy: 45 }),
     'Devours a moment and hands it to every ally nearby.',
     'It does nothing alone; an uneven team gains little from the surge.',
   ),
@@ -766,7 +776,7 @@ export const UNITS: UnitDef[] = [
       energy: 25,
       h: 1.06,
     },
-    ab('beam', 'Azure Beam', 'bolt', 290, 12, 10, { pierce: 0.5 }),
+    ab('beam', 'Azure Beam', 'bolt', 265, 12, 10, { pierce: 0.5 }),
     'Calm, precise, and far from the front.',
     'The long windup can be broken by a stun, and a dive reaches her quickly.',
   ),
@@ -778,8 +788,8 @@ export const UNITS: UnitDef[] = [
       origin: 'Paradox',
       role: 'Arcanist',
       hero: 'vex',
-      hp: 500,
-      atk: 60,
+      hp: 570,
+      atk: 64,
       type: 'arcane',
       armor: 25,
       resist: 30,
@@ -903,7 +913,7 @@ export const UNITS: UnitDef[] = [
       origin: 'Aetherfall',
       role: 'Arcanist',
       hero: 'astra',
-      hp: 520,
+      hp: 560,
       atk: 54,
       type: 'arcane',
       armor: 25,
@@ -945,6 +955,7 @@ export const UNITS: UnitDef[] = [
     'The root is brief and only one foe is held; spread your carries and burst it down.',
   ),
 ];
+UNITS.push(...riftUnits(U, ab));
 export const UNIT = Object.fromEntries(UNITS.map(u => [u.id, u])) as Record<string, UnitDef>;
 export const TIER_COUNT = [0, 24, 20, 16, 12, 9] as const;
 
@@ -992,6 +1003,7 @@ const S = (
 });
 export const SUMMONS: Record<string, SummonDef> = {
   shard: S('shard', 'Thought Shard', 'halo_sigil', 45, 55, 2, 8, 14, 10, 'arcane'),
+  shardling: S('shardling', 'Shardling', 'shardling', 30, 60, 1, 6, 12, 7, 'arcane'),
   phantom: S('phantom', 'Court Phantom', 'choir_line', 35, 45, 1, 8, 14, 10, 'phys'),
 };
 export const defOf = (id: string): UnitDef => UNIT[id] ?? SUMMONS[id];

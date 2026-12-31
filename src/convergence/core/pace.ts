@@ -1,6 +1,6 @@
 /** The two lengths of a tournament. A short one packs the same steps into twelve rounds: levels and Aether arrive faster, blows cost more, and encounters and doctrines come sooner. Offline only; everything else is the same game. */
 import { DOCTRINE_ROUNDS } from '../content/doctrines';
-import { NEUTRALS, neutralFor, type Neutral } from '../content/neutrals';
+import { NEUTRALS, NEUTRAL_ROUNDS, RIFT_NEUTRALS, type Neutral } from '../content/neutrals';
 
 export const SHORT = {
   rounds: 12,
@@ -15,9 +15,12 @@ export const SHORT = {
 export interface Paced {
   round: number;
   short?: true;
+  /** one bit for each of the six encounters: set, the Rift host stands there */ rift?: number;
 }
-export const neutralAt = (m: Paced, round = m.round): Neutral | null =>
-  (m.short ? NEUTRALS[(SHORT.neutrals as readonly number[]).indexOf(round)] : neutralFor(round)) ?? null;
+export const neutralAt = (m: Paced, round = m.round): Neutral | null => {
+  const i = ((m.short ? SHORT.neutrals : NEUTRAL_ROUNDS) as readonly number[]).indexOf(round);
+  return i < 0 ? null : (((m.rift ?? 0) >> i) & 1 ? RIFT_NEUTRALS : NEUTRALS)[i];
+};
 export const doctrineAfter = (m: Paced, round: number) =>
   ((m.short ? SHORT.doctrines : DOCTRINE_ROUNDS) as readonly number[]).includes(round);
 export const lossRound = (m: Paced) => (m.short ? m.round * SHORT.loss : m.round);

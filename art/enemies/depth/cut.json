@@ -1,0 +1,44 @@
+{
+ "cinder_mortar": {
+  "w": 186,
+  "h": 174,
+  "ground": 171,
+  "body": 150
+ },
+ "chain_warden": {
+  "w": 238,
+  "h": 185,
+  "ground": 180,
+  "body": 160
+ },
+ "shard_brood": {
+  "w": 212,
+  "h": 175,
+  "ground": 168,
+  "body": 140
+ },
+ "rift_burrower": {
+  "w": 224,
+  "h": 192,
+  "ground": 184,
+  "body": 92
+ },
+ "pulse_mender": {
+  "w": 180,
+  "h": 163,
+  "ground": 151,
+  "body": 140
+ },
+ "null_herald": {
+  "w": 266,
+  "h": 222,
+  "ground": 212,
+  "body": 176
+ },
+ "shardling": {
+  "w": 126,
+  "h": 103,
+  "ground": 99,
+  "body": 72
+ }
+}

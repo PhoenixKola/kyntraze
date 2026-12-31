@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ARENAS, ARENA_IDS, REALM_ARENAS, PROP_FOOTPRINTS } from '../content/arenas';
+import { isRiftKind } from '../content/riftEnemies';
 import { BOSS_KINDS, ENEMIES, REALM_KINDS } from '../content/enemies';
 import { BOSSES } from '../content/bosses';
 import { HEROES } from '../content/heroes';
@@ -39,11 +40,11 @@ import { REALM_TABLE } from '../b22/realms';
 import { quiet, run, hazardsOf } from './b22util';
 
 describe('B22 content counts (the audited matrix)', () => {
-  it('2 new arenas, 4 total; 6 new archetypes (+1 sigil object); 9 bosses (7 new); 4 heroes', () => {
+  it('2 new arenas, 4 total; 6 new archetypes (+1 sigil object) and the 6 of the Rift host (+1 young); 9 bosses (7 new); 4 heroes', () => {
     expect(REALM_ARENAS).toEqual(['aetherfall', 'paradox']);
     expect(ARENA_IDS).toHaveLength(4);
-    expect(REALM_KINDS.filter(k => k !== 'halo_sigil')).toHaveLength(6);
-    expect(Object.keys(ENEMIES)).toHaveLength(13);
+    expect(REALM_KINDS.filter(k => k !== 'halo_sigil')).toHaveLength(13);
+    expect(Object.keys(ENEMIES)).toHaveLength(20);
     expect(BOSS_KINDS).toHaveLength(9);
     expect(Object.keys(BOSSES).filter(k => !['vaelor', 'ilyra', 'draeven'].includes(k))).toHaveLength(9);
     expect(BOSS_KINDS.filter(k => k !== 'warden' && k !== 'seraph')).toHaveLength(7);
@@ -304,7 +305,7 @@ describe('B22 realm arenas', () => {
     run(sim, 2.2);
     expect(s.player.hp).toBeLessThan(hp0);
   });
-  it('realm enemy tables exist for both realms and never leak into the Classic arenas', () => {
+  it('realm enemy tables exist for both realms and only the Rift host also joins the Classic arenas', () => {
     expect(REALM_TABLE.aetherfall!.length).toBeGreaterThanOrEqual(4);
     expect(REALM_TABLE.paradox!.length).toBeGreaterThanOrEqual(4);
     for (const arena of ['gloam', 'ashen'] as const) {
@@ -316,7 +317,7 @@ describe('B22 realm arenas', () => {
       run(sim, 600, undefined, st => {
         st.player.hp = 1e9;
       });
-      for (const e of s.enemies) expect((REALM_KINDS as string[]).includes(e.kind), e.kind).toBe(false);
+      for (const e of s.enemies) expect((REALM_KINDS as string[]).includes(e.kind) && !isRiftKind(e.kind), e.kind).toBe(false);
     }
   }, 60000);
 });

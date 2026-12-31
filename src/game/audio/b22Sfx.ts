@@ -12,6 +12,26 @@ export interface Recipe {
   fm?: number;
 }
 export const SFX: Record<string, Recipe> = {
+  /* the Rift host: each special rule has a sound of its own, so it can be heard before it is seen */
+  rh_mortar_load: { f0: 90, f1: 240, dur: 0.6, noise: 0.35, decay: 3, wave: 'saw', gain: 0.5 },
+  rh_mortar_fire: { f0: 190, f1: 46, dur: 0.42, noise: 0.55, decay: 8, wave: 'sine', gain: 0.9 },
+  rh_mortar_land: { f0: 120, f1: 32, dur: 0.55, noise: 0.8, decay: 6, wave: 'sine', gain: 0.75 },
+  rh_chain_wind: { f0: 260, f1: 620, dur: 0.5, noise: 0.45, decay: 3, wave: 'square', gain: 0.32 },
+  rh_chain_throw: { f0: 1500, f1: 380, dur: 0.28, noise: 0.5, decay: 9, wave: 'square', gain: 0.45 },
+  rh_chain_catch: { f0: 210, f1: 130, dur: 0.5, noise: 0.4, decay: 6, wave: 'square', gain: 0.75 },
+  rh_chain_snap: { f0: 1900, f1: 700, dur: 0.5, noise: 0.35, decay: 7, wave: 'bell', gain: 0.8, fm: 3.4 },
+  rh_slam: { f0: 100, f1: 30, dur: 0.6, noise: 0.6, decay: 6, wave: 'sine', gain: 1 },
+  rh_bite: { f0: 700, f1: 160, dur: 0.18, noise: 0.5, decay: 15, wave: 'saw', gain: 0.5 },
+  rh_hatch: { f0: 900, f1: 2100, dur: 0.24, noise: 0.45, decay: 11, wave: 'bell', gain: 0.6, fm: 1.7 },
+  rh_burrow_down: { f0: 150, f1: 45, dur: 0.7, noise: 0.9, decay: 4, wave: 'saw', gain: 0.55 },
+  rh_burrow_mark: { f0: 48, f1: 110, dur: 0.75, noise: 0.7, decay: 1.6, wave: 'saw', gain: 0.6 },
+  rh_burrow_up: { f0: 130, f1: 34, dur: 0.7, noise: 0.85, decay: 5, wave: 'sine', gain: 1 },
+  rh_mend: { f0: 520, f1: 780, dur: 1, noise: 0.01, decay: 2.2, wave: 'bell', gain: 0.45, fm: 1.4 },
+  rh_mend_cut: { f0: 1250, f1: 300, dur: 0.35, noise: 0.15, decay: 9, wave: 'bell', gain: 0.65, fm: 2.6 },
+  rh_dome_wind: { f0: 70, f1: 210, dur: 1.05, noise: 0.08, decay: 1.4, wave: 'sine', gain: 0.6 },
+  rh_dome: { f0: 196, f1: 196, dur: 1.6, noise: 0.03, decay: 2.2, wave: 'bell', gain: 0.95, fm: 3.2 },
+  rh_toll: { f0: 147, f1: 147, dur: 1.2, noise: 0.03, decay: 3, wave: 'bell', gain: 0.75, fm: 2.7 },
+  rh_dome_end: { f0: 392, f1: 98, dur: 0.8, noise: 0.12, decay: 4, wave: 'bell', gain: 0.5, fm: 2 },
   /* transformations: the painting opens (air, then a rising note), the landing (a floor drop under a bright crack, heavier per tier), low Drive, and the light going out */
   form_paint: { f0: 110, f1: 880, dur: 0.55, noise: 0.75, decay: 3.2, wave: 'saw', gain: 0.7 },
   form_paint_hi: { f0: 660, f1: 1320, dur: 1.1, noise: 0, decay: 3, wave: 'bell', gain: 0.45, fm: 2.2 },
@@ -449,6 +469,30 @@ export const RIVAL_SFX: Record<string, [string, number]> = {
   intro_end: ['boss_open', 0.7],
   fusion_end: ['seal_mark', 0.7],
   reform: ['seal_mark', 0.7],
+};
+/** Rift host: event tag (or `kind:phase` for an untagged one) -> recipe. */
+export const RIFT_SFX: Record<string, string> = {
+  'cinder_mortar:enemy_telegraph': 'rh_mortar_load',
+  'cinder_mortar:enemy_strike': 'rh_mortar_fire',
+  mortar_shell: 'rh_mortar_land',
+  'chain_warden:enemy_telegraph': 'rh_chain_wind',
+  chain_hook: 'rh_chain_throw',
+  chain_caught: 'rh_chain_catch',
+  chain_snap: 'rh_chain_snap',
+  chain_slam: 'rh_slam',
+  'shard_brood:enemy_strike': 'rh_bite',
+  'shardling:enemy_strike': 'rh_bite',
+  hatch: 'rh_hatch',
+  burrow_down: 'rh_burrow_down',
+  burrow_mark: 'rh_burrow_mark',
+  burrow_up: 'rh_burrow_up',
+  mend: 'rh_mend',
+  mend_cut: 'rh_mend_cut',
+  'pulse_mender:enemy_strike': 'rh_mend_cut',
+  'null_herald:enemy_telegraph': 'rh_dome_wind',
+  dome: 'rh_dome',
+  herald_toll: 'rh_toll',
+  dome_end: 'rh_dome_end',
 };
 export const B22_EVENT_SFX: Record<string, string> = {
   trans_start: 'trans_start',

@@ -173,8 +173,10 @@ export const Icon = ({ n, size = 22 }: { n: IconId; size?: number }) => (
 /** Large ornate menu plate with a medallion icon, label, hint and a sheen on hover. */
 /** Square battle command tile: round icon on top, label beneath. */
 const ACT_TIP: Record<string, string> = {
-  Brace: 'Skip your attack and recover 25 energy. Damage you take this turn is still dealt.',
-  Switch: 'Swap the creature in battle for another healthy one on your team. The new one takes the enemy turn.',
+  Brace: 'Skip your attack, take half damage this turn and recover 25 energy and one point of stance.',
+  Switch:
+    'Swap this creature for another healthy one on your team. One that resists the attack it walks into gains energy and strikes harder next.',
+  Protect: 'Step in front of your partner: attacks meant for it strike this one instead, for a third less. Recovers 10 energy.',
   Bag: 'Use a potion, elixir or other item from your bag instead of attacking.',
   Bind: 'Throw a seal to bind the wild creature to your team. Weaker, hurt or afflicted creatures bind more easily.',
   Flee: 'Run from the wild encounter. Your chance depends on the speed of both creatures.',

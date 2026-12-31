@@ -1,3 +1,4 @@
+import { isRiftKind } from '../../content/riftEnemies';
 import { UI_FONT } from '../../ui/fonts';
 import type Phaser from 'phaser';
 import type { GameState, Enemy } from '../../sim/GameState';
@@ -174,7 +175,7 @@ export class CombatReadout {
     const p = s.player;
     const list: Enemy[] = [];
     for (const e of s.enemies) {
-      if (e.hp <= 0 || (e.hp >= e.maxHp && !this.elite(e))) continue;
+      if (e.hp <= 0 || isRiftKind(e.kind) || (e.hp >= e.maxHp && !this.elite(e))) continue;
       list.push(e);
     }
     list.sort((a, b) => (a.x - p.x) ** 2 + (a.y - p.y) ** 2 - ((b.x - p.x) ** 2 + (b.y - p.y) ** 2));

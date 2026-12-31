@@ -4,7 +4,7 @@ import { LESSON_BY_ID } from '../campaign/lessons';
 import { has, mark, roster, type CampaignState } from '../campaign/state';
 import { MATERIALS } from '../content/items';
 import type { Difficulty } from '../content/contracts';
-import type { Done, Profile } from '../progression/profile';
+import { freePoints, type Done, type Profile } from '../progression/profile';
 import type { TacticsSettings } from '../presentation/BattleController';
 import { Archive } from './Archive';
 import { Camp } from './Camp';
@@ -12,12 +12,14 @@ import { Codex } from './Codex';
 import { CampOptions } from './CampOptions';
 import { Quests } from './Quests';
 import { Roster } from './Roster';
+import { Talents } from './Talents';
 import { art, icon } from './format';
 import { CloseX } from '../../ui/Frame';
 
-export type MenuTab = 'party' | 'camp' | 'archive' | 'quests' | 'codex' | 'options';
+export type MenuTab = 'party' | 'talents' | 'camp' | 'archive' | 'quests' | 'codex' | 'options';
 const MENU_TABS: [MenuTab, string, string][] = [
   ['party', 'Party', 'menu_tactics'],
+  ['talents', 'Talents', 'menu_talents'],
   ['camp', 'Shop and rest', 'menu_shop'],
   ['archive', 'War table', 'menu_archives'],
   ['quests', 'Quests', 'menu_quest'],
@@ -26,6 +28,7 @@ const MENU_TABS: [MenuTab, string, string][] = [
 ];
 const SCENE: Record<MenuTab, string> = {
   party: 'hub_bg.webp',
+  talents: 'hub_bg.webp',
   camp: 'shop_bg.webp',
   archive: 'maps/world.webp',
   quests: 'hub_bg.webp',
@@ -72,7 +75,8 @@ export function CampMenu({
 }: Props) {
   const joined = roster(campaign),
     teach = tab === 'party' && campaign.tutorials && !has(campaign, 'lesson:equipment') && profile.inventory.length > 0;
-  const scene = SCENE[tab];
+  const scene = SCENE[tab],
+    points = joined.reduce((n, h) => n + freePoints(profile, h), 0);
   return (
     <div className={`tx-overlay tm tm-camp ${tab}`} data-testid="tx-campmenu" role="dialog" aria-label="Camp menu">
       <div className="tm-bg" key={scene} aria-hidden="true" style={{ backgroundImage: `url(${art(scene)})` }} />
@@ -90,6 +94,11 @@ export function CampMenu({
             >
               <img src={icon(ico)} alt="" />
               <span>{label}</span>
+              {id === 'talents' && points > 0 && (
+                <em className="tag" title={`${points} talent points to spend`}>
+                  {points}
+                </em>
+              )}
             </button>
           ))}
         </nav>
@@ -132,6 +141,7 @@ export function CampMenu({
             onLead={h => onCampaign({ ...campaign, leader: h })}
           />
         )}
+        {tab === 'talents' && <Talents profile={profile} onApply={onApply} joined={joined} />}
         {tab === 'camp' && <Camp profile={profile} onApply={onApply} canRest={canRest} joined={joined} />}
         {tab === 'archive' && <Archive profile={profile} onPick={onRematch} />}
         {tab === 'quests' && <Quests campaign={campaign} profile={profile} />}

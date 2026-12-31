@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HUNT_IDS } from '../../tactics/content/encounters';
 import { ENCOUNTERS, HERO_IDS, HEROES } from '../../tactics/content';
 import { ITEMS } from '../../tactics/content/items';
 import { AREA_IDS, QUESTS, STEPS } from '../../tactics/campaign/steps';
@@ -47,7 +48,11 @@ describe('?unlock=all in Fracture Tactics', () => {
     const older = round(withEverything({ ...s, campaign: { ...c, quests: {} } }));
     expect(Object.values(older.campaign!.quests)).toHaveLength(QUESTS.length);
     const fights = AREA_IDS.flatMap(a => markers(c, p, a));
-    expect(fights.map(m => m.encounter).sort()).toEqual(Object.keys(ENCOUNTERS).sort());
+    expect(fights.map(m => m.encounter).sort()).toEqual(
+      Object.keys(ENCOUNTERS)
+        .filter(id => !HUNT_IDS.includes(id))
+        .sort(),
+    );
     expect(fights.every(m => m.state === 'cleared')).toBe(true);
     for (const id of Object.keys(ENCOUNTERS)) expect(contractOptions(p, id, ['vex', 'sora', 'ren']).ok).toBe(true);
     expect(withEverything(s).profile.inventory.length).toBe(p.inventory.length);

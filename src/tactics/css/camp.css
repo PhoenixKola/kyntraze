@@ -19,9 +19,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.55em;
+  gap: 0.45em;
   min-height: 4.2em;
-  padding: 0.3em 1.15em;
+  padding: 0.3em 0.75em;
   border: 0;
   cursor: pointer;
   font: 700 1.16em var(--kz-font-title);
@@ -63,6 +63,7 @@
   scale: 1;
 }
 .tm-purse {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 1em;

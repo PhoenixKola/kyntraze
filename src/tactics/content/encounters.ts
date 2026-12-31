@@ -1,5 +1,5 @@
-/** Practice encounters: a normal, an elite and a mixed fight in each realm, and the nine bosses. Each is authored per party size (1, 2, 3 heroes) with its own composition and multipliers; campaign routes arrive in B43. */
-import type { ArenaKey, EncounterDef, EncounterSize, EncounterTier } from '../core/types';
+/** Practice encounters: a normal, an elite and a mixed fight in each realm, the hunts of the Rift host on conditioned ground, and the nine bosses. Each is authored per party size (1, 2, 3 heroes) with its own composition and multipliers; campaign routes arrive in B43. */
+import type { FieldId, ArenaKey, EncounterDef, EncounterSize, EncounterTier } from '../core/types';
 
 export const ARENAS: Record<ArenaKey, { name: string; blurb: string }> = {
   gloam: { name: 'Gloam Circuit', blurb: 'The dead machine hall where the Fracture first opened.' },
@@ -53,6 +53,108 @@ const L = 'sky_lancer',
   M = 'rift_mimic',
   H = 'phase_harrier',
   U = 'singularity_husk';
+const O = 'cinder_mortar',
+  N = 'chain_warden',
+  D = 'shard_brood',
+  R = 'rift_burrower',
+  J = 'pulse_mender',
+  V = 'null_herald';
+/** Hunts: fights of the Rift host that the story never asks for. Each stands on ground with a rule of its own. */
+const hunt = (
+  id: string,
+  arena: ArenaKey,
+  tier: EncounterTier,
+  field: FieldId,
+  name: string,
+  text: string,
+  comps: [string[], string[], string[]],
+): EncounterDef => ({ ...enc(id, arena, tier, name, text, comps), field });
+const HUNTS: EncounterDef[] = [
+  hunt(
+    'hunt_burrow',
+    'gloam',
+    'normal',
+    'duel',
+    'Under the Floor',
+    'Something digs below the circuit. Watch where it goes down, and be ready when it comes up.',
+    [
+      [R, P],
+      [R, P, R],
+      [R, P, R, P],
+    ],
+  ),
+  hunt(
+    'hunt_chains',
+    'gloam',
+    'elite',
+    'eclipse',
+    'The Long Chain',
+    'A Warden hooks one of you while a Mender keeps it standing. Which one falls first?',
+    [
+      [N, J],
+      [N, J, N],
+      [N, J, N, C],
+    ],
+  ),
+  hunt(
+    'hunt_shells',
+    'ashen',
+    'normal',
+    'burning',
+    'Shellfire',
+    'Mortars load in the open and the ground itself burns. Break them before the barrage.',
+    [
+      [O, P],
+      [O, P, O],
+      [O, P, O, F],
+    ],
+  ),
+  hunt(
+    'hunt_forge',
+    'ashen',
+    'elite',
+    'hardened',
+    'The Siege Line',
+    'Heavy shells, heavy chains, and armour that only opens to a broken guard.',
+    [
+      [N, O],
+      [N, O, N],
+      [N, O, B, J],
+    ],
+  ),
+  hunt(
+    'hunt_brood',
+    'aetherfall',
+    'mixed',
+    'resonant',
+    'The Nest',
+    'A Shard Brood breaks into three young. Decide when it falls, and keep a sweep ready.',
+    [
+      [D, J],
+      [D, J, S],
+      [D, J, S, D],
+    ],
+  ),
+  hunt(
+    'hunt_choirless',
+    'aetherfall',
+    'elite',
+    'eclipse',
+    'Silent Procession',
+    'A Null Herald carries its dome above the walkways. Basic attacks pass through it.',
+    [[V], [V, L], [V, L, J]],
+  ),
+  hunt('hunt_ambush', 'paradox', 'mixed', 'duel', 'Folded Ambush', 'From below, from behind, and from a moment ago.', [
+    [R, H],
+    [R, H, D],
+    [R, H, D, N],
+  ]),
+  hunt('hunt_host', 'paradox', 'elite', 'resonant', 'The Rift Host', 'The whole procession, dome and bell and fire. The last hunt.', [
+    [V, J],
+    [V, J, O],
+    [V, J, O, N],
+  ]),
+];
 const list: EncounterDef[] = [
   enc(
     'patrol',
@@ -226,6 +328,8 @@ const list: EncounterDef[] = [
       [1.8, 1.12, 1.6],
     ],
   ),
+  ...HUNTS,
 ];
 export const ENCOUNTERS: Record<string, EncounterDef> = Object.fromEntries(list.map(e => [e.id, e]));
+export const HUNT_IDS: readonly string[] = HUNTS.map(h => h.id);
 export const ENCOUNTER_IDS = list.map(e => e.id);

@@ -1,4 +1,4 @@
-/** Six neutral encounters, fought on rounds 1, 5, 9, 13, 17 and 21. They use real roster data on the far half; they are not pool copies and never touch the opponents' Integrity. Winning grants a reward choice, losing costs 2 Integrity. */
+/** Two sets of six neutral encounters, the tournament draws one of the two for each, fought on rounds 1, 5, 9, 13, 17 and 21. They use real roster data on the far half; they are not pool copies and never touch the opponents' Integrity. Winning grants a reward choice, losing costs 2 Integrity. */
 export interface NeutralUnit {
   def: string;
   rank: 1 | 2 | 3;
@@ -78,4 +78,68 @@ export const NEUTRALS: readonly Neutral[] = [
     ],
   },
 ];
-export const neutralFor = (round: number): Neutral | null => NEUTRALS.find(n => n.round === round) ?? null;
+/** the Rift host: what may stand there instead, in the same six places */
+export const RIFT_NEUTRALS: readonly Neutral[] = [
+  {
+    id: 'first_hatching',
+    name: 'First Hatching',
+    round: 1,
+    lesson: 'A Shard Brood leaves two young where it falls. Kill the Mender behind it first.',
+    units: [N('shard_brood', 1, 10, -30, -20), N('pulse_mender', 1, 3, -20, -15)],
+  },
+  {
+    id: 'shell_road',
+    name: 'Shell Road',
+    round: 5,
+    lesson: 'The Mortar aims at your farthest unit: spread the back rank, or get to it early.',
+    units: [N('bruiser', 1, 10, 0, 0), N('pursuer', 1, 11, 0, 0), N('cinder_mortar', 1, 3, 0, 0), N('pulse_mender', 1, 2, 0, 0)],
+  },
+  {
+    id: 'chain_hall',
+    name: 'Hall of Chains',
+    round: 9,
+    lesson: 'A Chain Warden drags your farthest unit into the brawl. Leave someone there who likes that.',
+    units: [N('chain_warden', 1, 10, 0, 0), N('bruiser', 2, 11, -10, -10), N('pulse_mender', 2, 3, 0, 0), N('cinder_mortar', 1, 2, 0, 0)],
+  },
+  {
+    id: 'under_the_floor',
+    name: 'Under the Floor',
+    round: 13,
+    lesson: 'The Burrower surfaces beneath your strongest unit and stuns it. Keep guards beside your carry.',
+    units: [
+      N('rift_burrower', 1, 10, 0, 0),
+      N('shard_brood', 2, 11, 0, 0),
+      N('flanker', 2, 9, 0, 0),
+      N('phase_harrier', 2, 2, 0, 0),
+      N('pulse_mender', 2, 4, 0, 0),
+    ],
+  },
+  {
+    id: 'null_procession',
+    name: 'Null Procession',
+    round: 17,
+    lesson: 'The bell takes your energy with every stroke: bring basic attacks, or silence the Herald first.',
+    units: [
+      N('null_herald', 1, 3, 0, 0),
+      N('chain_warden', 2, 10, -10, -10),
+      N('citadel_bulwark', 2, 11, -20, -15),
+      N('shard_brood', 2, 9, 0, 0),
+      N('pulse_mender', 2, 4, 0, 0),
+    ],
+  },
+  {
+    id: 'rift_host',
+    name: 'The Rift Host',
+    round: 21,
+    lesson: 'Shells, chains, claws and the bell at once. Decide which one you can live with.',
+    units: [
+      N('null_herald', 2, 3, -10, -10),
+      N('chain_warden', 2, 10, 0, 0),
+      N('rift_burrower', 2, 11, -10, -10),
+      N('shard_brood', 3, 9, -10, -10),
+      N('cinder_mortar', 2, 2, 0, 0),
+      N('pulse_mender', 3, 4, 0, 0),
+    ],
+  },
+];
+export const ALL_NEUTRALS: readonly Neutral[] = NEUTRALS.flatMap((n, i) => [n, RIFT_NEUTRALS[i]]);

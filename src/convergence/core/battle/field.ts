@@ -50,6 +50,7 @@ export function mk(bt: Battlefield, s: BattleSpec, d: UnitDef, owner: U | null):
     real: !owner,
     owner: owner ? owner.idx : -1,
     ttl: 0,
+    orphan: false,
     lastUsed: false,
     base: d,
     fdef: d,

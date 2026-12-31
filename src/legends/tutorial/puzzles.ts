@@ -1,4 +1,4 @@
-/** "Win this round": twelve fixed tables with one hand each. The other side has no cards and chooses its blocks as well as they can be chosen. A test proves that every one of them can be won and that attacking at once never does it. */
+/** "Win this round": fourteen fixed tables with one hand each. The other side has no cards and chooses its blocks as well as they can be chosen. A test proves that every one of them can be won and that attacking at once never does it. */
 import type { HeroId } from '../core/types';
 import { stage, type Fixture, type Spec } from './fixtures';
 
@@ -130,6 +130,30 @@ export const PUZZLES: readonly Puzzle[] = [
     ['kai_step', 'n_cantor', 'kai_comet'],
     ['n_channeler'],
     'Make Kai strong before the attack, and keep Surge Step for the moment after the blocks.',
+  ),
+  puzzle(
+    'silent_bell',
+    'The silent bell',
+    ['kai', 'ren'],
+    2,
+    8,
+    10,
+    [['kai_champion', { form: 0 }], 'n_brood', 'n_mender'],
+    ['n_shell', 'n_hook', 'kai_step'],
+    ['n_herald', 'n_shardling'],
+    'Two cards clear the way: one breaks the small blocker while it wounds the big one, the other ties the big one down.',
+  ),
+  puzzle(
+    'out_of_the_shell',
+    'Out of the shell',
+    ['astra', 'vex'],
+    2,
+    7,
+    9,
+    [['astra_champion', { form: 1 }], 'n_brood'],
+    ['n_hook', 'n_hatch', 'astra_collapse'],
+    ['n_herald', 'n_mender'],
+    'What hatches this round may attack this round. Take both blockers away first.',
   ),
   puzzle(
     'crimson',

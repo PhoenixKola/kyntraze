@@ -1,6 +1,8 @@
 /** One server-authoritative Beasts duel: simultaneous hidden commands, clocks, replacements, forfeits. */
 import {
-  legalCommands,
+  chooseIdle,
+  isAllowed,
+  replacements,
   newBattle,
   defaultRules,
   replaceFainted,
@@ -20,14 +22,13 @@ export interface GameOpts {
   send: (seat: 0 | 1, m: { kind: 'update'; state: BattleState; events: Ev[]; deadline: number | null }) => void;
   onEnd: () => void;
 }
-const same = (a: Command, b: Command) => JSON.stringify(a) === JSON.stringify(b);
 export class DuelGame {
   state: BattleState;
   end = false;
   deadline: number | null;
   names: [string, string];
-  private pending: [Command | null, Command | null] = [null, null];
-  private picks: [number | null, number | null] = [null, null];
+  private pending: [Command[] | null, Command[] | null] = [null, null];
+  private picks: [number[], number[]] = [[], []];
   private gone: [number | null, number | null] = [null, null];
   private clock: ClockCfg;
   constructor(private readonly o: GameOpts) {
@@ -40,7 +41,7 @@ export class DuelGame {
       kind: 'duel' as const,
       skill: 0,
     });
-    this.state = newBattle(side(0), side(1), defaultRules({ itemLimit: 0, maxTurns: 40 }), o.seed);
+    this.state = newBattle(side(0), side(1), defaultRules({ itemLimit: 0, maxTurns: 40, size: 2 }), o.seed);
     this.deadline = o.now() + this.clock.turn;
   }
   private arm() {
@@ -54,20 +55,21 @@ export class DuelGame {
     for (const s of [0, 1] as const) this.o.send(s, { kind: 'update', state: this.state, events, deadline: this.deadline });
     if (this.end) this.o.onEnd();
   }
-  submit(seat: 0 | 1, turn: number, cmd: NetCmd): string | null {
+  submit(seat: 0 | 1, turn: number, cmd: NetCmd[]): string | null {
     if (this.end) return 'The duel is over.';
     if (this.state.phase !== 'choose' || turn !== this.state.turn) return 'That turn is already settled.';
     if (this.pending[seat]) return 'Already locked in.';
-    if (!legalCommands(this.state, seat).some(c => same(c, cmd))) return 'That command is not legal right now.';
+    if (!isAllowed(this.state, seat, cmd)) return 'That command is not legal right now.';
     this.pending[seat] = cmd;
     this.tryResolve();
     return null;
   }
   replace(seat: 0 | 1, idx: number): string | null {
-    if (this.end || this.state.phase !== 'replace' || !this.state.need[seat]) return 'Nothing to replace.';
-    const f = this.state.sides[seat].fighters[idx];
-    if (!f || f.fainted || idx === this.state.sides[seat].active) return 'That creature cannot be sent out.';
-    this.picks[seat] = idx;
+    if (this.end || this.state.phase !== 'replace' || !this.state.need[seat].length) return 'Nothing to replace.';
+    const picks = this.picks[seat];
+    if (picks.length >= this.state.need[seat].length) return 'Already chosen.';
+    if (picks.includes(idx) || !replacements(this.state, seat).includes(idx)) return 'That creature cannot be sent out.';
+    picks.push(idx);
     this.tryReplace();
     return null;
   }
@@ -77,20 +79,20 @@ export class DuelGame {
     this.pending = [null, null];
     const r = resolveTurn(this.state, [a, b]);
     this.state = r.state;
-    this.picks = [null, null];
+    this.picks = [[], []];
     this.publish(r.events);
   }
   private tryReplace() {
     const need = this.state.need;
-    if ((need[0] && this.picks[0] === null) || (need[1] && this.picks[1] === null)) return;
+    if (this.picks[0].length < need[0].length || this.picks[1].length < need[1].length) return;
     let evs: Ev[] = [];
     for (const s of [0, 1] as const)
-      if (this.state.need[s] && this.picks[s] !== null) {
-        const r = replaceFainted(this.state, s, this.picks[s]!);
+      for (const idx of this.picks[s]) {
+        const r = replaceFainted(this.state, s, idx);
         this.state = r.state;
         evs = evs.concat(r.events);
       }
-    this.picks = [null, null];
+    this.picks = [[], []];
     this.publish(evs);
   }
   forfeit(seat: 0 | 1, reason: 'left' | 'timeout' = 'left') {
@@ -117,17 +119,15 @@ export class DuelGame {
         return;
       }
     if (this.deadline === null || t < this.deadline) return;
-    if (this.state.phase === 'choose')
-      for (const s of [0, 1] as const)
-        if (!this.pending[s]) {
-          const legal = legalCommands(this.state, s);
-          this.pending[s] = (legal.find(c => c.t === 'move') ?? legal.find(c => c.t === 'brace') ?? legal[0]) as Command;
-        }
+    if (this.state.phase === 'choose') for (const s of [0, 1] as const) this.pending[s] ??= chooseIdle(this.state, s);
     if (this.state.phase === 'choose') this.tryResolve();
     else if (this.state.phase === 'replace') {
       for (const s of [0, 1] as const)
-        if (this.state.need[s] && this.picks[s] === null)
-          this.picks[s] = this.state.sides[s].fighters.findIndex((f, i) => !f.fainted && i !== this.state.sides[s].active);
+        this.picks[s].push(
+          ...replacements(this.state, s)
+            .filter(i => !this.picks[s].includes(i))
+            .slice(0, this.state.need[s].length - this.picks[s].length),
+        );
       this.tryReplace();
     }
   }

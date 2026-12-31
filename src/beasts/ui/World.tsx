@@ -6,6 +6,9 @@ import { OPPONENT_BY_ID } from '../content/opponents';
 import { MAP_H, MAP_W, buildGrid, depthScale, dist, findPath, inAny, slide, type Pt } from '../world/walk';
 import type { Area, Spot } from '../world/areas';
 import { AFF_COLOR, CreatureImg, Icon, bArt, creatureUrl } from './kit';
+import { fieldOf } from '../world/roam';
+import { Roamers, placeRoamers, type RoamEls } from './Roamers';
+import type { Roam } from './root/useRoam';
 import { exitToward, type Goal } from './goal';
 import { zoneOpen } from '../core/session';
 import { MOOD_OF } from './battleDisplay';
@@ -16,13 +19,13 @@ import { sfx } from '../presentation/audio';
 
 const SPEED = 330,
   REACH = 78,
-  WILD_STEPS = 56;
+  /** a sneaking keeper walks at less than half the pace */ SNEAK = 0.45;
 export interface WorldProps {
   journal: Journal;
   area: Area;
   spotVisible: (s: Spot) => boolean;
   spotDone: (s: Spot) => boolean;
-  onWild: () => void;
+  roam: Roam;
   onSpot: (s: Spot) => void;
   onExit: (to: Area['exits'][number]) => void;
   onMove: (p: Pt, steps: number) => void;
@@ -53,7 +56,7 @@ function faceOf(s: Spot): { url: string; beast?: boolean } | null {
   return s.portrait ? { url: bArt(`npc/${s.portrait}.webp`) } : null;
 }
 const FIGHT = new Set(['trainer', 'rival', 'rematch']);
-export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, onExit, onMove, paused, start, goal }: WorldProps) {
+export function World({ journal, area, spotVisible, spotDone, roam, onSpot, onExit, onMove, paused, start, goal }: WorldProps) {
   const [pos, setPos] = useState<Pt>(start),
     [face, setFace] = useState<1 | -1>(1),
     [walking, setWalking] = useState(false),
@@ -63,11 +66,20 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
     path = useRef<Pt[]>([]),
     p = useRef<Pt>(start),
     steps = useRef(0),
-    sinceWild = useRef(0),
     pausedRef = useRef(paused),
     exiting = useRef(false),
+    els = useRef<RoamEls>(new Map()),
+    dir = useRef(0),
+    [held, setHeld] = useState(false),
+    [quiet, setQuiet] = useState(false),
+    [, redraw] = useState(0),
     last = useRef(0);
   pausedRef.current = paused;
+  const sneaking = held || quiet,
+    sneakRef = useRef(sneaking),
+    pace = useRef(1);
+  sneakRef.current = sneaking;
+  pace.current = fieldOf(journal.team).fleet ? 1.12 : 1;
   const grid = useMemo(() => buildGrid(area.walk), [area]);
   const spots = useMemo(() => area.spots.filter(spotVisible), [area, spotVisible]);
   const reduced = journal.options.reducedMotion;
@@ -183,6 +195,8 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
         path.current = [];
         if (k.startsWith('arrow')) e.preventDefault();
       }
+      if (k === 'shift') setHeld(true);
+      if (k === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey && !pausedRef.current) setQuiet(q => !q);
       if ((k === 'e' || k === 'enter' || k === ' ') && !pausedRef.current && !(e.target instanceof HTMLButtonElement && k !== 'e')) {
         const s = near(p.current);
         if (s) {
@@ -193,8 +207,12 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
     };
     const up = (e: KeyboardEvent) => {
       keys.current.delete(e.key.toLowerCase());
+      if (e.key === 'Shift') setHeld(false);
     };
-    const blur = () => keys.current.clear();
+    const blur = () => {
+      keys.current.clear();
+      setHeld(false);
+    };
     window.addEventListener('keydown', dn);
     window.addEventListener('keyup', up);
     window.addEventListener('blur', blur);
@@ -233,13 +251,13 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
         if (dx || dy) {
           const l = Math.hypot(dx, dy),
             sc = depthScale(p.current.y, 1.1, 0.85);
-          const step = SPEED * dt * sc;
+          const step = SPEED * dt * sc * (sneakRef.current ? SNEAK : pace.current);
           const np = slide(p.current, (dx / l) * step, (dy / l) * step * 0.8, area.walk);
           const moved = dist(np, p.current);
           if (moved > 0.01) {
+            dir.current = Math.atan2(np.y - p.current.y, np.x - p.current.x);
             p.current = np;
             steps.current += moved;
-            sinceWild.current += moved;
             if (dx) setFace(dx > 0 ? 1 : -1);
             setPos(np);
             setWalking(true);
@@ -248,10 +266,6 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
             if (ex) {
               exiting.current = true;
               onExit(ex);
-            }
-            if (!ex && sinceWild.current > WILD_STEPS && inAny(np, area.grass)) {
-              sinceWild.current = 0;
-              onWild();
             }
             const s = near(np);
             setHint(h => (h?.id === s?.id ? h : s));
@@ -262,12 +276,24 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
             path.current = [];
           }
         } else setWalking(w => (w ? false : w));
+        if (!exiting.current) {
+          const fresh = roam.step(dt, { at: p.current, dir: dir.current, sneaking: sneakRef.current, moving: !!(dx || dy) });
+          placeRoamers(roam.list(), els.current, p.current, sneakRef.current);
+          if (fresh) redraw(n => n + 1);
+        }
       } else setWalking(false);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [area, near, onExit, onMove, onWild, reduced]);
+  }, [area, near, onExit, onMove, roam, reduced]);
+  useLayoutEffect(() => {
+    roam.enter(start);
+    redraw(n => n + 1);
+  }, [roam, area, start]);
+  useLayoutEffect(() => {
+    placeRoamers(roam.list(), els.current, p.current, sneakRef.current);
+  });
   // the roster panel steps aside while the keeper walks beneath it
   const stripRef = useRef<HTMLElement | null>(null),
     keeperRef = useRef<HTMLDivElement | null>(null),
@@ -327,6 +353,7 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
             <i key={i} style={{ left: `${(g.x / MAP_W) * 100}%`, top: `${(g.y / MAP_H) * 100}%`, animationDelay: `${-(i * 0.73) % 4}s` }} />
           ))}
         </div>
+        <Roamers roam={roam} journal={journal} els={els} />
         {spots.map(s => {
           const done = spotDone(s) && s.kind !== 'sanctuary' && s.kind !== 'shop',
             face = faceOf(s),
@@ -390,7 +417,7 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
         })}
         <div
           ref={keeperRef}
-          className={`bs-keeper look-${journal.keeper.look} ${walking ? 'walk' : ''} ${reduced ? 'still' : ''}`}
+          className={`bs-keeper look-${journal.keeper.look} ${walking ? 'walk' : ''} ${sneaking ? 'sneak' : ''} ${reduced ? 'still' : ''}`}
           style={{
             left: `${(pos.x / MAP_W) * 100}%`,
             top: `${(pos.y / MAP_H) * 100}%`,
@@ -434,6 +461,18 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
           <kbd>E</kbd>
           <span>{hint.label}</span>
         </div>
+      )}
+      {!paused && (
+        <button
+          type="button"
+          className={`bs-sneak ${exitAtLeft ? 'right' : ''} ${sneaking ? 'on' : ''}`}
+          aria-pressed={quiet}
+          onClick={() => setQuiet(q => !q)}
+          title="Sneaking is slow and quiet. Come from behind to surprise a creature. Hold Shift, or press C to keep it on."
+          data-testid="bs-sneak"
+        >
+          <b>Sneak</b> <kbd>Shift</kbd>
+        </button>
       )}
       {msg && (
         <div className="bs-toast-mini" role="status">

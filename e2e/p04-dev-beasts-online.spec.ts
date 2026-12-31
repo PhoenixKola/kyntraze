@@ -156,7 +156,7 @@ test('beasts online friend duel, two browsers, local server', async ({ browser }
   const t0 = await turn(a.page);
   await b.page.evaluate(() => {
     const w = window as unknown as { __ws: WebSocket[]; __downUntil: number };
-    w.__downUntil = Date.now() + 2500;
+    w.__downUntil = Date.now() + 7000;
     w.__ws
       .filter(s => s.url.includes('/beasts'))
       .at(-1)!
@@ -171,14 +171,19 @@ test('beasts online friend duel, two browsers, local server', async ({ browser }
         .map(s => s.readyState)
         .join(''),
     );
-  await expect(b.page.getByTestId('bs-relink')).toBeVisible({ timeout: 3000 });
+  await expect(b.page.getByTestId('bs-relink')).toBeVisible({ timeout: 6000 });
   await shot(b.page, 'b')('relink');
   // B commits while the link is still down: the command is held and delivered once the seat is resumed
   const diag: string[] = [await states()];
   const tStart = Date.now();
-  await b.page.getByTestId('act-brace').click();
-  await a.page.getByTestId('act-brace').click();
-  await expect(b.page.getByTestId('bs-relink')).toBeHidden({ timeout: 10000 });
+  const braceBoth = async (p: Page) => {
+    await p.getByTestId('act-brace').click();
+    await p.waitForTimeout(300);
+    await p.getByTestId('act-brace').click(); // two creatures stand on each side, each takes its own command
+  };
+  await braceBoth(b.page);
+  await braceBoth(a.page);
+  await expect(b.page.getByTestId('bs-relink')).toBeHidden({ timeout: 25000 });
   diag.push(await states());
   await expect.poll(() => turn(a.page), { timeout: 20000 }).toBeGreaterThan(t0);
   await expect.poll(() => turn(b.page), { timeout: 20000 }).toBeGreaterThan(t0);

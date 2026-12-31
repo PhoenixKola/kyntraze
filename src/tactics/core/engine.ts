@@ -20,6 +20,7 @@ import {
 import { ABILITIES, ENCOUNTERS, ENEMIES, HEROES, STATUSES } from '../content';
 import { seedState } from '../../core/random';
 import { RULES } from './rules';
+import { groundFactor } from './ground';
 import type { Actor, BattleState, Command, ReactionInput } from './types';
 export function createBattle(encounterId: string, seed: number, opts: BattleOptions = {}): BattleState {
   const enc = ENCOUNTERS[encounterId];
@@ -45,7 +46,7 @@ export function createBattle(encounterId: string, seed: number, opts: BattleOpti
     if (has('surge')) h.drive = clampRes(h.drive + RULES.perk.surge, RULES.driveMax);
     if (has('zenith') && h.arts) h.ult = RULES.perk.zenith;
     if (has('warded')) h.shield = Math.round(h.maxHp * RULES.perk.warded);
-    h.nextAct = Math.ceil(RULES.tickBase / effSpd(h));
+    h.nextAct = Math.ceil((RULES.tickBase * (has('alert') ? RULES.perk.alert : 1)) / effSpd(h));
     if (opts.training) {
       h.od = RULES.odMax;
       if (h.arts) h.ult = RULES.ult.max;
@@ -82,6 +83,8 @@ export function createBattle(encounterId: string, seed: number, opts: BattleOpti
     items,
     scale,
   };
+  const field = opts.field ?? enc.field;
+  if (field) s.field = field;
   for (const core of s.actors.filter(a => a.side === 'enemy' && !a.partOf)) addParts(s, core, ENEMIES[core.defId].parts ?? [], true);
   emit(s, { t: 'battle_start', encounter: encounterId });
   for (const a of s.actors) if (a.side === 'enemy') chooseIntent(s, a);
@@ -163,11 +166,15 @@ export function preview(s: BattleState, actorId: string, abilityId: string, targ
       ab.hits.forEach((h, i) => {
         if (!plan[i].includes(id)) return;
         const src = h.by ? (s.actors.find(x => x.side === 'hero' && x.defId === h.by) ?? a) : a;
-        per.push(calcHit(src, t, h.by ? { ...ab, stat: h.stat ?? ab.stat, element: h.element ?? ab.element } : ab, h.coef, PLAIN, through));
+        const used = h.by ? { ...ab, stat: h.stat ?? ab.stat, element: h.element ?? ab.element } : ab;
+        per.push(calcHit(src, t, used, h.coef, PLAIN, through * groundFactor(s, t, used, weakness(t, used.element))));
       });
       const base = per.reduce((x, y) => x + y, 0),
         n = ab.consume ? stacksOf(t, ab.consume.id) : 0,
-        spend = ab.consume && n >= (ab.consume.at ?? 1) && per.length ? calcHit(a, t, ab, ab.consume.coef * n, PLAIN, through) : 0;
+        spend =
+          ab.consume && n >= (ab.consume.at ?? 1) && per.length
+            ? calcHit(a, t, ab, ab.consume.coef * n, PLAIN, through * groundFactor(s, t, ab, weakness(t, ab.element)))
+            : 0;
       let total = base + spend;
       const exec = !!ab.execute && per.length > 0 && !enemyDef(t).boss && t.hp - base > 0 && (t.hp - base) / t.maxHp <= ab.execute;
       if (exec) total = Math.max(total, t.hp);
@@ -209,7 +216,10 @@ export function forecast(s: BattleState, foeId: string): { id: string; total: nu
   return a.intent.targets.flatMap(id => {
     const t = actorOf(s, id);
     if (t.ko || t.side === a.side) return [];
-    const total = ab.hits.reduce((sum, h) => sum + calcHit(a, t, used, h.coef * scale, { ...PLAIN, guard: t.guard }), 0);
+    const total = ab.hits.reduce(
+      (sum, h) => sum + calcHit(a, t, used, h.coef * scale, { ...PLAIN, guard: t.guard }, groundFactor(s, t, used, 1)),
+      0,
+    );
     return [{ id, total, lethal: total >= t.hp }];
   });
 }

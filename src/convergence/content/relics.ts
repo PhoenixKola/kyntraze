@@ -1,4 +1,4 @@
-/** 16 relics. Three slots per real unit, twelve in the inventory. Every relic is a plain Mods bundle with an explicit eligibility rule; no relic is ever consumed, and a relic always returns to the inventory when its unit is sold or merged. Exclusive groups stop two sources of the same effect from sharing one unit. */
+/** 20 relics. Three slots per real unit, twelve in the inventory. Every relic is a plain Mods bundle with an explicit eligibility rule; no relic is ever consumed, and a relic always returns to the inventory when its unit is sold or merged. Exclusive groups stop two sources of the same effect from sharing one unit. */
 import type { Mods } from './mods';
 import type { UnitDef } from './units';
 
@@ -75,6 +75,36 @@ export const RELICS: readonly Relic[] = [
     family: 'sustain',
     mods: { lastStand: 20, regen: 1 },
     text: 'Once, below 35% HP: a shield of 20% max HP. Also restores 1% max HP per second.',
+  },
+  {
+    id: 'rose_spool',
+    name: 'Rose Spool',
+    family: 'support',
+    mods: { regen: 2, support: 12 },
+    text: 'Restores 2% max HP per second. Heals, shields and energises 12% more.',
+  },
+  {
+    id: 'silent_bell',
+    name: 'Silent Bell',
+    family: 'casting',
+    mods: { energyStart: 15, resist: 15 },
+    text: 'Starts the fight with 15 extra energy. +15 resistance.',
+  },
+  {
+    id: 'burrow_claws',
+    name: 'Burrow Claws',
+    family: 'focus',
+    mods: { lowPct: 18, speedPct: 10 },
+    text: '+18% damage to foes under half health. Moves 10% faster.',
+    rule: { kind: 'melee', text: 'Wearer needs range 2 or less.' },
+  },
+  {
+    id: 'cinder_fuse',
+    name: 'Cinder Fuse',
+    family: 'casting',
+    mods: { apPct: 15, atkPct: 5 },
+    text: 'Abilities are 15% stronger. +5% attack.',
+    exclusive: 'offence',
   },
 ];
 export const RELIC = Object.fromEntries(RELICS.map(r => [r.id, r])) as Record<string, Relic>;

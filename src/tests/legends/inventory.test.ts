@@ -5,8 +5,8 @@ import { CARD, CARDS, isStandard } from '../../legends/content/cards';
 
 describe('card inventory', () => {
   const standard = CARDS.filter(c => isStandard(c.id));
-  it('has exactly 144 deckable cards, eleven forms and five Overdrive states, none deckable', () => {
-    expect(standard.length).toBe(144);
+  it('has exactly 156 deckable cards, eleven forms and five Overdrive states, none deckable', () => {
+    expect(standard.length).toBe(156);
     const virtual = Object.values(CARD).filter(c => c.kind === 'form' || c.kind === 'overdrive');
     expect(virtual.filter(c => c.kind === 'form').length).toBe(11);
     expect(virtual.filter(c => c.kind === 'overdrive').length).toBe(5);

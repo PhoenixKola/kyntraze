@@ -18,7 +18,7 @@ import {
   pendingOf,
 } from './context';
 import { RULES, type Side, type Allegiance, type Unit, other, type Effect, MARK_CAP, type CardInst, type State } from './types';
-import { findUnit, refUnit, unitsOf, championOf, stats, allUnits, defId } from './board';
+import { findUnit, refUnit, unitsOf, championOf, stats, allUnits, defId, slotFree } from './board';
 import { CARD } from '../content/cards';
 
 /** An encounter's next phase begins the moment its Core has fallen to the threshold and it still stands. */
@@ -240,6 +240,16 @@ export function run(c: Ctx, e: Effect, sc: Scope) {
     spend(c, item.side, item.inst);
     if (c.facts) c.facts.changed = true;
     emit(c, { type: 'countered', side: item.side, item: item.id, card: item.inst.card });
+  } else if (e.op === 'spawn') {
+    const p = c.s.players[sc.side];
+    for (let slot = 0, left = e.n; slot < RULES.slots && left > 0; slot++) {
+      if (!slotFree(c.s, sc.side, slot)) continue;
+      left--;
+      const unit = fresh({ iid: ++c.s.nextId, card: e.card }, sc.side, slot);
+      p.units[slot] = unit;
+      if (c.facts) c.facts.changed = true;
+      emit(c, { type: 'summon', side: sc.side, unit: unit.iid, slot, card: e.card });
+    }
   } else if (e.op === 'mimic') {
     const self = sc.self === null ? null : findUnit(c.s, sc.self);
     if (!self) return;
@@ -318,6 +328,10 @@ export function run(c: Ctx, e: Effect, sc: Scope) {
           inst: CardInst = { iid: u.iid, card: u.card };
         touch(c, u);
         lift(c, u);
+        if (CARD[u.card].token) {
+          emit(c, { type: 'death', unit: u.iid, side: u.owner, card: u.card });
+          continue;
+        }
         emit(c, { type: 'return', unit: u.iid, side: u.owner, card: u.card });
         loseFusion(c, u);
         if (p.hand.length >= RULES.handMax) {

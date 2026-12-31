@@ -71,7 +71,7 @@ export class Beats {
         const a = await this.scene.actor(u);
         if (!a) break;
         this.scene.dress(a, u);
-        await this.scene.forms.emerge(a);
+        await (CARD[u.card].token ? this.scene.forms.hatch(a) : this.scene.forms.emerge(a));
         break;
       }
       case 'equip': {

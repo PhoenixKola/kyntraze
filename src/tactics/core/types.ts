@@ -95,6 +95,8 @@ export interface StatusDef {
   dmgMul?: number;
   basicMul?: number;
   takenMul?: number;
+  /** damage taken from anything but basic attacks */ techTaken?: number;
+  /** share of max HP healed at the end of each of the owner's own turns */ regen?: number;
   dot?: { coef: number; stat: 'atk' | 'pow' };
   /** one delayed blow, at the start of the owner's next turn or when the status runs out at the end of its turn. `feed`: that share of damage taken meanwhile is added to it. */
   delayed?: {
@@ -183,6 +185,7 @@ export interface EnemyDef {
   /** damage taken multiplier while not exposed (crystal armour) */ armor?: number;
   /** separately targetable pieces that fight beside the core */ parts?: PartSpec[];
   /** the core takes this share of damage while any part lives (0 = nothing gets through) */ shielded?: number;
+  /** what crawls out of it when it falls; these must be beaten too */ hatch?: { enemy: string; count: number };
   /** moves it opens with, in order, before choosing freely */ opening?: string[];
 }
 /** Composition for one party size, with multipliers on the foes' HP, attack stats and speed. */
@@ -193,6 +196,7 @@ export interface EncounterSize {
   spd: number;
 }
 export type ArenaKey = 'gloam' | 'ashen' | 'aetherfall' | 'paradox';
+export type FieldId = 'burning' | 'resonant' | 'hardened' | 'eclipse' | 'duel';
 export type EncounterTier = 'normal' | 'elite' | 'mixed' | 'boss';
 export interface EncounterDef {
   id: string;
@@ -200,6 +204,7 @@ export interface EncounterDef {
   text: string;
   sizes: [EncounterSize, EncounterSize, EncounterSize];
   boss: boolean;
+  /** a condition of the ground that touches both sides */ field?: FieldId;
   arena: ArenaKey;
   tier: EncounterTier;
 }
@@ -260,6 +265,8 @@ export interface Actor {
   /** foe: the core this is a part of, a reinforcement (not required for victory), its locked follow-up, moves already spent this phase, opening moves used */
   partOf: string | null;
   summoned: boolean;
+  /** a reinforcement the battle cannot end without */ hatched?: boolean;
+  /** counters of learned talents: blows in a row, once-per-battle moments already spent */ mem?: Record<string, number>;
   queued: string | null;
   spent: string[];
   acted: number;
@@ -299,6 +306,7 @@ export interface BattleState {
   lastStriker: string | null;
   /** supplies carried into this battle, spent as they are used */ items: Record<string, number>;
   /** contract scaling applied on top of the encounter's own multipliers */ scale: Scale;
+  /** the condition of the ground, if this battle has one */ field?: FieldId;
   /** total coefficient and element of the last hero attack, for mimics */ echo: { coef: number; element: Element } | null;
 }
 export interface Scale {
@@ -320,6 +328,7 @@ export type HitExtra = {
   assist?: boolean /** thrown back by a mirror */;
   reflected?: boolean /** refused by a boss shield */;
   immune?: boolean;
+  /** a talent kept this hero standing at 1 HP */ held?: boolean;
 };
 export type BattleEvent = Base &
   (

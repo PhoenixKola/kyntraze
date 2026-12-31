@@ -64,6 +64,12 @@ function HeroPlate({ ctl, id, full, spend, aimed }: { ctl: BattleController; id:
                 <img src={cmdArt('guard')} alt="Guard" />
               </span>
             )}
+            {h.shield > 0 && !d.ko && (
+              <span title={`Shield: takes the next ${Math.ceil(h.shield)} damage`}>
+                <img src={ico('perk_bastion')} alt="Shield" />
+                <u>{Math.ceil(h.shield)}</u>
+              </span>
+            )}
             {d.statuses.map(s => {
               const st = STATUSES[s.id];
               return (

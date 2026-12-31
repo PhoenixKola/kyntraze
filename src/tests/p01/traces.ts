@@ -12,7 +12,7 @@ import { createBattle } from '../../tactics/core/engine';
 import { playOut, smart } from '../tactics/bots';
 import { playDuel } from '../legends/bench';
 import { newTournament, spectateToEnd, standings } from '../../convergence/core/tournament';
-import { defaultRules, fighterFromCreature, newBattle, replaceFainted, resolveTurn, type Side } from '../../beasts/core/battle';
+import { defaultRules, fighterFromCreature, newBattle, replaceFainted, resolveTurn, type SideSetup } from '../../beasts/core/battle';
 import { chooseCommand, chooseReplacement } from '../../beasts/core/ai';
 import { learnset } from '../../beasts/content/species';
 import type { Creature, SpeciesId } from '../../beasts/core/types';
@@ -368,7 +368,7 @@ const mkBeast = (species: SpeciesId, level = 22): Creature => {
     deferred: false,
   };
 };
-const beastSide = (name: string, team: Creature[]): Omit<Side, 'active' | 'itemsUsed' | 'fleeTries' | 'delayed' | 'switched'> => ({
+const beastSide = (name: string, team: Creature[]): SideSetup => ({
   name,
   fighters: team.map(c => fighterFromCreature(c)),
   items: {},
@@ -396,7 +396,7 @@ export function beastsTrace(): string[] {
     );
     for (let i = 0; i < 300 && s.phase !== 'over'; i++) {
       if (s.phase === 'replace') {
-        for (const sd of [0, 1] as const) if (s.need[sd]) s = replaceFainted(s, sd, chooseReplacement(s, sd)).state;
+        for (const sd of [0, 1] as const) while (s.need[sd].length) s = replaceFainted(s, sd, chooseReplacement(s, sd)).state;
         continue;
       }
       s = resolveTurn(s, [chooseCommand(s, 0, seed + i * 7), chooseCommand(s, 1, seed + i * 13 + 1)]).state;

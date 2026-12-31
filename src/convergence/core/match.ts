@@ -111,6 +111,7 @@ export interface Match {
   seed: number;
   round: number;
   /** the short tournament, see pace.ts */ short?: true;
+  /** which encounters the Rift host has taken, see pace.ts */ rift?: number;
   roundCap: number;
   phase: 'prep' | 'combat' | 'over';
   seats: SeatState[];
@@ -233,6 +234,7 @@ export function newMatch(seed: number, seats = 2, roundCap: number = seats === 2
     v: 2,
     rules: RULES.version,
     seed: seed >>> 0,
+    rift: hash32(seed, 'rift') & 63,
     round: 1,
     roundCap,
     phase: 'prep',

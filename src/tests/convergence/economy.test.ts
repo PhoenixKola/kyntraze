@@ -28,7 +28,7 @@ import {
 } from '../../convergence/core/match';
 import { prepareBot } from '../../convergence/core/bot';
 import { DOCTRINES } from '../../convergence/content/doctrines';
-import { NEUTRALS } from '../../convergence/content/neutrals';
+import { ALL_NEUTRALS, NEUTRALS, RIFT_NEUTRALS } from '../../convergence/content/neutrals';
 import { INVENTORY, RELICS } from '../../convergence/content/relics';
 import { activeTraits } from '../../convergence/content/synergy';
 import { neutralAt } from '../../convergence/core/pace';
@@ -243,7 +243,7 @@ describe('relics', () => {
       ).toBe(true);
       expect(r.text.length).toBeGreaterThanOrEqual(8);
     }
-    expect(RELICS.length).toBe(16);
+    expect(RELICS.length).toBe(20);
   });
 });
 const relicsOf = (m: Match) => JSON.stringify(m.relics);
@@ -346,7 +346,9 @@ describe('neutrals and rounds', () => {
   it('six neutral encounters exist, finish within the cap and are neither a free win nor a wall', () => {
     expect(NEUTRALS.length).toBe(6);
     const pow = [2, 2, 3, 4, 5, 6];
-    NEUTRALS.forEach((n, i) => {
+    expect(RIFT_NEUTRALS.map(n => n.round)).toEqual(NEUTRALS.map(n => n.round));
+    ALL_NEUTRALS.forEach((n, k) => {
+      const i = k >> 1;
       const specs = n.units.map((u, k) => ({
         uid: 200 + k,
         def: u.def,

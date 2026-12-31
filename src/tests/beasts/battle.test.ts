@@ -15,6 +15,7 @@ import {
   type Command,
   type Fighter,
   type Side,
+  type SideSetup,
 } from '../../beasts/core/battle';
 import { chooseCommand, chooseReplacement } from '../../beasts/core/ai';
 import type { Creature, SpeciesId } from '../../beasts/core/types';
@@ -41,12 +42,7 @@ const mk = (species: SpeciesId, level = 20, uid = species): Creature => {
     deferred: false,
   };
 };
-const side = (
-  name: string,
-  team: Creature[],
-  skill = 1,
-  kind: Side['kind'] = 'trainer',
-): Omit<Side, 'active' | 'itemsUsed' | 'fleeTries' | 'delayed' | 'switched'> => ({
+const side = (name: string, team: Creature[], skill = 1, kind: Side['kind'] = 'trainer'): SideSetup => ({
   name,
   fighters: team.map(c => fighterFromCreature(c)),
   items: {},

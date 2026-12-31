@@ -68,7 +68,7 @@ describe('a fresh collection', () => {
       expect(deployProblem(s, d, { everything: true })).toBeNull();
     }
     expect(missing(s, deckCards(DECKS[0]))).toEqual([]);
-    expect(collected(s, true)).toBe(144);
+    expect(collected(s, true)).toBe(156);
   });
 });
 describe('crafting', () => {
@@ -104,14 +104,14 @@ describe('rewards', () => {
       expect(next.save.beaten).toEqual(r.save.beaten);
     }
   });
-  it('grants milestones once; fifteen victories collect all 144 cards', () => {
+  it('grants milestones once; fifteen victories collect all 156 cards', () => {
     let s: LegendsSave = blankSave();
     for (const h of ['kai', 'ren', 'sora', 'vex', 'astra'] as const)
       for (let i = 0; i < 3; i++) {
         s = { ...s, record: { ...s.record, wins: s.record.wins + 1 } };
         s = settle(s, win({ heroes: [h], opponent: h })).save;
       }
-    expect(collected(s)).toBe(144);
+    expect(collected(s)).toBe(156);
     expect(s.claimed.length).toBe(MILESTONES.filter(m => !m.id.startsWith('top:')).length);
     expect(new Set(s.claimed).size).toBe(s.claimed.length);
     const topped = settle(s, win({ won: false, topped: ['vex'] }));

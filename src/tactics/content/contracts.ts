@@ -1,7 +1,7 @@
 /** The contract route: the practice encounters taken in order for lasting rewards, the named milestones that open forms, ultimates and shop stock, and the difficulty profiles. Recommended levels are derived from the XP the route itself pays, so nothing demands grinding. */
 import { idsFor } from '../../characters/catalog';
 import { levelFor } from '../progression/levels';
-import { ENCOUNTERS } from './encounters';
+import { ENCOUNTERS, HUNT_IDS } from './encounters';
 
 export interface ContractDef {
   id: string /** the contract that must be cleared first */;
@@ -39,16 +39,25 @@ const ROUTE: Row[] = [
   ['chronophage', 600, 400, { item: 'chrono_sigil', supplies: { ember: 1 } }],
   ['void_sovereign', 600, 600, { supplies: { ember: 2 } }],
 ];
-/** the two optional trials: their XP is a bonus, so recommended levels never assume it */
-export const OPTIONAL_CONTRACTS: readonly string[] = ['mirror_tyrant', 'oathkeeper'];
+/** the hunts: open on the war table once the named fight is won, never part of the route */
+const HUNTS: [...Row, after: string][] = [
+  ['hunt_burrow', 90, 120, { supplies: { draught: 1 } }, 'gloam_mixed'],
+  ['hunt_chains', 120, 160, { supplies: { vial: 1 } }, 'warden'],
+  ['hunt_shells', 120, 160, { supplies: { draught: 1 } }, 'ashen_mixed'],
+  ['hunt_forge', 150, 210, { supplies: { ember: 1 } }, 'seraph'],
+  ['hunt_brood', 150, 200, { supplies: { vial: 1 } }, 'aether_mixed'],
+  ['hunt_choirless', 180, 260, { supplies: { ember: 1 } }, 'castellan'],
+  ['hunt_ambush', 170, 240, { supplies: { draught: 2 } }, 'paradox_mixed'],
+  ['hunt_host', 220, 360, { supplies: { ember: 1, vial: 1 } }, 'paradox_regent'],
+];
+/** trials and hunts: their XP is a bonus, so recommended levels never assume it */
+export const OPTIONAL_CONTRACTS: readonly string[] = ['mirror_tyrant', 'oathkeeper', ...HUNT_IDS];
 let earned = 0;
-export const CONTRACTS: ContractDef[] = ROUTE.map(([id, xp, shards, reward], i) => {
-  const enc = ENCOUNTERS[id],
-    level = levelFor(earned);
-  if (!OPTIONAL_CONTRACTS.includes(id)) earned += xp;
+const contract = ([id, xp, shards, reward]: Row, after: string | null, level: number): ContractDef => {
+  const enc = ENCOUNTERS[id];
   return {
     id,
-    after: i ? ROUTE[i - 1][0] : null,
+    after,
     level,
     xp,
     shards,
@@ -56,7 +65,16 @@ export const CONTRACTS: ContractDef[] = ROUTE.map(([id, xp, shards, reward], i) 
     materials: enc.tier === 'boss' ? 3 : enc.tier === 'normal' ? 1 : 2,
     ...reward,
   };
+};
+const STORY = ROUTE.map((row, i) => {
+  const level = levelFor(earned);
+  if (!OPTIONAL_CONTRACTS.includes(row[0])) earned += row[1];
+  return contract(row, i ? ROUTE[i - 1][0] : null, level);
 });
+export const CONTRACTS: ContractDef[] = [
+  ...STORY,
+  ...HUNTS.map(([id, xp, shards, reward, after]) => contract([id, xp, shards, reward], after, STORY.find(c => c.id === after)!.level + 1)),
+];
 export const CONTRACT_BY_ID: Record<string, ContractDef> = Object.fromEntries(CONTRACTS.map(c => [c.id, c]));
 /** what a repeat clear pays, as a share of the first: enough to catch up, not worth grinding */
 export const REPEAT_SHARE = 0.35;

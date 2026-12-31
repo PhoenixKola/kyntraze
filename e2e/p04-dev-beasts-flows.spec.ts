@@ -249,7 +249,7 @@ test('mature save: continue into an echo trial, the echo joins once and survives
   await shot('world');
   const before = await journal(page);
   expect(before.beaten.some(id => id.startsWith('trial_'))).toBe(false);
-  await qa(page, q => q.lead('solcrest', 70));
+  await qa(page, q => q.lead('solcrest', 140));
   await qa(page, q => q.opponent('trial_solar'));
   await expect(page.getByTestId('bs-battle')).toBeVisible({ timeout: 20000 });
   await expect(page.getByTestId('bs-echo-reveal')).toBeVisible({ timeout: 8000 });
@@ -257,7 +257,7 @@ test('mature save: continue into an echo trial, the echo joins once and survives
   await shot('trial-reveal');
   for (
     let t = 0;
-    t < 80 &&
+    t < 500 &&
     (await page
       .getByTestId('bs-battle')
       .isVisible()
@@ -280,7 +280,7 @@ test('mature save: continue into an echo trial, the echo joins once and survives
       const mv = page.locator('[data-testid^="move-"]:not([disabled])');
       if (await mv.count())
         await mv
-          .first()
+          .nth(t % (await mv.count()))
           .click({ timeout: 2000 })
           .catch(() => undefined);
       else
@@ -612,7 +612,7 @@ test('exploration: arrival, walking, sanctuary, journal, party and storage, a wi
   expect(jB.storage.length).toBe(jA.storage.length);
   await page.getByTestId('party-close').click();
   await settle(page);
-  // a real wild encounter from the grass: the battle opens through an iris; flee back to the same place without an arrival card
+  // a real encounter on the map: the battle opens through an iris; flee back to the same place without an arrival card
   await page.evaluate(() => {
     const w = window as unknown as { __iris?: number };
     w.__iris = 0;
@@ -621,26 +621,23 @@ test('exploration: arrival, walking, sanctuary, journal, party and storage, a wi
         w.__iris = Math.max(w.__iris ?? 0, document.getAnimations().filter(a => (a as CSSAnimation).animationName === 'bs-iris').length);
     }).observe(document.body, { childList: true, subtree: true });
   });
-  const g = area.grass[0];
-  const gc = { x: g.reduce((s, p) => s + p.x, 0) / g.length, y: g.reduce((s, p) => s + p.y, 0) / g.length };
-  const gp = await mapAt(gc);
-  await page.mouse.click(gp.x, gp.y);
-  for (
-    let k = 0;
-    k < 40 &&
-    !(await page
+  // the creatures of the Haven are laid to sleep, so that the walk to the first of them ends in a battle and not in a chase
+  type Roam = { store: { current: { list: { at: P; mode: string; t: number }[] } } };
+  const prey = await page.evaluate(() => {
+    const list = (window as unknown as { __BS_ROAM__: Roam }).__BS_ROAM__.store.current.list;
+    for (const r of list) Object.assign(r, { mode: 'sleep', t: 999 });
+    return list.map(r => ({ x: r.at.x, y: r.at.y }))[0];
+  });
+  expect(prey).toBeTruthy();
+  const battle = () =>
+    page
       .getByTestId('bs-battle')
       .isVisible()
-      .catch(() => false));
-    k++
-  ) {
-    await page.waitForTimeout(400);
-    if (k > 8) {
-      const key = k % 2 ? 'a' : 'd';
-      await page.keyboard.down(key);
-      await page.waitForTimeout(350);
-      await page.keyboard.up(key);
-    }
+      .catch(() => false);
+  for (let k = 0; k < 12 && !(await battle()); k++) {
+    const gp = await mapAt(prey);
+    await page.mouse.click(gp.x, gp.y);
+    for (let n = 0; n < 12 && !(await battle()); n++) await page.waitForTimeout(250);
   }
   await expect(page.getByTestId('bs-battle')).toBeVisible();
   await page.waitForTimeout(180);

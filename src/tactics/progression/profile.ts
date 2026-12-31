@@ -22,6 +22,7 @@ import {
   type Slot,
   type SupplyId,
 } from '../content/items';
+import { NODE, pointsAt, TALENTS, validTalents } from '../content/talents';
 import type { BattleOptions } from '../core/actors';
 import { fnv1a, nextRng, seedState } from '../../core/random';
 import type { BattleState } from '../core/types';
@@ -53,6 +54,7 @@ export interface Profile {
   bossWins: Record<string, string[]>;
   /** claimed rewards, newest last */ receipts: string[];
   difficulty: Difficulty;
+  /** learned talent steps per hero */ talents?: Record<string, string[]>;
   /** saved gear sets per hero */ sets?: Record<string, (GearSet | null)[]>;
 }
 const RECEIPT_CAP = 200,
@@ -91,14 +93,16 @@ export const hasUltimate = (p: Profile, hero: string) => MILESTONES.some(m => m.
 export const ownedOf = (p: Profile, uid: number | null) => (uid === null ? null : (p.inventory.find(o => o.uid === uid) ?? null));
 export const wearer = (p: Profile, uid: number): string | null => HERO_IDS.find(h => SLOTS.some(s => p.heroes[h].gear[s] === uid)) ?? null;
 const gearOf = (p: Profile, hero: string): Owned[] => SLOTS.map(s => ownedOf(p, p.heroes[hero].gear[s])).filter((x): x is Owned => !!x);
-export const numbersOf = (p: Profile, hero: string) => heroNumbers(hero, levelOf(p, hero), gearOf(p, hero));
+export const talentsOf = (p: Profile, hero: string): readonly string[] => p.talents?.[hero] ?? [];
+export const freePoints = (p: Profile, hero: string) => pointsAt(levelOf(p, hero)) - talentsOf(p, hero).length;
+export const numbersOf = (p: Profile, hero: string) => heroNumbers(hero, levelOf(p, hero), gearOf(p, hero), talentsOf(p, hero));
 /** the same hero with one piece swapped in, for the comparison panel */
 export function numbersWith(p: Profile, hero: string, uid: number) {
   const o = ownedOf(p, uid);
   if (!o) return numbersOf(p, hero);
   const slot = ITEMS[o.item].slot;
   const items = SLOTS.map(s => (s === slot ? o : ownedOf(p, p.heroes[hero].gear[s]))).filter((x): x is Owned => !!x);
-  return heroNumbers(hero, levelOf(p, hero), items);
+  return heroNumbers(hero, levelOf(p, hero), items, talentsOf(p, hero));
 }
 export const available = (p: Profile, c: ContractDef): boolean => !c.after || (p.cleared[c.after] ?? 0) > 0;
 export function requirementText(m: MilestoneDef, p: Profile): string {
@@ -192,6 +196,36 @@ export function temper(p: Profile, uid: number): Done {
   next.shards -= cost;
   o.plus = (o.plus ?? 0) + 1;
   return { ok: true, profile: next };
+}
+export function whyNotLearn(p: Profile, id: string): string | null {
+  const n = NODE[id];
+  if (!n) return 'Unknown talent';
+  const have = talentsOf(p, n.hero);
+  if (have.includes(id)) return 'Learned';
+  if (n.step > 0 && !have.includes(n.path.nodes[n.step - 1].id)) return `Learn ${n.path.nodes[n.step - 1].name} first`;
+  return freePoints(p, n.hero) < 1 ? 'No points left' : null;
+}
+export function learn(p: Profile, id: string): Done {
+  const why = whyNotLearn(p, id);
+  if (why) return no(why);
+  const next = clone(p),
+    { hero } = NODE[id];
+  next.talents = { ...next.talents, [hero]: [...talentsOf(p, hero), id] };
+  return { ok: true, profile: next };
+}
+/** Takes a step back, and with it every later step of the same path. */
+export function unlearn(p: Profile, id: string): Done {
+  const n = NODE[id];
+  if (!n || !talentsOf(p, n.hero).includes(id)) return no('Not learned');
+  const gone = new Set(n.path.nodes.slice(n.step).map(x => x.id)),
+    next = clone(p);
+  next.talents = { ...next.talents, [n.hero]: talentsOf(p, n.hero).filter(x => !gone.has(x)) };
+  return { ok: true, profile: next };
+}
+export function resetTalents(p: Profile, hero: string): Profile {
+  const next = clone(p);
+  next.talents = { ...next.talents, [hero]: [] };
+  return next;
 }
 /** Camp rest: the checkpoint heals and raises everyone. */
 export function rest(p: Profile): Profile {
@@ -421,6 +455,11 @@ export function sanitiseProfile(raw: unknown): Profile {
     receipts: strings(o.receipts).slice(-RECEIPT_CAP),
     difficulty: o.difficulty === 'story' || o.difficulty === 'challenging' ? o.difficulty : 'normal',
   };
-  const sets = cleanSets(o.sets, inventory);
-  return sets ? { ...profile, sets } : profile;
+  const sets = cleanSets(o.sets, inventory),
+    learned = Object.fromEntries(
+      Object.keys(TALENTS)
+        .map(h => [h, validTalents(h, o.talents?.[h], levelFor(heroes[h].xp))] as const)
+        .filter(([, list]) => list.length),
+    );
+  return { ...profile, ...(Object.keys(learned).length ? { talents: learned } : {}), ...(sets ? { sets } : {}) };
 }

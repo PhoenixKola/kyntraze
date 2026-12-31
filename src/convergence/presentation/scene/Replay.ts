@@ -7,6 +7,7 @@ import { FORM_ABILITY } from '../../content/forms';
 import { Actor, type ViewUnit } from '../Actor';
 import { accentLook, coreKey, type Beat } from '../../../presentation/accents';
 import type { ConvScene } from '../ConvScene';
+import { drained, hatched, riftCast } from '../riftCasts';
 
 const TINT: Record<Family, number> = {
   strike: 0xffe2a0,
@@ -120,7 +121,7 @@ export class Replay {
             if (first !== e.actor && fam !== 'heal' && fam !== 'shield' && fam !== 'energize')
               this.accent(h, a.stage, 'ground', first, t1, 14, 'feet', 0.8, 1.9, 0.85);
           }
-          if (!reduced)
+          if (!reduced && !riftCast(this.scene.fx, ab.id, { T, t1, dur: e.dur, actor: e.actor, first, hits }))
             switch (fam) {
               case 'strike':
               case 'knock':
@@ -244,7 +245,13 @@ export class Replay {
         }
         break;
       case 'energy':
-        if (tg) tg.energy = e.energy;
+        if (tg) {
+          tg.energy = e.energy;
+          if (e.amount < 0) {
+            this.text(`${e.amount} energy`, tg.u.uid, '#8fdcff', T + 3, 22, 0.66);
+            if (!reduced) drained(this.scene.fx, T, tg.u.uid, e.actor);
+          }
+        }
         break;
       case 'dash':
         if (a) {
@@ -258,7 +265,7 @@ export class Replay {
         if (tg) {
           tg.cell = e.from;
           tg.setPose({ kind: 'move', t0: T, dur: 4, from: e.from, to: e.to });
-          if (!reduced) this.scene.fx.ring(T, 10, tg.u.uid, TINT.knock, 0.6, 3);
+          if (!reduced && e.ability !== 'pull') this.scene.fx.ring(T, 10, tg.u.uid, TINT.knock, 0.6, 3);
         }
         break;
       case 'zone':
@@ -276,7 +283,8 @@ export class Replay {
             n.born = T;
             n.epoch = this.scene.base;
             this.scene.actors.set(e.actor, n);
-            this.scene.fx.halo(T, 14, e.actor, TINT.summon);
+            if (d.id === 'shardling' && !reduced) hatched(this.scene.fx, T, e.actor);
+            else this.scene.fx.halo(T, 14, e.actor, TINT.summon);
           }
         }
         break;

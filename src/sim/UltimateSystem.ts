@@ -13,7 +13,7 @@ import { freeAim } from './aim';
 import { airCastAllowed } from './flightPolicy';
 import { updateTranscendence } from './kaiTranscendence';
 
-const alive = (e: Enemy) => e.hp > 0;
+const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under;
 /** The timeline of a registered hero's ultimate: duration by form, an optional start hook and one update per tick (the shipped four stay in the chain below). Everything it does must be bounded and deterministic. */
 export interface UltTimeline {
   dur(s: GameState): number;

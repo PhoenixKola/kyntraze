@@ -44,7 +44,7 @@ async function run(job) {
     for (const h of job.heroes) { const b = p.getByTestId(`tx-hero-${h}`); if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click(); }
     await p.getByTestId('tx-begin').click(); await p.waitForFunction(() => window.__TX_QA__?.ctl.mode === 'command', null, { timeout: 90000 });
     return await p.evaluate(async ({ job, kits, known }) => {
-      const { ctl, game } = window.__TX_QA__, seen = game.scene.scenes[0].contacts, tried = new Set(), t0 = performance.now();
+      const { ctl, game } = window.__TX_QA__, seen = game.scene.scenes[0].actions.contacts, tried = new Set(), t0 = performance.now();
       const live = side => ctl.state.actors.filter(a => a.side === side && !a.ko);
       const tries = {}, open = e => (kits[e.defId] ?? []).filter(a => !(`${e.defId}:${a}` in seen) && !known.includes(`${e.defId}:${a}`) && (tries[`${e.defId}:${a}`] ?? 0) < 14);
       const left = () => live('enemy').flatMap(open);

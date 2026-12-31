@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { RELIC } from '../content/relics';
 import { DOCTRINE } from '../content/doctrines';
-import { NEUTRALS } from '../content/neutrals';
+import { ALL_NEUTRALS } from '../content/neutrals';
 import type { Match, Pending } from '../core/match';
 import { wouldSuit } from '../core/fit';
 import { Ico, Portrait } from './kit';
@@ -34,7 +34,7 @@ export function ChoiceOverlay({
     return () => window.removeEventListener('keydown', k, true);
   }, [pending, onPick]);
   const doctrine = pending.kind === 'doctrine',
-    enc = pending.kind === 'reward' ? NEUTRALS.find(n => n.id === pending.neutral) : null;
+    enc = pending.kind === 'reward' ? ALL_NEUTRALS.find(n => n.id === pending.neutral) : null;
   return (
     <div
       className="cv-choice"

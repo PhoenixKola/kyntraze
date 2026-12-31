@@ -89,7 +89,7 @@ export interface AstraFx {
   cr: number;
 }
 const ax = (s: GameState): AstraFx => (s.hx.ax ??= { shards: [], wells: [], lift: {}, moved: {}, hits: {}, cx: 0, cy: 0, cr: 0 });
-const alive = (e: Enemy) => e.hp > 0;
+const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under;
 const F = (s: GameState) => Math.min(2, Math.max(0, s.player.form));
 const odOn = (s: GameState) => s.player.odT > 0;
 const has = (s: GameState, id: string) => (s.b22.branches as string[]).includes(id);

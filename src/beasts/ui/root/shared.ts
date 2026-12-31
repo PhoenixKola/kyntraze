@@ -1,7 +1,8 @@
 import type { BattleState } from '../../core/battle';
 import type { Journal } from '../../core/progress';
 import type { Opponent } from '../../content/opponents';
-import type { wildCreature } from '../../core/session';
+import type { WildOpt, wildCreature } from '../../core/session';
+import type { Creature } from '../../core/types';
 import { SECRETS } from '../../content/quests';
 import { STORY } from '../../content/campaign';
 
@@ -13,6 +14,8 @@ export interface BattleCtx {
   wildFoe?: ReturnType<typeof wildCreature>;
   title: string;
   seed: number;
+  /** everyone who stands there in a wild battle, and how it began */ pack?: Creature[];
+  opt?: WildOpt;
   /** a floor of the Echo Tower: it never touches the journey */ tower?: boolean;
 }
 export const clone = <T>(x: T): T => structuredClone(x);

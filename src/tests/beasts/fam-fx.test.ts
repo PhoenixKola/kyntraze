@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { MOVES } from '../../beasts/content/moves';
 
 const css = readFileSync('src/beasts/fam.css', 'utf8').replace(/\r\n/g, '\n');
-const battle = readFileSync('src/beasts/ui/battle/usePlayback.ts', 'utf8');
+const battle = readFileSync('src/beasts/ui/battle/playEvents.ts', 'utf8');
 
 describe('Beasts move-family effects', () => {
   it('every family and every status mark has a stylesheet', () => {
@@ -23,10 +23,10 @@ describe('Beasts move-family effects', () => {
     expect(css).not.toMatch(/var\(--ang\)/);
   });
   it('status techniques never draw an attack path: physical moves rush, status moves only hex or aura', () => {
-    const use = battle.slice(battle.indexOf("if (mv.cat === 'status') {"), battle.indexOf("else if (mv.cat === 'spirit')"));
+    const use = battle.slice(battle.indexOf("if (mv.cat === 'status') {"), battle.indexOf("sfx(mv.cat === 'status'"));
     expect(use).toContain("fam('hex'");
-    expect(use).toContain("else if (mv.cat === 'phys') fam('rush'");
-    expect(use.slice(0, use.indexOf("else if (mv.cat === 'phys')"))).not.toContain("fam('rush'");
+    expect(use).toContain("if (mv.cat === 'phys') fam('rush'");
+    expect(use.slice(0, use.indexOf('} else'))).not.toContain("fam('rush'");
     const statusFoe = MOVES.filter(
       m =>
         m.cat === 'status' &&

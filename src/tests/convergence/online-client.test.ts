@@ -8,7 +8,7 @@ import { UNITS } from '../../convergence/content/units';
 import { HERO_FORMS, FAM_OF, TOTAL_FORMS, TRANSFORMATIONS } from '../../convergence/content/forms';
 import { RELICS } from '../../convergence/content/relics';
 import { DOCTRINES } from '../../convergence/content/doctrines';
-import { NEUTRALS } from '../../convergence/content/neutrals';
+import { ALL_NEUTRALS } from '../../convergence/content/neutrals';
 import { LESSONS } from '../../convergence/core/lessons';
 import { DIFFICULTY_INFO } from '../../convergence/core/ai';
 
@@ -89,21 +89,24 @@ describe('Convergence online client: private friend-table notes', () => {
 
 describe('Convergence release inventory', () => {
   it('ships exactly the promised content with art present for every item', () => {
-    expect(UNITS).toHaveLength(34);
+    expect(UNITS).toHaveLength(40);
     expect(TRANSFORMATIONS).toBe(11);
     expect(TOTAL_FORMS).toBe(16);
     expect(Object.values(HERO_FORMS).flat()).toHaveLength(16);
     expect(Object.keys(FAM_OF)).toHaveLength(5);
     expect(ARENAS).toHaveLength(4);
-    expect(RELICS).toHaveLength(16);
+    expect(RELICS).toHaveLength(20);
     expect(DOCTRINES).toHaveLength(18);
-    expect(NEUTRALS).toHaveLength(6);
+    expect(ALL_NEUTRALS).toHaveLength(12);
     expect(LESSONS).toHaveLength(6);
     expect(Object.keys(DIFFICULTY_INFO)).toHaveLength(3);
     const art = (p: string) => existsSync(`public/art/convergence/${p}`);
+    expect(
+      UNITS.filter(u => !art(`units/${u.id}.webp`) || !art(`units/${u.id}-face.webp`) || !art(`abilities/${u.id}.webp`)).map(u => u.id),
+    ).toEqual([]);
     expect(RELICS.filter(r => !art(`relics/${r.id}.webp`)).map(r => r.id)).toEqual([]);
     expect(DOCTRINES.filter(d => !art(`doctrines/${d.id}.webp`)).map(d => d.id)).toEqual([]);
-    expect(NEUTRALS.filter(n => !art(`neutrals/${n.id}.webp`)).map(n => n.id)).toEqual([]);
+    expect(ALL_NEUTRALS.filter(n => !art(`neutrals/${n.id}.webp`)).map(n => n.id)).toEqual([]);
     expect(
       ['aether', 'gloam', 'ashen', 'paradox']
         .flatMap(a => ['', '-floor', '-back', '-card'].map(p => `board/${a}${p}.webp`))

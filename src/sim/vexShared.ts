@@ -10,7 +10,7 @@ import { bump } from '../b22/state';
 import { freeAim } from './aim';
 import { VEX1_V } from '../content/vexCombat';
 
-export const alive = (e: Enemy) => e.hp > 0;
+export const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under;
 export const byDistId = (x: number, y: number) => (a: Enemy, b: Enemy) =>
   (a.x - x) ** 2 + (a.y - y) ** 2 - ((b.x - x) ** 2 + (b.y - y) ** 2) || a.id - b.id;
 export const legend = (s: GameState, id: string) => (s.b22.legendary as string[]).includes(id);

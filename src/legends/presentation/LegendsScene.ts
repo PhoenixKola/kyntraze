@@ -21,7 +21,7 @@ export type Point = { x: number; y: number };
 const stateFx = (def: string): string[] => {
   const c = CARD[def];
   if (BOSSES[def]) return [BOSSES[def].fx, BOSSES[def].ground];
-  if (!c.hero || c.actor?.kind !== 'hero') return [];
+  if (!c.hero || c.actor?.kind !== 'hero') return KITS[def] ? [KITS[def].fx] : [];
   const r = revealOf(c.hero, c.stage ?? 0);
   return [...(KITS[def] ? [KITS[def].fx] : []), r.burst, r.ground, ...accentFx(def)];
 };

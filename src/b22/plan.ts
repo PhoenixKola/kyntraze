@@ -167,12 +167,16 @@ const expeditionSteps = (arena: 'aetherfall' | 'paradox'): EncounterStep[] => {
   const wave =
     arena === 'aetherfall'
       ? [
-          { kind: 'citadel_bulwark', n: 2 },
+          { kind: 'citadel_bulwark', n: 1 },
+          { kind: 'pulse_mender', n: 1 },
+          { kind: 'null_herald', n: 1 },
           { kind: 'sky_lancer', n: 3 },
         ]
       : [
-          { kind: 'rift_mimic', n: 3 },
-          { kind: 'phase_harrier', n: 3 },
+          { kind: 'rift_mimic', n: 2 },
+          { kind: 'phase_harrier', n: 2 },
+          { kind: 'chain_warden', n: 1 },
+          { kind: 'rift_burrower', n: 1 },
         ];
   return [
     {

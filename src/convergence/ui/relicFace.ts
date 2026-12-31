@@ -27,6 +27,8 @@ const LEAD: Partial<Record<keyof Mods, { is: string; pct?: true }>> = {
   lifesteal: { is: 'Damage healed back', pct: true },
   auraAtk: { is: 'Damage for neighbours', pct: true },
   auraArmor: { is: 'Armor for neighbours' },
+  regen: { is: 'Health per second', pct: true },
+  lowPct: { is: 'Damage to the wounded', pct: true },
   lastStand: { is: 'Emergency shield', pct: true },
 };
 const NOTE: Record<string, string> = {
@@ -36,6 +38,10 @@ const NOTE: Record<string, string> = {
   healers_bell: 'Energy it gives to allies too.',
   packleader_banner: 'Allies in the cells beside it.',
   vanguard_crest: 'Allies in the cells beside it.',
+  rose_spool: 'Of max health. Also 12% stronger healing and shields.',
+  silent_bell: 'Also +15 resistance.',
+  burrow_claws: 'Against foes under half health. Also 10% faster on foot.',
+  cinder_fuse: 'Any damage type. Also +5% attack.',
   last_bastion: 'Once, below 35% health. Also restores 1% health per second.',
 };
 export function relicFace(id: string) {

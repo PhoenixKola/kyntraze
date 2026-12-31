@@ -13,7 +13,7 @@ import { aimDir, newCast, nearest, pathClear, pickGround, push } from './heroCas
 import { faceOf, fistWorld } from './bodyPoints';
 import { byDistId, emit, fixed, fm, odBit, once, ringFx } from './renShared';
 
-const alive = (e: Enemy) => e.hp > 0;
+const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under;
 const ashForm = (s: GameState) => s.hero === 'ren' && s.player.form === 2;
 export const isAshAct = (c: HeroCast | null) =>
   !!c && (c.act === 'eclipse_maul' || c.act === 'ninefold_rupture' || c.act === 'ashen_cataclysm' || c.act === 'eclipse_fang');

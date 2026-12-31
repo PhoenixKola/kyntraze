@@ -77,7 +77,7 @@
   background: var(--kz-cta);
 }
 .cm-wall .tiers {
-  --c: min((100vh - 20em) / 5.7, (44vw - var(--pad) - 3.4em) / 8.6);
+  --c: min((100vh - 20em) / 5.7, (44vw - var(--pad) - 3.4em) / 10.9);
   display: grid;
   align-content: space-evenly;
   justify-content: start;

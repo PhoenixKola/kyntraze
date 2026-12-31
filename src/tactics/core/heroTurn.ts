@@ -19,6 +19,7 @@ import {
 import { RULES } from './rules';
 import { exitForm, applyStatus, dropStatus, apply, checkPhase, weakness, addLink, settle, emitResource, breakBy } from './effects';
 import { damage, guardFactor, breakHit, PLAIN, finishAction } from './turns';
+import { driveGain } from './ground';
 import { STATUSES, ABILITIES, FAMILIARS } from '../content/index';
 
 export const half = (a: Actor, v: number) => (a.form > 0 ? Math.floor(v / 2) : v);
@@ -41,20 +42,27 @@ export function perform(s: BattleState, a: Actor, ab: AbilityDef, cmd: Command) 
   if (ab.kind === 'guard') {
     a.guard = true;
     emit(s, { t: 'guard', actor: a.id, on: true });
+    if (has(a, 'bastion')) a.shield = Math.max(a.shield, Math.round(a.maxHp * RULES.perk.bastion));
+    if (has(a, 'rally'))
+      mend(
+        s,
+        alive(s, a.side).reduce((b, x) => (x.hp / x.maxHp < b.hp / b.maxHp ? x : b)),
+        RULES.perk.rally,
+      );
   }
   if (ab.kind === 'transform') {
     const id = cmd.form ?? defaultForm(a)!,
       next = heroDef(a).forms[id];
     a.drive = clampRes(a.drive - RULES.transform.cost, RULES.driveMax);
     a.form = next.id;
-    a.formLeft = next.maxActs;
+    a.formLeft = next.maxActs + (has(a, 'enduring') ? RULES.perk.enduring : 0);
     entering = true;
     emit(s, { t: 'form', actor: a.id, op: 'enter', form: next.id, reason: 'manual' });
   }
   if (ab.kind === 'revert') exitForm(s, a, 'manual');
   if (ab.kind === 'overdrive') {
     a.od = 0;
-    a.odLeft = RULES.od.actions;
+    a.odLeft = RULES.od.actions + (has(a, 'overflow') ? RULES.perk.overflow : 0);
     emit(s, { t: 'overdrive', actor: a.id, on: true, form: a.form });
     const o = overdriveOf(a);
     if (o?.onStart) applyStatus(s, a, a, o.onStart, s.actionSeq);
@@ -129,7 +137,15 @@ export function perform(s: BattleState, a: Actor, ab: AbilityDef, cmd: Command) 
       }
     }
     if (foes && earned) s.echo = { coef: ab.hits.reduce((t, h) => t + h.coef, 0), element: ab.element };
-    if (earned && [...dealt].some(([id, d]) => d > 0 && weakness(actorOf(s, id), ab.element) > 1)) addLink(s, a, RULES.link.edge);
+    const found = [...dealt].some(([id, d]) => d > 0 && weakness(actorOf(s, id), ab.element) > 1),
+      total = [...dealt.values()].reduce((x, y) => x + y, 0);
+    if (earned && found) addLink(s, a, RULES.link.edge * (s.field === 'resonant' ? 2 : 1));
+    if (found && !a.ko && has(a, 'resonance')) a.energy = clampRes(a.energy + RULES.perk.resonance, RULES.energyMax);
+    if (total > 0 && !a.ko) {
+      if (has(a, 'vampiric') && ab.kind === 'attack') mend(s, a, (total * RULES.perk.vampiric) / a.maxHp);
+      if (has(a, 'opener') || has(a, 'momentum')) a.mem = { ...a.mem, struck: 1, run: (a.mem?.run ?? 0) + 1 };
+      if (has(a, 'precision') && timing === 'perfect') a.drive = clampRes(a.drive + half(a, RULES.perk.precisionDrive), RULES.driveMax);
+    }
     // mirrors and ripostes answer last, once each
     for (const [id, back] of reflect)
       if (!a.ko) apply(s, id, a, Math.max(1, Math.round(back)), { crit: false, weak: 0, idx: 0, of: 1, guard: false, reflected: true });
@@ -156,7 +172,7 @@ export function perform(s: BattleState, a: Actor, ab: AbilityDef, cmd: Command) 
   const g = ab.gain;
   a.energy = clampRes(a.energy + Math.round((g.energy ?? 0) * (formDef(a)?.energyMul ?? 1)), RULES.energyMax);
   const dr = ab.kind === 'charge' && a.form > 0 ? 0 : (g.drive ?? 0);
-  if (dr) a.drive = clampRes(a.drive + half(a, dr), RULES.driveMax);
+  if (dr) a.drive = clampRes(a.drive + half(a, driveGain(s, dr)), RULES.driveMax);
   const struck = earned && (ab.hits.length > 0 || (ab.status ?? []).some(x => STATUSES[x.id].delayed));
   if (a.form > 0 && a.odLeft === 0 && struck) a.od = clampRes(a.od + RULES.od.onAction, RULES.odMax);
   if (struck) {
@@ -164,18 +180,17 @@ export function perform(s: BattleState, a: Actor, ab: AbilityDef, cmd: Command) 
     if (s.lastStriker && s.lastStriker !== a.id) addLink(s, a, RULES.link.relay);
     s.lastStriker = a.id;
   }
-  finishAction(s, a, ab, undefined, entering);
+  finishAction(s, a, ab, entering && has(a, 'awaken') ? ab.delay * RULES.perk.awaken : undefined, entering);
+}
+function mend(s: BattleState, t: Actor, share: number) {
+  const gain = Math.min(t.maxHp - t.hp, Math.round(t.maxHp * share));
+  if (gain <= 0) return;
+  t.hp += gain;
+  emit(s, { t: 'mend', actor: t.id, amount: gain, hp: t.hp });
 }
 /** Healing, Energy and revival from supplies and the arts that restore. */
 export function restoreWith(s: BattleState, a: Actor, ab: AbilityDef, tgts: Actor[]) {
-  const r = ab.restore!,
-    mend = (t: Actor, share: number) => {
-      const gain = Math.min(t.maxHp - t.hp, Math.round(t.maxHp * share));
-      if (gain > 0) {
-        t.hp += gain;
-        emit(s, { t: 'mend', actor: t.id, amount: gain, hp: t.hp });
-      }
-    };
+  const r = ab.restore!;
   for (const t of tgts) {
     if (r.revive && t.ko) {
       t.ko = false;
@@ -187,13 +202,13 @@ export function restoreWith(s: BattleState, a: Actor, ab: AbilityDef, tgts: Acto
       continue;
     }
     if (t.ko) continue;
-    if (r.hp) mend(t, r.hp);
+    if (r.hp) mend(s, t, r.hp);
     if (r.energy) {
       t.energy = clampRes(t.energy + r.energy, RULES.energyMax);
       emitResource(s, t);
     }
   }
-  if (r.party) for (const t of alive(s, a.side)) mend(t, r.party);
+  if (r.party) for (const t of alive(s, a.side)) mend(s, t, r.party);
 }
 /** A team technique: the gauge is spent, every strike uses its own hero's strength, the partners give up part of their next wait. Builds no meter and calls no assist, echo or further link. */
 export function performLink(s: BattleState, a: Actor, ab: AbilityDef, targets: string[], timing: TimingGrade) {

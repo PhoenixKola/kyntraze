@@ -87,7 +87,7 @@ export const newKit = (): KaiKit => ({
   meteorBeat: 0,
 });
 export const kitOf = (s: GameState): KaiKit => (s.hx.kk ??= newKit());
-const alive = (e: Enemy) => e.hp > 0;
+const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under;
 const emit = (s: GameState, kind: AbilityEventKind, x: number, y: number, n?: number) => {
   s.abilityEvents.push({ id: s.nextId++, kind, x, y, n });
   if (s.abilityEvents.length > 40) s.abilityEvents.splice(0, s.abilityEvents.length - 40);

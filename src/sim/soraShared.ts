@@ -8,7 +8,7 @@ import { damageEnemy } from './damage';
 import { push } from './heroCast';
 import { blocked } from './CollisionSystem';
 
-export const alive = (e: Enemy) => e.hp > 0;
+export const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under;
 export const byDistId = (x: number, y: number) => (a: Enemy, b: Enemy) =>
   (a.x - x) ** 2 + (a.y - y) ** 2 - ((b.x - x) ** 2 + (b.y - y) ** 2) || a.id - b.id;
 export const odBit = (s: GameState) => (s.player.odT > 0 ? SORA_OD.bit : 0);

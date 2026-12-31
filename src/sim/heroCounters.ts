@@ -11,7 +11,7 @@ import { faceOf } from './bodyPoints';
 import { strikeHand } from './Strike';
 import { takeCounter } from './perfectDodge';
 
-const alive = (e: Enemy) => e.hp > 0,
+const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under,
   dist = (e: Enemy, x: number, y: number) => Math.hypot(e.x - x, e.y - y);
 const power = (s: GameState) => s.player.attackDamage * (s.player.form ? 1.4 * s.mods.formPower : 1);
 const hit = (s: GameState, e: Enemy, dmg: number) => damageEnemy(s, e, dmg, { area: true, slot: 'none', kill: 'auto' });

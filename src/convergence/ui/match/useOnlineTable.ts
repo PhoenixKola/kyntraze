@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { traitStates, type Done } from '../../core/match';
 import { standings } from '../../core/tournament';
-import { neutralFor } from '../../content/neutrals';
+import { neutralAt } from '../../core/pace';
 import { simulate } from '../../core/battle';
 import type { BattleResult } from '../../core/battle/shared';
 import type { ViewUnit } from '../../presentation/Actor';
@@ -192,7 +192,7 @@ export function useOnlineTable({ state }: { state: TableState }) {
       hist: view.hist.map(h => ({
         round: h.round,
         kind: h.kind,
-        foe: h.kind === 'neutral' ? (neutralFor(h.round)?.name ?? 'Neutral') : h.foe === null ? 'an echo' : nameOf(loc(h.foe)),
+        foe: h.kind === 'neutral' ? (neutralAt(view, h.round)?.name ?? 'Neutral') : h.foe === null ? 'an echo' : nameOf(loc(h.foe)),
         res: h.res,
         lost: h.lost,
         secs: Math.round(h.ticks / 20),
@@ -236,7 +236,7 @@ export function useOnlineTable({ state }: { state: TableState }) {
       setConfirmSell(false);
       setMenu(x => (x === 'board' ? null : x));
       setPhase(ph => (me.eliminated ? (ph === 'watch' ? 'watch' : 'out') : 'prep'));
-      const n = neutralFor(view.round),
+      const n = neutralAt(view),
         foe = view.foe !== null && !view.neutral ? loc(view.foe) : null;
       setBanner(
         n

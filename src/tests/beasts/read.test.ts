@@ -65,17 +65,21 @@ describe('reading the opponent', () => {
         k = foe.moves.findIndex((m, n) => MOVE[m].cat !== 'status' && !MOVE[m].charge && !MOVE[m].delay && canUse(foe, n).ok);
       expect(threats(s, [])).toEqual([]);
       if (k < 0) continue;
-      const [t] = threats(s, [foe.moves[k]]);
       activeOf(s, 0).st.daze = 1; // so that nothing I do comes before the blow
       const { events } = resolveTurn(s, [
           { t: 'switch', to: 1 },
           { t: 'move', slot: k },
         ]),
-        hits = events.filter(e => e.k === 'hit' && e.side === 0 && e.move === foe.moves[k]) as { amount: number; crit: boolean }[];
+        hits = events.filter(e => e.k === 'hit' && e.side === 0 && e.move === foe.moves[k]) as {
+          i: number;
+          amount: number;
+          crit: boolean;
+        }[];
       if (!hits.length || hits.some(h => h.crit)) continue;
+      const [t] = threats(s, [foe.moves[k]], hits[0].i);
       const sum = hits.reduce((n, h) => n + h.amount, 0),
         pursued = MOVE[foe.moves[k]].effects.some(e => e.k === 'pursuit');
-      if (pursued || !events.some(e => e.k === 'switch')) continue;
+      if (pursued || !events.some(e => e.k === 'switch') || events.some(e => e.k === 'counter')) continue;
       checked++;
       expect(sum).toBeLessThanOrEqual(t.max);
       if (!t.ko) expect(sum).toBeGreaterThanOrEqual(t.min);

@@ -17,7 +17,7 @@ export function emit(s: GameState, kind: AbilityEventKind, x: number, y: number,
 }
 export const faceOf = (dx: number, dy: number): Face =>
   Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'east' : 'west') : dy >= 0 ? 'south' : 'north';
-export const alive = (e: Enemy) => e.hp > 0;
+export const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under;
 export const nearest = (s: GameState, range: number): Enemy | null => {
   const p = s.player;
   let best: Enemy | null = null,

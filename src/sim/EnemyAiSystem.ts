@@ -5,6 +5,8 @@ import { slideMove, blocked } from './CollisionSystem';
 import { steerAround } from './Navigation';
 import { attackSlotFree } from './attackSlots';
 import { AIM_LOCK_FRACTION, ENEMIES, RANGED_BAND, groundDy, isBoss, isRealmKind, type MobKind } from '../content/enemies';
+import { isRiftKind } from '../content/riftEnemies';
+import { tickRiftMarks, updateRiftEnemy } from './RiftEnemies';
 import { cleanupRealm, onDodgedHazard, updateDecoy, updateRealmEnemy, wellFactor } from './RealmEnemies';
 import { feetInCircle, feetInCone, feetInLane, feetInRect } from './Ground';
 import { damagePlayer } from './damage';
@@ -68,6 +70,7 @@ function release(state: GameState, e: Enemy) {
 export function moveEnemies(state: GameState, dt: number) {
   let p = state.player;
   cleanupRealm(state);
+  tickRiftMarks(state, dt);
   const cantors = state.enemies.filter(c => c.kind === 'cantor' && c.hp > 0);
   for (const e of state.enemies) {
     if (e.hp <= 0) continue;
@@ -83,7 +86,8 @@ export function moveEnemies(state: GameState, dt: number) {
       continue;
     }
     if (isRealmKind(e.kind)) {
-      updateRealmEnemy(state, e, dt);
+      if (isRiftKind(e.kind)) updateRiftEnemy(state, e, dt);
+      else updateRealmEnemy(state, e, dt);
       continue;
     }
     const def = ENEMIES[e.kind as MobKind],
@@ -220,7 +224,7 @@ function separate(state: GameState, dt: number) {
   }
   for (let i = 0; i < n; i++) {
     const e = list[i];
-    if ((pushX[i] !== 0 || pushY[i] !== 0) && e.mode !== 'strike' && !isBoss(e.kind) && e.kind !== 'halo_sigil')
+    if ((pushX[i] !== 0 || pushY[i] !== 0) && e.mode !== 'strike' && !isBoss(e.kind) && e.kind !== 'halo_sigil' && !e.ex?.under)
       slideMove(e, pushX[i], pushY[i], dt);
   }
 }

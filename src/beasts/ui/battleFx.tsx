@@ -18,13 +18,17 @@ export interface Fx {
     | 'bindhold'
     | 'shatter'
     | 'sig'
-    | 'fam';
+    | 'fam'
+    | 'combo'
+    | 'crack'
+    | 'beam';
   fam?: Family;
   status?: string;
   move?: string;
   u?: number;
   ground?: boolean;
   aff: string;
+  /** the partner's element */ aff2?: string;
   x: number;
   y: number;
   x2?: number;
@@ -36,8 +40,9 @@ export const FX_COLOR = (a: string) => (a in AFF_COLOR ? AFF_COLOR[a as keyof ty
 export interface Pop {
   id: number;
   side: 0 | 1;
+  i: number;
   text: string;
-  kind: 'dmg' | 'heal' | 'info' | 'crit';
+  kind: 'dmg' | 'heal' | 'info' | 'crit' | 'good';
 }
 export interface Cut {
   id: number;
@@ -81,6 +86,40 @@ export function FxView({ f }: { f: Fx }) {
         ))}
       </div>
     );
+  if (f.kind === 'combo')
+    return (
+      <div className="fx-combo" style={{ ...base, ['--c2' as string]: FX_COLOR(f.aff2 ?? f.aff) }}>
+        <span />
+        <span />
+        {dirs.map(i => (
+          <i key={i} style={{ ['--a' as string]: `${i * 30}deg`, ['--d' as string]: `${(i % 3) * 0.05}s` }} />
+        ))}
+      </div>
+    );
+  if (f.kind === 'crack')
+    return (
+      <div className="fx-crack" style={base}>
+        <svg viewBox="-50 -50 100 100" aria-hidden="true">
+          <path d="M0 0l-9-14 4-11-12-15M0 0l13-9 3-13 15-8M0 0l15 7 5 13 17 6M0 0l-5 16 8 10-6 18M0 0l-16 5-9 13-17 1" />
+        </svg>
+        {dirs.slice(0, 9).map(i => (
+          <i key={i} style={{ ['--a' as string]: `${i * 40 + 12}deg`, ['--r' as string]: `${5 + (i % 3) * 2}em` }} />
+        ))}
+      </div>
+    );
+  if (f.kind === 'beam') {
+    const dx = (f.x2 ?? f.x) - f.x,
+      dy = (f.y2 ?? f.y) - f.y;
+    return (
+      <div
+        className="fx-beam"
+        style={{ ...base, width: Math.hypot(dx, dy), rotate: `${Math.atan2(dy, dx)}rad`, ['--c2' as string]: FX_COLOR(f.aff2 ?? f.aff) }}
+      >
+        <i />
+        <b />
+      </div>
+    );
+  }
   if (f.kind === 'aura')
     return (
       <div className="fx-aura" style={base}>

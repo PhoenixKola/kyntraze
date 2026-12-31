@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { HUNT_IDS } from '../../tactics/content/encounters';
 import {
   acknowledge,
   areaOpen,
@@ -124,7 +125,7 @@ describe('the campaign route', () => {
     expect(seen.filter(s => s.startsWith('chapter'))).toEqual([1, 2, 3, 4, 5].map(n => `chapter ${n}`));
     for (const s of STEPS) if (s.kind === 'scene') expect(seen, s.scene).toContain(s.scene);
     for (const t of TRIALS) expect(seen).toContain(t.won);
-    expect(order.length).toBe(Object.keys(ENCOUNTERS).length);
+    expect(order.length).toBe(Object.keys(ENCOUNTERS).length - HUNT_IDS.length);
     expect(roster(c)).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']);
     expect(chapterOf(c)).toBe(5);
     expect(p.cleared.void_sovereign).toBe(1);

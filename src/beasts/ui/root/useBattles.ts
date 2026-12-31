@@ -4,9 +4,11 @@ import { OPPONENT_BY_ID, type Opponent } from '../../content/opponents';
 import * as story from '../../content/story';
 import { SPECIES_BY_ID } from '../../content/species';
 import type { BattleState } from '../../core/battle';
-import { addItem } from '../../core/progress';
-import { applyBattle, refreshFlags, setFlag, trainerBattle, wildBattle, wildCreature, type Outcome } from '../../core/session';
-import { Rng, hash32 } from '../../core/rng';
+import type { Creature } from '../../core/types';
+import { addItem, type Journal } from '../../core/progress';
+import { applyBattle, refreshFlags, setFlag, trainerBattle, wildBattle, type Outcome, type WildOpt } from '../../core/session';
+import { hash32 } from '../../core/rng';
+import { packName } from '../../world/roam';
 import { areaOf } from '../../world/areaData';
 import { sfx } from '../../presentation/audio';
 import type { Line } from '../Misc';
@@ -17,31 +19,55 @@ export function useBattles({ journey }: { journey: Journey }) {
   const { jr, edit, setBattle, setScreen, setResult, setShop, setSanct, commit, afterChange, battle, enterWorld, posRef, announce, say } =
     journey;
   // ---------- battles
-  const startWild = useCallback(async () => {
-    const j = jr.current!;
-    const rng = new Rng(hash32(j.seed, j.records.battles, Math.floor(j.records.steps)));
-    const foe = wildCreature(j, j.zone, rng);
-    if (!foe) return;
-    const seed = hash32(j.seed, j.records.battles, 7);
-    const state = wildBattle(j, foe, seed);
-    edit(x => {
-      x.seen[foe.species] = 1;
-    });
-    if (foe.rare) await rareUrl(foe.species);
-    setBattle({ state, zone: j.zone, wildFoe: foe, title: `a wild ${SPECIES_BY_ID[foe.species].name}`, seed });
-    setScreen('battle');
-    sfx('switch');
-  }, [edit, setBattle, setScreen, jr]);
+  /** the first battle in pairs is explained before it begins */
+  const prepare = useCallback(
+    (state: BattleState, begin: () => void) => {
+      if (state.sides.some(s => s.active.length < 2) || jr.current!.flags.pair_lesson) return begin();
+      edit(x => {
+        x.flags.pair_lesson = 1;
+      });
+      say(story.PAIR_LESSON, begin);
+    },
+    [edit, say, jr],
+  );
+  const startWild = useCallback(
+    async (foes: Creature[], opt: WildOpt = {}) => {
+      const j = jr.current!,
+        seed = hash32(j.seed, j.records.battles, 7),
+        state = wildBattle(j, foes, seed, opt);
+      edit(x => {
+        for (const f of foes) x.seen[f.species] = 1;
+      });
+      for (const f of foes) if (f.rare) await rareUrl(f.species);
+      const begin = () => {
+        setBattle({
+          state,
+          zone: j.zone,
+          wildFoe: foes[0],
+          pack: foes,
+          opt,
+          title: opt.hunt ? foes[0].nick : foes.length > 1 ? packName(foes) : `a wild ${packName(foes)}`,
+          seed,
+        });
+        setScreen('battle');
+        sfx('switch');
+      };
+      prepare(state, begin);
+    },
+    [edit, setBattle, setScreen, jr, prepare],
+  );
   const startOpponent = useCallback(
     (o: Opponent) => {
       const j = jr.current!;
       const seed = hash32(j.seed, j.records.battles, o.id.length * 31);
       const state = trainerBattle(j, o, seed);
-      setBattle({ state, zone: j.zone, opponent: o, title: o.name, seed });
-      setScreen('battle');
-      sfx('switch');
+      prepare(state, () => {
+        setBattle({ state, zone: j.zone, opponent: o, title: o.name, seed });
+        setScreen('battle');
+        sfx('switch');
+      });
     },
-    [setBattle, setScreen, jr],
+    [setBattle, setScreen, jr, prepare],
   );
   // dev-only QA (labelled fixtures): start a real wild battle against a chosen species and level, or a real campaign opponent; the engine plays it out
   useEffect(() => {
@@ -89,6 +115,16 @@ export function useBattles({ journey }: { journey: Journey }) {
         }
         commit(j);
       },
+      go: (zone: Journal['zone'], at?: { x: number; y: number }) => {
+        edit(x => {
+          x.zone = zone;
+        });
+        enterWorld(jr.current!, at ?? areaOf(zone).spawn);
+      },
+      flag: (k: string, n: number) =>
+        edit(x => {
+          x.flags[k] = n;
+        }),
       evolveLead: () => {
         const j = clone(jr.current!);
         j.team[0].evoReady = true;
@@ -100,7 +136,7 @@ export function useBattles({ journey }: { journey: Journey }) {
     return () => {
       delete w.__BS_QA__;
     };
-  }, [startOpponent, commit, afterChange, setResult, setBattle, setScreen, setShop, setSanct, jr]);
+  }, [startOpponent, commit, afterChange, setResult, setBattle, setScreen, setShop, setSanct, jr, edit, enterWorld]);
   const winLines = useCallback((o: Opponent): Line[] => {
     const r: Line[] = [{ who: o.name, portrait: o.portrait, text: o.win }];
     if (o.seal) r.push(...(story.SEAL[o.seal] ?? []));
@@ -117,7 +153,13 @@ export function useBattles({ journey }: { journey: Journey }) {
       const ctx = battle!,
         before = jr.current!;
       const j = clone(before);
-      const out = applyBattle(j, final, { zone: ctx.zone, opponent: ctx.opponent, wildFoe: ctx.wildFoe ?? undefined });
+      const out = applyBattle(j, final, {
+        zone: ctx.zone,
+        opponent: ctx.opponent,
+        wildFoe: ctx.wildFoe ?? undefined,
+        pack: ctx.pack,
+        hunt: ctx.opt?.hunt,
+      });
       if (out.won && ctx.opponent) {
         const o = ctx.opponent;
         if (o.id === 'academy_moss') addItem(j, 'lens', 1);
@@ -157,7 +199,7 @@ export function useBattles({ journey }: { journey: Journey }) {
         if (ctx.opponent) startOpponent(ctx.opponent);
         else if (ctx.wildFoe) {
           const seed = hash32(b.seed, b.records.battles, 7);
-          setBattle({ ...ctx, state: wildBattle(b, ctx.wildFoe, seed), seed });
+          setBattle({ ...ctx, state: wildBattle(b, ctx.pack ?? ctx.wildFoe, seed, ctx.opt), seed });
           setScreen('battle');
           sfx('switch');
         }

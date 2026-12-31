@@ -253,4 +253,15 @@ export const MASTERY_PROFILES: Record<string, MasteryProfile> = {
 };
 export const profileOf = (hero: string): MasteryProfile => MASTERY_PROFILES[hero] ?? GENERIC;
 /** enemies that are never launched (heavies and objects); bosses, rivals and parts are excluded by the hook itself */
-export const NO_LAUNCH = new Set(['bruiser', 'aegis', 'citadel_bulwark', 'singularity_husk', 'halo_sigil', 'cantor']);
+export const NO_LAUNCH = new Set([
+  'bruiser',
+  'aegis',
+  'citadel_bulwark',
+  'singularity_husk',
+  'halo_sigil',
+  'cantor',
+  'cinder_mortar',
+  'chain_warden',
+  'null_herald',
+  'rift_burrower',
+]);

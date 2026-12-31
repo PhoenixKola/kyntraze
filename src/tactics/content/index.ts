@@ -12,6 +12,7 @@ import { ENEMY_ABILITIES, SHARED_ABILITIES } from './foeAbilities';
 import { ASTRA_ABILITIES, ASTRA_HERO } from './astra';
 import { KAI, KAI_ABILITIES } from './kai';
 import { REN_ABILITIES, REN_HERO } from './ren';
+import { RIFT_ABILITIES } from './riftFoes';
 import { SORA_ABILITIES, SORA_HERO } from './sora';
 import { STATUSES } from './statuses';
 import { VEX_ABILITIES, VEX_HERO } from './vex';
@@ -34,6 +35,7 @@ export const ABILITY_LIST: AbilityDef[] = [
   ...LINK_ABILITIES,
   ...ITEM_ABILITIES,
   ...ENEMY_ABILITIES,
+  ...RIFT_ABILITIES,
 ];
 export const ABILITIES: Record<string, AbilityDef> = Object.fromEntries(ABILITY_LIST.map(a => [a.id, a]));
 /** Tactics hero bundles (local rules), keyed by canonical id. A published character that takes the party-recruit role must have one: composition below fails loudly otherwise. */
@@ -118,6 +120,7 @@ export function validateContent(): string[] {
     });
   for (const e of Object.values(ENEMIES)) {
     for (const id of e.abilities) if (!ABILITIES[id]) errs.push(`${e.id}: unknown ability ${id}`);
+    if (e.hatch && !ENEMIES[e.hatch.enemy]) errs.push(`${e.id}: hatches the unknown ${e.hatch.enemy}`);
     for (const id of e.opening ?? []) if (!e.abilities.includes(id)) errs.push(`${e.id}: opens with a move it does not have`);
     for (const q of [...(e.parts ?? []), ...(e.phases ?? []).flatMap(x => x.parts ?? [])])
       if (!ENEMIES[q.enemy]?.part) errs.push(`${e.id}: ${q.enemy} is not a part`);

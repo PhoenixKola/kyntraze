@@ -1,0 +1,236 @@
+/** The Rift host: six enemies (and the brood's young) that each ask for a different answer. They live in every arena of Rush, and in the other games under the same names. */
+import type { EnemyDef } from './enemies';
+
+export type RiftKind = 'cinder_mortar' | 'chain_warden' | 'shard_brood' | 'rift_burrower' | 'pulse_mender' | 'null_herald' | 'shardling';
+
+const later = (from: number, every: number, max: number) => (t: number) => Math.min(max, 1 + Math.floor(Math.max(0, t - from) / every));
+
+export const RIFT_ENEMIES: Record<RiftKind, EnemyDef> = {
+  cinder_mortar: {
+    id: 'cinder_mortar',
+    name: 'Cinder Mortar',
+    role: 'Lobs shells that leave fire; helpless when you stand next to it',
+    hp: 78,
+    hpPerMinute: 9,
+    moveSpeed: 40,
+    damage: 8,
+    radius: 22,
+    xp: 5,
+    accent: '#ff9a3d',
+    attack: {
+      kind: 'shell',
+      range: 560,
+      minRange: 170,
+      windup: 0.95,
+      strike: 0.35,
+      recover: 1.1,
+      cooldown: 4.6,
+      damage: 14,
+      speed: 0,
+      radius: 62,
+    },
+    intro: 240,
+    weight: 0.09,
+    cap: later(240, 260, 3),
+  },
+  chain_warden: {
+    id: 'chain_warden',
+    name: 'Chain Warden',
+    role: 'Hooks you and drags you in; a dash or a hard hit breaks the chain',
+    hp: 120,
+    hpPerMinute: 12,
+    moveSpeed: 58,
+    damage: 10,
+    radius: 20,
+    xp: 6,
+    accent: '#ff5a4a',
+    attack: {
+      kind: 'chain',
+      range: 330,
+      minRange: 90,
+      windup: 0.85,
+      strike: 0.25,
+      recover: 1.2,
+      cooldown: 5,
+      damage: 8,
+      speed: 0,
+      radius: 17,
+    },
+    intro: 330,
+    weight: 0.07,
+    cap: later(330, 300, 2),
+  },
+  shard_brood: {
+    id: 'shard_brood',
+    name: 'Shard Brood',
+    role: 'Bites up close and breaks into three shardlings when it falls',
+    hp: 66,
+    hpPerMinute: 8,
+    moveSpeed: 62,
+    damage: 9,
+    radius: 21,
+    xp: 3,
+    accent: '#ff7ab8',
+    attack: {
+      kind: 'bite',
+      range: 92,
+      minRange: 0,
+      windup: 0.6,
+      strike: 0.2,
+      recover: 0.8,
+      cooldown: 2.8,
+      damage: 14,
+      speed: 0,
+      radius: 104,
+    },
+    intro: 150,
+    weight: 0.1,
+    cap: later(150, 200, 4),
+  },
+  rift_burrower: {
+    id: 'rift_burrower',
+    name: 'Rift Burrower',
+    role: 'Dives, tunnels to you and bursts out of the marked ground; lies stunned afterwards',
+    hp: 88,
+    hpPerMinute: 9,
+    moveSpeed: 66,
+    damage: 9,
+    radius: 19,
+    xp: 5,
+    accent: '#ffc14d',
+    attack: {
+      kind: 'erupt',
+      range: 430,
+      minRange: 60,
+      windup: 0.5,
+      strike: 0.35,
+      recover: 1.8,
+      cooldown: 4.4,
+      damage: 18,
+      speed: 290,
+      radius: 78,
+    },
+    intro: 270,
+    weight: 0.09,
+    cap: later(270, 240, 3),
+  },
+  pulse_mender: {
+    id: 'pulse_mender',
+    name: 'Pulse Mender',
+    role: 'Heals a wounded ally through a visible thread; any hit on it cuts the thread',
+    hp: 38,
+    hpPerMinute: 5,
+    moveSpeed: 74,
+    damage: 5,
+    radius: 16,
+    xp: 5,
+    accent: '#ff9fd0',
+    caster: true,
+    attack: {
+      kind: 'mend',
+      range: 380,
+      minRange: 0,
+      windup: 0.55,
+      strike: 2.8,
+      recover: 1.1,
+      cooldown: 3.2,
+      damage: 9,
+      speed: 0,
+      radius: 88,
+    },
+    intro: 300,
+    weight: 0.08,
+    cap: later(300, 280, 2),
+  },
+  null_herald: {
+    id: 'null_herald',
+    name: 'Null Herald',
+    role: 'Rings up a dome: hits from outside barely count, so step in and dodge its tolls',
+    hp: 230,
+    hpPerMinute: 20,
+    moveSpeed: 46,
+    damage: 11,
+    radius: 22,
+    xp: 10,
+    accent: '#a98bff',
+    elite: true,
+    attack: {
+      kind: 'dome',
+      range: 400,
+      minRange: 0,
+      windup: 1.1,
+      strike: 0.3,
+      recover: 1.5,
+      cooldown: 5.5,
+      damage: 16,
+      speed: 0,
+      radius: 176,
+    },
+    intro: 420,
+    weight: 0.045,
+    cap: t => (t >= 780 ? 2 : 1),
+  },
+  shardling: {
+    id: 'shardling',
+    name: 'Shardling',
+    role: 'Hatches from a Shard Brood and pounces at once',
+    hp: 13,
+    hpPerMinute: 2,
+    moveSpeed: 146,
+    damage: 5,
+    radius: 10,
+    xp: 1,
+    accent: '#ff7ab8',
+    attack: {
+      kind: 'lunge',
+      range: 84,
+      minRange: 0,
+      windup: 0.35,
+      strike: 0.24,
+      recover: 0.5,
+      cooldown: 2.2,
+      damage: 8,
+      speed: 330,
+      radius: 0,
+    },
+    intro: 1e9,
+    weight: 0,
+    cap: () => 12,
+  },
+};
+export const RIFT_KINDS = Object.keys(RIFT_ENEMIES) as RiftKind[];
+export const isRiftKind = (k: string): k is RiftKind => k in RIFT_ENEMIES;
+
+/** The numbers of the special rules, in one place for the simulation, the drawing and the texts. */
+export const RIFT_RULES = {
+  mortar: { shells: 3, first: 0.85, gap: 0.28, lead: 0.55, fire: { r: 46, dmg: 5, for: 2.2 } },
+  chain: { hold: 2.6, pull: 128, reel: 86, snap: 400, slam: { r: 118, arc: 100, windup: 0.6, dmg: 20 }, breakHit: 24 },
+  brood: { young: 3, safe: 0.4 },
+  burrow: { most: 1.7, mark: 0.7, stunned: 1.45 },
+  mend: { perSecond: 0.09, most: 34 },
+  dome: { life: 5.6, outside: 0.25, toll: 1.7, tollR: 104, tollWarn: 0.75 },
+} as const;
+
+/** One line for the moment a new kind first appears in a run. */
+export const RIFT_TIPS: Partial<Record<RiftKind, string>> = {
+  cinder_mortar: 'Its shells land where the circles are. Stand next to it and it cannot fire.',
+  chain_warden: 'Dash or hit it hard to break the chain before it reels you in.',
+  shard_brood: 'It breaks into three young. Finish it with a wide attack ready.',
+  rift_burrower: 'Leave the marked circle, then strike while it lies on its back.',
+  pulse_mender: 'It heals others through the pink thread. Hit it once to cut the thread.',
+  null_herald: 'Hits from outside the dome barely count. Step in, and mind the tolls.',
+};
+
+/** Three of the six join each Classic run, picked by the run's seed, so two runs in a row meet different company. */
+const DRAW: RiftKind[] = ['shard_brood', 'cinder_mortar', 'rift_burrower', 'pulse_mender', 'chain_warden', 'null_herald'];
+export function riftCast(seed: number): RiftKind[] {
+  let h = (seed ^ 0x9e3779b9) >>> 0;
+  const left = [...DRAW],
+    out: RiftKind[] = [];
+  while (out.length < 3) {
+    h = Math.imul(h ^ (h >>> 15), 0x85ebca6b) >>> 0;
+    h = (h ^ (h >>> 13)) >>> 0;
+    out.push(...left.splice(h % left.length, 1));
+  }
+  return DRAW.filter(k => out.includes(k));
+}

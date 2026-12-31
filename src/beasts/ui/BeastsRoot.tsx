@@ -23,6 +23,7 @@ import { Party } from './Party';
 import { JournalScreen } from './Journal';
 import { Records } from './Records';
 import { Sanctuary, Shop } from './Haven';
+import { useRoam } from './root/useRoam';
 import { Dialogue, EvolutionScene, OptionsPanel } from './Misc';
 import { BattleResult } from './End';
 import { Btn, Modal, bArt, creatureUrl } from './kit';
@@ -74,7 +75,8 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   } = journey;
 
   const battles = useBattles({ journey });
-  const { onBattleDone, startWild } = battles,
+  const { onBattleDone } = battles,
+    roam = useRoam({ journey, battles }),
     tower = useTower({ journey });
 
   const world = useWorld({ journey, battles });
@@ -289,7 +291,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
           start={start}
           spotVisible={spotVisible}
           spotDone={spotDone}
-          onWild={startWild}
+          roam={roam}
           onSpot={onSpot}
           onExit={onExitZone}
           onMove={onMove}

@@ -817,14 +817,14 @@
   .lm-dk .lm-body {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   }
-  .lm-dk .stand {
+  .lm-dk section.stand {
     grid-template-rows: auto;
   }
   .lm-dk .figs {
     inset: -1em -1em 0 0;
     opacity: 0.5;
   }
-  .lm-dk .stand {
+  .lm-dk section.stand {
     grid-area: 1 / 2;
     overflow: hidden;
   }

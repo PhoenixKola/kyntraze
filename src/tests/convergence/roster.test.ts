@@ -30,16 +30,16 @@ function posAt(ev: BEvent[], uid: number, tick: number): number {
 const FAM_ART = ['fam-dragon', 'fam-fox', 'fam-phoenix', 'fam-guardian', 'fam-orvath'];
 
 describe('roster content', () => {
-  it('has exactly 34 units (32 shipped + Astra and Orvath, B66) with the contract tier, origin and role distribution', () => {
-    expect(UNITS.length).toBe(34);
-    expect(new Set(UNITS.map(u => u.id)).size).toBe(34);
-    expect([1, 2, 3, 4, 5].map(t => UNITS.filter(u => u.tier === t).length)).toEqual([8, 8, 8, 6, 4]);
+  it('has exactly 40 units (five heroes, five companions, 24 inhabitants and the six of the Rift host) with the contract tier, origin and role distribution', () => {
+    expect(UNITS.length).toBe(40);
+    expect(new Set(UNITS.map(u => u.id)).size).toBe(40);
+    expect([1, 2, 3, 4, 5].map(t => UNITS.filter(u => u.tier === t).length)).toEqual([9, 10, 9, 7, 5]);
     expect(UNITS.filter(u => u.hero).length).toBe(5);
     expect(UNITS.filter(u => u.familiar).length).toBe(5);
-    expect(UNITS.filter(u => !u.hero && !u.familiar).length).toBe(24);
+    expect(UNITS.filter(u => !u.hero && !u.familiar).length).toBe(30);
     for (const o of ORIGINS) {
-      expect(UNITS.filter(u => u.origin === o).length).toBe(o === 'Aetherfall' ? 10 : 8);
-      expect(UNITS.filter(u => u.origin === o && !u.hero && !u.familiar).length).toBe(6);
+      expect(UNITS.filter(u => u.origin === o).length).toBe(10);
+      expect(UNITS.filter(u => u.origin === o && !u.hero && !u.familiar).length).toBe(o === 'Aetherfall' ? 6 : 8);
     }
     for (const r of ROLES) {
       const n = UNITS.filter(u => u.role === r).length;
@@ -78,9 +78,9 @@ describe('roster content', () => {
     const fam = new Set<Family>(UNITS.map(u => u.ability.family));
     expect(fam.size).toBe(14);
     const sig = new Set(UNITS.map(u => JSON.stringify([u.ability.family, u.ability.p, u.ability.power])));
-    expect(sig.size).toBe(34);
+    expect(sig.size).toBe(40);
     const aoe = UNITS.filter(u => ['burst', 'spin', 'zone'].includes(u.ability.family)).length;
-    expect(aoe).toBeLessThan(10);
+    expect(aoe).toBeLessThan(13);
   });
   it('text is derived from the numbers and tracks rank', () => {
     const kai = UNIT.kai;

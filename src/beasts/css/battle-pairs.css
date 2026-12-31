@@ -1,0 +1,611 @@
+/* two creatures a side: every creature has its own place, plate, stance and intent */
+.bs-unit {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+}
+.bs-unit.foe {
+  flex-direction: row-reverse;
+}
+.bs-field.foe .bs-unit .bs-stage {
+  order: 0;
+}
+.bs-unit > .bs-plate {
+  z-index: 5;
+}
+.bs-stage[data-broken] .bs-fighter {
+  filter: saturate(0.5) brightness(0.85) drop-shadow(0 0 0.5em rgba(255, 190, 120, 0.7));
+}
+.bs-stage[data-charging] .bs-shadow::after {
+  content: "";
+  position: absolute;
+  inset: -40% -8%;
+  border-radius: 50%;
+  border: 0.18em solid var(--aff);
+  box-shadow: 0 0 1.6em var(--aff);
+  animation: bs-gathering 0.9s ease-in-out infinite;
+}
+@keyframes bs-gathering {
+  from {
+    scale: 1.25;
+    opacity: 0;
+  }
+  to {
+    scale: 0.6;
+    opacity: 1;
+  }
+}
+.bs-stage[data-cover]::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 8% 6% 0;
+  border-radius: 50%;
+  border: 0.16em solid rgba(255, 240, 200, 0.75);
+  background: radial-gradient(circle, transparent 52%, rgba(255, 226, 160, 0.28));
+  pointer-events: none;
+}
+/* the ring under the creature that chooses, and under the foe that is aimed at */
+.bs-mark {
+  position: absolute;
+  bottom: -4%;
+  width: 82%;
+  height: 13%;
+  border-radius: 50%;
+  border: 0.2em solid #ffe27a;
+  box-shadow:
+    0 0 1.2em rgba(255, 226, 122, 0.8),
+    inset 0 0 1em rgba(255, 226, 122, 0.45);
+  animation: bs-mark 1.4s ease-in-out infinite;
+}
+.bs-unit.marked .bs-mark {
+  border-color: #ff7a4a;
+  box-shadow:
+    0 0 1.2em rgba(255, 110, 60, 0.85),
+    inset 0 0 1em rgba(255, 110, 60, 0.45);
+}
+@keyframes bs-mark {
+  50% {
+    scale: 1.06;
+    opacity: 0.7;
+  }
+}
+.bs-aimable {
+  position: absolute;
+  z-index: 3;
+  inset: 0 8%;
+  padding: 0;
+  border: 0;
+  border-radius: 1em;
+  background: none;
+  cursor: pointer;
+}
+.bs-aimable:focus-visible {
+  outline: 0.18em solid #fff1c4;
+  outline-offset: 0.2em;
+}
+.bs-stage:has(.bs-aimable:hover) .bs-fighter {
+  filter: brightness(1.14) drop-shadow(0 0 0.7em rgba(255, 236, 180, 0.8));
+}
+.bs-unit.cared .bs-plate {
+  border-color: #a6f088;
+  box-shadow: 0 0 1.2em rgba(150, 240, 120, 0.55);
+}
+.bs-unit.now > .bs-plate {
+  border-color: #ffe27a;
+}
+.bs-unit.done .bs-stage {
+  filter: brightness(0.82);
+}
+.bs-unit.gone > .bs-plate {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s 0.6s,
+    visibility 0s 1.1s;
+}
+/* stance */
+.bs-stance {
+  display: inline-flex;
+  flex: none;
+  gap: 0.18em;
+  padding: 0.24em 0.5em;
+  border-radius: 1em;
+  background: rgba(17, 11, 6, 0.92);
+  border: 1px solid var(--edge);
+}
+.bs-stance i {
+  width: 0.5em;
+  height: 0.8em;
+  border-radius: 0.14em;
+  background: #453a2d;
+  transition: background 0.25s;
+}
+.bs-stance i.on {
+  background: linear-gradient(180deg, #ffffff, #b9d2e6);
+}
+.bs-stance.broken {
+  border-color: #ffb08a;
+  background: #8f2413;
+}
+.bs-stance b {
+  font: 800 max(10px, 0.74em) / 1 var(--sans);
+  color: #fff;
+}
+.bs-phases {
+  display: inline-flex;
+  flex: none;
+  gap: 0.25em;
+}
+.bs-phases i {
+  width: 0.75em;
+  height: 0.75em;
+  rotate: 45deg;
+  background: #3a2c1c;
+  border: 0.1em solid #d3a24a;
+}
+.bs-phases i.on {
+  background: #ff7a3a;
+  box-shadow: 0 0 0.6em #ff7a3a;
+}
+.bs-phases i.past {
+  background: #7d6a4c;
+}
+.bs-plate-gem.weak::before {
+  animation: bs-weak 1s ease-in-out infinite alternate;
+}
+@keyframes bs-weak {
+  to {
+    border-color: #b6ff8e;
+    box-shadow: 0 0 1em #8fe070;
+  }
+}
+/* what a foe is about to do */
+.bs-intents {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 0.45em);
+  display: grid;
+  gap: 0.3em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bs-int {
+  --aff: #d9b56a;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  width: max-content;
+  max-width: 100%;
+  min-height: 2em;
+  padding: 0.18em 0.6em 0.18em 0.35em;
+  border-radius: 1.2em;
+  color: var(--cream);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--aff) 38%, #1a1109), #150d07 70%);
+  border: 0.1em solid color-mix(in srgb, var(--aff) 70%, #f0cf8a);
+  box-shadow: 0 0.3em 0.9em rgba(0, 0, 0, 0.5);
+  animation: bs-int-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+@keyframes bs-int-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5em;
+    scale: 0.9;
+  }
+}
+.bs-int-i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+}
+.bs-int-i svg path {
+  stroke-width: 1.6;
+}
+.bs-int b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 max(10.5px, 0.86em) var(--sans);
+}
+.bs-int em {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  white-space: nowrap;
+  font: 800 max(10.5px, 0.95em) var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: #ffcfae;
+}
+.bs-int em small {
+  font: 600 max(10px, 0.72em) var(--sans);
+  color: #e9d9b4;
+}
+.bs-int.ko em {
+  color: #ff8a66;
+}
+.bs-int.k-heavy,
+.bs-int.k-gather,
+.bs-int.k-joint {
+  border-color: #ffb45e;
+  box-shadow:
+    0 0.3em 0.9em rgba(0, 0, 0, 0.5),
+    0 0 1em rgba(255, 150, 60, 0.55);
+}
+.bs-int-to {
+  flex: none;
+  display: flex;
+}
+.bs-int-to img {
+  width: 1.75em;
+  height: 1.75em;
+  margin-left: -0.35em;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #f0dfb4;
+  border: 0.1em solid #5a3b14;
+}
+.bs-int-to img:first-child {
+  margin-left: 0;
+}
+.bs-incoming,
+.bs-given {
+  position: absolute;
+  right: 0.9em;
+  bottom: calc(100% + 0.4em);
+  padding: 0.18em 0.75em;
+  border-radius: 1em;
+  white-space: nowrap;
+  font: 800 max(10.5px, 0.82em) / 1.4 var(--sans);
+  color: #ffe0cf;
+  background: #54200f;
+  border: 1px solid #ff9a6c;
+}
+.bs-incoming.ko {
+  color: #fff;
+  background: #a81e0a;
+  animation: bs-blink 0.7s steps(2) 3;
+}
+.bs-given {
+  right: auto;
+  left: 1.2em;
+  color: #eaffd9;
+  background: #245016;
+  border-color: #8fe070;
+}
+.bs-plate .bs-bar > s.in {
+  background: repeating-linear-gradient(65deg, rgba(255, 214, 190, 0.9) 0 0.24em, rgba(190, 40, 20, 0.9) 0.24em 0.48em);
+}
+.bs-field.me .bs-plate-foot,
+.bs-field.foe .bs-plate-foot {
+  flex-wrap: wrap;
+  gap: 0.35em 0.5em;
+}
+/* the pair layout */
+.bs-battle[data-pairs] .bs-plate {
+  min-width: 0;
+  width: 17.5em;
+  max-width: none;
+  margin: 0;
+  position: absolute;
+  padding: 0.35em 0.9em 0.45em 2.3em;
+}
+.bs-battle[data-pairs] .bs-plate-gem {
+  width: 2.8em;
+  height: 2.8em;
+  left: -1em;
+}
+.bs-battle[data-pairs] .bs-plate-top b {
+  font-size: 1.15em;
+}
+.bs-battle[data-pairs] .bs-plate-foot {
+  left: 1.9em;
+}
+.bs-battle[data-pairs] .bs-unit.foe > .bs-plate {
+  right: 50%;
+  bottom: calc(100% + 1.9em);
+  translate: 50% 0;
+}
+.bs-battle[data-pairs] .bs-unit.me > .bs-plate {
+  left: 50%;
+  bottom: -0.3em;
+  translate: -50% 100%;
+}
+.bs-battle[data-pairs] .bs-field.foe {
+  right: max(2vw, calc(50vw - 88vh));
+  bottom: 38vh;
+  gap: 1vh;
+}
+.bs-battle[data-pairs] .bs-field.foe .bs-stage {
+  width: 38vh;
+  height: 32vh;
+}
+.bs-battle[data-pairs] .bs-field.foe .bs-fighter {
+  --base: 27vh;
+}
+.bs-battle[data-pairs] .bs-unit.foe.p1 {
+  translate: 0 -3.5vh;
+}
+.bs-battle[data-pairs] .bs-field.me {
+  left: max(1.5vw, calc(50vw - 90vh));
+  bottom: calc(var(--dock) + 8.2em);
+  gap: 0;
+}
+.bs-battle[data-pairs] .bs-field.me .bs-stage {
+  width: 42vh;
+  height: 37vh;
+}
+.bs-battle[data-pairs] .bs-field.me .bs-fighter {
+  --base: 30vh;
+}
+/* a boss alone fills the room of two */
+.bs-battle[data-pairs] .bs-field.foe[data-n="1"] .bs-stage {
+  width: 58vh;
+  height: 44vh;
+}
+.bs-battle[data-pairs] .bs-field.foe[data-n="1"] .bs-fighter {
+  --base: 38vh;
+}
+.bs-battle[data-pairs] .bs-field.foe[data-n="1"] {
+  right: max(6vw, calc(50vw - 72vh));
+  bottom: 35vh;
+}
+.bs-battle[data-pairs] .bs-field.foe[data-n="1"] .bs-plate {
+  width: 25em;
+  bottom: calc(100% - 1vh);
+}
+.bs-battle[data-pairs] .bs-field.foe .boss .bs-fighter {
+  --base: 33vh;
+}
+/* pairs keep the bottom for plates, so the story line moves up */
+.bs-battle[data-pairs] .bs-narr {
+  bottom: auto;
+  left: 1.3em;
+  top: 4.9em;
+  max-width: min(34em, 46vw);
+  padding-left: 1.2em;
+  text-align: left;
+  translate: none;
+  background: linear-gradient(90deg, rgba(17, 11, 6, 0.95) 70%, transparent);
+}
+.bs-battle[data-pairs] .bs-dock[data-ready] :is(.bs-move, .bs-move:first-child) .bs-tip {
+  left: calc(var(--to) * (100% + 0.8em));
+  width: 24em;
+  transform: none;
+}
+.bs-battle[data-pairs] .bs-move:nth-child(1) {
+  --to: 3;
+}
+.bs-battle[data-pairs] .bs-move:nth-child(2) {
+  --to: 2;
+}
+.bs-battle[data-pairs] .bs-move:nth-child(3) {
+  --to: 1;
+}
+.bs-battle[data-pairs] .bs-move:nth-child(4) {
+  --to: 0;
+}
+.bs-move-s .dmg small {
+  font: 800 max(10px, 0.95em) var(--sans);
+  color: #ffe27a;
+}
+.bs-btop .bs-pips {
+  padding: 0.5em 0.7em;
+  border-radius: 1em;
+  background: rgba(17, 11, 6, 0.78);
+  border: 1px solid var(--edge);
+}
+.bs-btop .bs-pips.foe i {
+  background: #ff8a5e;
+}
+.bs-btop .bs-pips.foe i.down {
+  background: #4a4238;
+}
+.bs-btop .bs-pips.foe i.on {
+  background: #ffd0b4;
+}
+.bs-foeres {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 0.35em 0.9em;
+  border-radius: 2em;
+  color: #ffd9c4;
+  background: rgba(60, 20, 10, 0.88);
+  border: 1px solid #b86a4a;
+  white-space: nowrap;
+}
+.bs-foeres small {
+  font: 600 max(10px, 0.72em) var(--sans);
+}
+.bs-foeres b {
+  font: 800 0.95em var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.bs-foeres.full {
+  color: #fff;
+  background: #a02a10;
+  border-color: #ffc09a;
+}
+.bs-rule {
+  position: absolute;
+  left: 1.3em;
+  top: 8.4em;
+  z-index: 6;
+  margin: 0;
+  width: max-content;
+  max-width: min(32em, 44vw);
+  padding: 0.55em 1.3em;
+  border-radius: 0.7em;
+  font: 700 1em / 1.35 var(--sans);
+  color: #fff3d2;
+  background: rgba(38, 18, 8, 0.95);
+  border: 1px solid #ffb45e;
+}
+/* resonance: a shared bar along the top edge of the tray */
+.bs-res {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 0.9em;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  height: 2em;
+  padding: 0 0.8em;
+  border-radius: 2em;
+  color: var(--cream);
+  background: #1a1109;
+  border: 1px solid var(--edge);
+}
+.bs-res-n {
+  font: 700 max(10px, 0.78em) var(--sans);
+}
+.bs-res-bar {
+  position: relative;
+  width: 15em;
+  height: 0.62em;
+  border-radius: 1em;
+  overflow: hidden;
+  background: #3a2c1c;
+}
+.bs-res-bar > i {
+  background: linear-gradient(90deg, #5cc9d6, #b58cff 55%, #ffb45e);
+}
+.bs-res-v {
+  min-width: 1.8em;
+  text-align: right;
+  font: 800 max(10px, 0.85em) var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.bs-res.full {
+  padding-right: 0.2em;
+  border-color: #ffe27a;
+  animation: bs-full 1.2s ease-in-out infinite alternate;
+}
+@keyframes bs-full {
+  to {
+    box-shadow: 0 0 1.8em rgba(255, 200, 90, 0.85);
+  }
+}
+.bs-res button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 2.5em;
+  margin: -0.3em 0;
+  padding: 0 1em;
+  border-radius: 2em;
+  cursor: pointer;
+  font: inherit;
+  color: #2d1a05;
+  border: 0.1em solid #fff1c4;
+  background: linear-gradient(180deg, #ffeeb8, #f0a93a);
+  box-shadow: 0 0.2em 0 #6b3d08;
+}
+.bs-res button:hover:not(:disabled),
+.bs-res button:focus-visible {
+  background: linear-gradient(180deg, #fff8dc, #ffc25c);
+}
+.bs-res button:disabled {
+  cursor: not-allowed;
+  filter: saturate(0.4) brightness(0.75);
+}
+.bs-res button b {
+  font: 800 1.02em var(--serif);
+  white-space: nowrap;
+}
+.bs-res button small {
+  font: 800 max(10px, 0.82em) var(--sans);
+  color: #5a3208;
+}
+.bs-turnof {
+  position: absolute;
+  z-index: 2;
+  left: max(1.3em, calc(50% - 49em));
+  top: 0.9em;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  height: 2.1em;
+  padding: 0 0.9em 0 0.2em;
+  border-radius: 2em;
+  color: #2d1a05;
+  background: linear-gradient(180deg, #ffeeb8, #dba545);
+  border: 1px solid #fff1c4;
+}
+.bs-turnof img {
+  width: 1.9em;
+  height: 1.9em;
+  object-fit: contain;
+}
+.bs-turnof > b {
+  font: 800 0.98em var(--serif);
+  white-space: nowrap;
+}
+.bs-turnof button {
+  padding: 0.1em 0.7em;
+  border-radius: 1em;
+  cursor: pointer;
+  font: 700 max(10px, 0.82em) var(--sans);
+  color: var(--cream);
+  background: #3a2412;
+  border: 1px solid #7a5530;
+}
+.bs-turnof kbd {
+  font: inherit;
+  opacity: 0.75;
+}
+.bs-battle {
+  --dock: 9.2em;
+}
+.bs-move.crack .bs-move-tag {
+  color: #eaf6ff;
+  background: #1f4a6b;
+  border-color: #9fd8ff;
+}
+.bs-move.meet .bs-move-tag {
+  color: #fff;
+  background: #5b2f8a;
+  border-color: #d6b4ff;
+}
+@media (max-width: 980px), (max-height: 560px) {
+  .bs-battle {
+    --dock: 8em;
+  }
+  .bs-battle[data-pairs] .bs-plate .lv {
+    display: none;
+  }
+  .bs-battle[data-pairs] .bs-plate {
+    width: 14em;
+    padding: 0.25em 0.7em 0.35em 1.9em;
+  }
+  .bs-battle[data-pairs] .bs-field.foe {
+    gap: 2em;
+  }
+  .bs-battle[data-pairs] .bs-field.foe[data-n="1"] .bs-plate {
+    width: 18em;
+  }
+  .bs-res-bar {
+    width: 8em;
+  }
+  .bs-battle[data-pairs] .bs-narr {
+    top: 4.4em;
+    font-size: 1em;
+  }
+}
+@media (max-width: 980px), (max-height: 560px) {
+  .bs-acts .bs-act-i {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 /** Shared commands and every adversary: the twelve normal and elite identities, their summoned objects, the nine bosses and their parts. Names and behaviour adapt the Rush registry into turn semantics; no real-time numbers are imported. */
 import type { EnemyDef } from '../core/types';
 import { S } from './lib';
+import { RIFT_FOES } from './riftFoes';
 
 type Row = Partial<EnemyDef> & Pick<EnemyDef, 'name' | 'role' | 'stats' | 'maxHp' | 'breakMax' | 'abilities' | 'art' | 'source'>;
 const foe = (id: string, r: Row): EnemyDef => ({ id, weak: [], resist: [], boss: false, ...r });
@@ -383,4 +384,4 @@ const list: EnemyDef[] = [
     source: 'Rush: sovereign head',
   }),
 ];
-export const ENEMIES: Record<string, EnemyDef> = Object.fromEntries(list.map(e => [e.id, e]));
+export const ENEMIES: Record<string, EnemyDef> = Object.fromEntries([...list, ...RIFT_FOES].map(e => [e.id, e]));

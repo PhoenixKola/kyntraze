@@ -1,4 +1,5 @@
 import { ENEMIES, type MobKind } from '../content/enemies';
+import { riftCast } from '../content/riftEnemies';
 import { RULES } from '../core/Rules';
 import type { GameState, Enemy } from './GameState';
 import type { Rng } from '../core/random';
@@ -158,7 +159,8 @@ function pickKind(state: GameState, rng: Rng): MobKind {
       return pressureTime(state) > state.nextFlanker && rng.next() < 0.3 ? 'flanker' : 'pursuer';
     }
   }
-  for (const kind of ['bruiser', 'ranged', 'cantor', 'aegis'] as const) {
+  const company = plan.mode === 'classic' ? riftCast(state.seed) : [];
+  for (const kind of ['bruiser', 'ranged', 'cantor', 'aegis', ...company] as const) {
     const def = ENEMIES[kind];
     if (def.elite && boss) continue;
     const ofs = e ? e.fromT - 200 : 0; // endless re-introduces the heavy kinds on a fresh schedule

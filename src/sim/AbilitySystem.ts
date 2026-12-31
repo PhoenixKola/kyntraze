@@ -87,7 +87,7 @@ function aimedSphereTarget(s: GameState, a: { x: number; y: number; d?: number }
   const pt = { x: p.x + a.x * r, y: p.y + a.y * r };
   let best: { x: number; y: number } | null = null;
   let bestScore = -Infinity;
-  const near = s.enemies.filter(e => e.hp > 0 && Math.hypot(e.x - p.x, e.y - p.y) <= SPHERE.maxRange + 40);
+  const near = s.enemies.filter(e => e.hp > 0 && !e.ex?.under && Math.hypot(e.x - p.x, e.y - p.y) <= SPHERE.maxRange + 40);
   for (const e of near) {
     const dp = Math.hypot(e.x - pt.x, e.y - pt.y);
     if (dp > SPHERE.clusterRadius * 0.9) continue;
@@ -107,7 +107,7 @@ function pickSphereTarget(s: GameState): { x: number; y: number } {
   const p = s.player;
   let best: { x: number; y: number } | null = null;
   let bestScore = -Infinity;
-  const near = s.enemies.filter(e => e.hp > 0 && Math.hypot(e.x - p.x, e.y - p.y) <= SPHERE.maxRange);
+  const near = s.enemies.filter(e => e.hp > 0 && !e.ex?.under && Math.hypot(e.x - p.x, e.y - p.y) <= SPHERE.maxRange);
   for (const e of near) {
     let n = 0;
     for (const o of near) if (Math.hypot(o.x - e.x, o.y - e.y) <= SPHERE.clusterRadius) n++;

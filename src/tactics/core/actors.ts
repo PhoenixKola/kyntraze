@@ -10,6 +10,7 @@ import type {
   StatusInst,
   Stats,
   Scale,
+  FieldId,
   EncounterSize,
 } from './types';
 import { HEROES, STATUSES, OVERDRIVE, ENEMIES, ENCOUNTERS } from '../content/index';
@@ -36,7 +37,7 @@ export function rand(s: BattleState): number {
   s.rng = n;
   return v;
 }
-export const statusMul = (a: Actor, key: 'spdMul' | 'dmgMul' | 'basicMul' | 'takenMul'): number =>
+export const statusMul = (a: Actor, key: 'spdMul' | 'dmgMul' | 'basicMul' | 'takenMul' | 'techTaken'): number =>
   a.statuses.reduce((m, st) => m * (STATUSES[st.id][key] ?? 1), 1);
 export const statusWith = <K extends keyof StatusDef>(a: Actor, key: K): StatusInst | undefined =>
   a.statuses.find(st => STATUSES[st.id][key] !== undefined);
@@ -64,6 +65,7 @@ export interface BattleOptions {
   heroes?: Record<string, HeroSetup>;
   scale?: Scale;
   supplies?: Record<string, number>;
+  /** a condition of the ground; an encounter may bring its own */ field?: FieldId;
 }
 /** Distinct known heroes, at most three, ordered front to back. */
 export function normalizeParty(party?: string[]): string[] {

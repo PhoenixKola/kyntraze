@@ -1,6 +1,7 @@
 /** The offline collection: what is owned, what crafting costs, what a won duel pays and the one-time milestones. Pure: every function returns a new save. No money, no random packs. */
 import { capital } from '../../core/format';
 import { CARD, CARDS, isStandard } from '../content/cards';
+import { RIFT } from '../content/cards/rift';
 import { ALL_DECKS, DECKS, deckById, deckCards, deckProblem, maxCopies, type Deck } from '../content/decks';
 import { LEGENDS_HEROES, type HeroId } from '../core/types';
 import type { LegendsSave, Preset } from '../save/save';
@@ -53,9 +54,10 @@ export interface Milestone {
   cards: string[];
   shards: number;
 }
+const HOST = RIFT.map(c => c.id);
 const beyond = (allegiance: string) => {
   const start = starterOwned();
-  return CARDS.filter(c => c.allegiance === allegiance && !start[c.id]).map(c => c.id);
+  return CARDS.filter(c => c.allegiance === allegiance && !start[c.id] && !HOST.includes(c.id)).map(c => c.id);
 };
 export const MILESTONES: readonly Milestone[] = [
   ...HEROES.flatMap(h => [
@@ -90,6 +92,14 @@ export const MILESTONES: readonly Milestone[] = [
     text: 'Win at least one duel with four different heroes.',
     progress: s => [HEROES.filter(h => s.wins[h] > 0).length, 4],
     cards: beyond('neutral'),
+    shards: 0,
+  },
+  {
+    id: 'rift_host',
+    title: 'The Rift host',
+    text: 'Win 5 duels. The creatures of the deeper Rift join your collection.',
+    progress: s => [s.record.wins, 5],
+    cards: HOST,
     shards: 0,
   },
   { id: 'ten_wins', title: 'Seasoned duelist', text: 'Win 10 duels.', progress: s => [s.record.wins, 10], cards: [], shards: 150 },

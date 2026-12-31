@@ -3,12 +3,13 @@ export type StageAction = 'idle' | 'attack' | 'cast' | 'hurt' | 'down';
 export type AnimKind = 'attack' | 'hurt' | 'faint' | 'cast';
 export interface StageAnim {
   side: 0 | 1;
+  /** which fighter of that side; left out, all of them */ i?: number;
   kind: AnimKind;
   n: number;
 }
 
-export const stageAction = (anim: StageAnim | null, side: 0 | 1, fainted: boolean): StageAction => {
+export const stageAction = (anim: StageAnim | null, side: 0 | 1, fainted: boolean, i?: number): StageAction => {
   if (fainted) return 'down';
-  if (!anim || anim.side !== side) return 'idle';
+  if (!anim || anim.side !== side || (anim.i !== undefined && i !== undefined && anim.i !== i)) return 'idle';
   return anim.kind === 'faint' ? 'down' : anim.kind;
 };

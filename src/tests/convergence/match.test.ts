@@ -224,6 +224,7 @@ describe('the trial', () => {
   it('losing costs 2 + floor(round/4) + the winner survivors, capped at 20; a draw costs 1 each', () => {
     const m = newMatch(40),
       s = mine(m);
+    m.rift = 0;
     s.aether = 40;
     setShop(m, ['kai', null, null, null, null]);
     buy(m, 0, 0);

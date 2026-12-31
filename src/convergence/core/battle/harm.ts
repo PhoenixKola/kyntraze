@@ -40,7 +40,7 @@ export function giveEnergy(bt: Battlefield, src: U, dst: U, n: number) {
   dst.energy += g;
   ev(bt, 'energy', { actor: src.uid, target: dst.uid, cell: dst.cell, amount: g, energy: dst.energy });
 }
-export function deal(bt: Battlefield, src: U, dst: U, raw: number, a: { ability?: string; pierce?: number; basic?: boolean }) {
+export function deal(bt: Battlefield, src: U, dst: U, raw: number, a: { ability?: string; pierce?: number; basic?: boolean }): number {
   const pierce = Math.min(0.9, (a.pierce ?? 0) + src.m.pierce / 100),
     adj = adjAllies(bt, dst);
   let def =
@@ -103,6 +103,7 @@ export function deal(bt: Battlefield, src: U, dst: U, raw: number, a: { ability?
     dst.lastUsed = true;
     shield(bt, dst, dst, (dst.max * dst.m.lastStand) / 100);
   }
+  return total;
 }
 export function interrupt(bt: Battlefield, u: U) {
   if (u.phase === 'windup') {

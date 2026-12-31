@@ -5,7 +5,7 @@ import { SHORT } from '../core/pace';
 import { TRAITS } from '../content/synergy';
 import { RELICS, type RelicFamily } from '../content/relics';
 import { DOCTRINES, DOCTRINE_ROUNDS } from '../content/doctrines';
-import { NEUTRALS } from '../content/neutrals';
+import { ALL_NEUTRALS } from '../content/neutrals';
 import { UNITS } from '../content/units';
 import { cvArt } from './kit';
 import { Slice, moveTile } from './Page';
@@ -139,7 +139,7 @@ function cards(tab: LoreTab): Card[] {
       img: `doctrines/${d.id}.webp`,
     }));
   if (tab === 'neutrals')
-    return NEUTRALS.map(n => ({
+    return ALL_NEUTRALS.map(n => ({
       id: n.id,
       name: n.name,
       tag: `Round ${n.round}`,
@@ -154,7 +154,7 @@ const SAY: Record<LoreTab, string> = {
   relics: 'Every unit can carry three.',
   doctrines: 'A lasting rule of your own, three times in a tournament.',
   mechanics: 'What decides a tournament, one idea at a time.',
-  neutrals: 'Six rounds without a rival, and a reward for winning them.',
+  neutrals: 'Six rounds without a rival. One of two encounters waits in each, with a reward for winning.',
 };
 export function Lore({ tab, onUnit }: { tab: LoreTab; onUnit: (id: string) => void }) {
   const all = cards(tab),

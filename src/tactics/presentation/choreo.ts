@@ -274,7 +274,7 @@ export const EXTRA_FX: Record<string, { fx: string; size: number; fall?: boolean
 };
 export const SPEAR_FALL = 'phx/spear';
 /** A mark or a lingering status drawn on its owner while it lasts. */
-export const STATUS_FX: Record<string, { fx: string; size: number; at: 'head' | 'body' | 'ground' | 'copy' }> = {
+export const STATUS_FX: Record<string, { fx: string; size: number; at: 'head' | 'body' | 'ground' | 'copy' | 'dome' }> = {
   brand: { fx: 'b33/af_brand', size: 46, at: 'head' },
   trace: { fx: 'b34/sf_trace', size: 42, at: 'head' },
   oath: { fx: 'b32/vv_seal', size: 46, at: 'head' },
@@ -288,11 +288,17 @@ export const STATUS_FX: Record<string, { fx: string; size: number; at: 'head' | 
   echo: { fx: '', size: 0, at: 'copy' },
   decoy: { fx: '', size: 0, at: 'copy' },
   legion: { fx: '', size: 0, at: 'copy' },
+  buried: { fx: 'tf/fx_mound', size: 190, at: 'ground' },
+  null_dome: { fx: 'tf/fx_dome', size: 230, at: 'dome' },
+  rose_ward: { fx: 'bf/aura-ring', size: 120, at: 'ground' },
+  chained: { fx: 'tf/fx_chain_bind', size: 120, at: 'body' },
+  scorched: { fx: 'tf/fx_embers', size: 110, at: 'ground' },
 };
 
+const PAINTED_TX = new Set(['chain_link', 'chain_hook', 'chain_bind', 'mound', 'dome', 'embers'].map(n => `tf/fx_${n}`));
 /** Painted effects with their own dark tones: drawn opaque, as Rush draws them. Everything else glows (additive). */
 export const isPainted = (key: string) =>
-  key.startsWith('b33/') || key.startsWith('bf/') || key === 'b32/vv_tear' || key === 'b34/ph_front';
+  key.startsWith('b33/') || key.startsWith('bf/') || PAINTED_TX.has(key) || key === 'b32/vv_tear' || key === 'b34/ph_front';
 export const isSequence = (key: string) => /^(fox|phx|vg|ko|ecl)\//.test(key);
 const DIRS: Record<string, [string, string]> = {
   ax: ['art/fx/astra', 'png'],
@@ -317,7 +323,7 @@ const DIRS: Record<string, [string, string]> = {
 export const TX_FX = ['cue_ring', 'cue_target', 'parry', 'barrier', 'perfect', 'warn', 'shock', 'column', 'streak', 'speed']
   .map(n => `tf/fx_${n}`)
   .concat(
-    ['tf/fx_dust', 'tf/fx_ult_sigil', 'tf/fx_link'],
+    ['tf/fx_dust', 'tf/fx_ult_sigil', 'tf/fx_link', ...PAINTED_TX],
     PAINTED_HEROES.map(h => `tf/hit_${h}`),
   );
 /** textures foe attacks draw, whoever is in the party */

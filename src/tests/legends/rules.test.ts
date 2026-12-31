@@ -9,10 +9,10 @@ import { eventsFor, viewFor } from '../../legends/core/view';
 import { act, attack, block, decks, held, pass, play, position, ref, resolve, unit } from './kit';
 
 describe('the live set', () => {
-  it('is exactly 144 unique cards in the agreed distribution, all with art', () => {
-    expect(CARDS.length).toBe(144);
-    expect(new Set(CARDS.map(c => c.id)).size).toBe(144);
-    expect(new Set(CARDS.map(c => c.name)).size).toBe(144);
+  it('is exactly 156 unique cards in the agreed distribution, all with art', () => {
+    expect(CARDS.length).toBe(156);
+    expect(new Set(CARDS.map(c => c.id)).size).toBe(156);
+    expect(new Set(CARDS.map(c => c.name)).size).toBe(156);
     const shape = (a: string) => {
       const l = CARDS.filter(c => c.allegiance === a),
         n = (k: string) => l.filter(c => c.kind === k).length;
@@ -24,7 +24,7 @@ describe('the live set', () => {
         new Set(['deliberate', 'reactive']),
       );
     }
-    expect(shape('neutral')).toEqual([24, 0, 0, 8, 8, 4, 4]);
+    expect(shape('neutral')).toEqual([36, 0, 0, 14, 12, 5, 5]);
     const works = (c: (typeof CARDS)[number]) =>
       JSON.stringify([
         c.kind,
@@ -42,7 +42,7 @@ describe('the live set', () => {
         c.discount,
         c.grant,
       ]);
-    expect(new Set(CARDS.map(works)).size).toBe(144);
+    expect(new Set(CARDS.map(works)).size).toBe(156);
     for (const c of Object.values(CARD).filter(x => isStandard(x.id))) {
       expect(ART.has(c.id), `${c.id} art`).toBe(true);
       expect(c.cost >= 1 && c.cost <= 10, c.id).toBe(true);
@@ -56,19 +56,27 @@ describe('the live set', () => {
         .sort(),
     ).toEqual(['kai+ren', 'kai+sora', 'kai+vex', 'ren+sora', 'ren+vex', 'sora+vex']);
   });
+  /** the attack and health of what a card brings along */
+  const hatched = (c: (typeof CARDS)[number]) =>
+    [...(c.effects ?? []), ...(c.triggers ?? []).flatMap(t => t.effects)].flatMap(e =>
+      e.op === 'spawn' ? [{ atk: CARD[e.card].atk, hp: CARD[e.card].hp }] : [],
+    );
   it('states in its text only numbers that its data holds', () => {
     for (const c of Object.values(CARD).filter(x => isStandard(x.id))) {
       for (const [text, data] of [
-        [c.text, [c.effects, c.triggers, c.aura, c.discount === undefined ? null : { discount: c.discount }, c.grant, c.targets]],
+        [
+          c.text,
+          [c.effects, c.triggers, c.aura, c.discount === undefined ? null : { discount: c.discount }, c.grant, c.targets, hatched(c)],
+        ],
         [c.boost?.text ?? '', [c.boost?.effects]],
       ] as const)
         for (const n of text.match(/\d+/g) ?? [])
-          expect(new RegExp(`:${n}(?!\\d)`).test(JSON.stringify(data)), `${c.id} says ${n}`).toBe(true);
+          expect(new RegExp(`:-?${n}(?!\\d)`).test(JSON.stringify(data)), `${c.id} says ${n}`).toBe(true);
     }
   });
   it('builds four legal mono-allegiance starter decks and refuses bad ones', () => {
     expect(DECKS.map(d => d.id)).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']);
-    expect(MIXED.length).toBe(5);
+    expect(MIXED.length).toBe(6);
     for (const d of MIXED) {
       const cards = deckCards(d);
       expect(deckProblem(cards), d.name).toBeNull();

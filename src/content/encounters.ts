@@ -31,6 +31,13 @@ export const THREAT_COST: Record<MobKind, number> = {
   phase_harrier: 2.5,
   singularity_husk: 4.5,
   halo_sigil: 0,
+  cinder_mortar: 4.5,
+  chain_warden: 6,
+  shard_brood: 4,
+  rift_burrower: 4.5,
+  pulse_mender: 4,
+  null_herald: 9,
+  shardling: 0.5,
 };
 /** Budget (threat points) over run time in seconds, linearly interpolated. */
 export const THREAT_CURVE: readonly (readonly [number, number])[] = [

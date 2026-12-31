@@ -51,7 +51,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.7em;
+  gap: 0.5em;
   height: 5.6em;
   padding: 0.35em 0.8em 0.75em 0.65em;
   text-align: left;
@@ -104,8 +104,8 @@
   filter: brightness(0.55) saturate(0.6);
 }
 .bs-move-gem {
-  width: 3.3em;
-  height: 3.3em;
+  width: 2.9em;
+  height: 2.9em;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -133,7 +133,7 @@
   min-width: 0;
 }
 .bs-move-b > b {
-  font: 800 1.25em / 1.15 var(--serif);
+  font: 800 1.16em / 1.2 var(--serif);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -234,7 +234,7 @@
 }
 .bs-acts {
   display: grid;
-  grid-template-columns: repeat(6, 3.75em);
+  grid-template-columns: repeat(6, 3.4em);
   grid-auto-rows: 2.5em;
   gap: 0.6em 0.35em;
 }
@@ -436,6 +436,9 @@
   .bs-act-i svg {
     width: 1.2em;
     height: 1.2em;
+  }
+  .bs-act > .bs-key {
+    display: none;
   }
 }
 @media (max-width: 760px) {

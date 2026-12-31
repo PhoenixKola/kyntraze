@@ -3,7 +3,7 @@ export type Side = 0 | 1;
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
 
 export const RULES = {
-  version: 6,
+  version: 7,
   call: 8,
   /** most and fewest cards in a deck */ deck: 40,
   deckMin: 30,
@@ -74,6 +74,8 @@ export type Effect =
   | { op: 'draw'; amount: number }
   | { op: 'reserve'; amount: number }
   | { op: 'counter' }
+  /** new units from outside the deck, into the free slots from left to right */
+  | { op: 'spawn'; card: string; n: number }
   | { op: 'mimic' };
 export type When =
   | 'summon'
@@ -154,6 +156,7 @@ export interface CardDef {
     effects: Effect[];
   };
   signature?: boolean;
+  /** made by other cards only: never in a deck, a hand or a discard pile */ token?: boolean;
   /** a champion call: once spent, this champion card goes back into the deck */ recall?: string;
   /** an adventure upgrade variant: the standard card it was made from (never deckable in a standard duel) */ base?: string;
   /** the hologram that rises from a unit card */ actor?:

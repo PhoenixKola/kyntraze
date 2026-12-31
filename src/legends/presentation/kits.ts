@@ -40,6 +40,17 @@ export const KITS: Record<string, Kit> = {
   vex_f2: { clip: 'Strike4', fx: 'vg/v_cut', size: 200, tint: 0xd5dae2 },
   vex_od: { clip: 'Strike4', fx: 'vg/v_erupt', size: 220, tint: 0xc9b8ff },
 };
+/** the Rift host fights with its own colours and blows; `clip` is only read for heroes */
+const rift = (fx: string, size: number, tint: number): Kit => ({ clip: 'Idle', fx, size, tint });
+Object.assign(KITS, {
+  n_mender: rift('bf/prism-hit', 120, 0xff8ac8),
+  n_mortar: rift('ren/rs_impact', 170, 0xff9a4a),
+  n_brood: rift('bf/shield-block', 140, 0xd060ff),
+  n_shardling: rift('bf/shield-block', 95, 0xff5aa8),
+  n_warden: rift('vg/r_fangcut', 180, 0xff5a4a),
+  n_burrower: rift('bf/rupture-burst', 170, 0x5fe0c8),
+  n_herald: rift('bf/shock-ring', 200, 0xa88cff),
+});
 /** A Technique's own spectacle, over the ordinary cast: where it appears and how it moves. */
 export interface Show {
   fx: string;
@@ -68,6 +79,9 @@ export const SHOWS: Record<string, Show> = {
   vex_horizon: { fx: 'vg/v_cut', size: 230, mode: 'target' },
   vex_domain: { fx: 'vg/v_ring', size: 300, mode: 'ground' },
   vex_severance: { fx: 'vg/r_portal', size: 200, mode: 'target' },
+  n_shell: { fx: 'ren/rs_meteor', size: 190, mode: 'fall' },
+  n_hook: { fx: 'vg/r_fangcut', size: 170, mode: 'beam' },
+  n_toll: { fx: 'bf/shock-ring', size: 190, mode: 'ground' },
   astra_shards: { fx: 'ax/x_shards', size: 180, mode: 'target' },
   astra_crush: { fx: 'ax/crush_ring', size: 210, mode: 'target' },
   astra_blades: { fx: 'ax/orbit_blade', size: 170, mode: 'sweep' },

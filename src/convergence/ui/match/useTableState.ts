@@ -1,7 +1,7 @@
 import type { Acc, BodyProps } from './shared';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { NEAR_CELLS } from '../../core/hex';
-import { neutralFor } from '../../content/neutrals';
+import { neutralAt } from '../../core/pace';
 import type { BattleResult } from '../../core/battle/shared';
 import type { MatchRecord } from '../../core/progress';
 import type { ViewUnit } from '../../presentation/Actor';
@@ -39,7 +39,7 @@ export function useTableState({ p, api }: { p: BodyProps; api: StageApi }) {
     [hover, setHover] = useState<number>(-1),
     [cursor, setCursor] = useState<number>(NEAR_CELLS[17]),
     [drag, setDrag] = useState<null | { uid: number; x: number; y: number; hud: boolean }>(null);
-  const [banner, setBanner] = useState<string | null>(p.banner ?? `ROUND 1 · ${neutralFor(1)?.name.toUpperCase() ?? ''}`),
+  const [banner, setBanner] = useState<string | null>(p.banner ?? `ROUND 1 · ${neutralAt(m, 1)?.name.toUpperCase() ?? ''}`),
     [result, setResult] = useState<BattleResult | null>(null),
     [confirmSell, setConfirmSell] = useState(false),
     [sale, setSale] = useState<{ back: SaleUndo; name: string } | null>(null),

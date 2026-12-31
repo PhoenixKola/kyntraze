@@ -7,7 +7,7 @@ import { SPECIES, SPECIES_BY_ID, learnset } from '../content/species';
 import { DUEL_LEVEL } from '../core/stats';
 import type { Creature } from '../core/types';
 
-export const BEASTS_PROTOCOL = 1,
+export const BEASTS_PROTOCOL = 2,
   BEASTS_PATH = '/beasts',
   MAX_FRAME = 4096,
   TEAM_SIZE = 4;
@@ -96,7 +96,7 @@ export function fightersFor(team: TeamEntry[], tag: string): Fighter[] {
   });
 }
 
-export type NetCmd = Extract<Command, { t: 'move' | 'brace' | 'switch' }>;
+export type NetCmd = Extract<Command, { t: 'move' | 'brace' | 'switch' | 'cover' | 'joint' | 'assist' | 'wait' }>;
 export interface RoomPlayer {
   name: string;
   connected: boolean;
@@ -117,7 +117,7 @@ export type ClientMsg =
   | { t: 'leave' }
   | { t: 'team'; team: TeamEntry[] }
   | { t: 'ready'; ready: boolean }
-  | { t: 'cmd'; turn: number; cmd: NetCmd }
+  | { t: 'cmd'; turn: number; cmd: NetCmd[] }
   | { t: 'replace'; turn: number; idx: number };
 export type ErrCode =
   | 'version'
@@ -140,6 +140,27 @@ export type ServerMsg =
   | { t: 'sync'; state: BattleState; names: [string, string]; deadline: number | null }
   | { t: 'error'; code: ErrCode; msg: string };
 
+/** One order as the server accepts it: only known fields, only small whole numbers. */
+function order(x: unknown): NetCmd | null {
+  const c = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>,
+    small = (v: unknown, n: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < n,
+    at = small(c.at, 2) ? { at: c.at as 0 | 1 } : {};
+  switch (c.t) {
+    case 'brace':
+    case 'cover':
+    case 'assist':
+    case 'wait':
+      return { t: c.t };
+    case 'joint':
+      return { t: 'joint', ...at };
+    case 'move':
+      return small(c.slot, 4) ? { t: 'move', slot: c.slot as number, ...at, ...(c.ally === true ? { ally: true } : {}) } : null;
+    case 'switch':
+      return small(c.to, TEAM_SIZE) ? { t: 'switch', to: c.to as number } : null;
+    default:
+      return null;
+  }
+}
 export function parseClient(text: string): ClientMsg | null {
   if (text.length > MAX_FRAME) return null;
   let m: unknown;
@@ -175,14 +196,9 @@ export function parseClient(text: string): ClientMsg | null {
     case 'ready':
       return typeof o.ready === 'boolean' ? { t: 'ready', ready: o.ready } : null;
     case 'cmd': {
-      const c = o.cmd as Record<string, unknown> | undefined;
-      if (!int(o.turn) || !c) return null;
-      if (c.t === 'brace') return { t: 'cmd', turn: o.turn as number, cmd: { t: 'brace' } };
-      if (c.t === 'move' && Number.isInteger(c.slot) && (c.slot as number) >= 0 && (c.slot as number) < 4)
-        return { t: 'cmd', turn: o.turn as number, cmd: { t: 'move', slot: c.slot as number } };
-      if (c.t === 'switch' && Number.isInteger(c.to) && (c.to as number) >= 0 && (c.to as number) < TEAM_SIZE)
-        return { t: 'cmd', turn: o.turn as number, cmd: { t: 'switch', to: c.to as number } };
-      return null;
+      if (!int(o.turn) || !Array.isArray(o.cmd) || o.cmd.length < 1 || o.cmd.length > 2) return null;
+      const cmd = o.cmd.map(order);
+      return cmd.every((c): c is NetCmd => !!c) ? { t: 'cmd', turn: o.turn as number, cmd } : null;
     }
     case 'replace':
       return int(o.turn) && Number.isInteger(o.idx) && (o.idx as number) >= 0 && (o.idx as number) < TEAM_SIZE
@@ -210,6 +226,7 @@ export function viewEvents(evs: Ev[], seat: 0 | 1): Ev[] {
   return evs.map(e => {
     const c = { ...e } as Record<string, unknown>;
     if ('side' in c) c.side = flip(c.side as 0 | 1);
+    if ('toSide' in c) c.toSide = flip(c.toSide as 0 | 1);
     if (c.k === 'end' && c.winner !== 'draw') c.winner = flip(c.winner as 0 | 1);
     return c as unknown as Ev;
   });

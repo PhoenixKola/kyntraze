@@ -1,3 +1,5 @@
+import { RIFT_KINDS } from '../../content/riftEnemies';
+import { RIFT_FX_ART } from './realm/RiftFx';
 /** B22 production art (ImageGen, green-keyed by scripts/b22-art-process.py) loaded as `b22-<name>`; a missing file just leaves the procedural fallback in place. */
 /** B23: moderate / severe damage decals for the seven realm bosses (art/b22/damage, fitted to each boss sprite by scripts/b23-dmg-slice.py). */
 const BOSS_DMG_KINDS = ['castellan', 'regent', 'oathkeeper', 'mirror_tyrant', 'chronophage', 'hollow_choir', 'sovereign'] as const;
@@ -9,6 +11,7 @@ export const DEATH_STRIP_KINDS = [
   'rift_mimic',
   'phase_harrier',
   'singularity_husk',
+  ...RIFT_KINDS,
 ] as const;
 export const B22_ART = [
   ...DEATH_STRIP_KINDS.flatMap(k => [0, 1, 2, 3, 4, 5].map(i => `${k}_d${i}`)),
@@ -64,6 +67,9 @@ export const B22_ART = [
     'sovpart_1',
     'sovpart_2',
   ].flatMap(k => Array.from({ length: 8 }, (_, i) => `${k}_f${i}`)),
+  ...RIFT_KINDS,
+  ...RIFT_KINDS.flatMap(k => Array.from({ length: 8 }, (_, i) => `${k}_f${i}`)),
+  ...RIFT_FX_ART,
   'fx_ult0',
   ...Array.from({ length: 8 }, (_, i) => `relic_${i}`),
   'ult_0',

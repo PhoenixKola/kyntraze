@@ -847,8 +847,10 @@ const DRAFTS: Draft[] = [
           'time',
           10,
           [
-            { kind: 'phase_harrier', n: 4 },
-            { kind: 'rift_mimic', n: 3 },
+            { kind: 'phase_harrier', n: 3 },
+            { kind: 'rift_burrower', n: 1 },
+            { kind: 'cinder_mortar', n: 1 },
+            { kind: 'rift_mimic', n: 2 },
           ],
           false,
           'THE FIRST KNOT',

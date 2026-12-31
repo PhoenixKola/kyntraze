@@ -81,8 +81,8 @@ const hit = (s: BattleState, a: Actor, ability: string, target: string) => {
 describe('adversary content', () => {
   const normal = Object.values(ENEMIES).filter(e => !e.boss && !e.part && e.id !== 'halo_sigil'),
     bosses = Object.values(ENEMIES).filter(e => e.boss);
-  it('has the twelve normal and elite identities, nine bosses and four realms', () => {
-    expect(normal).toHaveLength(12);
+  it('has the twelve normal and elite identities, the seven of the Rift host, nine bosses and four realms', () => {
+    expect(normal).toHaveLength(19);
     expect(bosses).toHaveLength(9);
     expect(ARENA_IDS).toEqual(['gloam', 'ashen', 'aetherfall', 'paradox']);
     for (const e of normal) expect(e.abilities.length, e.id).toBeGreaterThanOrEqual(2);
@@ -102,6 +102,7 @@ describe('adversary content', () => {
         b.id,
       ).toHaveLength(1);
     const used = new Set(ENCOUNTER_IDS.flatMap(id => ENCOUNTERS[id].sizes.flatMap(z => z.enemies)));
+    for (const id of [...used]) if (ENEMIES[id].hatch) used.add(ENEMIES[id].hatch.enemy);
     for (const e of normal) expect(used.has(e.id), `${e.id} appears in a fight`).toBe(true);
   });
   it('every foe has packed art, a portrait, a staging for each move and a place to stand', () => {

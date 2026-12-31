@@ -127,10 +127,10 @@ describe('friend duel server', () => {
     expect(sa.state.sides[0].fighters.every(f => f.level === 25)).toBe(true);
     const ua = a.wait('update'),
       ub = b.wait('update');
-    a.send({ t: 'cmd', turn: 1, cmd: { t: 'move', slot: 0 } });
+    a.send({ t: 'cmd', turn: 1, cmd: [{ t: 'move', slot: 0, at: 0 }, { t: 'brace' }] });
     await new Promise(r => setTimeout(r, 120));
     expect(a.log.filter(m => m.t === 'update')).toHaveLength(0);
-    b.send({ t: 'cmd', turn: 1, cmd: { t: 'brace' } });
+    b.send({ t: 'cmd', turn: 1, cmd: [{ t: 'brace' }, { t: 'cover' }] });
     const [x, y] = [await ua, await ub];
     expect(x.state.turn).toBe(2);
     expect(y.state.turn).toBe(2);
@@ -149,10 +149,10 @@ describe('friend duel server', () => {
   it('rejects illegal and stale commands', async () => {
     const { a, b } = await table();
     const e = a.wait('error');
-    a.send({ t: 'cmd', turn: 1, cmd: { t: 'switch', to: 0 } });
+    a.send({ t: 'cmd', turn: 1, cmd: [{ t: 'switch', to: 0 }, { t: 'brace' }] });
     expect((await e).code).toBe('reject');
     const e2 = a.wait('error');
-    a.send({ t: 'cmd', turn: 5, cmd: { t: 'brace' } });
+    a.send({ t: 'cmd', turn: 5, cmd: [{ t: 'brace' }, { t: 'cover' }] });
     expect((await e2).code).toBe('reject');
     a.ws.close();
     b.ws.close();
@@ -160,7 +160,7 @@ describe('friend duel server', () => {
   it('auto-plays a missing command when the clock runs out', async () => {
     const { a, b } = await table();
     const ub = b.wait('update', 3000);
-    a.send({ t: 'cmd', turn: 1, cmd: { t: 'brace' } });
+    a.send({ t: 'cmd', turn: 1, cmd: [{ t: 'brace' }, { t: 'cover' }] });
     const u = await ub;
     expect(u.state.turn).toBe(2);
     a.ws.close();
@@ -221,6 +221,6 @@ describe('friend duel server', () => {
     );
     expect(viewState(viewState(s, 1), 1)).toEqual(s);
     expect(viewState(s, 1).sides[0].name).toBe('B');
-    expect(viewEvents(viewEvents([{ id: 1, k: 'brace', side: 0 }], 1), 1)).toEqual([{ id: 1, k: 'brace', side: 0 }]);
+    expect(viewEvents(viewEvents([{ id: 1, k: 'brace', side: 0, i: 0 }], 1), 1)).toEqual([{ id: 1, k: 'brace', side: 0, i: 0 }]);
   });
 });

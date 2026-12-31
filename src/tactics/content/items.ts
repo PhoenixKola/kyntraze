@@ -7,7 +7,26 @@ export type Rarity = 'common' | 'rare' | 'relic';
 export const SLOTS: readonly Slot[] = ['focus', 'armor', 'charm'];
 export const SLOT_NAME: Record<Slot, string> = { focus: 'Weapon focus', armor: 'Armour', charm: 'Talisman' };
 export type PerkId =
-  'breaker' | 'weakness' | 'keen' | 'bulwark' | 'laststand' | 'warded' | 'kindled' | 'surge' | 'familiar' | 'link' | 'zenith';
+  'breaker' | 'weakness' | 'keen' | 'bulwark' | 'laststand' | 'warded' | 'kindled' | 'surge' | 'familiar' | 'link' | 'zenith' | TalentPerk;
+/** perks only talents give */
+export type TalentPerk =
+  | 'opener'
+  | 'executioner'
+  | 'momentum'
+  | 'unyielding'
+  | 'counterstrike'
+  | 'vampiric'
+  | 'awaken'
+  | 'enduring'
+  | 'resonance'
+  | 'markmaster'
+  | 'rally'
+  | 'precision'
+  | 'alert'
+  | 'afterglow'
+  | 'bastion'
+  | 'overflow'
+  | 'finisher';
 export const PERKS: Record<PerkId, string> = {
   breaker: 'Breaks guards 20% faster',
   weakness: '+15% damage against a weakness',
@@ -20,6 +39,23 @@ export const PERKS: Record<PerkId, string> = {
   familiar: 'Familiar assists hit 35% harder',
   link: 'Adds 5 to every Link gain this hero causes',
   zenith: 'Starts battle with 30 Ultimate charge',
+  opener: 'The first damaging move of a battle deals 30% more',
+  executioner: '+20% damage against foes below 35% HP',
+  momentum: 'Every damaging move in a row adds 6% damage, up to 24%. Being hurt ends the run',
+  unyielding: 'Once per battle, survives a fatal blow with 1 HP',
+  counterstrike: 'Counters hit 50% harder',
+  vampiric: 'Basic attacks heal 12% of the damage they deal',
+  awaken: 'Transforming takes less than half the usual time',
+  enduring: 'Forms last one more action and drain a quarter less Drive',
+  resonance: 'A move that hits a weakness returns 8 Energy',
+  markmaster: '+12% damage against foes under any mark, burn or weakening',
+  rally: 'Guarding also heals the weakest ally by 8%',
+  precision: 'Perfectly timed attacks deal 10% more and give 6 Drive',
+  alert: 'The first turn of a battle comes in half the time',
+  afterglow: 'Breaking a guard gives 15 Energy and 15 Drive',
+  bastion: 'Guarding raises a shield worth 10% of max HP',
+  overflow: 'Overdrive lasts one more action',
+  finisher: 'Ultimates deal 20% more damage',
 };
 /** fractions of the hero's level stats; crit is added as is */
 export interface Bonus {

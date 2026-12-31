@@ -1,5 +1,6 @@
 /** B22 INTERIM ART: the two realm arenas, the six realm enemies and the seven new bosses are drawn procedurally here (Phaser Graphics) until ImageGen / Blender sprite sets ship. Everything is a pure read of the authoritative sim state; nothing here decides damage. The hazard drawing follows the exact hit shapes (circle / cone / lane / rect) so what is drawn is what hurts. */
 import { RealmFoes } from './realm/RealmFoes';
+import { RiftFx } from './realm/RiftFx';
 import { isPainted } from '../../characters/painted';
 import Phaser from 'phaser';
 import type { FlashTrack } from './hitFlash';
@@ -60,6 +61,7 @@ const LF_HAZ: Record<string, number> = {
 };
 export class B22Overlay {
   readonly foes = new RealmFoes(this);
+  private readonly rift: RiftFx;
   private readonly haz: Phaser.GameObjects.Graphics;
   private readonly hazA: Phaser.GameObjects.Graphics;
   private readonly act: Phaser.GameObjects.Graphics;
@@ -82,6 +84,7 @@ export class B22Overlay {
   private ghosts: { dk?: string; im: Phaser.GameObjects.Image; t: number; dur: number }[] = [];
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
+    this.rift = new RiftFx(scene);
     this.nul = scene.add.graphics().setVisible(false);
     this.haz = scene.add.graphics().setDepth(5.55);
     this.hazA = scene.add.graphics().setDepth(5.56).setBlendMode(Phaser.BlendModes.ADD);
@@ -122,7 +125,7 @@ export class B22Overlay {
     // ---- hazards (every shape the sim can resolve)
     const T = teleLayers(this.scene);
     for (const h of s.hazards) {
-      if (drawnByClassic(s, h)) continue;
+      if (h.tag === 'mortar_fire' || drawnByClassic(s, h)) continue;
       const prog = Math.max(0, Math.min(1, 1 - h.delay / Math.max(0.01, h.total))),
         c = this.hazardColor(h),
         live = h.fired && (h.activeLeft ?? 0) > 0,
@@ -510,10 +513,12 @@ export class B22Overlay {
       }
     }
     this.nul.clear();
+    this.rift.update(s, dt, this.clock, reduced);
   }
   /** B23: a boss's real HP fraction and phase pick a damage decal (moderate / severe) drawn with the sprite's own transform; cosmetic only, never targetable. */
   dmgImgs = new Map<number, Phaser.GameObjects.Image>();
   destroy() {
+    this.rift.destroy();
     this.pops.forEach(p => p.im.destroy());
     for (const im of this.imgs.values()) im.destroy();
     for (const d of this.dmgImgs.values()) d.destroy();

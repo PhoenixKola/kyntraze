@@ -15,7 +15,7 @@ import { type BranchId, type Slot, BRANCH_BY_ID, BRANCH_RULES, branchesFor } fro
 import { eligibleLegendaries, type LegendaryId } from '../b22/legendary';
 import { normalize } from '../core/Math';
 
-const alive = (e: Enemy) => e.hp > 0;
+const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under;
 const FX_CAP = 40,
   ZONE_CAP = 12,
   BOSS_FX_FRAC = 0.045;

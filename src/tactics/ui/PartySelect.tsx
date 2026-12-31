@@ -6,7 +6,7 @@ import { normalizeParty } from '../core/actors';
 import { CONTRACT_BY_ID, DIFFICULTY } from '../content/contracts';
 import { blankProfile, hasUltimate, levelOf, milestoneFor, requirementText, unlockedForms, type Profile } from '../progression/profile';
 import { portraitUrl } from '../presentation/views';
-import { Face, Page, Painting } from './Kit';
+import { Face, Ground, Page, Painting } from './Kit';
 import { art } from './format';
 import { usePad } from './usePad';
 
@@ -282,6 +282,7 @@ export function PartySelect({
             ))}
           </ul>
         </div>
+        <Ground field={enc.field} long />
         <p className={`unlock ${locked ? 'locked' : ''}`} data-testid="tx-unlock">
           {!form.id ? (
             'Always available. Transform during the battle once Drive is high enough.'

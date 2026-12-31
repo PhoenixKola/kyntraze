@@ -4,7 +4,7 @@ import type { Mods } from '../../content/mods';
 import type { UnitDef, Status } from '../../content/units';
 
 export const CAP_TICKS = 600;
-export const RULES_VERSION = 'cv-0.3';
+export const RULES_VERSION = 'cv-0.4';
 export interface BattleSpec {
   uid: number;
   def: string;
@@ -114,6 +114,7 @@ export interface U {
   real: boolean;
   owner: number;
   ttl: number;
+  /** a young one that outlives the unit it came from */ orphan: boolean;
   lastUsed: boolean;
   /** B58 forms: base unit, current form def, hero id, stage, Resonance, hp/atk before the form multiplier, mods before the form, partner index, Bond (hero side), merged flag, Overdrive end tick, reform request tick, brand fuse */
   base: UnitDef;

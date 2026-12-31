@@ -2,6 +2,7 @@ import { type EnemySound, type BossSound, ENEMY_MIX, BOSS_MIX, ARENA_MIX } from 
 import {
   B22Sfx,
   B22_EVENT_SFX,
+  RIFT_SFX,
   EVENT_SFX,
   RIVAL_SFX,
   famSfx,
@@ -17,6 +18,7 @@ import {
 import type { EnemyEvent, GameState } from '../../sim/GameState';
 import type { AbilityAudio } from './abilityAudio';
 
+import { isRiftKind } from '../../content/riftEnemies';
 /** Sounds of enemies, bosses and the newer arenas. */
 export class FoeVoice {
   constructor(private readonly audio: AbilityAudio) {}
@@ -37,6 +39,12 @@ export class FoeVoice {
         'boss',
         g,
       );
+      return;
+    }
+    if ((isRiftKind(ev.enemy) || ev.tag === 'mortar_shell') && ev.kind !== 'enemy_death') {
+      const r = (ev.tag && RIFT_SFX[ev.tag]) || RIFT_SFX[`${ev.enemy}:${ev.kind}`],
+        d = Math.hypot(ev.x - px, ev.y - py);
+      if (r && ev.kind !== 'hazard_warn' && d <= ENEMY_MIX.hearRange) this.b22Play(r, Math.max(0.25, 1 - d / ENEMY_MIX.hearRange));
       return;
     }
     const boss =
@@ -143,6 +151,7 @@ export class FoeVoice {
     src.start(0);
   }
   b22Enemy(ev: { kind: string; enemy: string; tag?: string }) {
+    if (isRiftKind(ev.enemy)) return;
     const realm = [
       'sky_lancer',
       'halo_scribe',

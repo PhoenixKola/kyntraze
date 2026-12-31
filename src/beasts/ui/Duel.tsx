@@ -106,7 +106,12 @@ export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () 
     const foe = { ...side('Practice Rival', foeIds, 'p'), kind: 'trainer' as const, skill };
     setOutcome(null);
     setLive({
-      state: newBattle(side(name || 'You', picked, 'm'), foe, defaultRules({ itemLimit: 0, maxTurns: 40 }), seed),
+      state: newBattle(
+        side(name || 'You', picked, 'm'),
+        foe,
+        defaultRules({ itemLimit: 0, maxTurns: 40, size: 2, timing: journal?.options.timing ?? 'on' }),
+        seed,
+      ),
       key: ++keyRef.current,
       mail: null,
       names: [name, 'Practice Rival'],
@@ -127,7 +132,7 @@ export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () 
     () =>
       live?.net && live.mail
         ? {
-            sendCmd: (turn: number, cmd: Command) => live.net!.send({ t: 'cmd', turn, cmd: cmd as never }),
+            sendCmd: (turn: number, cmd: Command[]) => live.net!.send({ t: 'cmd', turn, cmd: cmd as never }),
             sendReplace: (turn: number, idx: number) => live.net!.send({ t: 'replace', turn, idx }),
             next: () => live.mail!.next(),
             get deadline() {
@@ -220,7 +225,7 @@ export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () 
                   <CreatureImg key={id} id={id} scale />
                   <span>
                     <b>{SPECIES_BY_ID[id].name}</b>
-                    <small>{i ? AFF_NAME[SPECIES_BY_ID[id].aff] : 'Fights first'}</small>
+                    <small>{i > 1 ? 'In reserve' : 'Fights first'}</small>
                   </span>
                 </button>
               ) : (
@@ -234,7 +239,7 @@ export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () 
         {mode === 'practice' ? (
           <>
             <h2>Practice duel</h2>
-            <p>A rival led by the computer, with four creatures of its own.</p>
+            <p>Two against two, with two more in reserve. The computer leads the other side.</p>
             <div className="bm-skill" role="radiogroup" aria-label="Rival skill" onKeyDown={walk}>
               {([1, 2, 3] as const).map(n => (
                 <button
@@ -259,7 +264,7 @@ export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () 
             {net?.link !== 'open' ? (
               <>
                 <h2>Duel a friend</h2>
-                <p>One of you opens a table and shares its code. The other one joins with it.</p>
+                <p>Two creatures of each side fight at once, two more wait. One of you opens a table and shares its code.</p>
                 <label className="bm-name">
                   <span>Your name</span>
                   <input

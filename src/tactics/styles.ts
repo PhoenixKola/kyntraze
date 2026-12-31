@@ -7,6 +7,7 @@ import './css/study.css';
 import './css/menus.css';
 import './css/title.css';
 import './css/camp.css';
+import './css/talents.css';
 import './css/quests.css';
 import './css/world.css';
 import './css/battle-end.css';

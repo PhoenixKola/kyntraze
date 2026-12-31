@@ -1,3 +1,4 @@
+import { riftArmor, riftDeath } from './RiftEnemies';
 import { countKill } from './Streak';
 import { installDamageRules } from './damage';
 import { kaiFinish } from './kaiFinish';
@@ -127,6 +128,8 @@ function shieldFaces(state: GameState, e: Enemy, arcDeg: number): boolean {
   return dx * f >= d * Math.cos((arcDeg * Math.PI) / 180);
 }
 
+/** Too heavy to be knocked out of step by an ordinary hit. */
+const STEADY: ReadonlySet<string> = new Set(['citadel_bulwark', 'cinder_mortar', 'null_herald']);
 /** Kills are worth more as the run goes on: the late game thins out (boss mob caps, tougher enemies) but the level-up cadence holds. */
 export const xpTimeScale = (t: number) => 1 + t / 400;
 export function damageEnemy(state: GameState, enemy: Enemy, damage: number, opts?: HitOpts): boolean {
@@ -178,6 +181,10 @@ export function damageEnemy(state: GameState, enemy: Enemy, damage: number, opts
       }
     }
     if (enemy.kind === 'phase_harrier' && enemy.mode === 'recover') dmg *= 1.25; // left open after its strike
+    const rift = riftArmor(state, enemy, dmg);
+    if (!rift) return false;
+    dmg = rift.dmg;
+    blocked ||= rift.blocked;
   }
   dmg = b22PreDamage(state, enemy, dmg, opts);
   const had = enemy.hp;
@@ -208,7 +215,7 @@ export function damageEnemy(state: GameState, enemy: Enemy, damage: number, opts
         enemy.blockT = state.time;
         pushEnemyEvent(state, 'enemy_hurt', enemy, 0, 0);
       }
-    } else if (enemy.kind !== 'bruiser' && enemy.kind !== 'aegis' && enemy.kind !== 'citadel_bulwark') enemy.stagger = 0.12;
+    } else if (enemy.kind !== 'bruiser' && enemy.kind !== 'aegis' && !STEADY.has(enemy.kind)) enemy.stagger = 0.12;
     return false;
   }
   pushEnemyEvent(state, 'enemy_death', enemy, enemy.aimX, enemy.aimY, boss && !enemy.part ? 'boss' : enemy.part ? 'part' : undefined);
@@ -232,6 +239,7 @@ export function damageEnemy(state: GameState, enemy: Enemy, damage: number, opts
     if (kaiKill) kaiFinish(state, enemy, opts);
     return true;
   }
+  riftDeath(state, enemy);
   const d = ENEMIES[enemy.kind as keyof typeof ENEMIES];
   if (d.xp > 0 && state.pickups.length < RULES.maxPickups)
     addPickup(state, {

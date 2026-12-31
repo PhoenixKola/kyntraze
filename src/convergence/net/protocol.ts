@@ -10,7 +10,7 @@ import { UNITS } from '../content/units';
 import { RELICS } from '../content/relics';
 import { DOCTRINES } from '../content/doctrines';
 
-export const CV_PROTOCOL = 1;
+export const CV_PROTOCOL = 2;
 export const CV_PATH = '/convergence';
 /** Largest frame a client may send, in UTF-8 bytes (the biggest real message is a ~120 byte intent). */
 export const MAX_FRAME = 1024;
@@ -158,6 +158,7 @@ export interface Stats {
 export interface View {
   rev: number;
   round: number;
+  rift: number;
   roundCap: number;
   phase: 'prep' | 'combat' | 'results' | 'over' /** absolute server time (ms) the current phase ends, or null */;
   deadline: number | null;

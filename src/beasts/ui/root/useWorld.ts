@@ -7,7 +7,9 @@ import * as story from '../../content/story';
 import { SPECIES_BY_ID } from '../../content/species';
 import { ITEM } from '../../content/items';
 import { addItem, type Journal } from '../../core/progress';
-import { availableOpponent, hasFlag, setFlag, zoneOpen } from '../../core/session';
+import { availableOpponent, denCreatures, hasFlag, setFlag, zoneOpen } from '../../core/session';
+import { denReady, enterDen } from '../../core/hunt';
+import { Rng, hash32 } from '../../core/rng';
 import { areaOf } from '../../world/areaData';
 import type { Exit, Spot } from '../../world/areas';
 import type { Pt } from '../../world/walk';
@@ -44,7 +46,7 @@ export function useWorld({ journey, battles }: { journey: Journey; battles: Batt
     setMenu,
     enterWorld,
   } = journey;
-  const { startOpponent } = battles;
+  const { startOpponent, startWild } = battles;
   // ---------- world interactions
   const spotVisible = useCallback(
     (s: Spot) => {
@@ -71,7 +73,7 @@ export function useWorld({ journey, battles }: { journey: Journey; battles: Batt
     (s: Spot) => {
       const j = jr.current!;
       if (s.opponent && s.kind !== 'rematch') return j.beaten.includes(s.opponent) && s.kind !== 'academy';
-      if (s.kind === 'secret') return j.secrets.includes(s.secret!);
+      if (s.kind === 'secret') return j.secrets.includes(s.secret!) && !(story_secret(s.secret!).needs && denReady(j, s.secret!));
       return false;
     },
     [jr],
@@ -125,15 +127,27 @@ export function useWorld({ journey, battles }: { journey: Journey; battles: Batt
             {
               who: 'Professor Alder',
               portrait: 'academy_master',
-              text: 'Remember: switch freely, brace when you are low on energy, and read the wheel.',
+              text: story.LESSONS[(j.flags.lessons ?? 0) % story.LESSONS.length],
             },
           ]);
+        if (j.beaten.includes(o.id))
+          edit(x => {
+            x.flags.lessons = ((x.flags.lessons ?? 0) + 1) % story.LESSONS.length;
+          });
         return;
       }
       if (s.kind === 'secret') {
         const sec = s.secret!;
         const data = story_secret(sec);
-        if (j.secrets.includes(sec)) return;
+        if (j.secrets.includes(sec)) {
+          if (!data.needs || !denReady(j, sec)) return;
+          const foes = denCreatures(j, data.zone, new Rng(hash32(j.seed, sec, j.records.battles)));
+          say([{ text: 'Something has made its bed here. It is a long way from its own realm.' }], () => {
+            edit(x => enterDen(x, sec));
+            void startWild(foes);
+          });
+          return;
+        }
         if (data.needs && !hasTalent(j, data.needs)) {
           say([
             {

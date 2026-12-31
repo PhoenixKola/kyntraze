@@ -212,7 +212,10 @@ export class Attacks {
       .filter((a): a is LivingCard => !!a);
     const piece = SHOWPIECES[card] && (!def.boost?.with || boosted) ? SHOWPIECES[card] : null,
       family = FAMILY_FX[def.allegiance];
-    if (show || family) await this.scene.need(from.actor?.card ?? `${def.allegiance}_champion`, side, [show?.fx ?? family]);
+    if (show || family)
+      await this.scene.need(from.actor?.card ?? (def.allegiance === 'neutral' ? card : `${def.allegiance}_champion`), side, [
+        show?.fx ?? family,
+      ]);
     if (card === 'ren_meteor' && list.length > 1) {
       const [mine, them] = list,
         u = before.players.flatMap(p => p.units).find(x => x?.iid === mine.iid)!;

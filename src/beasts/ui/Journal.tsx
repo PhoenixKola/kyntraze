@@ -14,8 +14,11 @@ import { statsFor } from '../core/stats';
 import { AFF_NAME, AffIcon, Coin, CreatureImg, Painting, RareMark, bArt, creatureUrl } from './kit';
 import { Act, Book, Page, Ribbons, affVar, mapOf, pic, walk } from './Page';
 import { ROLE_SAY, STAT_NAMES } from './words';
+import { Hunts } from './Hunts';
+import { HUNTS } from '../content/hunts';
+import { huntsWon } from '../core/hunt';
 
-type Tab = 'species' | 'quests' | 'secrets' | 'atlas' | 'milestones';
+type Tab = 'species' | 'quests' | 'hunts' | 'secrets' | 'atlas' | 'milestones';
 const SEALS: Partial<Record<ZoneId, string>> = { canopy: 'seal_canopy', ashen: 'seal_ashen', basin: 'seal_basin', spire: 'seal_spire' };
 export function JournalScreen({
   journal: j,
@@ -34,6 +37,7 @@ export function JournalScreen({
   const tabs = [
     { v: 'species', label: 'Creatures', n: of(cnt.owned, cnt.total) },
     { v: 'quests', label: 'Quests', n: of(QUESTS.filter(q => questState(j, q.id) === 'done').length, QUESTS.length) },
+    { v: 'hunts', label: 'Hunts', n: of(huntsWon(j), HUNTS.length) },
     { v: 'secrets', label: 'Secrets', n: of(j.secrets.length, SECRETS.length) },
     { v: 'atlas', label: 'Realms', n: of(ZONE_INFO.filter(z => zoneOpen(j, z.id).open).length, ZONE_INFO.length) },
     { v: 'milestones', label: 'Milestones', n: of(j.milestones.length, MILESTONES.length) },
@@ -73,6 +77,8 @@ export function JournalScreen({
         <Species j={j} />
       ) : tab === 'quests' ? (
         <Quests j={j} />
+      ) : tab === 'hunts' ? (
+        <Hunts j={j} />
       ) : tab === 'secrets' ? (
         <Secrets j={j} />
       ) : tab === 'atlas' ? (
@@ -352,7 +358,7 @@ function Secrets({ j }: { j: Journal }) {
         <span>
           <b>{f ? s.name : 'Still hidden'}</b>
           <small>{ZONE_BY_ID[s.zone].name}</small>
-          <q>{f ? s.reward.text : s.hint}</q>
+          <q>{f ? (s.needs ? 'Strays from other realms rest here from time to time.' : s.reward.text) : s.hint}</q>
         </span>
       </li>
     );

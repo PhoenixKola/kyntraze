@@ -13,7 +13,7 @@ import { feetInCircle, feetInCone, feetInLane, feetInRect } from './Ground';
 import { bump, b22Emit } from '../b22/state';
 import { behaviorOf } from './bosses/runner';
 
-const alive = (e: Enemy) => e.hp > 0;
+const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under;
 const form = (s: GameState) => s.player.form;
 const formIdx = (s: GameState) => Math.max(0, Math.min(1, s.player.form - 1));
 const formMul = (s: GameState, base: number) => (s.player.form ? base * s.mods.formPower : 1);

@@ -5,6 +5,8 @@ import { Num } from '../../ui/Num';
 import { sealed, useLayer } from '../../ui/Frame';
 import { MILESTONES } from '../content/quests';
 import { MOVE } from '../content/moves';
+import { CHARM } from '../content/perks';
+import { charmPic } from './Nature';
 import { SPECIES_BY_ID } from '../content/species';
 import type { Journal } from '../core/progress';
 import type { Outcome } from '../core/session';
@@ -155,7 +157,7 @@ export function BattleResult({
               );
             })}
           </ul>
-          {(o.bound || learned.length > 0 || o.newMilestones.length > 0) && (
+          {(o.bound || o.charm || learned.length > 0 || o.newMilestones.length > 0) && (
             <ul className="news">
               {o.bound && (
                 <li style={at(i++)}>
@@ -167,6 +169,14 @@ export function BattleResult({
                       : o.boundWhere === 'storage'
                         ? 'was sent to storage.'
                         : 'could not be kept: everything is full.'}
+                  </span>
+                </li>
+              )}
+              {o.charm && (
+                <li style={at(i++)} data-testid="result-charm">
+                  <img src={charmPic(o.charm)} alt="" draggable={false} />
+                  <span>
+                    You found the charm <b>{CHARM[o.charm].name}</b>. {CHARM[o.charm].text}
                   </span>
                 </li>
               )}

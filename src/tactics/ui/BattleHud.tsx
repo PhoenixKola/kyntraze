@@ -14,6 +14,7 @@ import { Overlays } from './BattleFx';
 import { CommandFan, Key, type Entry } from './CommandFan';
 import { Party, Turns, cmdArt, ico } from './Plates';
 import { Drill } from './Drill';
+import { Ground } from './Kit';
 import { Study } from './Study';
 import { BATTLE_PAD, usePad } from './usePad';
 import { OptionsLayer } from './Options';
@@ -531,6 +532,7 @@ export function BattleHud({
         <div className={`tb-enc ${enc.boss ? 'boss' : ''}`} data-testid="tx-enc">
           <b>{title ?? enc.name}</b>
           <span key={s.stats.rounds ?? 1}>{ctl.drill ? 'Timing trainer' : `Round ${Math.max(1, s.stats.rounds ?? 1)}`}</span>
+          <Ground field={s.field} />
         </div>
         <Turns ctl={ctl} />
         <button

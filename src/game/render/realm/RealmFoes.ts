@@ -6,6 +6,8 @@ import { BOSSES } from '../../../content/bosses';
 import { isBoss, type BossKind } from '../../../content/enemies';
 import { bossDamageLevel } from '../bodyReaction';
 import { DANGER, hotOf } from '../teleDraw';
+import { isRiftKind } from '../../../content/riftEnemies';
+import { riftBody } from './RiftBody';
 import type { B22Overlay } from '../realmWorld';
 
 const ACCENT: Record<string, string> = {
@@ -239,8 +241,8 @@ export class RealmFoes {
       flash = hurt || (e.stagger > 0 && e.stagger < 0.1);
     const body = (c: number) => (flash ? 0xffffff : c),
       tele = e.mode === 'windup' || e.mode === 'phase' || e.mode === 'blink';
-    g0.fillStyle(0x000000, 0.4);
-    g0.fillEllipse(e.x, fy + r * 0.6, r * 2.1, r * 0.8);
+    if (!e.ex?.under) g0.fillStyle(0x000000, 0.4).fillEllipse(e.x, fy + r * 0.6, r * 2.1, r * 0.8);
+    if (isRiftKind(k) && riftBody(this.overlay, g0, e, flash)) return;
     const art = this.sprite(e, flash),
       g = art ? this.overlay.nul : g0;
     if (e.part) {

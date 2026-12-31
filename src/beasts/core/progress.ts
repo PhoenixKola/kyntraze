@@ -18,6 +18,7 @@ export interface Options {
   sfx: number;
   autoCenter: boolean;
   battleHints: boolean;
+  /** on: press at the moment of impact; auto: every press counts as good */ timing: 'on' | 'auto';
 }
 export interface Records {
   battles: number;
@@ -56,6 +57,7 @@ export interface Journal {
   academy: string[];
   /** species that have walked with you in their rare colour */ rares: Record<SpeciesId, 1>;
   /** the Echo Tower: best floor, the climb under way and what it paid */ tower: Tower;
+  /** charms owned, worn ones included */ charms: Record<string, number>;
   fixture?: boolean;
 }
 export const defaultOptions = (): Options => ({
@@ -67,6 +69,7 @@ export const defaultOptions = (): Options => ({
   sfx: 0.8,
   autoCenter: true,
   battleHints: true,
+  timing: 'on',
 });
 export const emptyRecords = (): Records => ({
   battles: 0,
@@ -107,6 +110,7 @@ export function newJournal(name: string, look: 0 | 1 | 2 = 0, seed = 1): Journal
     academy: [],
     rares: {},
     tower: { best: 0, run: null, paid: [] },
+    charms: {},
   };
 }
 export const nextUid = (j: Journal): string => `b${(j.uidSeq++).toString(36)}`;
@@ -296,6 +300,20 @@ export const dexCounts = (j: Journal) => ({ seen: Object.keys(j.seen).length, ow
 export const addItem = (j: Journal, id: string, n = 1) => {
   j.items[id] = (j.items[id] ?? 0) + n;
   if (j.items[id] <= 0) delete j.items[id];
+};
+/** How many creatures wear this charm; the ones owned beyond that lie in the bag. */
+export const charmsWorn = (j: Journal, id: string) => [...j.team, ...j.storage].filter(c => c.charm === id).length;
+export const charmsFree = (j: Journal, id: string) => (j.charms[id] ?? 0) - charmsWorn(j, id);
+/** Puts a charm on a creature, or takes it off. The last free one is needed; another creature never loses its own. */
+export function wearCharm(j: Journal, uid: string, id: string | null): boolean {
+  const c = findCreature(j, uid)?.c;
+  if (!c || (id && id !== c.charm && charmsFree(j, id) <= 0)) return false;
+  if (id) c.charm = id;
+  else delete c.charm;
+  return true;
+}
+export const addCharm = (j: Journal, id: string) => {
+  j.charms[id] = (j.charms[id] ?? 0) + 1;
 };
 /** Equip a known technique into a slot; a creature always keeps at least one technique. */
 export function equipMove(c: Creature, slot: number, move: MoveId): boolean {

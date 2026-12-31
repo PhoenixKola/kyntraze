@@ -20,7 +20,7 @@ import {
   type SeatState,
 } from '../../convergence/core/match';
 import { newOnlineTournament, TOURNAMENT_VERSION, type ArenaKey, type Tournament } from '../../convergence/core/tournament';
-import { neutralFor } from '../../convergence/content/neutrals';
+import { neutralAt } from '../../convergence/core/pace';
 import { PERSONALITIES, playBot, type BotProfile, type Difficulty } from '../../convergence/core/ai';
 import {
   CLOCK_DEFAULT,
@@ -234,6 +234,7 @@ export class OnlineGame {
     return {
       rev: this.rev,
       round: m.round,
+      rift: m.rift ?? 0,
       roundCap: m.roundCap,
       phase: this.phase,
       deadline: this.deadline,
@@ -361,7 +362,7 @@ export class OnlineGame {
     this.pairs = pairingsFor(m);
     this.foes.clear();
     this.lastFight.clear();
-    const n = neutralFor(m.round)?.id ?? null;
+    const n = neutralAt(m)?.id ?? null;
     this.nid = n;
     for (const p of this.pairs) {
       if (n) {

@@ -28,6 +28,16 @@ export function dashTarget(bt: Battlefield, u: U, ab: Ability): U | null {
       (p.mode === 'strongest' ? b.atk - a.atk : a.hp - b.hp) || distance(u.cell, spot(a)) - distance(u.cell, spot(b)) || a.uid - b.uid,
   )[0];
 }
+const farthest = (u: U, list: U[], reach: number): U | null =>
+  list
+    .filter(o => distance(u.cell, o.cell) <= reach)
+    .sort((a, b) => distance(u.cell, b.cell) - distance(u.cell, a.cell) || a.uid - b.uid)[0] ?? null;
+/** the farthest foe a chain can reach and has room to bring in */
+function hookTarget(bt: Battlefield, u: U, reach: number): U | null {
+  if (!freeAround(bt, u.cell).length) return null;
+  const list = enemies(bt, u).filter(o => o.dest < 0 && distance(u.cell, o.cell) > 1);
+  return farthest(u, list, reach);
+}
 /** the ability's target for this decision, or null when casting now would do nothing */
 export function castTarget(bt: Battlefield, u: U, tgt: U): U | null {
   const ab = u.d.ability,
@@ -37,7 +47,7 @@ export function castTarget(bt: Battlefield, u: U, tgt: U): U | null {
     case 'strike':
     case 'bolt':
     case 'knock':
-      return inRange ? tgt : null;
+      return (p.pull ? hookTarget(bt, u, p.pull) : null) ?? (inRange ? tgt : null);
     case 'brand':
       return inRange && tgt.brandT <= 0 ? tgt : null;
     case 'volley':
@@ -48,6 +58,7 @@ export function castTarget(bt: Battlefield, u: U, tgt: U): U | null {
     case 'expose':
     case 'burst':
     case 'zone':
+      if (p.lob) return farthest(u, enemies(bt, u), p.lob);
       if (p.center === 'self') return enemies(bt, u).some(o => distance(u.cell, o.cell) <= (p.radius ?? 1)) ? u : null;
       return inRange ? tgt : null;
     case 'dash':
@@ -93,6 +104,16 @@ export function pushed(bt: Battlefield, u: U, tgt: U, n: number) {
     ev(bt, 'knock', { actor: u.uid, target: tgt.uid, from, to, cell: to });
   }
 }
+function hauled(bt: Battlefield, u: U, tgt: U) {
+  const to = freeAround(bt, u.cell).sort((a, b) => distance(tgt.cell, a) - distance(tgt.cell, b) || a - b)[0];
+  if (to === undefined || tgt.dest >= 0) return;
+  const from = tgt.cell;
+  bt.occ[from] = -1;
+  bt.occ[to] = tgt.idx;
+  tgt.cell = to;
+  interrupt(bt, tgt);
+  ev(bt, 'knock', { actor: u.uid, target: tgt.uid, from, to, cell: to, ability: 'pull' });
+}
 export function effect(bt: Battlefield, u: U, ab: Ability, tgt: U): boolean {
   const p = ab.p,
     pw = (ab.power * u.ps) / 100,
@@ -119,7 +140,11 @@ export function effect(bt: Battlefield, u: U, ab: Ability, tgt: U): boolean {
       return true;
     }
     case 'bolt':
-      deal(bt, u, tgt, raw, { ability: id, pierce: p.pierce });
+      {
+        const dealt = deal(bt, u, tgt, raw, { ability: id, pierce: p.pierce }),
+          hurt = p.mend ? woundedAlly(bt, u, 9, true) : null;
+        if (hurt) heal(bt, u, hurt, dealt * p.mend!, true);
+      }
       return true;
     case 'brand': {
       if (tgt.brandT > 0 || bt.units.filter(o => o.alive && o.brandT > 0 && o.brandSrc === u.idx).length >= 2) return false;
@@ -147,6 +172,11 @@ export function effect(bt: Battlefield, u: U, ab: Ability, tgt: U): boolean {
       for (const o of hit) {
         deal(bt, u, o, o === tgt || p.center === 'self' ? raw : raw * (p.splash ?? 0.6), { ability: id });
         st(o);
+        if (p.drain && o.energy > 0) {
+          const n = Math.min(o.energy, p.drain);
+          o.energy -= n;
+          ev(bt, 'energy', { actor: u.uid, target: o.uid, cell: o.cell, amount: -n, energy: o.energy });
+        }
       }
       return true;
     }
@@ -198,8 +228,10 @@ export function effect(bt: Battlefield, u: U, ab: Ability, tgt: U): boolean {
       return true;
     }
     case 'knock':
+      if (p.pull && distance(u.cell, tgt.cell) > 1) hauled(bt, u, tgt);
       deal(bt, u, tgt, raw, { ability: id });
-      pushed(bt, u, tgt, p.push ?? 1);
+      if (!p.pull) pushed(bt, u, tgt, p.push ?? 1);
+      st(tgt);
       return true;
     case 'expose': {
       if (p.center === 'self') {
@@ -252,6 +284,9 @@ export function effect(bt: Battlefield, u: U, ab: Ability, tgt: U): boolean {
       }
       u.tgt = t.idx;
       deal(bt, u, t, raw, { ability: id });
+      st(t);
+      if (p.splash)
+        for (const n of enemies(bt, u)) if (n !== t && distance(n.cell, t.cell) === 1) deal(bt, u, n, raw * p.splash, { ability: id });
       return true;
     }
     case 'summon': {

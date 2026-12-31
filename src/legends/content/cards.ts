@@ -1,5 +1,6 @@
-/** The core set: 144 deckable cards (24 per hero allegiance for five heroes, B66 added Astra's, and 24 neutral). Data only: every cost, target and effect is machine-readable. Fracture cards fill the one field slot. B44 ids are unchanged. */
+/** The core set: 156 deckable cards (24 per hero allegiance for five heroes, B66 added Astra's, and 36 neutral, 12 of them the Rift host). Data only: every cost, target and effect is machine-readable. Fracture cards fill the one field slot. B44 ids are unchanged. */
 import { NEUTRAL } from './cards/neutral';
+import { RIFT, TOKENS } from './cards/rift';
 import { ASTRA } from './cards/astra';
 import { VEX } from './cards/vex';
 import { SORA } from './cards/sora';
@@ -10,25 +11,26 @@ import { CALLS } from './calls';
 import { FORMS } from './champions';
 import { PASSIVES, upgradeOf } from './passives';
 
-export const CONTENT_VERSION = 'b51.1';
+export const CONTENT_VERSION = 'b51.2';
 
 /** every deckable card */
-export const CARDS: CardDef[] = [...KAI, ...REN, ...SORA, ...VEX, ...ASTRA, ...NEUTRAL];
+export const CARDS: CardDef[] = [...KAI, ...REN, ...SORA, ...VEX, ...ASTRA, ...NEUTRAL, ...RIFT];
 /** every definition by id, linked champion states included */
 /** adventure-only upgrade copies (`id+`) of every deckable card; not part of CARDS */
 export const UPGRADES: CardDef[] = CARDS.map(upgradeOf).filter((c): c is CardDef => !!c);
 export const CARD: Record<string, CardDef> = Object.fromEntries(
-  [...CARDS, ...CALLS, ...FORMS, ...PASSIVES, ...UPGRADES].map(c => [c.id, c]),
+  [...CARDS, ...CALLS, ...FORMS, ...TOKENS, ...PASSIVES, ...UPGRADES].map(c => [c.id, c]),
 );
 /** playable from a hand in an adventure deck: any real card or its upgrade; never a linked state or an encounter passive */
-export const isDeckable = (c: CardDef) => c.kind !== 'form' && c.kind !== 'overdrive' && !c.recall && !c.id.startsWith('rule_');
-/** a card the standard game knows: the 120 core cards, never an adventure upgrade, an encounter rule or a linked state */
+export const isDeckable = (c: CardDef) => c.kind !== 'form' && c.kind !== 'overdrive' && !c.recall && !c.token && !c.id.startsWith('rule_');
+/** a card the standard game knows: the core cards, never an adventure upgrade, an encounter rule or a linked state */
 export const isStandard = (id: string) =>
   Object.hasOwn(CARD, id) &&
   CARD[id].kind !== 'form' &&
   CARD[id].kind !== 'overdrive' &&
   !CARD[id].base &&
   !CARD[id].recall &&
+  !CARD[id].token &&
   !id.startsWith('rule_');
 export const baseId = (id: string) => CARD[id]?.base ?? id;
 export const isUnitCard = (c: CardDef) => c.kind === 'unit' || c.kind === 'champion' || c.kind === 'familiar';

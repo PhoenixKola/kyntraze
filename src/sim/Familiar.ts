@@ -13,7 +13,7 @@ const HIT = { fx: true, noOd: true, src: 'fam' } as const;
 const MAX_FX = 5,
   MAX_PEND = 6,
   TELEPORT = 640;
-const alive = (e: Enemy) => e.hp > 0 && !e.part && !e.ai?.invuln && e.mode !== 'intro';
+const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under && !e.part && !e.ai?.invuln && e.mode !== 'intro';
 const baseDamage = (s: GameState) => s.player.attackDamage * (s.player.form ? 1.4 * s.mods.formPower : 1);
 
 function born(s: GameState): Familiar {

@@ -1,0 +1,1 @@
+Edit the attached picture: keep the creature exactly as it is, the same pose, size, place in the frame, colours and lines, pixel for pixel, and replace everything else (background, ground, smoke, sparks, rings of light, loose stones, broken shell on the ground) with one flat pure green #00ff00. No shadow, no glow, no gradient on the green. Same square framing. 

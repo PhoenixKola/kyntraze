@@ -11,6 +11,7 @@ import { RULES } from '../core/Rules';
 import { MODIFIER_RULES } from '../b22/challenges';
 import { RELIC_RULES } from '../b22/relics';
 import { onPerfectDodge } from './B22Tick';
+import { RIFT_TAGS } from './RiftEnemies';
 import { attackSlotFree } from './attackSlots';
 
 const REALM_TAGS = new Set([
@@ -23,6 +24,7 @@ const REALM_TAGS = new Set([
   'mimic_echo',
   'sigil_pulse',
   'bulwark_shove',
+  ...RIFT_TAGS,
 ]);
 const sideOf = (e: Enemy) => (e.id % 2 === 0 ? 1 : -1);
 const ex = (e: Enemy) => (e.ex ??= {});

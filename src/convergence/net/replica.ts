@@ -102,6 +102,7 @@ export function buildReplica(view: View, keep?: Replica | null): Replica {
     rules: RULES.version,
     seed: 0,
     round: view.round,
+    rift: view.rift,
     roundCap: view.roundCap,
     phase: view.phase === 'prep' ? 'prep' : view.phase === 'over' ? 'over' : 'combat',
     seats,

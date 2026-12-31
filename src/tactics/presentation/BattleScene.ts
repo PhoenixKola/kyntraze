@@ -118,7 +118,7 @@ export class BattleScene extends Phaser.Scene {
   private foeActors() {
     return this.ctl.state.actors.filter(a => a.side === 'enemy');
   }
-  /** every foe this battle can field: those present, and anything they may summon or raise */
+  /** every foe this battle can field: those present, and anything they may summon, raise or leave behind */
   private foeRoster(): string[] {
     const out = new Set<string>(),
       add = (id: string) => {
@@ -126,6 +126,7 @@ export class BattleScene extends Phaser.Scene {
         out.add(id);
         const d = ENEMIES[id];
         for (const q of [...(d.parts ?? []), ...(d.phases ?? []).flatMap(x => x.parts ?? [])]) add(q.enemy);
+        if (d.hatch) add(d.hatch.enemy);
         for (const a of d.abilities) {
           const s = ABILITIES[a].summon;
           if (s) add(s.enemy);
@@ -458,8 +459,12 @@ export class BattleScene extends Phaser.Scene {
     for (const k of want)
       if (!m.has(k)) {
         const d = STATUS_FX[k];
-        if (d.size) m.set(k, this.fx.img(d.fx, 0, 0, { w: d.size, a: 0, depth: d.at === 'ground' ? 4 : 37, keep: true }));
+        if (d.size)
+          m.set(k, this.fx.img(d.fx, 0, 0, { w: d.size, a: 0, depth: k === 'buried' ? 11 : d.at === 'ground' ? 4 : 37, keep: true }));
       }
+    const v = this.foes.get(id);
+    if (v && !want.includes('buried')) v.sink(false, 160);
+    else v?.sink(true, 420);
   }
   private drawProps() {
     const t = this.clock / 1000;
@@ -505,8 +510,8 @@ export class BattleScene extends Phaser.Scene {
           o.setPosition(v.x + (head - (marks.length - 1) / 2) * 44, v.y - v.cfg.hpTop * 0.72 + Math.sin(t * 3 + head) * 4).setAlpha(0.85);
           head++;
         } else
-          o.setPosition(v.x, d.at === 'ground' ? v.y + 4 : v.y - v.cfg.hpTop * 0.42).setAlpha(
-            d.at === 'body' ? 0.5 + 0.12 * Math.sin(t * 4) : 0.7,
+          o.setPosition(v.x, d.at === 'ground' ? v.y + 4 : v.y - v.cfg.hpTop * (d.at === 'dome' ? 0.5 : 0.42)).setAlpha(
+            k === 'buried' ? 1 : d.at === 'dome' ? 0.34 + 0.08 * Math.sin(t * 2.4) : d.at === 'body' ? 0.5 + 0.12 * Math.sin(t * 4) : 0.7,
           );
       }
     }

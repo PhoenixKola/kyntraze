@@ -21,8 +21,12 @@ export type FoeStyle =
   | 'nova'
   | 'self'
   | 'buff'
-  | 'summon';
-type Look = 'pink' | 'violet' | 'gold' | 'teal' | 'ice' | 'amber';
+  | 'summon'
+  | 'hook'
+  | 'dig'
+  | 'erupt'
+  | 'mortar';
+type Look = 'pink' | 'violet' | 'gold' | 'teal' | 'ice' | 'amber' | 'ember' | 'rust';
 export interface FoeMove {
   style: FoeStyle;
   look: Look /** a boss sheet's second or third pose */;
@@ -111,6 +115,25 @@ export const FOE_MOVE: Record<string, FoeMove> = {
   anchor_beam: m('beam', 'ice'),
   limb_slam: m('smash', 'violet'),
   head_beam: m('beam', 'ice'),
+  mortar_spit: m('mortar', 'ember'),
+  mortar_load: m('self', 'ember'),
+  mortar_barrage: m('mortar', 'ember'),
+  chain_hook: m('hook', 'rust'),
+  chain_swing: m('claw', 'rust'),
+  chain_drag: m('hook', 'rust'),
+  brood_bite: m('lunge', 'pink'),
+  brood_spray: m('volley', 'pink'),
+  shardling_pounce: m('lunge', 'pink'),
+  shardling_spit: m('bolt', 'pink'),
+  burrow_claw: m('claw', 'teal'),
+  burrow_dive: m('dig', 'teal'),
+  burrow_erupt: m('erupt', 'teal'),
+  mender_pulse: m('bolt', 'pink'),
+  mender_thread: m('buff', 'pink'),
+  mender_ward: m('buff', 'pink'),
+  herald_dome: m('buff', 'violet'),
+  herald_toll: m('nova', 'violet'),
+  herald_verdict: m('beam', 'violet'),
 };
 interface Skin {
   color: number;
@@ -125,6 +148,8 @@ const LOOK: Record<Look, Skin> = {
   gold: { color: 0xffd27a, bolt: 'tf/fx_perfect', hit: 'tf/fx_perfect', hitTint: 0xffd27a },
   teal: { color: 0x5ff0dc, bolt: 'tf/fx_perfect', boltTint: 0x5ff0dc, hit: 'tf/hit_sora', hitTint: 0x70ffe0 },
   ice: { color: 0xa8e8ff, bolt: 'tf/fx_perfect', boltTint: 0xa8e8ff, hit: 'tf/hit_sora' },
+  ember: { color: 0xff7a30, bolt: 'tf/fx_perfect', boltTint: 0xff8a3a, hit: 'tf/hit_kai' },
+  rust: { color: 0xff4a3a, bolt: 'bf/orb-bolt', hit: 'bf/prism-hit' },
   amber: { color: 0xffb040, bolt: 'tf/fx_perfect', boltTint: 0xffb040, hit: 'tf/hit_kai' },
 };
 const shock = (sc: BattleScene, x: number, y: number, w: number, tint: number, ms = 480) => {
@@ -147,6 +172,11 @@ const GAIT: Record<string, Gait> = {
   castellan: 'heavy',
   chronophage: 'heavy',
   sov_anchor: 'heavy',
+  cinder_mortar: 'heavy',
+  chain_warden: 'heavy',
+  shard_brood: 'heavy',
+  shardling: 'agile',
+  rift_burrower: 'agile',
   pursuer: 'agile',
   flanker: 'agile',
   phase_harrier: 'agile',
@@ -203,7 +233,7 @@ export async function foeWindup(sc: BattleScene, c: Ctx) {
     k = LOOK[mv.look],
     hero = aim(sc, c.targets),
     snd = FOE_SOUND[c.ab.id],
-    own = mv.style === 'self' || mv.style === 'buff' || mv.style === 'summon';
+    own = mv.style === 'self' || mv.style === 'dig' || mv.style === 'buff' || mv.style === 'summon';
   if (snd) sc.say(snd.wind);
   void sc.screen.focus(
     own ? (v.x + 640) / 2 : (v.x + hero.x) / 2,
@@ -229,7 +259,18 @@ export async function foeWindup(sc: BattleScene, c: Ctx) {
     sc.fx.motes(head, k.color, 22, 'in', 480);
     shock(sc, v.x - 30, v.y, 380, k.color, 620);
     await move(sc, v, v.bx + 8, v.by - 20, 460);
-  } else if (mv.style === 'quake' || mv.style === 'rain' || mv.style === 'nova') {
+  } else if (mv.style === 'erupt') {
+    // the ground travels: the mound runs under its prey while the body stays hidden
+    const to = { x: hero.x + 8, y: hero.y + 6 };
+    void sc.fx.pulse('tf/fx_warn', to.x, to.y, { w0: 200, w1: 90, ms: 720, a: 0.95, tint: k.color, depth: 4, flat: 0.28 });
+    for (let i = 0; i < 5; i++)
+      sc.time.delayedCall(sc.T(i * 110), () => {
+        const f = (i + 1) / 5;
+        dust(sc, v.bx + (to.x - v.bx) * f, v.by + (to.y - v.by) * f, 150);
+      });
+    sc.screen.shake(600, 0.003);
+    await move(sc, v, to.x + 6, to.y, 560, 'Quad.easeIn');
+  } else if (mv.style === 'quake' || mv.style === 'rain' || mv.style === 'nova' || (mv.style === 'mortar' && c.targets.length > 1)) {
     sc.fx.motes(v.center, k.color, 28, 'in', 520);
     for (const id of c.targets) {
       const h = sc.heroes.get(id);
@@ -264,6 +305,10 @@ export async function foeSupport(sc: BattleScene, c: Ctx) {
       void sc.fx.pulse('bf/aura-ring', t.center.x, t.center.y, { w0: 60, w1: t.cfg.w * 2, ms: 460, a: 0.9 });
     }
     shock(sc, v.x, v.y, 520, k.color, 620);
+  } else if (mv.style === 'dig') {
+    for (let i = 0; i < 3; i++) sc.time.delayedCall(sc.T(i * 130), () => dust(sc, v.x + (i - 1) * 46, v.y, 260));
+    sc.screen.shake(380, 0.004);
+    v.sink(true, sc.T(420));
   } else if (mv.style === 'summon') {
     shock(sc, v.x, v.y, 420, k.color, 620);
     void sc.fx.pulse('bf/blink-sigil', v.x - v.cfg.w, v.y - 40, { w0: 60, w1: 200, ms: 600, a: 0.85 });
@@ -376,6 +421,103 @@ export async function foeStrike(sc: BattleScene, c: Ctx) {
     sc.screen.shake(320, big ? 0.013 : 0.008);
     c.landAll();
     await sc.wait(300);
+  } else if (mv.style === 'mortar') {
+    // shells climb out of the picture and come down where the warning rings are
+    await move(sc, v, v.bx, v.by, 90);
+    for (let i = 0; i < beats; i++) {
+      v.strike(pose);
+      go();
+      const top = { x: v.center.x - 10, y: v.y - v.cfg.hpTop };
+      void sc.fx.pulse('tf/fx_perfect', top.x, top.y, { w0: 50, w1: 150, ms: 240, tint: k.color });
+      sc.fx.motes(top, k.color, 10, 'out', 420);
+      v.react(0.25, 1, k.color);
+      await Promise.all(
+        marks.map((to, j) =>
+          sc.wait(j * 60).then(async () => {
+            await sc.fx.fly(k.bolt, top, { x: (top.x + to.x) / 2, y: 40 }, 190, { w: 74, tint: k.boltTint });
+            await sc.fx.fly(k.bolt, { x: (top.x + to.x) / 2, y: 40 }, { x: to.x, y: to.y + 40 }, 170, { w: 92, tint: k.boltTint });
+          }),
+        ),
+      );
+      for (const id of c.targets) {
+        const h = sc.heroes.get(id);
+        if (!h) continue;
+        burst(sc, k, { x: h.chest.x, y: h.chest.y + 20 }, 230);
+        shock(sc, h.x, h.y, 280, k.color, 420);
+        dust(sc, h.x, h.y, 200);
+      }
+      sc.screen.shake(200, 0.008);
+      ding();
+      c.landIdx(i);
+      await sc.wait(150);
+      if (i < beats - 1) v.windup(pose);
+    }
+  } else if (mv.style === 'hook') {
+    // the chain flies out link by link, bites, and the pull comes back through it
+    await move(sc, v, v.bx, v.by, 90);
+    v.strike(pose);
+    go();
+    const from = { x: v.center.x - v.cfg.w * 0.55, y: v.center.y },
+      grip = dodged ? { x: hp.x - 120, y: hp.y } : hp,
+      links = Array.from({ length: 13 }, (_, i) =>
+        sc.fx.img('tf/fx_chain_link', from.x, from.y, { w: 44, a: 1, depth: 35, rot: i % 2 ? 0.5 : -0.2 }),
+      ),
+      hook = sc.fx.img('tf/fx_chain_hook', from.x, from.y, { w: 92, a: 1, depth: 36 }),
+      lay = (tip: Pt, sag: number) => {
+        links.forEach((l, i) => {
+          const f = i / links.length;
+          l.setPosition(from.x + (tip.x - from.x) * f, from.y + (tip.y - from.y) * f + Math.sin(f * Math.PI) * sag);
+        });
+        hook.setPosition(tip.x, tip.y);
+      };
+    await sc.fx.each({ t: 0 }, { t: 1 }, 230, 'Quad.easeOut', t =>
+      lay({ x: from.x + (grip.x - from.x) * t, y: from.y + (grip.y - from.y) * t }, 26 * (1 - t)),
+    );
+    burst(sc, k, hp, 190);
+    sc.screen.shake(180, 0.007);
+    const yank = c.ab.id === 'chain_drag' && !dodged ? sc.heroes.get(c.targets[0]) : undefined;
+    if (yank) {
+      sc.say('syn:rh_chain_catch');
+      const x0 = yank.spr.x,
+        x1 = v.bx - v.cfg.w - 70;
+      await sc.fx.each({ t: 0 }, { t: 1 }, 210, 'Cubic.easeIn', t => {
+        yank.spr.x = x0 + (x1 - x0) * t;
+        lay({ x: yank.spr.x + 10, y: hp.y }, 0);
+      });
+      v.windup(pose);
+      await sc.wait(70);
+      v.strike(pose);
+      shock(sc, x1, hero.y, 460, k.color);
+      dust(sc, x1, hero.y, 320);
+      sc.screen.shake(340, 0.013);
+      c.landAll();
+      await sc.wait(200);
+      void sc.tw(yank.spr, { x: yank.bx }, 260, 'Quad.easeOut');
+    } else c.landAll();
+    await sc.wait(130);
+    await Promise.all([...links, hook].map(o => sc.tw(o, { alpha: 0 }, 160).then(() => o.destroy())));
+  } else if (mv.style === 'erupt') {
+    v.strike(pose);
+    v.sink(false, sc.T(130));
+    go();
+    const x = hero.x + (dodged ? 60 : 24);
+    v.spr.setPosition(x, hero.y + 6);
+    v.shadow.x = x;
+    shock(sc, x, hero.y, 520, k.color, 560);
+    dust(sc, x, hero.y, 400);
+    void sc.fx.pulse('tf/fx_column', x, hero.y + 16, { w0: 90, w1: 210, ms: 460, a: 0.95, tint: k.color, oy: 0.96, depth: 36 });
+    sc.screen.shake(380, 0.014);
+    await sc.wait(120);
+    c.landAll();
+    const up = { x: v.spr.x, y: v.spr.y };
+    await sc.fx.each({ t: 0 }, { t: 1 }, 420, 'Linear', t => {
+      v.spr.setPosition(up.x + 90 * t, up.y - Math.sin(t * Math.PI) * 170);
+      v.spr.angle = 200 * t;
+      v.shadow.x = v.spr.x;
+    });
+    v.spr.angle = 0;
+    dust(sc, v.spr.x, v.spr.y, 260);
+    await sc.wait(120);
   } else if (mv.style === 'spear') {
     for (let i = 0; i < beats; i++) {
       v.walk();

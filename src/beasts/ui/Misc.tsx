@@ -312,6 +312,12 @@ export function OptionsPanel({
               show={<DemoSpeed rate={o.battleSpeed} />}
             />
             <SwitchRow
+              label="Timed presses"
+              note="Press when a blow lands to strike harder, block or dodge. Switched off, every press counts as a good one."
+              on={o.timing === 'on'}
+              onChange={v => set('timing', v ? 'on' : 'auto')}
+            />
+            <SwitchRow
               label="Battle hints"
               note="Marks techniques that are strong or weak against the foe."
               on={o.battleHints}

@@ -490,7 +490,7 @@ button.lm-box:focus-visible .lm-boxart {
 .lm-dk .wall .lm-tabs button {
   padding-inline: 1em;
 }
-.lm-dk .stand {
+.lm-dk section.stand {
   position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;

@@ -190,7 +190,7 @@ function beamTarget(s: GameState, x: number, y: number): Enemy | null {
   let best: Enemy | null = null,
     bd = Infinity;
   for (const e of s.enemies) {
-    if (e.hp <= 0 || e.ai?.invuln) continue;
+    if (e.hp <= 0 || e.ex?.under || e.ai?.invuln) continue;
     const d = Math.hypot(e.x - x, e.y - y);
     if (d > CHAIN.beamReach || d < 1) continue;
     if ((d < bd - 1e-6 || (Math.abs(d - bd) <= 1e-6 && best && e.id < best.id)) && clearLine(x, y, e.x, e.y)) {

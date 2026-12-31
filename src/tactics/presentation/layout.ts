@@ -39,6 +39,7 @@ const SUMMON: Spot[] = [
   { x: 706, y: 566 },
   { x: 1200, y: 566 },
   { x: 950, y: 424 },
+  { x: 1076, y: 428 },
 ];
 /** a boss with parts: the core's place, and each part kind's places */
 const BOSS_FIELD: Record<string, { core: Spot; parts: Record<string, Spot[]> }> = {

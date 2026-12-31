@@ -397,7 +397,8 @@ const LF_BASE: Record<Exclude<ArenaId, 'seam' | 'archive'>, ArenaLf> = {
       group: [
         { kind: 'bruiser', n: 1 },
         { kind: 'flanker', n: 5 },
-        { kind: 'ranged', n: 2 },
+        { kind: 'cinder_mortar', n: 1 },
+        { kind: 'ranged', n: 1 },
       ],
     },
     cache: {
@@ -407,7 +408,7 @@ const LF_BASE: Record<Exclude<ArenaId, 'seam' | 'archive'>, ArenaLf> = {
         { kind: 'ranged', n: 1 },
       ],
     },
-    elite: { kinds: ['bruiser', 'cantor'] },
+    elite: { kinds: ['bruiser', 'cantor', 'chain_warden'] },
     shrine: {
       name: 'Breaker Shrine',
       pairs: [
@@ -432,11 +433,12 @@ const LF_BASE: Record<Exclude<ArenaId, 'seam' | 'archive'>, ArenaLf> = {
     cache: {
       name: 'Reliquary Cache',
       ambush: [
-        { kind: 'pursuer', n: 5 },
+        { kind: 'pursuer', n: 3 },
+        { kind: 'shard_brood', n: 1 },
         { kind: 'ranged', n: 1 },
       ],
     },
-    elite: { kinds: ['aegis', 'bruiser'] },
+    elite: { kinds: ['aegis', 'bruiser', 'null_herald'] },
     shrine: {
       name: 'Ashen Shrine',
       pairs: [
@@ -455,7 +457,8 @@ const LF_BASE: Record<Exclude<ArenaId, 'seam' | 'archive'>, ArenaLf> = {
       group: [
         { kind: 'citadel_bulwark', n: 1 },
         { kind: 'sky_lancer', n: 3 },
-        { kind: 'halo_scribe', n: 2 },
+        { kind: 'pulse_mender', n: 1 },
+        { kind: 'halo_scribe', n: 1 },
       ],
     },
     cache: {
@@ -465,7 +468,7 @@ const LF_BASE: Record<Exclude<ArenaId, 'seam' | 'archive'>, ArenaLf> = {
         { kind: 'halo_scribe', n: 1 },
       ],
     },
-    elite: { kinds: ['citadel_bulwark', 'sky_lancer'] },
+    elite: { kinds: ['citadel_bulwark', 'sky_lancer', 'null_herald'] },
     shrine: {
       name: 'Gilded Shrine',
       pairs: [
@@ -490,11 +493,12 @@ const LF_BASE: Record<Exclude<ArenaId, 'seam' | 'archive'>, ArenaLf> = {
     cache: {
       name: 'Folded Cache',
       ambush: [
-        { kind: 'phase_harrier', n: 3 },
+        { kind: 'phase_harrier', n: 2 },
+        { kind: 'rift_burrower', n: 1 },
         { kind: 'rift_mimic', n: 2 },
       ],
     },
-    elite: { kinds: ['phase_harrier', 'rift_mimic'] },
+    elite: { kinds: ['phase_harrier', 'rift_mimic', 'chain_warden'] },
     shrine: {
       name: 'Mirror Shrine',
       pairs: [

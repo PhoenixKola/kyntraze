@@ -82,6 +82,7 @@ export class Outcomes {
     if (hero) this.scene.familiars.get(h.target)?.flinch();
     if (h.weak > 0) this.scene.screen.float(tp.x, tp.y - 62, 'WEAK', { color: '#8fe8ff', size: 15, ms: 800 });
     else if (h.weak < 0) this.scene.screen.float(tp.x, tp.y - 62, 'RESIST', { color: '#9aa7b0', size: 15, ms: 800 });
+    if (h.held) this.scene.screen.float(tp.x, tp.y - 100, 'UNYIELDING', { color: '#ffd98a', size: 26, ms: 1200 });
     if (h.exposed) this.scene.screen.float(tp.x, tp.y - 78, 'EXPOSED ×1.25', { color: '#ffffff', size: 14, ms: 800 });
     this.scene.fb.hit(h);
     if (foe) {

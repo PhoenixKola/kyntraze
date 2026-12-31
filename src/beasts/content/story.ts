@@ -27,7 +27,12 @@ export const ACADEMY_PRE: Line[] = [
   {
     who: 'Professor Alder',
     portrait: 'academy_master',
-    text: 'Two: energy. Every technique costs energy; you start with 60 and regain 15 each turn. Brace to regain 25 more and halve the next blow. Three: Resonance Binding, the Seal craft, comes later. Show my golem what you have learned.',
+    text: 'Two: energy. Every technique costs energy; you start with 60 and regain 15 each turn. Brace to regain 25 more and halve the next blow.',
+  },
+  {
+    who: 'Professor Alder',
+    portrait: 'academy_master',
+    text: 'Three: rhythm. When you strike, a ring closes around the target. Press Space as it meets the inner circle and the blow lands harder. Press the same way when you are struck and you take less. Show my golem what you have learned.',
   },
 ];
 export const ACADEMY_POST: Line[] = [
@@ -36,6 +41,30 @@ export const ACADEMY_POST: Line[] = [
     portrait: 'academy_master',
     text: 'Splendid. You will do. Weak creatures bind easily, so wear them down before you throw a Seal. And never be afraid to switch.',
   },
+];
+/** said once, right before the first battle with two on each side */
+export const PAIR_LESSON: Line[] = [
+  {
+    who: 'Professor Alder',
+    portrait: 'academy_master',
+    text: 'A letter from Professor Alder: “You will meet pairs now, so send two of your own. Each of them gets an order every turn, and one can protect the other.”',
+  },
+  {
+    who: 'Professor Alder',
+    portrait: 'academy_master',
+    text: '“Good hits fill the Resonance bar. When it is full, two partners who suit each other strike as one. A foe shows its next technique above its head, so you can prepare or switch.”',
+  },
+];
+/** one each time the Professor is visited after the first lesson */
+export const LESSONS: string[] = [
+  'The pips below a creature are its stance. Techniques it is weak to take two away. At none it breaks: it loses its turn and everything hurts it more.',
+  'Look above a foe before you give an order. It shows what comes next. A creature that resists that technique can take the place of one that does not.',
+  'A combo needs two different affinities. Flame and Storm do not do the same as Tide and Stone, so try your partners in every pairing.',
+  'Every family has a nature, and every creature a trait of its own. Open your Party and turn to Nature. A charm on top of that, and no two are alike.',
+  'Hold Shift to sneak. A creature you reach from behind starts off balance. One that reaches you from behind has the first move, so look around.',
+  'Glowing tracks belong to something with a name. Follow three of them and it is close. Your journal knows the stories, on the page of the hunts.',
+  'Trust grows with every battle a creature stands through. A trusted one fills the Resonance bar faster, and at the deepest bond it outlasts one blow that should have felled it.',
+  'A guardian changes when it is hurt. Read the plate below its name: it says what is different and what to do about it.',
 ];
 export const RIVAL_INTRO: Line[] = [
   {

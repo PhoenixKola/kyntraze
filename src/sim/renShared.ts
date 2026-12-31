@@ -4,7 +4,7 @@ import type { AbilityEventKind } from './abilityEvents';
 import { REN_OD } from '../content/renCombat';
 import { isBoss } from '../content/enemies';
 
-export const alive = (e: Enemy) => e.hp > 0;
+export const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under;
 export const byDistId = (x: number, y: number) => (a: Enemy, b: Enemy) =>
   (a.x - x) ** 2 + (a.y - y) ** 2 - ((b.x - x) ** 2 + (b.y - y) ** 2) || a.id - b.id;
 export const odBit = (s: GameState) => (s.player.odT > 0 ? REN_OD.bit : 0);

@@ -71,6 +71,30 @@ export class Forms {
   }
 
   /* ------------------------------------------------------------------ choreography */
+  /** A creature that came from no hand: the ground glows and cracks, and its card pushes up out of the splinters. */
+  async hatch(a: LivingCard) {
+    const tint = KITS[a.card]?.tint ?? TINT[CARD[a.card].allegiance],
+      s = a.home.scale;
+    lgCue('charge', 0.3);
+    a.busy = true;
+    Object.assign(a, { x: a.home.x, y: a.home.y, alpha: 0 });
+    if (!this.scene.reduced) {
+      Object.assign(a, { y: a.home.y + 16 * s, size: 0.2, lift: 0 });
+      this.scene.fx.ring(a.foot, tint, 40, 120);
+      this.scene.fx.rising(a.foot, tint, 8);
+      await this.scene.wait(170);
+      lgCue('cut', 0.5);
+      this.scene.cinema.shards(a.chest, tint, 18);
+      this.scene.fx.burst(a.chest, tint, 12, 70);
+      a.alpha = 1;
+      a.hit(1, tint);
+      await this.scene.tw(a, { size: 1.12, y: a.home.y - 6 * s, lift: 0.35 }, 210, 'Back.easeOut');
+      await this.scene.tw(a, { size: 1, y: a.home.y, lift: 0 }, 130, 'Cubic.easeIn');
+      this.scene.motion.land(a, tint, 0.6);
+    } else await this.scene.tw(a, { alpha: 1 }, 220);
+    a.busy = false;
+    await this.scene.wait(60);
+  }
   /** A card is thrown from its player's hand and slams onto its slot. */
   async emerge(a: LivingCard) {
     const tint = TINT[CARD[a.card].allegiance],

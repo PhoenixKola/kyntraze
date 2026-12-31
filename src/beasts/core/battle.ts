@@ -1,411 +1,287 @@
-/** Fracture Beasts battle engine: one active creature per side, hidden simultaneous commands, deterministic resolution with a serialisable seeded RNG.
- *  Order of a turn: forced charge continues -> every action sorted by priority class (switch/flee 6, item/bind 5, brace 3, move -1..+2; a Dazed actor sorts last), then effective speed
- *  (Snare x0.7, floored at x0.5), then a seeded tie -> each action resolves (accuracy, hits, effects, faint check, replacement is requested after the action list) -> delayed strikes ->
- *  end-of-turn state ticks (Scorch, Mend) -> durations expire -> +15 energy for both actives -> guards clear -> next turn. Presentation only consumes the events. */
-import type { Creature, Effect, MoveDef, MoveId, SpeciesDef, SpeciesId, StatusId, Stats, Rarity } from './types';
-import { MOVE } from '../content/moves';
+/** Fracture Beasts battle engine: one or two creatures a side, orders given at the same time, a deterministic resolution with a serialisable seeded generator.
+ *  Order of a turn: every action is sorted by priority class (switch/flee 6, item/bind 5, cover 4, brace 3, joint attack 0, techniques -1..+2; a Dazed actor goes last), then by speed, then by a
+ *  seeded tie. Each resolves in turn; then delayed strikes, states that tick, passives, energy, stances. Fallen creatures are replaced after the action list.
+ *  Presses at the moment of impact are answers to numbered `beat` events: resolve with the answers so far, play up to `awaiting`, ask, and resolve again with one more. The same answers always give
+ *  the same turn, and nothing before an unanswered beat ever changes. */
+import { BOSS, phaseAt } from '../content/bosses';
+import { comboOf, type ComboDef } from '../content/combos';
 import { ITEM } from '../content/items';
+import { JOINT, MOVE } from '../content/moves';
+import type { Act, PerkDef } from '../content/perks';
 import { SPECIES_BY_ID } from '../content/species';
-import { affinityMul, duelBase, DUEL_LEVEL, hpAt, matchup, statAt } from './stats';
-import { nextRng, seedState } from './rng';
+import {
+  affOf,
+  aimed,
+  alive,
+  at,
+  bindChance,
+  costOf,
+  CRIT_CHANCE,
+  effSpeed,
+  ENERGY_MAX,
+  ENERGY_START,
+  finisher,
+  fleeChance,
+  HARMFUL,
+  has,
+  hitDamage,
+  isLegal,
+  isSelfOnly,
+  jointOf,
+  legalCommands,
+  other,
+  partnerOf,
+  perkMul,
+  perksOf,
+  poiseHit,
+  RES_MAX,
+  rollRng,
+  setUp,
+  slotOf,
+  standing,
+  sum,
+} from './battleMath';
+import type {
+  BattleState,
+  Command,
+  Delayed,
+  Ev,
+  EvBody,
+  Fighter,
+  Grade,
+  GuardRule,
+  Mul,
+  Orders,
+  Rules,
+  SideId,
+  SideSetup,
+  Slot,
+} from './battleTypes';
+import { matchup } from './stats';
+import type { MoveDef, MoveId, StatusId } from './types';
 
-const ENERGY_MAX = 100,
-  ENERGY_START = 60,
-  ENERGY_REGEN = 15,
-  BRACE_ENERGY = 25;
-const CRIT_CHANCE = 0.05,
-  CRIT_MUL = 1.5,
-  STAB = 1.1,
+export type * from './battleTypes';
+export {
+  activeOf,
+  affOf,
+  aimed,
+  alive,
+  asBoss,
+  at,
+  bindChance,
+  canShare,
+  chooseIdle,
+  canUse,
+  costOf,
+  defaultRules,
+  effSpeed,
+  fighterFromCreature,
+  fleeChance,
+  forecast,
+  isAllowed,
+  isSelfOnly,
+  jointOf,
+  legalCommands,
+  partnerOf,
+  perksOf,
+  replacements,
+  RES_MAX,
+  slotOf,
+  standing,
+} from './battleMath';
+
+const REGEN = 15,
+  BRACE_ENERGY = 25,
+  COVER_ENERGY = 10,
   SCORCH_PCT = 0.06,
   MEND_PCT = 0.06,
-  EXPOSED_MUL = 1.25,
-  SNARE_MUL = 0.7,
-  MOD_MIN = 0.25,
-  MOD_MAX = 2.25;
-export interface Fighter {
-  uid: string;
-  species: SpeciesId;
-  nick: string;
-  level: number;
-  max: Stats;
-  hp: number;
-  energy: number;
-  moves: MoveId[];
-  st: Partial<Record<StatusId, number>>;
-  wardAmt: number;
-  wardDur: number;
-  guard: number;
-  dazeImm: number;
-  charging: MoveId | null;
-  fainted: boolean;
-  /** drawn in its rare colour */ rare?: true;
-  /** a deep bond: outlasts one felling blow per battle (2 while that blow is still landing) */ loyal?: 1 | 2;
+  STRIKE: Record<Grade, number> = { 0: 1, 1: 1.08, 2: 1.18, 3: 1.18 },
+  GUARD: Record<GuardRule, Record<Grade, number>> = {
+    any: { 0: 1, 1: 0.8, 2: 0.55, 3: 0 },
+    block: { 0: 1, 1: 0.75, 2: 0.5, 3: 1 },
+    dodge: { 0: 1, 1: 0.92, 2: 0.8, 3: 0 },
+  },
+  GAIN = { advantage: 8, even: 4, resisted: 1, perfect: 5, saved: 7, combo: 14, break: 16, counter: 12, struck: 3 };
+
+interface Entry {
+  side: SideId;
+  i: number;
+  cmd: Command;
+  prio: number;
+  spd: number;
+  tie: number;
 }
-export interface Delayed {
-  from: 0 | 1;
-  move: MoveId;
-  turns: number;
-  atk: number;
-  same: boolean;
-}
-export interface Side {
-  name: string;
-  fighters: Fighter[];
-  active: number;
-  items: Record<string, number>;
-  itemsUsed: number;
-  kind: 'player' | 'wild' | 'trainer' | 'duel';
-  skill: number;
-  fleeTries: number;
-  delayed: Delayed[];
-  switched: boolean;
-}
-export interface Rules {
-  wild: boolean;
-  canBind: boolean;
-  canFlee: boolean;
-  itemLimit: number;
-  alwaysFlee: boolean;
-  rarity: Rarity;
-  storageFull: boolean;
-  maxTurns: number /** a bound wild creature of a legend needs its trial: this id appears in bind forecasts only */;
-  trial?: boolean;
-}
-export type Command =
-  | { t: 'move'; slot: number }
-  | { t: 'brace' }
-  | { t: 'switch'; to: number }
-  | { t: 'item'; item: string; target: number }
-  | { t: 'bind'; seal: string; aff?: string }
-  | { t: 'flee' };
-export interface Result {
-  winner: 0 | 1 | 'draw';
-  reason: 'defeat' | 'bound' | 'fled' | 'timeout' | 'forfeit';
-  captured?: boolean;
-}
-export interface BattleState {
-  v: 1;
-  turn: number;
-  rng: number;
-  evSeq: number;
-  sides: [Side, Side];
-  phase: 'choose' | 'replace' | 'over';
-  need: [boolean, boolean];
-  result: Result | null;
-  rules: Rules;
-}
-export type EvBody =
-  | { k: 'turn'; n: number }
-  | { k: 'use'; side: 0 | 1; move: MoveId; free: boolean }
-  | { k: 'charge'; side: 0 | 1; move: MoveId }
-  | { k: 'miss'; side: 0 | 1; move: MoveId }
-  | {
-      k: 'hit';
-      side: 0 | 1;
-      amount: number;
-      absorbed: number;
-      hp: number;
-      max: number;
-      mul: 'advantage' | 'resisted' | 'even';
-      crit: boolean;
-      n: number;
-      of: number;
-      move: MoveId;
-    }
-  | { k: 'status'; side: 0 | 1; status: StatusId; on: boolean }
-  | { k: 'heal'; side: 0 | 1; amount: number; hp: number }
-  | { k: 'ward'; side: 0 | 1; amount: number }
-  | { k: 'guard'; side: 0 | 1; pct: number }
-  | { k: 'energy'; side: 0 | 1; delta: number; energy: number }
-  | { k: 'switch'; side: 0 | 1; from: number; to: number }
-  | { k: 'send'; side: 0 | 1; idx: number }
-  | { k: 'faint'; side: 0 | 1; idx: number }
-  | { k: 'item'; side: 0 | 1; item: string; target: number }
-  | { k: 'bind'; side: 0 | 1; ok: boolean; p: number; seal: string }
-  | { k: 'flee'; ok: boolean; p: number }
-  | { k: 'brace'; side: 0 | 1 }
-  | { k: 'hold'; side: 0 | 1 }
-  | { k: 'delay'; side: 0 | 1; move: MoveId }
-  | { k: 'tick'; side: 0 | 1; status: StatusId; amount: number; hp: number }
-  | { k: 'daze'; side: 0 | 1 }
-  | { k: 'immune'; side: 0 | 1; status: StatusId }
-  | { k: 'recoil'; side: 0 | 1; amount: number; hp: number }
-  | { k: 'silenced'; side: 0 | 1; move: MoveId }
-  | { k: 'end'; winner: 0 | 1 | 'draw'; reason: Result['reason'] };
-export type Ev = EvBody & { id: number };
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
-const other = (s: 0 | 1): 0 | 1 => (s === 0 ? 1 : 0);
-
-export function fighterFromCreature(c: Creature, opt: { duel?: boolean } = {}): Fighter {
-  const sp = SPECIES_BY_ID[c.species];
-  const base = opt.duel ? duelBase(sp) : sp.base;
-  const level = opt.duel ? DUEL_LEVEL : c.level;
-  const max: Stats = {
-    hp: hpAt(base.hp, level),
-    pow: statAt(base.pow, level),
-    grd: statAt(base.grd, level),
-    spi: statAt(base.spi, level),
-    spd: statAt(base.spd, level),
-  };
-  return {
-    uid: c.uid,
-    species: c.species,
-    nick: c.nick || sp.name,
-    level,
-    max,
-    hp: opt.duel ? max.hp : Math.min(max.hp, Math.max(0, c.hp)),
-    energy: ENERGY_START,
-    moves: c.moves.slice(0, 4),
-    st: {},
-    wardAmt: 0,
-    wardDur: 0,
-    guard: 0,
-    dazeImm: 0,
-    charging: null,
-    fainted: c.hp <= 0 && !opt.duel,
-    ...(c.rare && !opt.duel ? { rare: true as const } : {}),
-  };
-}
-export const defaultRules = (over: Partial<Rules> = {}): Rules => ({
-  wild: false,
-  canBind: false,
-  canFlee: false,
-  itemLimit: 4,
-  alwaysFlee: false,
-  rarity: 'common',
-  storageFull: false,
-  maxTurns: 60,
-  ...over,
-});
-export function newBattle(
-  a: Omit<Side, 'active' | 'itemsUsed' | 'fleeTries' | 'delayed' | 'switched'>,
-  b: Omit<Side, 'active' | 'itemsUsed' | 'fleeTries' | 'delayed' | 'switched'>,
-  rules: Rules,
-  seed: number,
-): BattleState {
-  const mk = (s: typeof a): Side => ({
-    ...s,
-    active: Math.max(
-      0,
-      s.fighters.findIndex(f => !f.fainted),
-    ),
-    itemsUsed: 0,
-    fleeTries: 0,
-    delayed: [],
-    switched: false,
-  });
-  return {
-    v: 1,
-    turn: 1,
-    rng: seedState(seed),
-    evSeq: 0,
-    sides: [mk(a), mk(b)],
-    phase: 'choose',
-    need: [false, false],
-    result: null,
-    rules,
-  };
-}
-export const activeOf = (s: BattleState, side: 0 | 1): Fighter => s.sides[side].fighters[s.sides[side].active];
-export const alive = (side: Side) => side.fighters.filter(f => !f.fainted).length;
-const hasStatus = (f: Fighter, id: StatusId) => (f.st[id] ?? 0) > 0;
-export const effSpeed = (f: Fighter) => f.max.spd * Math.max(0.5, hasStatus(f, 'snare') ? SNARE_MUL : 1);
-const isSelfOnly = (m: MoveDef) =>
-  m.cat === 'status' && !m.effects.some(e => (e.k === 'inflict' && e.to === 'foe') || (e.k === 'energy' && e.to === 'foe'));
-
-/** Damage of one hit; `roll` is the variance (0.95..1.05) so the forecast and the real hit share one formula. */
-function hitDamage(
-  att: Fighter,
-  def: Fighter,
-  mv: MoveDef,
-  o: { roll: number; crit: boolean; power?: number; extra?: number; atkStat?: number; same?: boolean },
-): { dmg: number; mul: 'advantage' | 'resisted' | 'even' } {
-  const attSp = SPECIES_BY_ID[att.species],
-    defSp = SPECIES_BY_ID[def.species];
-  const A = o.atkStat ?? (mv.cat === 'phys' ? att.max.pow : att.max.spi),
-    D = mv.cat === 'phys' ? def.max.grd : def.max.spi;
-  const aff = affinityMul(mv.aff, defSp.aff),
-    stab = (o.same ?? (mv.aff !== 'neutral' && mv.aff === attSp.aff)) ? STAB : 1;
-  let mods = (o.extra ?? 1) * (hasStatus(def, 'exposed') ? EXPOSED_MUL : 1) * (o.crit ? CRIT_MUL : 1) * (def.guard > 0 ? 1 - def.guard : 1);
-  mods = Math.min(MOD_MAX, Math.max(MOD_MIN, mods));
-  const dmg = Math.max(1, Math.floor((o.power ?? mv.power) * (0.7 + A / (A + D)) * aff * stab * mods * o.roll));
-  return {
-    dmg,
-    mul: matchup(mv.aff, defSp.aff) === 'advantage' ? 'advantage' : matchup(mv.aff, defSp.aff) === 'resisted' ? 'resisted' : 'even',
-  };
-}
-/** What the command dock shows: damage range (no crit, no ward), accuracy, cost, priority and whether the matchup helps. */
-export function forecast(state: BattleState, side: 0 | 1, slot: number) {
-  const f = activeOf(state, side),
-    foe = activeOf(state, other(side)),
-    mv = MOVE[f.moves[slot]];
-  if (!mv) return null;
-  const hits = mv.hits ?? 1;
-  const same = mv.aff !== 'neutral' && mv.aff === SPECIES_BY_ID[f.species].aff;
-  const extra = mv.effects.some(e => e.k === 'finisher' && foe.hp / foe.max.hp < (e as Extract<Effect, { k: 'finisher' }>).below / 100)
-    ? 1.3
-    : 1;
-  let min = 0,
-    max = 0,
-    mul: 'advantage' | 'resisted' | 'even' = 'even';
-  if (mv.cat !== 'status')
-    for (let i = 0; i < hits; i++) {
-      const lo = hitDamage(f, foe, mv, { roll: 0.95, crit: false, extra, same }),
-        hi = hitDamage(f, foe, mv, { roll: 1.05, crit: false, extra, same });
-      min += lo.dmg;
-      max += hi.dmg;
-      mul = hi.mul;
-    }
-  else mul = mv.aff === 'neutral' ? 'even' : matchup(mv.aff, SPECIES_BY_ID[foe.species].aff);
-  return {
-    move: mv,
-    min,
-    max,
-    acc: mv.acc,
-    cost: mv.cost,
-    prio: mv.prio,
-    hits,
-    mul,
-    affordable: f.energy >= mv.cost || f.charging === mv.id,
-    blocked: !!mv.signature && hasStatus(f, 'silence'),
-  };
-}
-export function canUse(f: Fighter, slot: number): { ok: boolean; why?: string } {
-  const id = f.moves[slot];
-  const mv = id ? MOVE[id] : null;
-  if (!mv) return { ok: false, why: 'No technique in that slot.' };
-  if (f.charging) return f.charging === id ? { ok: true } : { ok: false, why: 'Charging a technique.' };
-  if (mv.signature && hasStatus(f, 'silence')) return { ok: false, why: 'Silenced: signature techniques are blocked.' };
-  if (f.energy < mv.cost) return { ok: false, why: `Needs ${mv.cost} energy (has ${f.energy}).` };
-  return { ok: true };
-}
-export function bindChance(foe: Fighter, rarity: Rarity, seal: string, sealAff?: string): number {
-  const it = ITEM[seal];
-  if (it?.kind !== 'seal') return 0;
-  const missing = 1 - foe.hp / foe.max.hp;
-  const bad = (['scorch', 'snare', 'daze', 'exposed', 'silence'] as StatusId[]).filter(s => hasStatus(foe, s)).length;
-  const status = Math.min(0.1, bad * 0.05);
-  let quality = it.amount ?? 0;
-  if (seal === 'seal_aff') quality = sealAff && SPECIES_BY_ID[foe.species].aff === sealAff ? 0.15 : 0.03;
-  const pen = rarity === 'uncommon' ? 0.06 : rarity === 'rare' ? 0.14 : 0;
-  return Math.min(0.95, Math.max(0.05, 0.08 + missing * 0.55 + status + quality - pen));
-}
-export function fleeChance(state: BattleState): number {
-  if (state.rules.alwaysFlee) return 1;
-  const me = activeOf(state, 0),
-    foe = activeOf(state, 1);
-  return Math.min(0.95, Math.max(0.15, 0.35 + (effSpeed(me) / Math.max(1, effSpeed(foe)) - 1) * 0.4 + state.sides[0].fleeTries * 0.2));
-}
-export function legalCommands(state: BattleState, side: 0 | 1): Command[] {
-  if (state.phase !== 'choose') return [];
-  const s = state.sides[side],
-    f = activeOf(state, side),
-    out: Command[] = [];
-  if (f.charging) {
-    const slot = f.moves.indexOf(f.charging);
-    return slot >= 0 ? [{ t: 'move', slot }] : [{ t: 'brace' }];
-  }
-  f.moves.forEach((_, slot) => {
-    if (canUse(f, slot).ok) out.push({ t: 'move', slot });
-  });
-  out.push({ t: 'brace' });
-  s.fighters.forEach((g, i) => {
-    if (i !== s.active && !g.fainted) out.push({ t: 'switch', to: i });
-  });
-  if (s.kind === 'player' || s.kind === 'trainer') {
-    if (s.itemsUsed < state.rules.itemLimit && (side === 0 || s.kind === 'trainer'))
-      for (const [item, n] of Object.entries(s.items)) {
-        if (n <= 0) continue;
-        const def = ITEM[item];
-        if (!def) continue;
-        s.fighters.forEach((g, i) => {
-          const ok =
-            def.kind === 'heal'
-              ? !g.fainted && g.hp < g.max.hp
-              : def.kind === 'revive'
-                ? g.fainted
-                : def.kind === 'energy'
-                  ? !g.fainted && i === s.active && g.energy < ENERGY_MAX
-                  : def.kind === 'cleanse'
-                    ? !g.fainted && Object.keys(g.st).some(k => ['scorch', 'snare', 'daze', 'exposed', 'silence'].includes(k))
-                    : false;
-          if (ok && def.kind !== 'seal') out.push({ t: 'item', item, target: i });
-        });
-      }
-  }
-  if (side === 0 && state.rules.wild) {
-    if (state.rules.canBind && !state.rules.storageFull)
-      for (const [item, n] of Object.entries(s.items)) if (n > 0 && ITEM[item]?.kind === 'seal') out.push({ t: 'bind', seal: item });
-    if (state.rules.canFlee) out.push({ t: 'flee' });
-  }
-  return out;
-}
-const isLegal = (state: BattleState, side: 0 | 1, c: Command): boolean =>
-  legalCommands(state, side).some(
-    x =>
-      x.t === c.t &&
-      (c.t === 'move'
-        ? (x as typeof c).slot === c.slot
-        : c.t === 'switch'
-          ? (x as typeof c).to === c.to
-          : c.t === 'item'
-            ? (x as typeof c).item === c.item && (x as typeof c).target === c.target
-            : c.t === 'bind'
-              ? (x as typeof c).seal === c.seal
-              : true),
-  );
 
 /** All state changes funnel through this small mutable context so the pure entry points stay readable. */
 class Ctx {
   events: Ev[] = [];
-  constructor(public s: BattleState) {}
+  queue: Entry[] = [];
+  pos = -1;
+  asked = 0;
+  awaiting: number | null = null;
+  constructor(
+    public s: BattleState,
+    readonly beats: readonly Grade[] = [],
+  ) {}
   ev(b: EvBody) {
     this.events.push({ id: this.s.evSeq++, ...b } as Ev);
   }
-  rand(): number {
-    const [v, n] = nextRng(this.s.rng);
-    this.s.rng = n;
-    return v;
+  rand = () => rollRng(this.s);
+  f = (side: SideId, i: number): Fighter => this.s.sides[side].fighters[i];
+  beat(kind: 'strike' | 'guard', side: SideId, i: number, move: MoveId, rule: GuardRule = 'any'): Grade {
+    if (side !== 0 || this.s.rules.timing === 'off') return 0;
+    if (this.s.rules.timing === 'auto') return 1;
+    const n = this.asked++;
+    this.ev({ k: 'beat', n, kind, side, i, move, rule });
+    if (n >= this.beats.length) {
+      this.awaiting ??= n;
+      return 0;
+    }
+    const grade = this.beats[n];
+    this.ev({ k: 'timed', kind, side, i, grade });
+    return grade;
   }
-  f(side: 0 | 1) {
-    return activeOf(this.s, side);
+  energy(side: SideId, i: number, delta: number) {
+    const f = this.f(side, i),
+      before = f.energy;
+    f.energy = Math.max(0, Math.min(ENERGY_MAX, f.energy + delta));
+    if (f.energy !== before) this.ev({ k: 'energy', side, i, delta: f.energy - before, energy: f.energy });
+  }
+  heal(side: SideId, i: number, amount: number, by?: number) {
+    const f = this.f(side, i);
+    if (f.fainted) return;
+    const care = by === undefined ? 1 : perkMul(this.f(side, by), p => p.care),
+      amt = Math.min(f.max.hp - f.hp, Math.floor(amount * care));
+    if (amt <= 0) return;
+    f.hp += amt;
+    this.ev({ k: 'heal', side, i, amount: amt, hp: f.hp, ...(by !== undefined && by !== i ? { by } : {}) });
+  }
+  res(side: SideId, n: number, who?: number) {
+    const sd = this.s.sides[side],
+      before = sd.res;
+    sd.res = Math.max(
+      0,
+      Math.min(RES_MAX, Math.round(sd.res + n * (n > 0 && who !== undefined ? perkMul(this.f(side, who), p => p.res) : 1))),
+    );
+    if (sd.res !== before) this.ev({ k: 'res', side, value: sd.res });
   }
 }
-function setStatus(c: Ctx, side: 0 | 1, status: StatusId, dur: number, queue?: { order: number[]; pos: number }): boolean {
-  const f = c.f(side);
-  if (f.fainted) return false;
-  if (status === 'daze') {
-    if (f.dazeImm > 0) {
-      c.ev({ k: 'immune', side, status });
-      return false;
+
+function ward(c: Ctx, side: SideId, i: number, pct: number, dur = 3) {
+  const f = c.f(side, i);
+  f.wardAmt = Math.max(f.wardAmt, Math.floor((f.max.hp * pct) / 100));
+  f.wardDur = Math.max(f.wardDur, dur);
+  c.ev({ k: 'ward', side, i, amount: f.wardAmt });
+}
+function cleanse(c: Ctx, side: SideId, i: number) {
+  const f = c.f(side, i);
+  for (const k of HARMFUL)
+    if (f.st[k]) {
+      delete f.st[k];
+      c.ev({ k: 'status', side, i, status: k, on: false });
     }
+}
+function setStatus(c: Ctx, side: SideId, i: number, status: StatusId, dur: number, by?: Fighter): boolean {
+  const f = c.f(side, i);
+  if (f.fainted) return false;
+  if (perksOf(f).some(p => p.immune?.includes(status)) || (status === 'daze' && f.dazeImm > 0)) {
+    c.ev({ k: 'immune', side, i, status });
+    return false;
+  }
+  if (status === 'daze') {
     // a Daze before the target has acted sends its pending action to the back of this turn; otherwise it waits for next turn
-    if (queue) {
-      const idx = queue.order.indexOf(side, queue.pos);
-      if (idx >= 0) {
-        queue.order.splice(idx, 1);
-        queue.order.push(side);
-        f.dazeImm = 2;
-        c.ev({ k: 'daze', side });
-        return true;
-      }
+    const n = c.queue.findIndex((q, k) => k > c.pos && q.side === side && q.i === i);
+    if (n >= 0) {
+      c.queue.push(...c.queue.splice(n, 1));
+      f.dazeImm = 2;
+      c.ev({ k: 'daze', side, i });
+      return true;
     }
   }
-  f.st[status] = Math.max(f.st[status] ?? 0, dur);
-  c.ev({ k: 'status', side, status, on: true });
+  f.st[status] = Math.max(f.st[status] ?? 0, dur + (by && status !== 'daze' ? sum(by, p => p.linger) : 0));
+  c.ev({ k: 'status', side, i, status, on: true });
   return true;
+}
+/** Runs what a passive does. `foe` is the creature on the other side that caused it, when there is one. */
+function act(c: Ctx, side: SideId, i: number, a: Act, foe?: number): boolean {
+  const mate = partnerOf(c.s, side, i),
+    whom = (to?: 'self' | 'ally' | 'team' | 'foe') =>
+      to === 'ally' ? (mate >= 0 ? [mate] : []) : to === 'team' ? [i, ...(mate >= 0 ? [mate] : [])] : [i];
+  switch (a.k) {
+    case 'energy':
+      if (a.to === 'foe') {
+        if (foe === undefined) return false;
+        c.energy(other(side), foe, a.n);
+      } else for (const n of whom(a.to)) c.energy(side, n, a.n);
+      return true;
+    case 'heal': {
+      const list = whom(a.to).filter(n => !c.f(side, n).fainted && c.f(side, n).hp < c.f(side, n).max.hp);
+      for (const n of list) c.heal(side, n, (c.f(side, n).max.hp * a.pct) / 100, i);
+      return list.length > 0;
+    }
+    case 'ward': {
+      const list = whom(a.to).filter(n => c.f(side, n).wardAmt < Math.floor((c.f(side, n).max.hp * a.pct) / 100));
+      for (const n of list) ward(c, side, n, a.pct);
+      return list.length > 0;
+    }
+    case 'cleanse':
+      cleanse(c, side, i);
+      return true;
+    case 'res':
+      c.res(side, a.n);
+      return true;
+    case 'inflict': {
+      if (a.chance !== undefined && c.rand() * 100 >= a.chance) return false;
+      if (a.to === 'self') return setStatus(c, side, i, a.status, a.dur);
+      const them = other(side),
+        list = a.to === 'foes' ? standing(c.s, them).map(n => c.s.sides[them].active[n]) : foe === undefined ? [] : [foe];
+      return list.map(n => setStatus(c, them, n, a.status, a.dur, c.f(side, i))).some(Boolean);
+    }
+  }
+}
+function runPerks(c: Ctx, side: SideId, i: number, pick: (p: PerkDef) => Act[] | undefined, foe?: number, say = true) {
+  for (const p of perksOf(c.f(side, i))) {
+    const acts = pick(p);
+    if (!acts?.length) continue;
+    const at = c.events.length,
+      did = acts.map(a => act(c, side, i, a, foe)).some(Boolean);
+    if (did && say) c.events.splice(at, 0, { id: 0, k: 'perk', side, i, perk: p.id });
+  }
+}
+function faint(c: Ctx, side: SideId, i: number) {
+  const f = c.f(side, i);
+  f.fainted = true;
+  f.charging = null;
+  f.st = {};
+  f.broken = 0;
+  for (const k of ['stunned', 'cover', 'mark', 'joined', 'ready', 'aim'] as const) delete f[k];
+  c.ev({ k: 'faint', side, i });
+}
+/** A boss passes into its next phase when its health falls far enough. */
+function phase(c: Ctx, side: SideId, i: number) {
+  const f = c.f(side, i),
+    def = f.boss && BOSS[f.boss.id];
+  if (!f.boss || !def?.phases.length || f.fainted) return;
+  const n = phaseAt(def, f.hp / f.max.hp);
+  if (n <= f.boss.phase) return;
+  const old = new Set(def.phases.flatMap(p => p.perks)),
+    now = def.phases[n];
+  f.perks = [...f.perks.filter(p => !old.has(p)), ...now.perks];
+  f.boss = { ...f.boss, phase: n, acts: now.acts ?? 1 };
+  cleanse(c, side, i);
+  c.ev({ k: 'phase', side, i, phase: n });
 }
 function applyDamage(
   c: Ctx,
-  side: 0 | 1,
+  side: SideId,
+  i: number,
   amount: number,
-  mul: 'advantage' | 'resisted' | 'even',
-  crit: boolean,
-  n: number,
-  of: number,
-  move: MoveId,
+  o: { mul: Mul; crit?: boolean; n?: number; of?: number; move: MoveId; by: number },
 ): number {
-  const f = c.f(side);
+  const f = c.f(side, i),
+    n = o.n ?? 1,
+    of = o.of ?? 1;
   let dmg = amount,
     absorbed = 0;
   if (f.wardAmt > 0) {
@@ -420,363 +296,563 @@ function applyDamage(
   if (held) f.loyal = 2;
   if (f.loyal === 2 && n === of) delete f.loyal;
   f.hp -= dealt;
-  if (hasStatus(f, 'exposed') && amount > 0) {
+  if (has(f, 'exposed') && amount > 0) {
     delete f.st.exposed;
-    c.ev({ k: 'status', side, status: 'exposed', on: false });
+    c.ev({ k: 'status', side, i, status: 'exposed', on: false });
   }
-  c.ev({ k: 'hit', side, amount: dealt, absorbed, hp: f.hp, max: f.max.hp, mul, crit, n, of, move });
-  if (first) c.ev({ k: 'hold', side });
-  if (f.hp <= 0) {
-    f.fainted = true;
-    c.ev({ k: 'faint', side, idx: c.s.sides[side].active });
+  c.ev({ k: 'hit', side, i, amount: dealt, absorbed, hp: f.hp, max: f.max.hp, mul: o.mul, crit: !!o.crit, n, of, move: o.move, by: o.by });
+  if (first) c.ev({ k: 'hold', side, i });
+  if (f.hp <= 0) faint(c, side, i);
+  else {
+    if (!f.rallied && f.hp / f.max.hp < 1 / 3 && perksOf(f).some(p => p.rally)) {
+      f.rallied = true;
+      runPerks(c, side, i, p => p.rally);
+    }
+    phase(c, side, i);
   }
   return dealt + absorbed;
 }
-function doMove(c: Ctx, side: 0 | 1, slot: number, q: { order: number[]; pos: number }) {
+/** Stance damage. A broken creature loses its next action, whatever it was gathering, and takes more damage until the end of the next turn. */
+function crack(c: Ctx, side: SideId, i: number, n: number, by: number) {
+  const f = c.f(side, i);
+  if (f.fainted || f.broken || n <= 0) return;
+  f.poise = Math.max(0, f.poise - n);
+  c.ev({ k: 'poise', side, i, poise: f.poise, max: f.poiseMax });
+  if (f.poise > 0) return;
+  f.broken = 2;
+  f.charging = null;
+  f.guard = 0;
+  f.wardAmt = 0;
+  f.wardDur = 0;
+  delete f.cover;
+  const waiting = c.queue.some((q, k) => k > c.pos && q.side === side && q.i === i);
+  if (waiting) c.queue = c.queue.filter((q, k) => k <= c.pos || q.side !== side || q.i !== i);
+  else f.stunned = true;
+  c.ev({ k: 'break', side, i, lost: waiting });
+  c.res(other(side), GAIN.break, by);
+  c.res(side, -10);
+}
+/** Where a single strike ends up: a partner that covers takes it instead. */
+function shielded(c: Ctx, side: SideId, i: number): number {
+  const p = partnerOf(c.s, side, i);
+  if (p < 0 || !c.f(side, p).cover) return i;
+  c.ev({ k: 'shield', side, i: p, for: i });
+  return p;
+}
+interface Blow {
+  strike: Grade;
+  guard: Grade;
+  rule: GuardRule;
+  spread: boolean;
+}
+/** One technique landing on one creature: its hits, the elements that meet, stance, states and passives. Returns the damage done. */
+function land(c: Ctx, side: SideId, i: number, foe: number, mv: MoveDef, b: Blow): number {
+  const them = other(side),
+    me = c.f(side, i),
+    f = c.f(them, foe),
+    mul = matchup(mv.aff, affOf(f)),
+    mate = partnerOf(c.s, them, foe);
+  if (b.guard === 3 && b.rule !== 'block') {
+    c.res(them, GAIN.saved, foe);
+    return 0;
+  }
+  let combo: ComboDef | null = null;
+  if (f.mark && f.mark.by !== i && !f.joined) {
+    combo = comboOf(f.mark.aff, mv.aff);
+    f.joined = true;
+    c.ev({ k: 'combo', side: them, i: foe, combo: combo.id });
+  } else if (!f.mark) f.mark = { aff: mv.aff, by: i };
+  let countered = false;
+  if (f.arrived && mul === 'resisted') {
+    countered = true;
+    f.ready = true;
+    c.ev({ k: 'counter', side: them, i: foe });
+    c.energy(them, foe, 20);
+    c.res(them, GAIN.counter, foe);
+  }
+  const hits = mv.hits ?? 1,
+    pursuit = mv.effects.some(e => e.k === 'pursuit') && c.s.sides[them].switched,
+    paired = partnerOf(c.s, side, i) >= 0;
+  let total = 0,
+    crits = 0;
+  for (let n = 0; n < hits && !f.fainted; n++) {
+    const crit = c.rand() < CRIT_CHANCE + sum(me, p => p.crit),
+      roll = 0.95 + c.rand() * 0.1,
+      extra =
+        (pursuit ? 1.5 : 1) *
+        finisher(mv, f) *
+        (1 + (combo?.mul ?? 0)) *
+        STRIKE[b.strike] *
+        GUARD[b.rule][b.guard] *
+        (countered ? 0.75 : 1);
+    const { dmg } = hitDamage(me, f, mv, { roll, crit, extra, spread: b.spread, paired, covered: mate >= 0 ? c.f(them, mate) : undefined });
+    if (crit) crits++;
+    total += applyDamage(c, them, foe, dmg, { mul: mv.aff === 'neutral' ? 'even' : mul, crit, n: n + 1, of: hits, move: mv.id, by: i });
+  }
+  c.res(side, GAIN[mv.aff === 'neutral' ? 'even' : mul] + (b.strike === 2 ? GAIN.perfect : 0) + (combo ? GAIN.combo : 0), i);
+  c.res(them, b.guard >= 2 ? GAIN.saved : GAIN.struck, foe);
+  const base = poiseHit(me, f, mv, mul);
+  crack(
+    c,
+    them,
+    foe,
+    base ? base + (b.strike === 2 ? 1 : 0) + (combo ? 1 + (combo.poise ?? 0) : 0) + (crits ? 1 : 0) - (b.guard ? 1 : 0) : 0,
+    i,
+  );
+  if (combo) meet(c, side, i, foe, combo, total);
+  if (!f.fainted) runPerks(c, them, foe, p => p.struck, i);
+  if (!me.fainted) {
+    if (!f.fainted) runPerks(c, side, i, p => p.landed, foe, false);
+    else runPerks(c, side, i, p => p.felled);
+  }
+  return total;
+}
+/** The side effects of two elements meeting. */
+function meet(c: Ctx, side: SideId, i: number, foe: number, combo: ComboDef, total: number) {
+  const them = other(side),
+    f = c.f(them, foe),
+    mate = partnerOf(c.s, them, foe);
+  if (combo.inflict && !f.fainted) setStatus(c, them, foe, combo.inflict[0], combo.inflict[1], c.f(side, i));
+  if (combo.sap && !f.fainted) c.energy(them, foe, -combo.sap);
+  if (combo.mend) for (const n of [i, partnerOf(c.s, side, i)]) if (n >= 0) c.heal(side, n, (c.f(side, n).max.hp * combo.mend) / 100);
+  if (combo.splash && mate >= 0)
+    applyDamage(c, them, mate, Math.max(1, Math.floor(total * combo.splash)), { mul: 'even', move: 'joint', by: i });
+}
+function doMove(c: Ctx, side: SideId, i: number, cmd: Extract<Command, { t: 'move' }>) {
   const s = c.s,
-    me = c.f(side),
-    foeSide = other(side),
-    foe = c.f(foeSide),
-    id = me.moves[slot],
+    me = c.f(side, i),
+    them = other(side),
+    id = me.moves[cmd.slot],
     mv = MOVE[id];
   if (!mv) return;
   const continuing = me.charging === id;
-  const hitsFoe = !isSelfOnly(mv) || mv.cat !== 'status';
-  if (mv.signature && hasStatus(me, 'silence')) {
-    c.ev({ k: 'silenced', side, move: id });
+  if (mv.signature && has(me, 'silence')) {
+    me.charging = null;
+    c.ev({ k: 'silenced', side, i, move: id });
     return;
   }
   if (!continuing) {
-    if (me.energy < mv.cost) return;
-    me.energy -= mv.cost;
-    if (mv.cost) c.ev({ k: 'energy', side, delta: -mv.cost, energy: me.energy });
+    const cost = costOf(me, mv);
+    if (me.energy < cost) return;
+    if (cost) c.energy(side, i, -cost);
     if (mv.charge) {
       me.charging = id;
-      me.guard = Math.max(me.guard, 0.3);
-      c.ev({ k: 'charge', side, move: id });
+      me.aim = aimed(s, side, cmd.at);
+      if (!mv.great) me.guard = Math.max(me.guard, 0.3);
+      c.ev({ k: 'charge', side, i, move: id });
       return;
     }
   } else me.charging = null;
-  c.ev({ k: 'use', side, move: id, free: continuing });
-  if (foe.fainted && hitsFoe) return;
-  if (hitsFoe && mv.acc < 100 && c.rand() * 100 >= mv.acc) {
-    c.ev({ k: 'miss', side, move: id });
-    return;
+  const want = continuing ? me.aim : cmd.at;
+  delete me.aim;
+  const up = standing(s, them).map(n => s.sides[them].active[n]),
+    selfOnly = isSelfOnly(mv),
+    mate = partnerOf(s, side, i),
+    onto = selfOnly && cmd.ally && mate >= 0 ? mate : i;
+  let targets = selfOnly ? [] : mv.spread ? up : up.length ? [s.sides[them].active[aimed(s, side, want)]] : [];
+  c.ev({ k: 'use', side, i, move: id, free: continuing, to: selfOnly ? [onto] : targets, toSide: selfOnly ? side : them });
+  if (!selfOnly && !targets.length) return;
+  if (!mv.spread && targets.length && mv.power > 0) targets = [shielded(c, them, targets[0])];
+  const strike = mv.power > 0 ? c.beat('strike', side, i, id) : 0,
+    rule: GuardRule = mv.spread ? 'block' : mv.charge ? 'dodge' : 'any',
+    guard = mv.power > 0 && targets.length ? c.beat('guard', them, targets[0], id, rule) : 0,
+    spread = !!mv.spread && targets.length > 1;
+  let total = 0;
+  const landed: number[] = [];
+  for (const t of targets) {
+    if (c.f(them, t).fainted) continue;
+    if (mv.acc < 100 && c.rand() * 100 >= mv.acc) {
+      c.ev({ k: 'miss', side, i, move: id, at: t });
+      continue;
+    }
+    if (mv.power > 0) {
+      const dealt = land(c, side, i, t, mv, { strike, guard, rule, spread });
+      total += dealt;
+      if (dealt || guard !== 3) landed.push(t);
+    } else landed.push(t);
+    if (guard === 2) c.energy(them, t, 8);
+    if (me.fainted) break;
   }
-  let dealtTotal = 0,
-    landed = false;
-  if (mv.cat !== 'status') {
-    const hits = mv.hits ?? 1;
-    const pursuit = mv.effects.some(e => e.k === 'pursuit') && s.sides[foeSide].switched;
-    const fin = mv.effects.find((e): e is Extract<Effect, { k: 'finisher' }> => e.k === 'finisher');
-    for (let i = 0; i < hits && !foe.fainted; i++) {
-      const crit = c.rand() < CRIT_CHANCE,
-        roll = 0.95 + c.rand() * 0.1;
-      const extra = (pursuit ? 1.5 : 1) * (fin && foe.hp / foe.max.hp < fin.below / 100 ? 1.3 : 1);
-      const { dmg, mul } = hitDamage(me, foe, mv, { roll, crit, extra });
-      dealtTotal += applyDamage(c, foeSide, dmg, mul, crit, i + 1, hits, id);
-      landed = true;
-    }
-    if (mv.delay) {
-      s.sides[side].delayed.push({
-        from: side,
-        move: id,
-        turns: mv.delay,
-        atk: mv.cat === 'phys' ? me.max.pow : me.max.spi,
-        same: mv.aff === SPECIES_BY_ID[me.species].aff,
-      });
-      c.ev({ k: 'delay', side, move: id });
-    }
-  } else landed = true;
+  if (mv.power > 0) delete me.ready;
+  if (mv.delay && targets.length) {
+    s.sides[side].delayed.push({
+      by: i,
+      at: Math.max(0, slotOf(s, them, targets[0])) as Slot,
+      move: id,
+      turns: mv.delay,
+      atk: mv.cat === 'phys' ? me.max.pow : me.max.spi,
+      same: mv.aff === SPECIES_BY_ID[me.species].aff,
+    });
+    c.ev({ k: 'delay', side, i, move: id });
+  }
+  effects(c, side, i, onto, mv, landed, total);
+}
+function effects(c: Ctx, side: SideId, i: number, onto: number, mv: MoveDef, landed: number[], total: number) {
+  const them = other(side),
+    me = c.f(side, i);
   for (const e of mv.effects) {
     if (e.k === 'inflict') {
-      const tgt = e.to === 'foe' ? foeSide : side;
-      if (e.to === 'foe' && (!landed || c.f(tgt).fainted)) continue;
-      if (e.chance >= 100 || c.rand() * 100 < e.chance) setStatus(c, tgt, e.status, e.dur, tgt === side ? undefined : q);
-    } else if (e.k === 'heal') {
-      const amt = Math.min(me.max.hp - me.hp, Math.floor((me.max.hp * e.pct) / 100));
-      if (amt > 0) {
-        me.hp += amt;
-        c.ev({ k: 'heal', side, amount: amt, hp: me.hp });
-      }
-    } else if (e.k === 'cleanse') {
-      for (const k of ['scorch', 'snare', 'daze', 'exposed', 'silence'] as StatusId[])
-        if (me.st[k]) {
-          delete me.st[k];
-          c.ev({ k: 'status', side, status: k, on: false });
-        }
-    } else if (e.k === 'guard') {
+      if (e.to === 'self') setStatus(c, side, onto, e.status, e.dur, me);
+      else
+        for (const t of landed)
+          if (!c.f(them, t).fainted && (e.chance >= 100 || c.rand() * 100 < e.chance)) setStatus(c, them, t, e.status, e.dur, me);
+    } else if (me.fainted) continue;
+    else if (e.k === 'heal') c.heal(side, onto, (c.f(side, onto).max.hp * e.pct) / 100, i);
+    else if (e.k === 'cleanse') cleanse(c, side, onto);
+    else if (e.k === 'guard') {
       me.guard = Math.max(me.guard, e.pct / 100);
-      c.ev({ k: 'guard', side, pct: e.pct });
+      c.ev({ k: 'guard', side, i, pct: e.pct });
     } else if (e.k === 'energy') {
-      const tgt = e.to === 'foe' ? foe : me,
-        ts = e.to === 'foe' ? foeSide : side;
-      if (e.to === 'foe' && !landed) continue;
-      const before = tgt.energy;
-      tgt.energy = Math.max(0, Math.min(ENERGY_MAX, tgt.energy + e.amount));
-      if (tgt.energy !== before) c.ev({ k: 'energy', side: ts, delta: tgt.energy - before, energy: tgt.energy });
-    } else if (e.k === 'drain') {
-      const amt = Math.min(me.max.hp - me.hp, Math.floor((dealtTotal * e.pct) / 100));
-      if (amt > 0 && !me.fainted) {
-        me.hp += amt;
-        c.ev({ k: 'heal', side, amount: amt, hp: me.hp });
-      }
-    } else if (e.k === 'recoil') {
-      const amt = Math.min(me.hp, Math.floor((dealtTotal * e.pct) / 100));
+      if (e.to === 'self') c.energy(side, onto, e.amount);
+      else for (const t of landed) if (!c.f(them, t).fainted) c.energy(them, t, e.amount);
+    } else if (e.k === 'drain') c.heal(side, i, (total * e.pct) / 100, i);
+    else if (e.k === 'recoil') {
+      const amt = Math.min(me.hp, Math.floor((total * e.pct) / 100));
       if (amt > 0) {
         me.hp -= amt;
-        c.ev({ k: 'recoil', side, amount: amt, hp: me.hp });
-        if (me.hp <= 0) {
-          me.fainted = true;
-          c.ev({ k: 'faint', side, idx: s.sides[side].active });
-        }
+        c.ev({ k: 'recoil', side, i, amount: amt, hp: me.hp });
+        if (me.hp <= 0) faint(c, side, i);
       }
-    } else if (e.k === 'ward') {
-      me.wardAmt = Math.max(me.wardAmt, Math.floor((me.max.hp * e.pct) / 100));
-      me.wardDur = Math.max(me.wardDur, e.dur);
-      c.ev({ k: 'ward', side, amount: me.wardAmt });
-    }
+    } else if (e.k === 'ward') ward(c, side, onto, e.pct, e.dur);
   }
 }
-function doAction(c: Ctx, side: 0 | 1, cmd: Command, q: { order: number[]; pos: number }) {
+function doJoint(c: Ctx, side: SideId, i: number, want: Slot | undefined) {
   const s = c.s,
-    me = c.f(side),
+    them = other(side),
+    up = standing(s, them);
+  if (s.sides[side].res < RES_MAX || !up.length) return;
+  const from = slotOf(s, side, i),
+    j = jointOf(s, side, from, aimed(s, side, want)),
+    main = s.sides[them].active[aimed(s, side, want)],
+    rest = j.mate ? up.map(n => s.sides[them].active[n]).filter(n => n !== main) : [];
+  c.res(side, -RES_MAX);
+  c.ev({ k: 'joint', side, i, with: j.pi >= 0 ? j.pi : null, combo: j.combo.id, to: [main, ...rest] });
+  const strike = c.beat('strike', side, i, JOINT.id),
+    guard = c.beat('guard', them, main, JOINT.id, 'block');
+  for (const t of [main, ...rest]) {
+    const f = c.f(them, t);
+    if (f.fainted) continue;
+    const { dmg, mul } = hitDamage(j.me, f, JOINT, {
+      ...j.opts,
+      roll: 0.95 + c.rand() * 0.1,
+      extra: STRIKE[strike] * GUARD.block[guard] * (t === main ? 1 : j.other),
+    });
+    const total = applyDamage(c, them, t, dmg, { mul, move: JOINT.id, by: i });
+    crack(c, them, t, t === main ? 4 : 2, i);
+    if (t === main) meet(c, side, i, t, { ...j.combo, splash: undefined }, total);
+  }
+}
+function doAction(c: Ctx, side: SideId, i: number, cmd: Command) {
+  const s = c.s,
+    me = c.f(side, i),
     sd = s.sides[side];
   if (me.fainted) return;
-  if (cmd.t === 'move') return doMove(c, side, cmd.slot, q);
-  if (cmd.t === 'brace') {
-    me.guard = Math.max(me.guard, 0.5);
-    const before = me.energy;
-    me.energy = Math.min(ENERGY_MAX, me.energy + BRACE_ENERGY);
-    c.ev({ k: 'brace', side });
-    if (me.energy !== before) c.ev({ k: 'energy', side, delta: me.energy - before, energy: me.energy });
-    return;
-  }
-  if (cmd.t === 'switch') {
-    const from = sd.active;
-    const old = me;
-    old.st = {};
-    old.wardAmt = 0;
-    old.wardDur = 0;
-    old.guard = 0;
-    old.charging = null;
-    sd.active = cmd.to;
-    sd.switched = true;
-    c.ev({ k: 'switch', side, from, to: cmd.to });
-    return;
-  }
-  if (cmd.t === 'item') {
-    const def = ITEM[cmd.item],
-      tgt = sd.fighters[cmd.target];
-    if (!def || !tgt || (sd.items[cmd.item] ?? 0) <= 0) return;
-    sd.items[cmd.item]--;
-    sd.itemsUsed++;
-    if (def.kind === 'heal' && !tgt.fainted) {
-      const amt = Math.min(tgt.max.hp - tgt.hp, Math.floor((tgt.max.hp * (def.amount ?? 0)) / 100));
-      tgt.hp += amt;
-      c.ev({ k: 'item', side, item: cmd.item, target: cmd.target });
-      c.ev({ k: 'heal', side, amount: amt, hp: tgt.hp });
-    } else if (def.kind === 'revive' && tgt.fainted) {
-      tgt.fainted = false;
-      tgt.hp = Math.floor((tgt.max.hp * (def.amount ?? 50)) / 100);
-      tgt.energy = ENERGY_START;
-      c.ev({ k: 'item', side, item: cmd.item, target: cmd.target });
-      c.ev({ k: 'heal', side, amount: tgt.hp, hp: tgt.hp });
-    } else if (def.kind === 'energy') {
-      tgt.energy = Math.min(ENERGY_MAX, tgt.energy + (def.amount ?? 0));
-      c.ev({ k: 'item', side, item: cmd.item, target: cmd.target });
-      c.ev({ k: 'energy', side, delta: def.amount ?? 0, energy: tgt.energy });
-    } else if (def.kind === 'cleanse') {
-      for (const k of ['scorch', 'snare', 'daze', 'exposed', 'silence'] as StatusId[])
-        if (tgt.st[k]) {
-          delete tgt.st[k];
-          c.ev({ k: 'status', side, status: k, on: false });
-        }
-      c.ev({ k: 'item', side, item: cmd.item, target: cmd.target });
+  switch (cmd.t) {
+    case 'move':
+      return doMove(c, side, i, cmd);
+    case 'joint':
+      return doJoint(c, side, i, cmd.at);
+    case 'wait':
+      if (me.stunned) {
+        delete me.stunned;
+        c.ev({ k: 'stunned', side, i });
+      }
+      return;
+    case 'brace':
+      me.guard = Math.max(me.guard, 0.5);
+      c.ev({ k: 'brace', side, i });
+      c.energy(side, i, BRACE_ENERGY);
+      if (!me.broken && me.poise < me.poiseMax) {
+        me.poise = Math.min(me.poiseMax, me.poise + 1);
+        c.ev({ k: 'poise', side, i, poise: me.poise, max: me.poiseMax });
+      }
+      return;
+    case 'cover':
+      me.guard = Math.max(me.guard, 0.35);
+      me.cover = true;
+      c.ev({ k: 'cover', side, i });
+      c.energy(side, i, COVER_ENERGY);
+      return;
+    case 'switch': {
+      const slot = slotOf(s, side, i);
+      if (slot < 0 || sd.active.includes(cmd.to) || sd.fighters[cmd.to]?.fainted) return;
+      leave(me);
+      sd.active[slot] = cmd.to;
+      sd.switched = true;
+      c.ev({ k: 'switch', side, slot, from: i, to: cmd.to });
+      enter(c, side, cmd.to);
+      sd.fighters[cmd.to].arrived = true;
+      return;
     }
-    return;
-  }
-  if (cmd.t === 'bind') {
-    if ((sd.items[cmd.seal] ?? 0) <= 0) return;
-    sd.items[cmd.seal]--;
-    const foe = c.f(other(side));
-    const p = bindChance(foe, s.rules.rarity, cmd.seal, cmd.aff),
-      ok = c.rand() < p;
-    c.ev({ k: 'bind', side, ok, p, seal: cmd.seal });
-    if (ok) {
-      s.result = { winner: side, reason: 'bound', captured: true };
-      s.phase = 'over';
-      c.ev({ k: 'end', winner: side, reason: 'bound' });
+    case 'item':
+      return spendItem(c, side, cmd);
+    case 'bind': {
+      if ((sd.items[cmd.seal] ?? 0) <= 0) return;
+      sd.items[cmd.seal]--;
+      const idx = s.sides[other(side)].active[aimed(s, side, cmd.at)],
+        p = bindChance(c.f(other(side), idx), SPECIES_BY_ID[c.f(other(side), idx).species].rarity, cmd.seal, cmd.aff),
+        ok = c.rand() < p;
+      c.ev({ k: 'bind', side, ok, p, seal: cmd.seal, at: idx });
+      if (ok) over(c, { winner: side, reason: 'bound', captured: true, idx });
+      return;
     }
-    return;
-  }
-  if (cmd.t === 'flee') {
-    const p = fleeChance(s),
-      ok = c.rand() < p;
-    sd.fleeTries++;
-    c.ev({ k: 'flee', ok, p });
-    if (ok) {
-      s.result = { winner: 'draw', reason: 'fled' };
-      s.phase = 'over';
-      c.ev({ k: 'end', winner: 'draw', reason: 'fled' });
+    case 'flee': {
+      const p = fleeChance(s),
+        ok = c.rand() < p;
+      sd.fleeTries++;
+      c.ev({ k: 'flee', ok, p });
+      if (ok) over(c, { winner: 'draw', reason: 'fled' });
     }
   }
 }
-const prioOf = (f: Fighter, cmd: Command): number =>
-  cmd.t === 'switch' || cmd.t === 'flee'
-    ? 6
-    : cmd.t === 'item' || cmd.t === 'bind'
-      ? 5
-      : cmd.t === 'brace'
-        ? 3
-        : (MOVE[f.moves[cmd.slot]]?.prio ?? 0);
+function spendItem(c: Ctx, side: SideId, cmd: Extract<Command, { t: 'item' }>) {
+  const sd = c.s.sides[side],
+    def = ITEM[cmd.item],
+    tgt = sd.fighters[cmd.target];
+  if (!def || !tgt || (sd.items[cmd.item] ?? 0) <= 0) return;
+  sd.items[cmd.item]--;
+  sd.itemsUsed++;
+  c.ev({ k: 'item', side, item: cmd.item, target: cmd.target });
+  if (def.kind === 'heal') c.heal(side, cmd.target, (tgt.max.hp * (def.amount ?? 0)) / 100);
+  else if (def.kind === 'revive' && tgt.fainted) {
+    tgt.fainted = false;
+    tgt.hp = Math.floor((tgt.max.hp * (def.amount ?? 50)) / 100);
+    tgt.energy = ENERGY_START;
+    tgt.poise = tgt.poiseMax;
+    c.ev({ k: 'heal', side, i: cmd.target, amount: tgt.hp, hp: tgt.hp });
+  } else if (def.kind === 'energy') c.energy(side, cmd.target, def.amount ?? 0);
+  else if (def.kind === 'cleanse') cleanse(c, side, cmd.target);
+}
+/** A creature that leaves the field drops its states, wards and whatever it was gathering, and catches its stance again. */
+function leave(f: Fighter) {
+  f.st = {};
+  f.wardAmt = 0;
+  f.wardDur = 0;
+  f.guard = 0;
+  f.charging = null;
+  f.broken = 0;
+  f.poise = f.poiseMax;
+  for (const k of ['stunned', 'cover', 'mark', 'joined', 'ready', 'arrived', 'aim'] as const) delete f[k];
+}
+function enter(c: Ctx, side: SideId, i: number) {
+  c.f(side, i).since = 0;
+  runPerks(c, side, i, p => p.enter);
+}
+function over(c: Ctx, result: NonNullable<BattleState['result']>) {
+  c.s.result = result;
+  c.s.phase = 'over';
+  c.ev({ k: 'end', winner: result.winner, reason: result.reason });
+}
+const PRIO: Partial<Record<Command['t'], number>> = { switch: 6, flee: 6, item: 5, bind: 5, cover: 4, brace: 3 };
+const prioOf = (f: Fighter, cmd: Command): number => PRIO[cmd.t] ?? (cmd.t === 'move' ? (MOVE[f.moves[cmd.slot]]?.prio ?? 0) : 0);
+const isOver = (s: BattleState) => s.phase === 'over';
 function checkEnd(c: Ctx): boolean {
   const s = c.s;
-  if (s.phase === 'over') return true;
+  if (isOver(s)) return true;
   const a = alive(s.sides[0]),
     b = alive(s.sides[1]);
-  if (a === 0 || b === 0) {
-    const winner: 0 | 1 | 'draw' = a === 0 && b === 0 ? 'draw' : a === 0 ? 1 : 0;
-    s.result = { winner, reason: 'defeat' };
-    s.phase = 'over';
-    c.ev({ k: 'end', winner, reason: 'defeat' });
-    return true;
-  }
-  return false;
+  if (a && b) return false;
+  over(c, { winner: !a && !b ? 'draw' : !a ? 1 : 0, reason: 'defeat' });
+  return true;
 }
-/** Resolve one turn. Illegal commands become a Brace so a timeout or a bad network message can never stall or cheat the turn. */
-export function resolveTurn(prev: BattleState, cmds: [Command, Command]): { state: BattleState; events: Ev[] } {
-  const s = clone(prev),
-    c = new Ctx(s);
-  if (s.phase !== 'choose') return { state: s, events: [] };
-  const used: [Command, Command] = [0, 1].map(i => {
-    const f = activeOf(s, i as 0 | 1);
-    if (f.charging) {
-      const slot = f.moves.indexOf(f.charging);
-      return slot >= 0 ? ({ t: 'move', slot } as Command) : ({ t: 'brace' } as Command);
-    }
-    return isLegal(s, i as 0 | 1, cmds[i]) ? cmds[i] : ({ t: 'brace' } as Command);
-  }) as [Command, Command];
-  c.ev({ k: 'turn', n: s.turn });
-  s.sides[0].switched = false;
-  s.sides[1].switched = false;
-  const keys = [0, 1].map(i => {
-    const f = activeOf(s, i as 0 | 1);
-    return { side: i as 0 | 1, prio: prioOf(f, used[i]) - (hasStatus(f, 'daze') ? 10 : 0), spd: effSpeed(f), tie: c.rand() };
+/** What a side really does: orders that are not allowed become a Brace, so a late or broken message can never stall or cheat a turn. */
+function settle(s: BattleState, side: SideId, orders: Orders): { i: number; cmd: Command }[] {
+  const list = Array.isArray(orders) ? orders : [orders],
+    sd = s.sides[side],
+    out: { i: number; cmd: Command }[] = [],
+    lead = list.findIndex(c => c.t === 'joint');
+  if (lead >= 0 && lead < sd.active.length && isLegal(s, side, list[lead], lead))
+    return sd.active.flatMap((i, slot) =>
+      slot === lead ? [{ i, cmd: list[lead] }] : sd.fighters[i].fainted ? [] : [{ i, cmd: { t: 'assist' } as Command }],
+    );
+  sd.active.forEach((i, slot) => {
+    if (sd.fighters[i].fainted) return;
+    const forced = legalCommands(s, side, slot, out[0]?.cmd),
+      want = list[slot];
+    const cmd =
+      forced.length === 1 && (forced[0].t === 'wait' || sd.fighters[i].charging)
+        ? forced[0]
+        : want && (isLegal(s, side, want, slot, out[0]?.cmd) || begins(sd.fighters[i], want))
+          ? want
+          : ({ t: 'brace' } as Command);
+    out.push({ i, cmd });
   });
-  keys.sort((x, y) => y.prio - x.prio || y.spd - x.spd || y.tie - x.tie);
-  const q = { order: keys.map(k => k.side as number), pos: 0 };
-  for (; q.pos < q.order.length; q.pos++) {
-    const side = q.order[q.pos] as 0 | 1,
-      f = activeOf(s, side);
-    if (hasStatus(f, 'daze')) {
+  // a boss that acts twice gives its second order after the others
+  sd.active.forEach((i, slot) => {
+    const f = sd.fighters[i],
+      more = list[sd.active.length];
+    if ((f.boss?.acts ?? 1) > 1 && !f.fainted && !f.stunned && !f.charging && more?.t === 'move' && isLegal(s, side, more, slot))
+      out.push({ i, cmd: more });
+  });
+  return out;
+}
+/** a boss may begin its great attack; nobody else is ever offered one */
+const begins = (f: Fighter, c: Command) => !!f.boss && c.t === 'move' && !!MOVE[f.moves[c.slot]]?.great;
+
+export interface Resolved {
+  state: BattleState;
+  events: Ev[];
+  /** the first beat nobody answered; what follows it is only a guess */ awaiting: number | null;
+}
+export function resolveTurn(prev: BattleState, cmds: [Orders, Orders], beats: readonly Grade[] = []): Resolved {
+  const s = clone(prev),
+    c = new Ctx(s, beats);
+  if (s.phase !== 'choose') return { state: s, events: [], awaiting: null };
+  c.ev({ k: 'turn', n: s.turn });
+  for (const sd of [0, 1] as const)
+    for (const { i, cmd } of settle(s, sd, cmds[sd])) {
+      const f = c.f(sd, i);
+      c.queue.push({ side: sd, i, cmd, prio: prioOf(f, cmd) - (has(f, 'daze') ? 10 : 0), spd: effSpeed(f), tie: c.rand() });
+    }
+  for (const sd of s.sides) sd.switched = false;
+  c.queue.sort((x, y) => y.prio - x.prio || y.spd - x.spd || y.tie - x.tie);
+  for (c.pos = 0; c.pos < c.queue.length; c.pos++) {
+    const { side, i, cmd } = c.queue[c.pos],
+      f = c.f(side, i);
+    if (has(f, 'daze')) {
       delete f.st.daze;
       f.dazeImm = 2;
-      c.ev({ k: 'daze', side });
+      c.ev({ k: 'daze', side, i });
     }
-    doAction(c, side, used[side], q);
-    if ((s.phase as BattleState['phase']) === 'over') break;
+    doAction(c, side, i, cmd);
+    if (isOver(s)) break;
   }
-  if ((s.phase as BattleState['phase']) !== 'over') endTurn(c);
-  return { state: s, events: c.events };
+  if (!isOver(s)) endTurn(c);
+  renumber(c, prev.evSeq);
+  return { state: s, events: c.events, awaiting: c.awaiting };
+}
+/** passives are announced before what they did, so the numbers are given once the order is final */
+function renumber(c: Ctx, from: number) {
+  c.events.forEach((e, n) => {
+    e.id = from + n;
+  });
+  c.s.evSeq = from + c.events.length;
+}
+const field = (s: BattleState): [SideId, number][] =>
+  ([0, 1] as const).flatMap(sd => standing(s, sd).map(n => [sd, s.sides[sd].active[n]] as [SideId, number]));
+function strikeLater(c: Ctx, sd: SideId, d: Delayed) {
+  const them = other(sd),
+    up = standing(c.s, them);
+  if (!up.length) return;
+  const t = c.s.sides[them].active[up.includes(d.at) ? d.at : up[0]],
+    crit = c.rand() < CRIT_CHANCE,
+    { dmg, mul } = hitDamage(c.f(sd, d.by), c.f(them, t), MOVE[d.move], {
+      roll: 0.95 + c.rand() * 0.1,
+      crit,
+      atkStat: d.atk,
+      same: d.same,
+    });
+  applyDamage(c, them, t, dmg, { mul, crit, move: d.move, by: d.by });
 }
 function endTurn(c: Ctx) {
   const s = c.s;
   for (const sd of [0, 1] as const) {
-    const side = s.sides[sd];
-    side.delayed = side.delayed.filter(d => {
-      d.turns--;
-      if (d.turns > 0) return true;
-      const foe = c.f(other(sd));
-      if (foe.fainted) return false;
-      const mv = MOVE[d.move];
-      const crit = c.rand() < CRIT_CHANCE,
-        roll = 0.95 + c.rand() * 0.1;
-      const ghost = activeOf(s, sd);
-      const { dmg, mul } = hitDamage(ghost, foe, mv, { roll, crit, atkStat: d.atk, same: d.same });
-      applyDamage(c, other(sd), dmg, mul, crit, 1, 1, d.move);
-      return false;
-    });
+    const side = s.sides[sd],
+      due = side.delayed.filter(d => --d.turns <= 0);
+    side.delayed = side.delayed.filter(d => d.turns > 0);
+    for (const d of due) strikeLater(c, sd, d);
   }
-  for (const sd of [0, 1] as const) {
-    const f = c.f(sd);
-    if (f.fainted) continue;
-    if (hasStatus(f, 'scorch')) {
-      const amt = Math.min(f.hp, Math.max(1, Math.floor(f.max.hp * SCORCH_PCT)));
+  for (const [sd, i] of field(s)) {
+    const f = c.f(sd, i);
+    if (has(f, 'scorch')) {
+      const amt = Math.min(f.hp, Math.max(1, Math.floor(f.max.hp * SCORCH_PCT * (f.boss ? 0.5 : 1))));
       f.hp -= amt;
-      c.ev({ k: 'tick', side: sd, status: 'scorch', amount: amt, hp: f.hp });
+      c.ev({ k: 'tick', side: sd, i, status: 'scorch', amount: amt, hp: f.hp });
       if (f.hp <= 0) {
-        f.fainted = true;
-        c.ev({ k: 'faint', side: sd, idx: s.sides[sd].active });
+        faint(c, sd, i);
         continue;
       }
+      phase(c, sd, i);
     }
-    if (hasStatus(f, 'mend')) {
+    if (has(f, 'mend')) {
       const amt = Math.min(f.max.hp - f.hp, Math.max(1, Math.floor(f.max.hp * MEND_PCT)));
       if (amt > 0) {
         f.hp += amt;
-        c.ev({ k: 'tick', side: sd, status: 'mend', amount: amt, hp: f.hp });
+        c.ev({ k: 'tick', side: sd, i, status: 'mend', amount: amt, hp: f.hp });
       }
     }
   }
-  for (const sd of [0, 1] as const) {
-    const f = c.f(sd);
-    if (f.fainted) continue;
-    for (const k of ['scorch', 'snare', 'ward', 'exposed', 'mend', 'silence'] as StatusId[]) {
-      if (k === 'ward') continue;
+  for (const [sd, i] of field(s)) {
+    const f = c.f(sd, i);
+    if (!f.broken) runPerks(c, sd, i, p => p.turn);
+    for (const k of ['scorch', 'snare', 'exposed', 'mend', 'silence'] as StatusId[]) {
       const v = f.st[k];
-      if (v) {
-        if (v - 1 <= 0) {
-          delete f.st[k];
-          c.ev({ k: 'status', side: sd, status: k, on: false });
-        } else f.st[k] = v - 1;
+      if (!v) continue;
+      if (v > 1) f.st[k] = v - 1;
+      else {
+        delete f.st[k];
+        c.ev({ k: 'status', side: sd, i, status: k, on: false });
       }
     }
-    if (f.wardDur > 0) {
-      f.wardDur--;
-      if (f.wardDur === 0) f.wardAmt = 0;
-    }
+    if (f.wardDur > 0 && --f.wardDur === 0) f.wardAmt = 0;
     if (f.dazeImm > 0) f.dazeImm--;
     f.guard = 0;
-    const before = f.energy;
-    f.energy = Math.min(ENERGY_MAX, f.energy + ENERGY_REGEN);
-    if (f.energy !== before) c.ev({ k: 'energy', side: sd, delta: f.energy - before, energy: f.energy });
+    f.since++;
+    for (const k of ['cover', 'mark', 'joined', 'arrived'] as const) delete f[k];
+    if (f.broken && --f.broken === 0) {
+      f.poiseMax = Math.min(f.poiseMax + 1, 12);
+      f.poise = f.poiseMax;
+      c.ev({ k: 'mended', side: sd, i, poise: f.poise, max: f.poiseMax });
+    }
+    const shift = f.boss && f.perks.includes('b_scale') ? BOSS[f.boss.id].shift : undefined;
+    if (shift && s.turn % 2 === 0) {
+      f.aff = shift[(shift.indexOf(affOf(f)) + 1) % shift.length];
+      c.ev({ k: 'shift', side: sd, i, aff: f.aff });
+    }
+    c.energy(sd, i, REGEN + sum(f, p => p.regen));
   }
   s.turn++;
   if (checkEnd(c)) return;
-  s.need = [c.f(0).fainted, c.f(1).fainted];
-  if (s.need[0] || s.need[1]) s.phase = 'replace';
-  else if (s.turn > s.rules.maxTurns) {
-    s.result = { winner: 'draw', reason: 'timeout' };
-    s.phase = 'over';
-    c.ev({ k: 'end', winner: 'draw', reason: 'timeout' });
+  for (const sd of [0, 1] as const) {
+    const side = s.sides[sd],
+      empty = side.active.flatMap((i, slot) => (side.fighters[i].fainted ? [slot] : [])),
+      spare = side.fighters.filter((f, i) => !f.fainted && !side.active.includes(i)).length;
+    s.need[sd] = empty.slice(0, spare);
   }
+  if (s.need[0].length || s.need[1].length) s.phase = 'replace';
+  else if (s.turn > s.rules.maxTurns) over(c, { winner: 'draw', reason: 'timeout' });
+}
+export function newBattle(a: SideSetup, b: SideSetup, rules: Rules, seed: number): BattleState {
+  const s = clone(setUp(a, b, rules, seed)),
+    c = new Ctx(s);
+  for (const [sd, i] of field(s)) runPerks(c, sd, i, p => p.enter);
+  s.evSeq = 0;
+  return s;
 }
 /** A side sends in a reserve after a faint. Replacement never costs an action. */
-export function replaceFainted(prev: BattleState, side: 0 | 1, idx: number): { state: BattleState; events: Ev[] } {
+export function replaceFainted(prev: BattleState, side: SideId, idx: number): { state: BattleState; events: Ev[] } {
   const s = clone(prev),
-    c = new Ctx(s);
-  const g = s.sides[side].fighters[idx];
-  if (s.phase !== 'replace' || !s.need[side] || !g || g.fainted) return { state: s, events: [] };
-  s.sides[side].active = idx;
-  s.need[side] = false;
-  c.ev({ k: 'send', side, idx });
-  if (!s.need[0] && !s.need[1]) s.phase = 'choose';
+    c = new Ctx(s),
+    sd = s.sides[side],
+    g = sd.fighters[idx],
+    slot = s.need[side][0];
+  if (s.phase !== 'replace' || slot === undefined || !g || g.fainted || sd.active.includes(idx)) return { state: s, events: [] };
+  sd.active[slot] = idx;
+  s.need[side] = s.need[side].slice(1);
+  c.ev({ k: 'send', side, slot, idx });
+  enter(c, side, idx);
+  if (!s.need[0].length && !s.need[1].length) s.phase = 'choose';
+  renumber(c, prev.evSeq);
   return { state: s, events: c.events };
 }
-export const bestReplacement = (state: BattleState, side: 0 | 1): number => {
+/** The reserve that stands best against the creatures on the other side. */
+export const bestReplacement = (state: BattleState, side: SideId): number => {
   const sd = state.sides[side],
-    foe = activeOf(state, other(side)),
-    foeAff = SPECIES_BY_ID[foe.species].aff;
+    foes = standing(state, other(side)).map(n => affOf(at(state, other(side), n)));
   let best = -1,
     score = -1e9;
   sd.fighters.forEach((g, i) => {
-    if (g.fainted) return;
-    const sp: SpeciesDef = SPECIES_BY_ID[g.species];
-    const sc =
-      (matchup(sp.aff, foeAff) === 'advantage' ? 30 : matchup(sp.aff, foeAff) === 'resisted' ? -30 : 0) +
-      (matchup(foeAff, sp.aff) === 'advantage' ? -25 : matchup(foeAff, sp.aff) === 'resisted' ? 25 : 0) +
-      (g.hp / g.max.hp) * 20;
+    if (g.fainted || sd.active.includes(i)) return;
+    const mine = affOf(g),
+      sc =
+        foes.reduce(
+          (n, a) =>
+            n +
+            (matchup(mine, a) === 'advantage' ? 30 : matchup(mine, a) === 'resisted' ? -30 : 0) +
+            (matchup(a, mine) === 'advantage' ? -25 : matchup(a, mine) === 'resisted' ? 25 : 0),
+          0,
+        ) +
+        (g.hp / g.max.hp) * 20;
     if (sc > score) {
       score = sc;
       best = i;

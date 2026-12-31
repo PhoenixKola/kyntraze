@@ -79,7 +79,7 @@ test('Legends: a table that has to be won this round', async ({ page }) => {
   await expect(page.getByTestId('lg-result')).toHaveAttribute('data-outcome', 'won');
   if (process.env.SHOTS) await page.waitForTimeout(2500).then(() => page.screenshot({ path: `${process.env.SHOTS}/puz-won.png` }));
   await page.getByTestId('lg-puzzle-leave').click();
-  await expect(page.getByTestId('lg-puzzles')).toContainText('1 of 12 solved');
+  await expect(page.getByTestId('lg-puzzles')).toContainText('1 of 14 solved');
 });
 const shot = async (page: Page, name: string) => {
   if (!process.env.SHOTS) return;

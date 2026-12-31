@@ -16,7 +16,13 @@ export type Sfx =
   | 'evolve'
   | 'step'
   | 'win'
-  | 'seal';
+  | 'seal'
+  | 'good'
+  | 'perfect'
+  | 'break'
+  | 'combo'
+  | 'joint'
+  | 'ready';
 let ctx: AudioContext | null = null,
   master: GainNode | null = null,
   musicGain: GainNode | null = null,
@@ -143,6 +149,29 @@ export function sfx(n: Sfx) {
     case 'seal':
       tone(220, t, 0.8, 'sine', 0.16, o, 440);
       [523, 784, 1046].forEach((f, i) => tone(f, t + 0.2 + i * 0.12, 0.7, 'triangle', 0.1, o));
+      break;
+    case 'good':
+      tone(740, t, 0.1, 'triangle', 0.13, o);
+      break;
+    case 'perfect':
+      tone(988, t, 0.09, 'triangle', 0.15, o);
+      tone(1480, t + 0.05, 0.26, 'sine', 0.13, o);
+      break;
+    case 'break':
+      noise(t, 0.45, 0.42, o, 5200);
+      tone(180, t, 0.4, 'sawtooth', 0.16, o, 42);
+      tone(1240, t, 0.18, 'square', 0.06, o, 320);
+      break;
+    case 'combo':
+      [523, 784, 1175].forEach((f, i) => tone(f, t + i * 0.05, 0.34, 'triangle', 0.12, o));
+      noise(t + 0.1, 0.2, 0.16, o, 4200);
+      break;
+    case 'joint':
+      tone(98, t, 1.1, 'sawtooth', 0.14, o, 392);
+      [392, 587, 784, 1175].forEach((f, i) => tone(f, t + 0.25 + i * 0.09, 0.8, 'triangle', 0.12, o));
+      break;
+    case 'ready':
+      [784, 988].forEach((f, i) => tone(f, t + i * 0.1, 0.4, 'sine', 0.1, o));
       break;
     case 'miss':
       tone(300, t, 0.2, 'sine', 0.08, o, 200);

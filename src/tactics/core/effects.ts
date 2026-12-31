@@ -39,6 +39,11 @@ export function apply(
   tgt.shield -= absorbed;
   const dmg = raw - absorbed;
   tgt.hp = Math.max(0, tgt.hp - dmg);
+  const held = tgt.hp <= 0 && has(tgt, 'unyielding') && !tgt.mem?.held;
+  if (held) {
+    tgt.hp = 1;
+    tgt.mem = { ...tgt.mem, held: 1 };
+  }
   const killed = tgt.hp <= 0;
   if (tgt.side === 'enemy') s.stats.damageDealt += dmg;
   else s.stats.damageTaken += dmg;
@@ -56,6 +61,7 @@ export function apply(
     maxHp: tgt.maxHp,
     exposed,
     killed,
+    ...(held ? { held } : {}),
     ...(raw === 0 ? { immune: true } : {}),
     ...info,
   });
@@ -88,6 +94,12 @@ export function knockOut(s: BattleState, a: Actor) {
   emit(s, { t: 'ko', actor: a.id });
   dispelFrom(s, a);
   if (a.side !== 'enemy') return;
+  const brood = ENEMIES[a.defId].hatch;
+  if (brood)
+    for (let i = 0; i < brood.count && alive(s, 'enemy').length < RULES.foeCap; i++) {
+      const child = join(s, a, brood.enemy, s.actors.filter(x => x.defId === brood.enemy).length + 1, false, false);
+      child.hatched = true;
+    }
   for (const part of s.actors.filter(x => x.partOf === a.id && !x.ko)) knockOut(s, part);
   const core = a.partOf ? actorOf(s, a.partOf) : null;
   if (!core || core.ko) return;
@@ -314,7 +326,7 @@ export const pickNext = (s: BattleState): Actor | null => {
 export function settle(s: BattleState): boolean {
   if (s.outcome) return true;
   const heroes = alive(s, 'hero').length,
-    foes = alive(s, 'enemy').filter(x => !x.summoned).length;
+    foes = alive(s, 'enemy').filter(x => !x.summoned || x.hatched).length;
   if (foes === 0 && heroes > 0) {
     for (const x of alive(s, 'enemy')) knockOut(s, x);
     s.outcome = 'won';

@@ -1,0 +1,337 @@
+/* talents */
+.tm-camp.talents .tm-bg::after {
+  background: linear-gradient(90deg, rgb(var(--kz-veil) / 0.9), rgb(var(--kz-veil) / 0.62) 30%, rgb(var(--kz-veil) / 0.86) 46%);
+}
+.tm-menu .tag {
+  min-width: 1.5em;
+  padding: 0.05em 0.4em;
+  font: 800 0.82em / 1.4 var(--kz-font);
+  text-align: center;
+  color: #071016;
+  background: var(--kz-theme-hi);
+  border-radius: 1em;
+}
+.tm-talents {
+  display: grid;
+  grid-template: minmax(0, 1fr) / 8.6em minmax(12em, 22em) minmax(0, 1fr);
+  gap: 1.4em;
+}
+.tm-talents nav {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  min-height: 0;
+}
+.tm-talents nav button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 1;
+  display: grid;
+  align-content: end;
+  min-height: 0;
+  max-height: 9em;
+  padding: 0.3em 0.7em 0.6em;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  font-size: 1em;
+  line-height: 1.15;
+  background: #0c171d;
+  border-radius: 0.3em;
+}
+.tm-talents nav img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  filter: brightness(0.55) saturate(0.7);
+  mask: linear-gradient(180deg, #000 40%, rgb(0 0 0 / 0.35));
+  transition: filter 0.15s;
+}
+.tm-talents nav b {
+  font: 700 1.3em / 1.05 var(--kz-font-title);
+}
+.tm-talents nav small {
+  font-size: 0.86em;
+  color: rgb(255 255 255 / 0.84);
+}
+.tm-talents nav button:is(:hover, .on) img {
+  filter: none;
+}
+.tm-talents nav button.on {
+  box-shadow: inset 0 0 0 3px var(--h);
+}
+.tm-talents .stand {
+  position: relative;
+  min-height: 0;
+}
+.tm-talents .stand .tm-fig {
+  left: 50%;
+  bottom: 6.6em;
+  height: calc(100% - 6.6em);
+  max-width: 150%;
+  translate: -50% 0;
+}
+.tm-talents .purse {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5em 0.9em;
+  padding: 0.7em 0.9em 0.9em;
+  background: rgb(var(--kz-veil) / 0.94);
+  border-top: 0.22em solid var(--h);
+}
+.tm-talents .purse > b {
+  font: 900 3em / 1 var(--kz-font-title);
+  font-variant-numeric: tabular-nums;
+  color: var(--h);
+}
+.tm-talents .purse small {
+  display: block;
+  color: var(--dim);
+}
+.tm-talents .purse .kz-b {
+  grid-column: 1 / 3;
+  width: 100%;
+}
+.tm-talents .paths {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / repeat(3, minmax(0, 1fr));
+  gap: 0.9em;
+  min-height: 0;
+}
+.tm-talents article {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1em 1em 0.9em;
+  background: rgb(var(--kz-veil) / 0.93);
+  border-top: 0.24em solid color-mix(in srgb, var(--h) calc(25% + var(--n) * 18%), #3a4b54);
+  animation: tm-up 0.34s calc(var(--i) * 60ms) var(--kz-ease) both;
+}
+.tm-talents article.full {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--h) 24%, rgb(var(--kz-veil))), rgb(var(--kz-veil) / 0.94) 46%);
+}
+.tm-talents article > header {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+  align-items: center;
+  gap: 0 0.8em;
+  min-height: 5em;
+}
+.tm-talents article > header img {
+  grid-row: 1 / 3;
+  width: 3.4em;
+  height: 3.4em;
+  object-fit: contain;
+}
+.tm-talents h3 {
+  align-self: end;
+  font: 800 1.45em / 1.05 var(--kz-font-title);
+  color: var(--h);
+}
+.tm-talents article > header p {
+  align-self: start;
+  font-size: 0.94em;
+  line-height: 1.25;
+  color: var(--dim);
+}
+.tm-talents ol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  min-height: 0;
+  margin-top: 0.8em;
+  padding: 0.2em;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.tm-talents ol li {
+  position: relative;
+  flex: 1 0 auto;
+  display: grid;
+  max-height: 8em;
+}
+.tm-talents ol li + li::before {
+  content: "";
+  position: absolute;
+  left: 2.3em;
+  bottom: 100%;
+  width: 0.28em;
+  height: 0.9em;
+  background: rgb(255 255 255 / 0.2);
+}
+.tm-talents ol li.got + li::before {
+  background: var(--h);
+}
+.tm-talents ol button {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.6em 0.8em 0.6em 0.7em;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  font-size: 1em;
+  line-height: 1.22;
+  background: rgb(24 38 46);
+  transition: background 0.15s;
+}
+.tm-talents ol img {
+  width: 3.4em;
+  height: 3.4em;
+  transition: scale 0.18s var(--kz-ease);
+}
+.tm-talents ol .perk img {
+  width: 3.8em;
+  height: 3.8em;
+  margin: -0.2em;
+}
+.tm-talents ol b {
+  display: block;
+  font-size: 1.06em;
+}
+.tm-talents ol small {
+  display: block;
+  font-size: 0.92em;
+  color: rgb(255 255 255 / 0.84);
+}
+.tm-talents .shut img {
+  filter: grayscale(0.9) brightness(0.5);
+}
+.tm-talents .shut :is(b, small) {
+  color: var(--dim);
+}
+.tm-talents .shut button {
+  cursor: default;
+  background: rgb(17 28 34);
+}
+.tm-talents .open button {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--h) 60%, transparent);
+}
+.tm-talents .got button {
+  background: color-mix(in srgb, var(--h) 32%, rgb(18 30 37));
+  box-shadow: inset 0.28em 0 0 var(--h);
+}
+.tm .tm-talents li:not(.shut) button:is(:hover, :focus-visible) {
+  outline: none;
+  background: color-mix(in srgb, var(--h) 44%, rgb(24 38 46));
+}
+.tm-talents li:not(.shut) button:is(:hover, :focus-visible) img {
+  scale: 1.1;
+}
+.tm-talents .got button img {
+  animation: tm-learned 0.4s var(--kz-ease);
+}
+@keyframes tm-learned {
+  0% {
+    scale: 1.5;
+    filter: brightness(2);
+  }
+}
+
+/* the ground of a fight */
+.tb-enc .tx-ground {
+  gap: calc(6 * var(--u));
+  padding-right: calc(10 * var(--u));
+  font-size: var(--fs-s);
+  color: #fff;
+  pointer-events: auto;
+}
+.tm-line .form .tx-ground {
+  flex: none;
+  margin: 0.5em 0;
+}
+.tx-ground {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  width: fit-content;
+  padding: 0.14em 0.8em 0.14em 0.25em;
+  font-size: 0.92em;
+  font-weight: 700;
+  color: #fff;
+  background: rgb(var(--kz-veil) / 0.94);
+  border-left: 0.22em solid var(--g);
+}
+.tx-ground img {
+  width: 1.7em;
+  height: 1.7em;
+}
+.tx-ground.burning {
+  --g: #ff8a3c;
+}
+.tx-ground.resonant {
+  --g: #5fe6ff;
+}
+.tx-ground.hardened {
+  --g: #b7c4cf;
+}
+.tx-ground.eclipse {
+  --g: #ffc94d;
+}
+.tx-ground.duel {
+  --g: #ff8fa0;
+}
+.tx-ground.long {
+  display: grid;
+  grid-template-columns: 2.8em minmax(0, 1fr);
+  width: auto;
+  padding: 0.5em 1em 0.5em 0.5em;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.tx-ground.long img {
+  width: 2.8em;
+  height: 2.8em;
+}
+.tx-ground.long b {
+  display: block;
+  color: var(--g);
+}
+/* the chip of the field takes a line of its own above the study button */
+.tx-hud:has(.tb-enc .tx-ground) .tb-study-open {
+  top: calc(98 * var(--u));
+}
+.tx-hud:has(.tb-enc .tx-ground) .tb-study-open.again {
+  top: calc(128 * var(--u));
+}
+.tx-hud:has(.tb-enc .tx-ground) .tb-study {
+  top: calc(108 * var(--u));
+  max-height: calc(100% - calc(128 * var(--u)));
+}
+@media (max-width: 1100px) {
+  .tm-talents {
+    grid-template: auto minmax(0, 1fr) / 7.4em minmax(0, 1fr);
+    gap: 0.8em 1em;
+  }
+  .tm-talents nav {
+    grid-row: 1 / 3;
+  }
+  .tm-talents .stand .tm-fig {
+    display: none;
+  }
+  .tm-talents .purse {
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 0.35em 0.9em;
+  }
+  .tm-talents .purse > b {
+    font-size: 2.2em;
+  }
+  .tm-talents .purse .kz-b {
+    grid-column: auto;
+    width: auto;
+  }
+}

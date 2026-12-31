@@ -316,6 +316,9 @@ export class EnemyView {
   private breath: number;
   private readonly ox: number;
   /** drawn faint (an illusion, or a foe that has phased out) */ ghostly = 1;
+  /** 0 = standing, 1 = dug in up to its back; the part below the floor is cut away */ depth = 0;
+  private digTo = 0;
+  private digMs = 1;
   /** contact response: a spring knock-back carried by the origin (so travel and tilt tweens stay free), and an additive glow that keeps the body's detail. `tint` is the foe's own standing tint, restored after a glow. */
   private jx = 0;
   private jv = 0;
@@ -401,6 +404,17 @@ export class EnemyView {
     this.show(this.cfg.frames.hurt, 'hurt');
     this.hurtLeft = ms;
   }
+  sink(down: boolean, ms: number) {
+    this.digTo = down ? 1 : 0;
+    this.digMs = Math.max(1, ms);
+  }
+  private dig(dt: number) {
+    if (this.depth === this.digTo) return;
+    const step = dt / this.digMs;
+    this.depth = this.digTo > this.depth ? Math.min(1, this.depth + step) : Math.max(0, this.depth - step);
+    if (this.depth > 0) this.spr.setCrop(0, 0, this.cfg.fw, this.cfg.fh * (this.cfg.oy - 0.7 * this.depth * this.cfg.oy));
+    else this.spr.setCrop();
+  }
   deathFrame(i: number) {
     const d = this.cfg.frames.death;
     this.show(d[Math.min(i, d.length - 1)], 'death');
@@ -452,8 +466,10 @@ export class EnemyView {
   update(dt: number, still: boolean) {
     this.spr.setAlpha(this.ko ? this.spr.alpha : this.ghostly);
     if (!still) this.contact(dt);
+    this.dig(dt);
+    const down = 0.7 * this.depth * this.cfg.oy;
     const lift = this.cfg.hover && this.state === 'idle' && !this.ko ? (this.boss ? 0.016 : 0.03) * (1 + Math.sin(this.breath)) : 0;
-    this.spr.setOrigin(this.ox - this.jx / (this.cfg.fw * this.spr.scaleX), this.cfg.oy + lift);
+    this.spr.setOrigin(this.ox - this.jx / (this.cfg.fw * this.spr.scaleX), this.cfg.oy + lift - down);
     if (this.state === 'hurt') {
       this.hurtLeft -= dt;
       if (this.hurtLeft <= 0) this.rest();

@@ -3,7 +3,9 @@ import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { sealed, useLayer } from '../../ui/Frame';
 import { ITEM, ITEMS, SHOP_STOCK } from '../content/items';
-import { addItem, restoreTeam, type Journal } from '../core/progress';
+import { SHOP_CHARMS, CHARM } from '../content/perks';
+import { charmPic } from './Nature';
+import { addCharm, addItem, restoreTeam, type Journal } from '../core/progress';
 import { maxHp } from '../core/stats';
 import { sfx } from '../presentation/audio';
 import { Bar, Coin, CreatureImg, bArt, nameOf } from './kit';
@@ -49,7 +51,7 @@ function Visit({
 }
 const itemPic = (id: string) => bArt(`ui/item_${id}.webp`);
 export function Shop({ journal, edit, onClose }: { journal: Journal; edit: Edit; onClose: () => void }) {
-  const [tab, setTab] = useState<'buy' | 'sell'>('buy'),
+  const [tab, setTab] = useState<'buy' | 'charms' | 'sell'>('buy'),
     [said, setSaid] = useState<{ n: number; id: string; sold: boolean } | null>(null);
   const deal = (id: string, sold: boolean) => {
     sfx('ui');
@@ -76,8 +78,19 @@ export function Shop({ journal, edit, onClose }: { journal: Journal; edit: Edit;
     });
     deal(id, true);
   };
+  const buyCharm = (id: string) => {
+    if (journal.coins < CHARM[id].price) return;
+    edit(j => {
+      if (j.coins < CHARM[id].price) return;
+      j.coins -= CHARM[id].price;
+      addCharm(j, id);
+    });
+    deal(id, false);
+  };
   const mine = ITEMS.filter(i => (journal.items[i.id] ?? 0) > 0 && i.price > 0),
-    list = tab === 'buy' ? SHOP_STOCK.map(id => ITEM[id]) : mine;
+    list = tab === 'charms' ? SHOP_CHARMS : tab === 'buy' ? SHOP_STOCK.map(id => ITEM[id]) : mine,
+    selling = tab === 'sell',
+    act = selling ? sell : tab === 'charms' ? buyCharm : buy;
   return (
     <Visit
       title="Brindle’s Supplies"
@@ -97,6 +110,7 @@ export function Shop({ journal, edit, onClose }: { journal: Journal; edit: Edit;
           onChange={setTab}
           tabs={[
             { v: 'buy', label: 'Buy' },
+            { v: 'charms', label: 'Charms' },
             { v: 'sell', label: 'Sell' },
           ]}
         />
@@ -112,21 +126,25 @@ export function Shop({ journal, edit, onClose }: { journal: Journal; edit: Edit;
               {said
                 ? said.sold
                   ? `I can find a home for that ${ITEM[said.id].name}.`
-                  : `One ${ITEM[said.id].name}. Travel safe!`
+                  : CHARM[said.id]
+                    ? `The ${CHARM[said.id].name}! Put it on someone in your Party.`
+                    : `One ${ITEM[said.id].name}. Travel safe!`
                 : tab === 'buy'
                   ? 'Fresh weave, honest prices. What does the road need?'
-                  : 'Half the price back, and no questions.'}
+                  : tab === 'charms'
+                    ? 'One charm for each creature. Choose what suits its way of fighting.'
+                    : 'Half the price back, and no questions.'}
             </figcaption>
           </figure>
         }
         right={
           <ul className="bm-shelves" data-testid="shop-list" onKeyDown={walk}>
             {list.map((it, i) => {
-              const n = journal.items[it.id] ?? 0,
-                poor = tab === 'buy' && journal.coins < it.price;
+              const n = (tab === 'charms' ? journal.charms : journal.items)[it.id] ?? 0,
+                poor = !selling && journal.coins < it.price;
               return (
                 <li key={it.id} style={{ '--i': i } as CSSProperties} className={poor ? 'poor' : ''}>
-                  <img src={itemPic(it.id)} alt="" draggable={false} />
+                  <img src={tab === 'charms' ? charmPic(it.id) : itemPic(it.id)} alt="" draggable={false} />
                   <span>
                     <b>{it.name}</b>
                     <small>{it.text}</small>
@@ -134,13 +152,13 @@ export function Shop({ journal, edit, onClose }: { journal: Journal; edit: Edit;
                   <div>
                     <em>{n ? `You own ${n}` : 'You own none'}</em>
                     <Act
-                      main={tab === 'buy'}
-                      onClick={() => (tab === 'buy' ? buy : sell)(it.id)}
+                      main={!selling}
+                      onClick={() => act(it.id)}
                       why={poor ? 'Not enough coins.' : undefined}
-                      data-testid={`${tab}-${it.id}`}
-                      aria-label={`${tab === 'buy' ? 'Buy' : 'Sell'} ${it.name}`}
+                      data-testid={`${selling ? 'sell' : 'buy'}-${it.id}`}
+                      aria-label={`${selling ? 'Sell' : 'Buy'} ${it.name}`}
                     >
-                      {tab === 'buy' ? 'Buy' : 'Sell'} <Coin n={tab === 'buy' ? it.price : Math.floor(it.price / 2)} />
+                      {selling ? 'Sell' : 'Buy'} <Coin n={selling ? Math.floor(it.price / 2) : it.price} />
                     </Act>
                   </div>
                 </li>

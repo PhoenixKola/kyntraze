@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { HUNT_IDS } from '../../tactics/content/encounters';
 import { AREAS, REACH, move, route, walkable } from '../../tactics/campaign/areas';
 import { AREA_IDS, QUESTS, STEPS, TRIALS } from '../../tactics/campaign/steps';
 import { ENCOUNTERS } from '../../tactics/content';
@@ -33,7 +34,11 @@ describe('campaign maps', () => {
       }
     }
     const placed = new Set([...STEPS.flatMap(s => (s.kind === 'battle' ? [s.encounter] : [])), ...TRIALS.map(t => t.encounter)]);
-    expect([...placed].sort()).toEqual(Object.keys(ENCOUNTERS).sort());
+    expect([...placed].sort()).toEqual(
+      Object.keys(ENCOUNTERS)
+        .filter(id => !HUNT_IDS.includes(id))
+        .sort(),
+    );
   });
   it('never walks off the floor', () => {
     for (const id of AREA_IDS) {

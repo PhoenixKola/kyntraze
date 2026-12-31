@@ -99,3 +99,6 @@ docs/**/*-review/
 # raw drawing sheets of the sport's clips; the clips are built from the cut frames
 /art/p03/poses/*/*/*-arena[0-9].png
 /art/p03/poses/*/*/*-sky[0-9].png
+
+# depth overhaul: the generated originals stay local, the repo keeps prompts, scripts and the finished .webp files
+/art/*/depth/**/*.png

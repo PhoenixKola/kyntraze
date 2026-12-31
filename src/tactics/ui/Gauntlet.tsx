@@ -5,7 +5,7 @@ import { ENCOUNTERS, ENEMIES, HEROES } from '../content';
 import { ITEMS } from '../content/items';
 import { portraitUrl } from '../presentation/views';
 import { BOSS_EVERY, REST_HEAL, fightAt, maxHpOf, type Gauntlet as Kept } from '../progression/gauntlet';
-import { Face, Page, TIER, foeScene, leadOf, realmScene } from './Kit';
+import { Face, Ground, Page, TIER, foeScene, leadOf, realmScene } from './Kit';
 import { icon, itemEffects } from './format';
 
 const SIZE = ['Alone', 'In a pair', 'As three'];
@@ -115,6 +115,7 @@ export function Gauntlet({
         <div className="tale">
           <u>{TIER[next.tier]}</u>
           <h2>{next.name}</h2>
+          <Ground field={next.field} />
           <p>{next.text}</p>
         </div>
         <button type="button" className="kz-b primary" onClick={onFight} data-testid="tx-gauntlet-fight" data-pad-default>
@@ -180,6 +181,7 @@ export function Gauntlet({
                 </li>
               ))}
             </ul>
+            <Ground field={next.field} long />
             {run.fight % BOSS_EVERY !== 0 && <p className="far">Boss in {fights(BOSS_EVERY - (run.fight % BOSS_EVERY))}</p>}
           </>
         )}

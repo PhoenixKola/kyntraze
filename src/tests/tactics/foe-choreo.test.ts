@@ -6,9 +6,9 @@ import { FOE_MOVE, gaitOf } from '../../tactics/presentation/foeMoves';
 const foes = Object.values(ENEMIES);
 
 describe('Tactics foe choreography coverage', () => {
-  it('covers the whole registry: 29 foes and parts, 81 foe attacks', () => {
-    expect(foes.length).toBe(29);
-    expect(new Set(foes.flatMap(f => f.abilities)).size).toBe(81);
+  it('covers the whole registry: 36 foes and parts, 100 foe attacks', () => {
+    expect(foes.length).toBe(36);
+    expect(new Set(foes.flatMap(f => f.abilities)).size).toBe(100);
   });
 
   it('every foe attack names an authored staging', () => {

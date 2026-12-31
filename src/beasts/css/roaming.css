@@ -1,0 +1,457 @@
+/* wild creatures on the map, their moods, tracks and the sneaking keeper */
+.bs-roam {
+  position: absolute;
+  width: 7.4%;
+  aspect-ratio: 1;
+  translate: -50% -88%;
+  scale: var(--k, 1);
+  transform-origin: 50% 88%;
+  pointer-events: none;
+}
+.bs-roam .shade {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 2%;
+  height: 17%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.62) 34%, color-mix(in srgb, var(--aff) 75%, transparent) 52%, transparent 72%);
+}
+.bs-roam .body {
+  position: absolute;
+  inset: 0;
+}
+.bs-roam .body > span {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 92%;
+  transform: scale(var(--sc, 1));
+  transition: transform 0.18s;
+}
+.bs-roam[data-flip="1"] .body > span {
+  transform: scale(calc(var(--sc, 1) * -1), var(--sc, 1));
+}
+.bs-roam.two .body > span:nth-child(2) {
+  left: 62%;
+  right: -62%;
+  top: -14%;
+  bottom: 14%;
+}
+.bs-roam .body img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 92%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: contrast(1.1) saturate(1.15) drop-shadow(0 0 1px #140b04) drop-shadow(0 0.15em 0.2em rgba(0, 0, 0, 0.45));
+  animation: bs-graze 2.6s ease-in-out infinite;
+}
+.bs-roam .body img.rare {
+  filter: contrast(1.1) saturate(1.15) drop-shadow(0 0 1px #140b04) drop-shadow(0 0 0.7em #fff2a8);
+}
+@keyframes bs-graze {
+  50% {
+    translate: 0 1.5%;
+    scale: 1.02 0.97;
+  }
+}
+.bs-roam:is(.m-walk, .m-chase, .m-flee) .body img {
+  animation: bs-trot 0.42s ease-in-out infinite;
+}
+.bs-roam:is(.m-chase, .m-flee) .body img {
+  animation-duration: 0.26s;
+}
+@keyframes bs-trot {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -2.5deg;
+  }
+  50% {
+    translate: 0 -7%;
+    rotate: 2.5deg;
+  }
+}
+.bs-roam.m-notice .body {
+  animation: bs-start 0.4s ease-out;
+}
+@keyframes bs-start {
+  30% {
+    translate: 0 -16%;
+    scale: 0.94 1.1;
+  }
+}
+.bs-roam.m-sleep .body img {
+  animation-duration: 4s;
+  filter: brightness(0.86) saturate(0.85) drop-shadow(0 0 1px #140b04);
+}
+.bs-roam.m-tired .body img {
+  animation-duration: 0.7s;
+}
+.bs-roam .mood {
+  position: absolute;
+  left: 50%;
+  bottom: 96%;
+  translate: -50% 0;
+  min-width: 1.5em;
+  padding: 0 0.35em;
+  text-align: center;
+  border-radius: 0.8em;
+  font: 900 1.5em / 1.45 var(--sans);
+  color: #fff;
+  background: #a8321f;
+  border: 0.08em solid #ffe6c8;
+}
+.bs-roam .mood:empty {
+  display: none;
+}
+.bs-roam:is(.m-sleep, .m-tired) .mood {
+  font-size: 1.1em;
+  background: #3a2c4a;
+}
+.bs-roam:is(.m-notice, .m-chase) .mood {
+  animation: bs-pop-in 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+@keyframes bs-pop-in {
+  from {
+    scale: 0;
+  }
+}
+/* how sure it is that somebody is there */
+.bs-roam .heed {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 94%;
+  height: 0.45em;
+  border-radius: 1em;
+  opacity: calc(var(--heed) * 6);
+  border: 1px solid #1a1008;
+  background: linear-gradient(90deg, #ffcf5a, #ff6a3a) 0 / calc(var(--heed) * 100%) 100% no-repeat #2b2016;
+}
+.bs-roam:not(.m-graze, .m-walk, .m-sleep) .heed {
+  display: none;
+}
+/* where it looks: shown only while the keeper sneaks */
+.bs-roam .cone {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 88%;
+  width: 260%;
+  aspect-ratio: 1;
+  margin: -130% 0 0 -130%;
+  opacity: 0;
+  transition: opacity 0.2s;
+  transform: scaleY(0.85) rotate(var(--dir));
+  background: conic-gradient(from 14.4deg, rgba(255, 190, 90, 0.5) 0 151.2deg, transparent 0);
+  mask: radial-gradient(circle closest-side, #000 20%, rgba(0, 0, 0, 0.35) 70%, #000 97%, transparent);
+  border-radius: 50%;
+}
+.bs-roam[data-cone="1"] .cone {
+  opacity: 0.75;
+}
+.bs-roam-tag {
+  position: absolute;
+  z-index: 84;
+  translate: -50% 0.5em;
+  pointer-events: none;
+  padding: 0.15em 0.7em;
+  border-radius: 0.8em;
+  white-space: nowrap;
+  text-align: center;
+  font: 700 max(10.5px, 0.92em) / 1.25 var(--sans);
+  color: var(--cream);
+  background: rgba(20, 12, 6, 0.93);
+  border: 1px solid color-mix(in srgb, var(--aff) 60%, #e6bd6c);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.bs-roam-tag[data-close="1"] {
+  opacity: 1;
+}
+.bs-roam-tag small {
+  margin-left: 0.5em;
+  font: 600 max(10px, 0.9em) var(--sans);
+  color: #e9d9b4;
+}
+.bs-roam.hunt .shade {
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--aff) 80%, #000) 30%, transparent 72%);
+}
+.bs-roam.hunt .body img {
+  filter: contrast(1.1) drop-shadow(0 0 1px #140b04) drop-shadow(0 0 0.9em var(--aff));
+}
+.bs-roam-tag.hunt {
+  border-color: #ffe27a;
+  color: #ffe27a;
+}
+.bs-roam .rustle {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: 2%;
+}
+.bs-roam .rustle img {
+  display: block;
+  width: 100%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0.1em 0.2em rgb(0 0 0 / 0.5));
+  animation: bs-rustle 0.9s ease-in-out infinite;
+}
+@keyframes bs-rustle {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  10%,
+  28% {
+    transform: skewX(-5deg) scaleY(0.96);
+  }
+  19%,
+  34% {
+    transform: skewX(5deg) scaleY(1.03);
+  }
+}
+.bs-track {
+  position: absolute;
+  z-index: 9;
+  width: 4.4%;
+  aspect-ratio: 1.3;
+  translate: -50% -50%;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.bs-track::before {
+  content: "";
+  position: absolute;
+  inset: -45% -30%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    rgba(48, 24, 4, 0.8) 30%,
+    rgba(255, 205, 70, 0.85) 48%,
+    rgba(255, 214, 90, 0.35) 58%,
+    transparent 70%
+  );
+  animation: bs-weak-glow 1.8s ease-in-out infinite;
+}
+@keyframes bs-weak-glow {
+  50% {
+    opacity: 0.55;
+    scale: 0.86;
+  }
+}
+.bs-track i {
+  position: absolute;
+  width: 30%;
+  aspect-ratio: 1.15;
+  rotate: 24deg;
+  background:
+    radial-gradient(ellipse at 50% 72%, #fff0a8 0 34%, transparent 36%), radial-gradient(circle at 16% 34%, #fff0a8 0 13%, transparent 15%),
+    radial-gradient(circle at 39% 14%, #fff0a8 0 14%, transparent 16%), radial-gradient(circle at 64% 14%, #fff0a8 0 14%, transparent 16%),
+    radial-gradient(circle at 86% 34%, #fff0a8 0 13%, transparent 15%);
+  filter: drop-shadow(0 0 0.25em #ffb52e);
+}
+.bs-track i:nth-child(1) {
+  left: 0;
+  top: 58%;
+}
+.bs-track i:nth-child(2) {
+  left: 24%;
+  top: 20%;
+}
+.bs-track i:nth-child(3) {
+  left: 48%;
+  top: 48%;
+}
+.bs-track i:nth-child(4) {
+  left: 72%;
+  top: 8%;
+}
+.bs-track.clear::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 60%;
+  width: 30%;
+  height: 620%;
+  translate: -50% 0;
+  background: linear-gradient(0deg, rgba(255, 236, 150, 0.7), transparent);
+  mask: linear-gradient(90deg, transparent, #000 40% 60%, transparent);
+}
+.bs-keeper.sneak > img:not(.bs-follow) {
+  opacity: 0.86;
+  scale: 1.05 0.88;
+  transform-origin: 50% 100%;
+}
+.bs-keeper.sneak.walk > img {
+  animation-duration: 0.8s;
+}
+.bs-sneak {
+  position: absolute;
+  z-index: 5;
+  left: 1.5em;
+  bottom: 7.4em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.35em 0.6em 0.35em 0.9em;
+  border-radius: 2em;
+  cursor: pointer;
+  color: var(--cream);
+  background: rgba(20, 12, 6, 0.9);
+  border: 1px solid var(--edge);
+}
+.bs-sneak.right {
+  left: auto;
+  right: 1.5em;
+}
+.bs-sneak b {
+  font: 700 max(11px, 0.95em) var(--sans);
+}
+.bs-sneak.on {
+  color: #2d1a05;
+  background: linear-gradient(180deg, #ffeeb8, #e2a53c);
+  border-color: #fff1c4;
+}
+.bs-root.rm :is(.bs-roam .body img, .bs-roam .rustle img, .bs-track::before) {
+  animation: none;
+}
+/* the page of the hunts */
+.bm-hunts ul {
+  height: 100%;
+  display: grid;
+  grid-auto-rows: minmax(max-content, 1fr);
+  margin: 0;
+  padding: 0.7em 1.8em;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(74 45 16 / 0.5) transparent;
+  list-style: none;
+}
+.bm-hunts .r {
+  display: grid;
+  grid-template-rows: minmax(0, 3fr) minmax(max-content, 1fr);
+}
+.bm-hunts .r ul {
+  padding-left: 2.6em;
+}
+.bm-hunts li {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr) 6.4em;
+  align-items: center;
+  gap: 1em;
+  padding: 0.4em 0;
+  border-bottom: 1px solid var(--rule);
+  line-height: 1.25;
+  animation: bm-fade 0.4s calc(var(--i) * 40ms) both;
+}
+.bm-hunts .pic {
+  position: relative;
+  height: 6.4em;
+}
+.bm-hunts .pic > i {
+  position: absolute;
+  inset: 0.3em;
+  border-radius: 50% 48% 52% 46% / 46% 54% 48% 52%;
+  background: center / cover;
+  filter: grayscale(1) sepia(0.7) opacity(0.6);
+}
+.bm-hunts .got .pic > i {
+  filter: none;
+  box-shadow: 0 0 0 0.2em var(--red);
+}
+.bm-hunts .pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.bm-hunts .pic > .bs-creature.sil {
+  filter: brightness(0) drop-shadow(0 0 0.2em rgb(255 240 200 / 0.9));
+  opacity: 0.82;
+}
+.bm-hunts .say {
+  display: grid;
+  gap: 0.15em;
+}
+.bm-hunts .say > b {
+  font: 800 1.35em / 1.1 var(--kz-font-title);
+}
+.bm-hunts small {
+  font-size: 1em;
+  color: var(--ink2);
+}
+.bm-hunts q {
+  quotes: none;
+  font: 500 1.08em / 1.25 var(--kz-font-title);
+}
+.bm-hunts .state {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 700;
+}
+.bm-hunts .paws {
+  display: inline-flex;
+  gap: 0.25em;
+}
+.bm-hunts .paws i {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 0.14em solid var(--ink2);
+}
+.bm-hunts .paws i.on {
+  border-color: var(--red);
+  background: var(--red);
+}
+.bm-hunts .gift {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  line-height: 1.1;
+}
+.bm-hunts .gift img {
+  width: 3.6em;
+  height: 3.6em;
+  object-fit: contain;
+}
+.bm-hunts .how {
+  align-self: center;
+  margin: 0;
+  padding: 0.4em 1.8em 1em 2.6em;
+  font: 500 1.1em / 1.35 var(--kz-font-title);
+}
+@media (max-width: 980px), (max-height: 560px) {
+  .bs-sneak {
+    bottom: 6.4em;
+    left: 1em;
+  }
+  .bs-sneak.right {
+    right: 1em;
+  }
+  .bm-hunts li {
+    grid-template-columns: 4.6em minmax(0, 1fr);
+  }
+  .bm-hunts .pic {
+    height: 4.4em;
+  }
+  .bm-hunts .gift {
+    grid-column: 1 / -1;
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: 0.6em;
+  }
+  .bm-hunts .gift img {
+    width: 2em;
+    height: 2em;
+  }
+  .bm-hunts ul {
+    padding: 0.4em 1em;
+  }
+}

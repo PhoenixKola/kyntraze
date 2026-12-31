@@ -1,5 +1,5 @@
 /** Ability text derived from the same numbers the battle core reads, so a tooltip cannot describe something the rules do not do. */
-import { RANK_ABILITY, type Ability, type Status, type UnitDef } from './units';
+import { RANK_ABILITY, SUMMONS, type Ability, type Status, type UnitDef } from './units';
 
 const secs = (t: number) => `${(t / 20).toFixed(t % 20 === 0 ? 0 : 1)} s`;
 function status(s: Status | undefined): string {
@@ -12,7 +12,10 @@ function status(s: Status | undefined): string {
 const join = (xs: string[]) => xs.filter(Boolean).join(', ');
 const sentence = (s: string) => (s ? `${s[0].toUpperCase() + s.slice(1)}.` : '');
 /** the ability's effect for `rank`, in plain sentences */
-export function abilityText(d: UnitDef, rank: 1 | 2 | 3 = 1): string {
+export const abilityText = (d: UnitDef, rank: 1 | 2 | 3 = 1): string =>
+  castText(d, rank) +
+  (d.hatch ? ` When it falls, ${d.hatch.n} ${SUMMONS[d.hatch.summon].name}s crawl out and fight for ${secs(d.hatch.ttl)}.` : '');
+function castText(d: UnitDef, rank: 1 | 2 | 3 = 1): string {
   const a: Ability = d.ability,
     p = a.p,
     k = RANK_ABILITY[rank],
@@ -34,19 +37,20 @@ export function abilityText(d: UnitDef, rank: 1 | 2 | 3 = 1): string {
       );
     case 'dash':
       return sentence(
-        `leaps beside the ${p.mode === 'strongest' ? 'foe with the highest attack' : 'weakest foe'} within ${p.radius} cells and strikes it for ${dmg} ${arc} damage. Needs a free cell next to the target`,
+        `leaps beside the ${p.mode === 'strongest' ? 'foe with the highest attack' : 'weakest foe'} within ${p.radius} cells and strikes it for ${dmg} ${arc} damage${p.splash ? `, and the foes beside it for ${Math.round(p.splash * 100)}% of that` : ''}${p.status ? `. It ${status(p.status)}` : ''}. Needs a free cell next to the target`,
       );
     case 'bolt':
       return sentence(
-        `fires a bolt for ${dmg} ${arc} damage${p.pierce ? `, ignoring ${Math.round(p.pierce * 100)}% of armor and resistance` : ''}`,
+        `fires a bolt for ${dmg} ${arc} damage${p.pierce ? `, ignoring ${Math.round(p.pierce * 100)}% of armor and resistance` : ''}${p.mend ? `; ${Math.round(p.mend * 100)}% of the damage dealt heals the most wounded ally` : ''}`,
       );
     case 'volley':
       return sentence(`looses a shot at each of the ${p.n} nearest foes in range for ${dmg} ${arc} damage`);
     case 'burst':
       return sentence(
         join([
-          `${p.center === 'self' ? `shakes every foe within ${p.radius} cells` : `bursts on the target and foes within ${p.radius} cell${p.radius! > 1 ? 's' : ''} of it`} for ${dmg} ${arc} damage${p.center !== 'self' && p.splash !== undefined && p.splash < 1 ? ` (${Math.round(p.splash * 100)}% beside the target)` : ''}`,
+          `${p.center === 'self' ? `shakes every foe within ${p.radius} cell${p.radius! > 1 ? 's' : ''}` : `bursts on ${p.lob ? 'the farthest foe on the field' : 'the target'} and foes within ${p.radius} cell${p.radius! > 1 ? 's' : ''} of it`} for ${dmg} ${arc} damage${p.center !== 'self' && p.splash !== undefined && p.splash < 1 ? ` (${Math.round(p.splash * 100)}% beside the target)` : ''}`,
           status(p.status),
+          p.drain ? `takes ${p.drain} energy from every foe it hits` : '',
         ]),
       );
     case 'shield':
@@ -72,6 +76,10 @@ export function abilityText(d: UnitDef, rank: 1 | 2 | 3 = 1): string {
         ]),
       );
     case 'knock':
+      if (p.pull)
+        return sentence(
+          `${join([`drags the farthest foe within ${p.pull} cells to its side and hits it for ${dmg} ${arc} damage`, status(p.status)])}. Needs a free cell beside it; without one it strikes the foe in front`,
+        );
       return sentence(`hits the target for ${dmg} ${arc} damage and pushes it ${p.push} cell back if there is open space behind it`);
     case 'summon':
       return sentence(

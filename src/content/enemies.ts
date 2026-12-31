@@ -1,4 +1,6 @@
+import { RIFT_ENEMIES, RIFT_KINDS, type RiftKind } from './riftEnemies';
 export type MobKind =
+  | RiftKind
   | 'pursuer'
   | 'flanker'
   | 'bruiser'
@@ -16,7 +18,24 @@ import type { RivalId } from '../nemesis/types';
 export type BossKind =
   RivalId | 'warden' | 'seraph' | 'castellan' | 'regent' | 'oathkeeper' | 'mirror_tyrant' | 'chronophage' | 'hollow_choir' | 'sovereign';
 export type EnemyKind = MobKind | BossKind;
-export type EnemyAttack = 'lunge' | 'dash' | 'slam' | 'shot' | 'lance' | 'sigil' | 'barrier' | 'echo' | 'blink' | 'pull' | 'pulse';
+export type EnemyAttack =
+  | 'shell'
+  | 'chain'
+  | 'bite'
+  | 'erupt'
+  | 'mend'
+  | 'dome'
+  | 'lunge'
+  | 'dash'
+  | 'slam'
+  | 'shot'
+  | 'lance'
+  | 'sigil'
+  | 'barrier'
+  | 'echo'
+  | 'blink'
+  | 'pull'
+  | 'pulse';
 export interface EnemyDef {
   id: MobKind;
   name: string;
@@ -53,6 +72,7 @@ export interface EnemyDef {
   aura?: { radius: number; speed: number; recover: number };
 }
 export const ENEMIES: Record<MobKind, EnemyDef> = {
+  ...RIFT_ENEMIES,
   pursuer: {
     id: 'pursuer',
     name: 'Shardwalker',
@@ -431,6 +451,7 @@ export const REALM_KINDS: MobKind[] = [
   'phase_harrier',
   'singularity_husk',
   'halo_sigil',
+  ...RIFT_KINDS,
 ];
 export const isRealmKind = (k: string): boolean => (REALM_KINDS as string[]).includes(k);
 export const BOSS_KINDS: readonly BossKind[] = [

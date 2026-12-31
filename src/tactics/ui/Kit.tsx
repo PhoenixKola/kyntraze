@@ -3,7 +3,9 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
 import { heroPainting } from '../../presentation/forms/heroArt';
 import { ENCOUNTERS, ENEMIES } from '../content';
-import { art } from './format';
+import { FIELDS } from '../content/fields';
+import type { FieldId } from '../core/types';
+import { art, icon } from './format';
 
 export const TIER = { normal: 'Patrol', elite: 'Elite', mixed: 'Warband', boss: 'Boss' } as const;
 const BOSS: Record<string, string> = {
@@ -54,6 +56,25 @@ export const Back = ({ onClick, testId, children = 'Back' }: { onClick: () => vo
     <span>{children}</span>
   </button>
 );
+
+/** The condition of the ground: a tag with its rule in the tooltip, or `long` with the rule written out. */
+export function Ground({ field, long = false }: { field?: FieldId; long?: boolean }) {
+  if (!field) return null;
+  const f = FIELDS[field];
+  return (
+    <span className={`tx-ground ${field} ${long ? 'long' : ''}`} title={long ? undefined : `${f.text} ${f.tip}`} data-testid="tx-ground">
+      <img src={icon(f.icon)} alt="" draggable={false} />
+      {long ? (
+        <span>
+          <b>{f.name}</b>
+          {f.text} {f.tip}
+        </span>
+      ) : (
+        f.name
+      )}
+    </span>
+  );
+}
 
 interface PageProps {
   testId: string;
@@ -127,6 +148,7 @@ export function Fight({
       </span>
       <span className="say">
         <b>{name}</b>
+        <Ground field={e.field} />
         <span className="line">{line}</span>
         {extra}
       </span>

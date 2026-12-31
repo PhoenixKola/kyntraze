@@ -35,6 +35,8 @@ export interface MoveDef {
   /** two-turn move: the first turn charges (and may guard), the second strikes */
   charge?: boolean /** damage lands at the end of the turn after this many turns */;
   delay?: number;
+  /** strikes both foes, each for less */ spread?: boolean;
+  /** a boss attack that gathers for a turn */ great?: boolean;
   /** only a fully evolved family or an echo learns this */ signature?: boolean;
   effects: Effect[];
   text: string;
@@ -77,6 +79,8 @@ export interface Creature {
   evoReady: boolean;
   deferred: boolean;
   /** met in its rare colour; kept through every evolution */ rare?: true;
+  /** nature it was born with; without one it follows from the creature itself */ trait?: string;
+  /** the charm it holds */ charm?: string;
 }
 export const AFFINITIES: Affinity[] = ['flame', 'verdant', 'stone', 'storm', 'tide', 'umbral'];
 export const ZONES: ZoneId[] = ['haven', 'canopy', 'ashen', 'basin', 'spire', 'quarry', 'rift', 'heart'];

@@ -199,7 +199,7 @@ export function cleanup(c: Ctx) {
     }
     for (const u of dead) {
       lift(c, u);
-      c.s.players[u.owner].discard.push({ iid: u.iid, card: u.card });
+      if (!CARD[u.card].token) c.s.players[u.owner].discard.push({ iid: u.iid, card: u.card });
     }
     for (const u of dead) emit(c, { type: 'death', unit: u.iid, side: u.owner, card: u.card });
     for (const u of dead) loseFusion(c, u);

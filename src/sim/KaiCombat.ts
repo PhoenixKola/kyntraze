@@ -25,7 +25,7 @@ import { novaCharge, renCombatInput, renOdGain } from './RenCombat';
 import { astralCharge, soraCombatInput, soraOdGain } from './SoraCombat';
 import { vexCharge, vexCombatInput, vexOdGain, vexShift, vexShiftInput } from './VexCombat';
 
-const alive = (e: Enemy) => e.hp > 0;
+const alive = (e: Enemy) => e.hp > 0 && !e.ex?.under;
 function emit(s: GameState, kind: AbilityEventKind, x: number, y: number, n?: number, tx?: number, ty?: number) {
   s.abilityEvents.push({ id: s.nextId++, kind, x, y, n, ...(tx !== undefined ? { tx, ty } : {}) });
   if (s.abilityEvents.length > 40) s.abilityEvents.splice(0, s.abilityEvents.length - 40);
