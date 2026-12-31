@@ -49,7 +49,7 @@ describe('B64.1/2 fixture champion through the real Legends engine', () => {
   it('is discoverable without editing generic filters, its starter deck is legal, shipped inventory is intact, and the fixture changes the content hash only while registered', () => {
     expect(LEGENDS_HEROES as string[]).toContain(H);
     expect(deckProblem(deck())).toBeNull();
-    expect(CARDS.filter(c => (c.allegiance as string) !== H).length).toBe(144);
+    expect(CARDS.filter(c => (c.allegiance as string) !== H).length).toBe(156);
     expect(FORMS.filter(f => (f.allegiance as string) !== H).length).toBe(16);
     expect(isStandard(`${H}_prism`)).toBe(true);
     expect(TOP[H]).toBe(2);
@@ -127,7 +127,7 @@ describe('B64.1/2 fixture champion through the real Legends engine', () => {
     undo();
     restoreReg();
     expect(LEGENDS_HEROES as string[]).not.toContain(H);
-    expect(CARDS.length).toBe(144);
+    expect(CARDS.length).toBe(156);
     expect(FORMS.length).toBe(16);
     expect(CARD[`${H}_champion`]).toBeUndefined();
     expect(contentHash()).toBe(hashBefore);

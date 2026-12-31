@@ -17,7 +17,9 @@ import { allTraces } from './traces';
  *  Arena alone re-captured at Arena rules version 2 (remembered presses, dash strikes, exact aim, passes to a teammate, a narrower goal, keeper bots), and again at version 3 (longer reach, strikes to any side and steps into a near miss with aim help, close control),
  *  and at version 5 (the core has height, elements and curve; lifts, volleys, new abilities), and at version 8 (a larger pitch, two floors, supersonic, the slide and tricks).
  *  Legends alone re-captured at Legends rules version 6 (40-card decks, three copies, champion calls, a second draw from round 6).
- *  Every Rush case re-captured when the knockout streak was added (GameState.streak, crystals called in at a mark): with countKill switched off all 30 cases matched. */
+ *  Every Rush case re-captured when the knockout streak was added (GameState.streak, crystals called in at a mark): with countKill switched off all 30 cases matched.
+ *  Rush, Beasts and Convergence re-captured when the Rift enemies, the twelve Technique cards and the pull toward a begun recipe came to Rush, Beasts got pairs and timed strikes, and Convergence its new units:
+ *  with the new enemies, cards and pull switched off every Rush case matched; Tactics, Legends and Arena are unchanged. */
 const FILE = new URL('./p01-baseline.json', import.meta.url);
 describe('Perfection P01 cross-engine deterministic parity', () => {
   it('Rush (solo, Mastery, Bond, Living, Nemesis, Odyssey, co-op, snapshots) and the five other engines match the recorded digests', () => {

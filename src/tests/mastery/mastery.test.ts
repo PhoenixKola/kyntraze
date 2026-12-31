@@ -24,13 +24,13 @@ import type { HeroId } from '../../content/heroes';
 import { Simulation } from '../../sim/Simulation';
 import { NO_CONFIG } from '../../sim/RunConfig';
 
-/** Standard-run fingerprints. Rush digests re-captured once at Target Pass A6, whose terrain routing intentionally changes ordinary foes' paths around props; with that routing switched off the previous digests matched exactly (every other engine is unchanged). */
+/** Standard-run fingerprints. Rush digests re-captured once at Target Pass A6, whose terrain routing intentionally changes ordinary foes' paths around props; with that routing switched off the previous digests matched exactly (every other engine is unchanged). Kai, Sora and Astra re-captured when the Rift enemies and the Technique cards arrived; with those switched off all five matched. */
 const BASE: Record<string, string> = {
-  kai: 'kai|t2400|k20|hp66|x806|y1532|e5|eh84|id298|lv2',
+  kai: 'kai|t2400|k19|hp76|x863|y1532|e7|eh114|id298|lv3',
   ren: 'ren|t2400|k21|hp130|x1183|y1330|e6|eh129|id309|lv3',
-  sora: 'sora|t2400|k26|hp106|x1075|y1193|e6|eh76|id449|lv3',
+  sora: 'sora|t2400|k28|hp105|x1140|y640|e6|eh123|id440|lv3',
   vex: 'vex|t2400|k13|hp106|x675|y798|e6|eh100|id181|lv2',
-  astra: 'astra|t2400|k28|hp120|x1242|y1316|e4|eh86|id514|lv3',
+  astra: 'astra|t2400|k28|hp145|x1242|y1316|e4|eh86|id514|lv3',
 };
 const MA = withMastery(CLASSIC_PLAN);
 const mob = (s: GameState, dx = 60, dy = 0, kind: keyof typeof ENEMIES = 'pursuer', hp = 500): Enemy =>

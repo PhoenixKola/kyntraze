@@ -52,7 +52,7 @@ describe('B64.2 fixture hero and companion through the real Convergence engine',
     expect(validateConvergenceBundle({ ...gate, hero: H }, activeRegistry() as never).join()).toMatch(/already registered/);
   });
   it('unit, companion, ownership maps and shipped inventory: 34 shipped units untouched, +2 only while registered', () => {
-    expect(UNITS.filter(u => !['fixture-hero', 'fixture-sprite'].includes(u.id)).length).toBe(34);
+    expect(UNITS.filter(u => !['fixture-hero', 'fixture-sprite'].includes(u.id)).length).toBe(40);
     expect(UNIT[FAM_UNIT[FAM_OF[H]]].id).toBe('fixture-sprite');
     expect(OVERDRIVE[H].fam).toBe('fixture-pet');
     expect(FORM_COUNT[H]).toBe(3);
@@ -133,7 +133,7 @@ describe('B64.2 fixture hero and companion through the real Convergence engine',
   it('undo restores the shipped tables and the content hash', () => {
     undo();
     restoreReg();
-    expect(UNITS.length).toBe(34);
+    expect(UNITS.length).toBe(40);
     expect(UNIT[H]).toBeUndefined();
     expect(FORM_COUNT[H]).toBeUndefined();
     expect(contentHash()).toBe(hashBefore);

@@ -66,7 +66,7 @@ describe('B64.2 fixture companion echo through the real Beasts engine', () => {
   it('the echo link, species, move and trial are discoverable without editing generic tables; shipped inventory is intact', () => {
     expect(echoOfHero(H)?.species).toBe('fixture_sprite_echo');
     expect(echoHeroes()).toContain(H);
-    expect(SPECIES.filter(s => s.id !== 'fixture_sprite_echo').length).toBe(32);
+    expect(SPECIES.filter(s => s.id !== 'fixture_sprite_echo').length).toBe(39);
     expect(ECHOES.length).toBe(6);
     expect(OPPONENTS.filter(o => o.kind === 'trial').length).toBe(6);
     expect(learnset('fixture_sprite_echo').map(l => l.move)).toContain('fixture_prism');
@@ -89,7 +89,9 @@ describe('B64.2 fixture companion echo through the real Beasts engine', () => {
       c.level = 70;
       c.hp = 99999;
     }
-    const state = play(trainerBattle(j, o, 7), 7);
+    const start = trainerBattle(j, o, 7);
+    start.sides[0].skill = 2; // the player chooses with care; the default side 0 only picks at random
+    const state = play(start, 7);
     expect(state.result?.reason, JSON.stringify(state.result)).not.toBe('timeout');
     expect(state.result?.winner).toBe(0);
     const out = applyBattle(j, state, { zone: 'heart', opponent: o });
@@ -150,7 +152,7 @@ describe('B64.2 fixture companion echo through the real Beasts engine', () => {
   it('undo restores the shipped tables and the content hash', () => {
     undo();
     restoreReg();
-    expect(SPECIES.length).toBe(32);
+    expect(SPECIES.length).toBe(39);
     expect(MOVE.fixture_prism).toBeUndefined();
     expect(OPPONENTS.length).toBe(OPPONENTS.filter(o => o.id !== 'trial_fixture').length);
     expect(ECHOES.length).toBe(5);

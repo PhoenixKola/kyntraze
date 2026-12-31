@@ -1,50 +1,6 @@
 /** Fracture Beasts catalogue: 39 collectible species in 23 families (3 starters x 3 stages, 10 two-stage families, 5 that never evolve, 5 celestial echoes). Base totals: stage 1 ~240-250, stage 2 ~320-340, stage 3 ~395, those that never evolve ~345, echoes ~410. */
-import type { Affinity, Rarity, Role, SpeciesDef, Stats, Talent, ZoneId } from '../core/types';
-const S = (hp: number, pow: number, grd: number, spi: number, spd: number): Stats => ({ hp, pow, grd, spi, spd });
-type L = [number, string];
-interface Row {
-  id: string;
-  name: string;
-  fam: string;
-  stage: 1 | 2 | 3;
-  aff: Affinity;
-  role: Role;
-  rar: Rarity;
-  base: Stats;
-  to?: string;
-  from?: string;
-  evo?: SpeciesDef['evo'];
-  learn: L[];
-  sig?: string;
-  talent?: Talent;
-  hab: ZoneId[];
-  temp: string;
-  blurb: string;
-  hint: string;
-  scale: number;
-}
-const R = (r: Row): SpeciesDef => ({
-  id: r.id,
-  name: r.name,
-  family: r.fam,
-  stage: r.stage,
-  aff: r.aff,
-  role: r.role,
-  rarity: r.rar,
-  base: r.base,
-  to: r.to,
-  from: r.from,
-  evo: r.evo,
-  learn: r.learn.map(([level, move]) => ({ level, move })),
-  signature: r.sig,
-  talent: r.talent,
-  habitat: r.hab,
-  temperament: r.temp,
-  blurb: r.blurb,
-  hint: r.hint,
-  art: r.id,
-  scale: r.scale,
-});
+import type { SpeciesDef } from '../core/types';
+import { R, S } from './speciesRow';
 
 export const SPECIES: SpeciesDef[] = [
   // Flame starter

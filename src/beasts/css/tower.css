@@ -26,7 +26,7 @@
 .bm-entry .art {
   position: relative;
 }
-.bm-hue {
+.bm-entry .bm-hue {
   position: absolute;
   z-index: 2;
   top: 0.8em;
@@ -42,7 +42,7 @@
   color: #fff6de;
   background: rgb(var(--kz-veil) / 0.78);
 }
-.bm-hue:is(:hover, :focus-visible, [aria-pressed="true"]) {
+.bm-entry .bm-hue:is(:hover, :focus-visible, [aria-pressed="true"]) {
   color: var(--ink);
   background: #ffe9ae;
 }

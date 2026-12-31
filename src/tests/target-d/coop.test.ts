@@ -87,6 +87,6 @@ describe('Pass D6 Transcendence in co-op and on the wire', () => {
     expect(inSlot(s, 1, () => s.b22.ult.act?.variant)).toBeUndefined();
   });
   it('the wire protocol was bumped for the new Kai rules', () => {
-    expect(PROTOCOL_VERSION).toBe(7);
+    expect(PROTOCOL_VERSION).toBe(8);
   });
 });

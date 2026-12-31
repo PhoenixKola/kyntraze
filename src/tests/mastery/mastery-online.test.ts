@@ -68,7 +68,7 @@ const lastSnap = (c: { msgs: Msg[] }) =>
 
 describe('B69 Mastery online: protocol, server authority, snapshots', () => {
   it('protocol v6 (Mastery from v5): the flag parses strictly, a v5 client is refused', async () => {
-    expect(PROTOCOL_VERSION).toBe(7);
+    expect(PROTOCOL_VERSION).toBe(8);
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam', ma: true }))).toMatchObject({
       ma: true,
     });

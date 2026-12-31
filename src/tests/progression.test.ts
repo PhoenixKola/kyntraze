@@ -25,7 +25,7 @@ describe('upgrade content', () => {
       expect(fs.existsSync(`public/ui/upgrades/${u.id}.png`), u.id).toBe(true);
       expect(u.blurb.length).toBeLessThan(80);
     }
-    for (const c of ['core', 'beam', 'sphere', 'survival', 'mobility', 'pickup', 'drive', 'epic'])
+    for (const c of ['core', 'beam', 'sphere', 'survival', 'mobility', 'pickup', 'drive', 'technique', 'epic'])
       expect(fs.existsSync(`public/ui/cards/${c}.webp`), c).toBe(true);
   });
   it('every card changes the number it advertises, and the preview matches the result', () => {

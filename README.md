@@ -3,7 +3,6 @@
 > **Working title.** Six original games in one living world, for the browser and Windows desktop. This is a **release candidate pending owner sign-off**, not a final release. The title is not trademark-cleared; see [LICENSE-NOTICES.md](LICENSE-NOTICES.md).
 
 ## The games
-we56
 **Enter the Nexus** from the title to walk the city and travel to each game through its district, or use **Quick Play** to open one directly.
 
 | Game | What it is | Its save |
@@ -25,11 +24,11 @@ Each game keeps its own progress: clearing or resetting one leaves the others un
 
 ## Fracture Legends
 
-A card duel where each unit rises from its card as a living projection. It has 144 cards, five starter decks (Kai, Ren, Sora, Vex, Astra), five mixed decks and one-against-the-computer duels at three difficulties (decks of 30 to 40 cards, up to three copies of each), an Academy of eight interactive lessons with a graduation duel, a set of puzzles (win the round from a given table), and a Practice Lab. From round 10 the Fracture Surge damages both Cores each round, so duels end in about a dozen rounds. Each champion awakens through its forms during a duel by meeting visible conditions, and at its highest form can fuse with its familiar for an Overdrive that lasts that round and three more. Collection and decks, the Fractured Paths adventure and online friend duels (a shared 6-character table code against a server, unranked, with a server-owned clock and reconnect) are built; see [B51-STATUS.md](docs/project/B51-STATUS.md) and the Legends section of [SERVER.md](docs/b22/SERVER.md) for hosting. Its save is `kyntraze-legends-v1`. Click a card, then its slot or target, then confirm; `1`–`8` pick a hand card, `A` attacks, `W` awakens, `F` fuses, `P` passes, `T` speaks to the opponent, `U` takes a move back (three times a duel against the computer), `S` skips, `Esc` cancels or opens the menu. Click any unit, field or listed card to read it in full. With `?unlock=all` the deck screen offers a showcase duel (full energy, champion and familiar in hand, no awakening conditions) for trying every transformation quickly. Starter decks are owned from the start; other cards are earned or crafted under **Collection & Decks**, and Practice duels use any card. Status: [B48-STATUS.md](docs/project/B48-STATUS.md).
+A card duel where each unit rises from its card as a living projection. It has 156 cards, five starter decks (Kai, Ren, Sora, Vex, Astra), six mixed decks and one-against-the-computer duels at three difficulties (decks of 30 to 40 cards, up to three copies of each), an Academy of eight interactive lessons with a graduation duel, a set of puzzles (win the round from a given table), and a Practice Lab. From round 10 the Fracture Surge damages both Cores each round, so duels end in about a dozen rounds. Each champion awakens through its forms during a duel by meeting visible conditions, and at its highest form can fuse with its familiar for an Overdrive that lasts that round and three more. Collection and decks, the Fractured Paths adventure and online friend duels (a shared 6-character table code against a server, unranked, with a server-owned clock and reconnect) are built; see [B51-STATUS.md](docs/project/B51-STATUS.md) and the Legends section of [SERVER.md](docs/b22/SERVER.md) for hosting. Its save is `kyntraze-legends-v1`. Click a card, then its slot or target, then confirm; `1`–`8` pick a hand card, `A` attacks, `W` awakens, `F` fuses, `P` passes, `T` speaks to the opponent, `U` takes a move back (three times a duel against the computer), `S` skips, `Esc` cancels or opens the menu. Click any unit, field or listed card to read it in full. With `?unlock=all` the deck screen offers a showcase duel (full energy, champion and familiar in hand, no awakening conditions) for trying every transformation quickly. Starter decks are owned from the start; other cards are earned or crafted under **Collection & Decks**, and Practice duels use any card. Status: [B48-STATUS.md](docs/project/B48-STATUS.md).
 
 ## Fracture Convergence
 
-Draft from 32 units, combine origins and roles, equip relics and outlast seven rivals. An Academy of six lessons teaches the rules. The **short tournament** plays the same game in at most 12 rounds, about ten minutes.
+Draft from 40 units, combine origins and roles, equip relics and outlast seven rivals. An Academy of six lessons teaches the rules. The **short tournament** plays the same game in at most 12 rounds, about ten minutes.
 
 **Online:** host or join a private six-letter table for up to eight players from Convergence -> PLAY WITH FRIENDS. Run `npm run server` locally (see `docs/b22/SERVER.md`); the official server path is `/convergence`. Friend results are private, unranked notes.
 
@@ -39,7 +38,7 @@ A finite story of five chapters, set after Fracture Chronicles. Walk five realms
 
 - **Title:** Continue, New Game (asks before replacing progress), Practice (every encounter, every form, no rewards) and Options.
 - **Exploring:** walk to keepers, finds, rest crystals, the world gate and encounter markers. Fights are never random. `M` opens the camp menu: party and equipment, shop and rest, encounter archive, quest log, codex and options.
-- **Content:** 21 encounters (9 bosses, 2 of them optional trials), 8 side quests and discoveries, 26 equipment pieces with tempering, 3 supplies, 3 difficulties.
+- **Content:** 29 encounters (9 bosses, 10 optional contracts), 8 side quests and discoveries, 26 equipment pieces with tempering, 3 supplies, 3 difficulties.
 - **Defeat:** retry, or wake at the last rest point. Levels, equipment and shards are kept; supplies used in the lost battle stay used.
 - **Saving:** automatic at safe moments, including mid-battle between turns. A damaged save is restored from its backup. Saves from earlier Tactics builds are migrated.
 
@@ -61,12 +60,17 @@ Status and what is still unverified: [B43-STATUS.md](docs/project/B43-STATUS.md)
 
 ## Extras in Arena and Beasts
 
-- **Arena, special rules** (offline quick matches): low gravity, a heavy core, two cores or everyone awakened.
+- **Arena, special rules** (offline quick matches): low gravity, a heavy core, two cores, everyone awakened or Rift guests.
 - **Arena, two floors:** hold Space to fly. The sky has its own rings, and a goal through one counts 2 points. Slide in the air to dive on whoever stands below.
 - **Arena, supersonic:** boost for about a second without braking. A supersonic hit knocks a rival out for a moment, and a well-timed magnet turns that hit round.
 - **Arena, tricks:** 17 tricks that only good timing gives, such as the slide cancel, the wall kick, the sky dribble and the meteor. Each pays at once, and different ones in a row pay more. 26 drills with medals teach them.
 - **Arena, wings and tails:** forms are drawn without their large pieces on the pitch. An option brings them back.
 - **Arena, goal collection:** keep your goals from the replay and watch them again in the Records, up to 12.
+- **Beasts, 39 creatures in 23 families.** Battles are one against one or two against two, with partner combinations, spread attacks and covering for each other.
+- **Beasts, timing:** Space as the ring closes makes a strike land harder or blocks a blow; Shift dodges it.
+- **Beasts, reading the foe:** its next move is announced. Break its stance to leave it open, and fill the shared Resonance bar for a joint attack.
+- **Beasts, the wild:** creatures are visible on the map. Hold Shift to sneak up, or give chase.
+- **Arena, Rift guests** (special rule, offline): the enemies of the other games visit the pitch and must be dodged, used or driven off.
 - **Beasts, Echo Tower:** floor after floor against stronger teams with one team, with a prize every fifth floor. It does not train or cost your own creatures.
 - **Beasts, rare colours:** one wild creature in forty has a different colour.
 
@@ -124,6 +128,10 @@ After a transformation ends, the next one is ready quickly for every hero, befor
 | Flarebound, Crimson Ascendant, Azure Sovereign, both Vex forms, both Astra forms | 6 s |
 | Cometheart, Ashen Eclipse, Eventide Seraph | 8 s |
 | Stillfire Apex | 10 s |
+
+**Upgrade cards:** 37 in eight groups. The **Technique** cards reward how you play rather than raise a number: the dash cuts, the strike after it lands harder, different abilities in a row build damage, a shot that just misses fills Drive, standing still arms a shockwave. A row under the health bar shows what each has built up.
+
+**The Rift host:** six enemies with a rule of their own appear in all six games: the Pulse Mender (cut its healing thread), the Cinder Mortar, the Shard Brood (it hatches when it falls), the Rift Burrower, the Chain Warden and the Null Herald.
 
 In solo runs every hero has a **perfect dodge**: dash through an attack at the last moment to answer with that hero's own counter.
 

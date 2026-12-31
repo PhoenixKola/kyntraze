@@ -365,13 +365,13 @@
   gap: 0.5em 0.3em;
   min-height: 0;
 }
-.cm-lore.traits .list {
+.cm-lore:is(.traits, .neutrals) .list {
   --n: 4;
 }
 .cm-lore.doctrines .list {
   --n: 6;
 }
-.cm-lore:is(.mechanics, .neutrals) .list {
+.cm-lore.mechanics .list {
   --n: 3;
 }
 .cm-lore .list button {
@@ -400,8 +400,11 @@
 .cm-lore.doctrines {
   --e: 12vh;
 }
-.cm-lore:is(.traits, .mechanics, .neutrals) {
+.cm-lore:is(.traits, .mechanics) {
   --e: 17vh;
+}
+.cm-lore.neutrals {
+  --e: 14vh;
 }
 .cm-lore .list b {
   font: 700 1.05em / 1.1 var(--kz-font-title);

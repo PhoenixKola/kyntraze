@@ -98,8 +98,9 @@ export const Stat = ({ k, v, icon }: { k: string; v: ReactNode; icon?: string })
 );
 /** units with a painting under art/convergence/units: `<id>.webp` (16:10) and `<id>-face.webp` (square) */
 const PAINTED = new Set(
-  'aegis astra bruiser cantor castellan channeler choir_cone choir_line choir_ring chronophage citadel_bulwark flanker fledgling guardian kai kit lancer leviathan mirror_tyrant cinder_mortar chain_warden shard_brood shardling rift_burrower pulse_mender null_herald oathkeeper phase_harrier pursuer regent ren rift_mimic scribe sigil singularity_husk sora sov_anchor sov_arm sov_head vex wyrmling'.split(
-    ' ',
+  `aegis astra bruiser cantor castellan channeler choir_cone choir_line choir_ring chronophage citadel_bulwark flanker fledgling guardian kai kit lancer leviathan mirror_tyrant cinder_mortar
+  chain_warden shard_brood shardling rift_burrower pulse_mender null_herald oathkeeper phase_harrier pursuer regent ren rift_mimic scribe sigil singularity_husk sora sov_anchor sov_arm sov_head vex wyrmling`.split(
+    /\s+/,
   ),
 );
 /** a unit's face from its painting, or the whole painting with `wide`; a unit without one falls back to its battle art */
