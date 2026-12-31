@@ -42,7 +42,7 @@ test('collection to deck to duel to reward', async ({ page }) => {
   await expect(page.getByTestId('lg-shards')).toContainText('80');
   await page.getByTestId('lg-inspector-x').click();
   await page.getByTestId('lg-f-reset').click();
-  await expect(page.getByTestId('lg-page')).toContainText('144 cards'); // 6 allegiances x 24 deckable cards
+  await expect(page.getByTestId('lg-page')).toContainText('156 cards'); // 6 allegiances x 26 deckable cards
   await page.getByTestId('lg-search').fill('Kai, Kinetic');
   await page.getByTestId('lg-card-kai_champion').click();
   await expect(page.getByTestId('lg-chain-kai_od')).toBeAttached();

@@ -34,6 +34,7 @@ const hold = (page: Page, b: string, down: boolean) =>
     [down, IDX[b]],
   );
 const tap = async (page: Page, b: string, ms = 110) => {
+  await page.waitForTimeout(150); // a screen ignores a button that is already down on its first frame
   await hold(page, b, true);
   await page.waitForTimeout(ms);
   await hold(page, b, false);

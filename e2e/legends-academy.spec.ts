@@ -224,9 +224,7 @@ for (const tier of ['initiate', 'adept', 'ascendant'] as const) {
             .getByTestId('lg-prompt')
             .innerText({ timeout: 300 })
             .catch(() => '')
-        )
-          .toLowerCase()
-          .includes('opponent')
+        ).endsWith('…')
       )
         thought = true;
       const pass = page.getByTestId('lg-pass');
@@ -273,7 +271,7 @@ test('practice lab: choose deck, foe, tier, position and speed; no rewards, no r
   await expect(page.getByTestId('lg-lab')).toBeVisible();
   await page.getByTestId('lg-lab-preview').click();
   await expect(page.getByTestId('lg-library')).toBeVisible();
-  await expect(page.getByTestId('lg-collected')).toHaveText('144'); // the preview owns every deckable card: 6 allegiances x 24
+  await expect(page.getByTestId('lg-collected')).toHaveText('156'); // the preview owns every deckable card: 6 allegiances x 26
   expect(errors).toEqual([]);
 });
 

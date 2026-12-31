@@ -123,10 +123,16 @@ test('Beasts: a rare colour is met and marked, and the tower is climbed apart fr
   const before = await page.evaluate(() => (window as unknown as W).__BS_QA__.journal().team.map(c => c.hp));
   await page.getByTestId('tower-fight').click();
   const next = page.getByTestId('tower-next'),
-    dock = page.locator('.bs-dock[data-ready]');
+    dock = page.locator('.bs-dock[data-ready]'),
+    pick = page.getByRole('dialog', { name: 'Choose your next creature' });
   for (let i = 0; i < 40; i++) {
-    await dock.or(next).first().waitFor({ timeout: 30_000 });
+    await dock.or(next).or(pick).first().waitFor({ timeout: 30_000 });
     if (await next.count()) break;
+    if (await pick.count()) {
+      await pick.locator('button:enabled').first().click();
+      await page.waitForTimeout(200);
+      continue;
+    }
     await page.keyboard.press('4');
     await page.keyboard.press('3');
     await page.waitForTimeout(200);

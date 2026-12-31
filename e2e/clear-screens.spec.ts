@@ -92,7 +92,7 @@ const clear = async (acts: Locator) => {
     const covered = await acts.nth(i).evaluate(e => {
       const tip = e.querySelector('.bs-tip')!.getBoundingClientRect();
       return [...document.querySelectorAll('.bs-acts .bs-act, .bs-acts .bs-key')].filter(
-        o => o.getBoundingClientRect().top < tip.bottom - 1,
+        o => o.getClientRects().length > 0 && o.getBoundingClientRect().top < tip.bottom - 1,
       ).length;
     });
     expect(covered).toBe(0);

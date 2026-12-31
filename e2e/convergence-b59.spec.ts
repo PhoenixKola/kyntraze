@@ -217,7 +217,7 @@ test('compendium reference tabs and practice picker', async ({ page }) => {
     await page.screenshot({ path: `${dir}/comp-${t.toLowerCase()}.png` });
   }
   await page.getByRole('tab', { name: 'Relics' }).click();
-  await expect(page.locator('[data-testid^=cv-lore-card-]')).toHaveCount(16);
+  await expect(page.locator('[data-testid^=cv-lore-card-]')).toHaveCount(20);
   await page.getByRole('tab', { name: 'Units' }).click();
   await page.getByTestId('cv-comp-zoom').click();
   await page.waitForTimeout(300);
