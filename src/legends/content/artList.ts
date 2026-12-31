@@ -49,6 +49,7 @@ export const ART: ReadonlySet<string> = new Set([
   'arena_sora',
   'arena_vex',
   'card_back',
+  'crest_astra',
   'crest_kai',
   'crest_neutral',
   'crest_ren',
