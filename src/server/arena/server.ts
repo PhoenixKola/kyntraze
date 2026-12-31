@@ -13,6 +13,7 @@ import {
   MODE_SIZE,
   defaultSeatHero,
   NO_INPUT,
+  PRESS_ALL,
   RULES_VERSION,
   type Ev,
   type HeroId,
@@ -554,7 +555,7 @@ export function createArena(o: ArenaOpts = {}) {
         for (const f of m.frames) {
           if (f.s <= seat.lastSeq || f.s > seat.lastSeq + 240) continue;
           seat.lastSeq = f.s;
-          seat.queue.push({ ...f, p: f.p & 0x3ff });
+          seat.queue.push({ ...f, p: f.p & PRESS_ALL });
           if (seat.queue.length > 10) {
             const [a, b] = seat.queue.splice(0, 2);
             seat.queue.unshift({ ...b, p: a.p | b.p });

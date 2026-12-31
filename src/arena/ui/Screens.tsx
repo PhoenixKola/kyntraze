@@ -19,7 +19,7 @@ const OPT_TABS: readonly OptionTab<OptTab>[] = (
 ).map(([id, label, icon]) => ({ id, label, icon: <Ic n={icon} size={19} /> }));
 const BIND_GROUPS: { label: string; keys: Action[] }[] = [
   { label: 'Movement', keys: ['up', 'down', 'left', 'right'] },
-  { label: 'Combat', keys: ['strike', 'pass', 'flick', 'magnet', 'boost', 'dash'] },
+  { label: 'Combat', keys: ['strike', 'pass', 'flick', 'magnet', 'boost', 'dash', 'slide'] },
   { label: 'Abilities', keys: ['abilityA', 'abilityB', 'signature', 'form'] },
   { label: 'Team and system', keys: ['ping', 'pause', 'skip'] },
 ];
@@ -29,12 +29,13 @@ const PAD_KEYS: readonly (readonly [string, string])[] = [
   ['X', 'Strike'],
   ['B', 'Pass'],
   ['RT', 'Boost'],
-  ['A', 'Dash'],
+  ['A', 'Dash (hold to fly)'],
+  ['LT', 'Slide (dive in the sky)'],
   ['R3', 'Lift the core'],
   ['L3', 'Magnet and block (hold)'],
   ['LB RB', 'Abilities'],
   ['Y', 'Signature'],
-  ['LT', 'Awaken'],
+  ['D-pad ↑', 'Awaken'],
   ['D-pad →', 'Call to teammates'],
   ['Start', 'Pause'],
 ];
@@ -88,7 +89,7 @@ export function OptionsPanel({
     />
   );
   const flip = (
-    k: 'shake' | 'reducedFx' | 'replays' | 'hideCosmetics' | 'colorblind' | 'reducedMotion' | 'hints' | 'aimHelp' | 'follow',
+    k: 'shake' | 'reducedFx' | 'replays' | 'hideCosmetics' | 'colorblind' | 'reducedMotion' | 'hints' | 'aimHelp' | 'follow' | 'regalia',
     label: string,
     note: string,
     show?: ReactNode,
@@ -143,6 +144,11 @@ export function OptionsPanel({
             {flip('shake', 'Screen shake', 'The camera kicks on hard strikes and goals.')}
             {flip('reducedFx', 'Reduced effects', 'Fewer particles and no glow around abilities.', <DemoFlash calm={s.reducedFx} />)}
             {flip('replays', 'Goal replays', 'An instant replay after each goal. Skip it with Enter.')}
+            {flip(
+              'regalia',
+              'Wings and tails in Arena',
+              'Shows the wings, tails and cloaks of awakened athletes. Off keeps the pitch and the core easy to see.',
+            )}
             {flip('hideCosmetics', 'Hide cosmetics', 'Uses the plain core, banners and emblems.')}
           </>
         )}
@@ -196,7 +202,7 @@ export function OptionsPanel({
               'Light aim help',
               'A strike waits a moment for the core, reaches it on any side of you and bends a near miss into the goal. Boosting into a loose core knocks it on.',
             )}
-            {flip('follow', 'Follow camera', 'Moves in on you and the core. Off shows the whole pitch.')}
+            {flip('follow', 'Follow camera', 'Stays with you and leans toward the core. Off shows the whole pitch.')}
             <AccessRows own={s.textLarge} onOwn={() => onChange({ textLarge: false })} />
           </>
         )}

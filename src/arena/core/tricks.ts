@@ -2,15 +2,17 @@
 import { clamp } from '../../core/Math';
 import { TUNE } from '../content/kits';
 import { attackDir, goalX } from './geometry';
+import { trick } from './chain';
+import { isUp, level, mouth, sendUp } from './levels';
 import type { Match } from './sim';
 import { gain, kindle, noteTouch } from './touch';
-import { CORE_MAX, CORE_R, DT, FIELD, GOAL_BOT, GOAL_TOP, HELD, PLAYER_R, type CoreS, type PlayerS } from './types';
+import { CORE_MAX, CORE_R, DT, FIELD, HELD, PLAYER_R, type CoreS, type PlayerS } from './types';
 import { T, hyp, unit } from './units';
 
 // ------------------------------------------------------------------ magnet and block
 /** The magnet is on while its key is held; only a fresh press can meet a shot perfectly. */
 export function magnetKey(p: PlayerS) {
-  const on = !!(p.inp.held & HELD.MAGNET) && p.stagger <= 0 && p.abilT <= 0 && p.dashT <= 0;
+  const on = !!(p.inp.held & HELD.MAGNET) && p.stagger <= 0 && p.abilT <= 0 && p.dashT <= 0 && p.slideT <= 0 && p.air !== 4;
   if (p.magArm > 0) p.magArm--;
   if (!on) {
     p.magT = 0;
@@ -31,6 +33,7 @@ function meets(match: Match, p: PlayerS): boolean {
     dy = p.y - c.y,
     d = hyp(dx, dy);
   return (
+    level(p, c) &&
     !!last &&
     last.team !== p.team &&
     last.kind === 1 &&
@@ -51,7 +54,7 @@ export function magnet(match: Match) {
     }
     const last = match.touches[match.touches.length - 1],
       d = hyp(c.x - p.x, c.y - p.y);
-    if (d > TUNE.magnetR || d < PLAYER_R + CORE_R || c.z > TUNE.bodyHeight) continue;
+    if (d > TUNE.magnetR || d < PLAYER_R + CORE_R || c.z > TUNE.bodyHeight || !level(p, c)) continue;
     if (c.holder >= 0 && match.players[c.holder].team !== p.team) continue;
     if (last?.p === p.idx && last.kind === 1 && match.tick - last.tick < T(0.35)) continue;
     const [nx, ny] = unit(p.x - c.x, p.y - c.y),
@@ -65,7 +68,7 @@ export function magnet(match: Match) {
 function parry(match: Match, p: PlayerS) {
   const c = match.core,
     from = match.players[match.touches[match.touches.length - 1].p],
-    speed = clamp(hyp(c.vx, c.vy) * TUNE.parryGain + 150, 900, 1650),
+    speed = clamp(hyp(c.vx, c.vy) * TUNE.parryGain + 150, 900, 1850),
     [nx, ny] = unit(from.x - c.x, from.y - c.y);
   // never back through your own goal line, wherever the shooter stands
   const [ax, ay] = nx * attackDir(p.team) > -0.2 ? [nx, ny] : [attackDir(p.team), 0];
@@ -79,6 +82,7 @@ function parry(match: Match, p: PlayerS) {
   noteTouch(match, p, 1, speed);
   gain(p, TUNE.resParry);
   match.emit({ t: 'parry', p: p.idx, on: from.idx, speed });
+  trick(match, p, 'parry');
 }
 /** Held too early or too late: the shot dies at your feet. */
 function trap(match: Match, p: PlayerS) {
@@ -100,6 +104,7 @@ export function fake(match: Match, p: PlayerS) {
   p.strikeCd = 0.12;
   p.fakeT = TUNE.fakeDur;
   match.emit({ t: 'fake', p: p.idx });
+  if (match.players.some(q => q.active && q.team !== p.team && level(p, q) && hyp(q.x - p.x, q.y - p.y) < 260)) trick(match, p, 'fake');
 }
 
 // ------------------------------------------------------------------ wall pass
@@ -152,6 +157,7 @@ export function clash(match: Match, p: PlayerS): boolean {
   c.clashAt = match.tick;
   match.pending = null;
   match.emit({ t: 'clash', p: p.idx, on: q.idx, x: c.x, y: c.y });
+  if (c.deck === 0) sendUp(match, 1);
   return true;
 }
 
@@ -178,7 +184,8 @@ export function homing(match: Match): boolean {
   if (!c.fin || c.heat !== 'ren' || !by || c.homed >= 2) return false;
   const gx = goalX(by.team === 0 ? 1 : 0),
     keeper = match.players.filter(q => q.active && q.team !== by.team).sort((a, b) => Math.abs(a.x - gx) - Math.abs(b.x - gx))[0],
-    y = keeper && keeper.y > FIELD.h / 2 ? GOAL_TOP + 44 : GOAL_BOT - 44,
+    [top, bot] = mouth(isUp(c)),
+    y = keeper && keeper.y > FIELD.h / 2 ? top + 44 : bot - 44,
     [nx, ny] = unit(gx - c.x, y - c.y),
     speed = Math.min(CORE_MAX, hyp(c.vx, c.vy) * 1.1 + 200);
   c.vx = nx * speed;

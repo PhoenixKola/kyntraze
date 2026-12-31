@@ -65,6 +65,14 @@ export const CLIPS = [
   'Lunge',
   'Victory',
   'Transform',
+  'Slide',
+  'Down',
+  'Rise',
+  'Hover',
+  'Soar',
+  'Fall',
+  'Plunge',
+  'Slam',
 ] as const;
 export type Clip = (typeof CLIPS)[number];
 const DIRS: Dir[] = ['east', 'west', 'north', 'south'];
@@ -120,6 +128,14 @@ export const CLIP_ALIAS: Partial<Record<Clip, readonly string[]>> = {
   TxGuard: ['CastQ'],
   TxWindup: ['CastQ'],
   Lunge: ['Dash'],
+  Slide: ['ArSlide', 'Dash'],
+  Down: ['ArDown', 'Hurt'],
+  Rise: ['ArRise', 'FlyRise', 'Dash'],
+  Hover: ['ArHover', 'FlyHover'],
+  Soar: ['ArFly', 'FlyCruise', 'Glide', 'Dash'],
+  Fall: ['ArFall', 'FlyDescend'],
+  Plunge: ['ArDive', 'FlyDive', 'FlySlam', 'Dash'],
+  Slam: ['ArSlam', 'FlySlam'],
 };
 const ALIAS_NAMES = [...new Set(Object.values(CLIP_ALIAS).flat())];
 export function clipOf(pack: HeroPack, dir: Dir, clip: Clip): { info: ClipInfo; img: HTMLImageElement; clip: Clip } | null {
@@ -169,17 +185,23 @@ export interface ArenaImages {
   cores: (HTMLImageElement | null)[];
   trails: (HTMLImageElement | null)[];
   burst: HTMLImageElement | null;
+  /** the Sky Arena: its clouds, a goal ring and the launch pad on the pitch */ sky: HTMLImageElement | null;
+  ring: HTMLImageElement | null;
+  pad: HTMLImageElement | null;
 }
 export async function loadArenaImages(arena: string): Promise<ArenaImages> {
   const plates = await loadJson<Record<string, [number, number, number, number]>>(arenaArt('plates.json')),
     four = (n: string) => Promise.all([0, 1, 2, 3].map(i => loadImg(arenaArt(`cosm/${n}${i}.webp`))));
-  const [plate, pitch, goal, burst, cores, trails] = await Promise.all([
+  const [plate, pitch, goal, burst, sky, ring, pad, cores, trails] = await Promise.all([
     loadImg(arenaArt(`stad/${arena}.webp`)),
     loadImg(arenaArt(`pitch/${arena}.webp`)),
     loadImg(arenaArt('goal.webp')),
     loadImg(arenaArt('fx/goalburst.webp')),
+    loadImg(arenaArt(`sky/${arena}.webp`)),
+    loadImg(arenaArt('sky/ring.webp')),
+    loadImg(arenaArt('sky/pad.webp')),
     four('core'),
     four('trail'),
   ]);
-  return { plate, rect: plates?.[arena] ?? [0.206, 0.216, 0.79, 0.785], pitch, goal, cores, trails, burst };
+  return { plate, rect: plates?.[arena] ?? [0.206, 0.216, 0.79, 0.785], pitch, goal, cores, trails, burst, sky, ring, pad };
 }

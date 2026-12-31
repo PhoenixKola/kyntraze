@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Bot } from '../../arena/core/bot';
 import { buildLineup } from '../../arena/core/lineup';
+import { FIELD } from '../../arena/core/types';
 import { Match } from '../../arena/core/sim';
 import type { SpecialRule } from '../../arena/core/special';
 import { viewOf, type RView } from '../../arena/presentation/snapshot';
@@ -58,7 +59,46 @@ describe('goal collection', () => {
     const film = filmOf(score('twin').clip),
       end = film[film.length - 1];
     expect(end.spare).toBeDefined();
-    expect(Math.abs(end.core.x - 800)).toBeGreaterThan(Math.abs(end.spare!.x - 800));
+    expect(Math.abs(end.core.x - 1200)).toBeGreaterThan(Math.abs(end.spare!.x - 1200));
+  });
+  it('a film from before the arena grew still ends in the goal', () => {
+    const nums = Array.from({ length: 4 }, (_, i) => [
+        1500 + i * 40,
+        450,
+        900,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1400,
+        450,
+        100,
+        0,
+        1000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+      ]).flat(),
+      old: GoalClip = {
+        ...score().clip,
+        v: undefined,
+        twin: false,
+        cast: [{ hero: 'kai', team: 0, name: 'A' }],
+        film: btoa(String.fromCharCode(...new Uint8Array(Int16Array.from(nums).buffer))),
+      },
+      film = filmOf(old);
+    expect(film).toHaveLength(4);
+    expect(film[3].core.x).toBeGreaterThan(FIELD.w);
+    expect(film[0].players[0]).toMatchObject({ x: 2100, y: 675, fx: 1, alt: 0, air: 0 });
   });
   it('a full collection is small, survives saving and drops what is damaged', () => {
     const { clip } = score('twin'),

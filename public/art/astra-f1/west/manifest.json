@@ -473,6 +473,38 @@
     42.0,
     151.0
    ]
+  },
+  "ArSlide": {
+   "sheet": "sheets/astra_west_arslide.png",
+   "frames": 10,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.5,
+   "blender_action": "ArSlide",
+   "events": {},
+   "frame_width": 178,
+   "frame_height": 105,
+   "origin_px": [
+    109.0,
+    103.0
+   ],
+   "source": "art/p03/poses/astra-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArDown": {
+   "sheet": "sheets/astra_west_ardown.png",
+   "frames": 24,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 1.2,
+   "blender_action": "ArDown",
+   "events": {},
+   "frame_width": 157,
+   "frame_height": 135,
+   "origin_px": [
+    80.0,
+    133.0
+   ],
+   "source": "art/p03/poses/astra-f1/east (P03 ImageGen key poses, posekit.py)"
   }
  }
 }

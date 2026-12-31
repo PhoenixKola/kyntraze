@@ -54,6 +54,7 @@ function Film({ clip, settings }: { clip: GoalClip; settings: Settings }) {
           showHints: false,
           follow: settings.follow,
           aimHelp: false,
+          regalia: false,
           face: p => portrait(p.hero, p.form),
         },
         clip.arena,

@@ -15,10 +15,10 @@ import { ArenaView, preloadHeroes, type ViewOpts } from '../presentation/view';
 import { TEAM_COL } from '../presentation/view/colours';
 import { loadArenaImages } from '../presentation/assets';
 import type { Session } from '../presentation/controller';
-import { coreAt, type RView } from '../presentation/snapshot';
+import { coreAt, goalFirst, type RView } from '../presentation/snapshot';
 import { keyLabel, type Bindings } from '../presentation/input';
 import type { ArenaAudio } from '../presentation/audio';
-import { Dock, Feed, GoalMoment, LineUp, liftOf, magnetOf, Scoreboard, type TeamInfo } from './MatchHud';
+import { Chain, Dock, Feed, GoalMoment, LineUp, liftOf, magnetOf, MiniMap, Scoreboard, type TeamInfo } from './MatchHud';
 import { crestArt, arArt, fmtClock, portrait, type Settings } from './kit';
 
 export type { TeamInfo } from './MatchHud';
@@ -69,6 +69,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
     showHints: settings.hints,
     follow: settings.follow,
     aimHelp: settings.aimHelp,
+    regalia: settings.regalia,
     face: p => portrait(p.hero, p.form),
   };
 
@@ -86,7 +87,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
       view.current = v;
       session.onEvents = (evs, r) => {
         for (const e of evs) {
-          v.fx.event(e, 'p' in e ? coreAt(r, e.p) : r);
+          v.fx.event(e, 'p' in e ? coreAt(r, e.p) : e.t === 'goal' ? goalFirst(r) : r);
           if (e.t === 'form' && e.on && session.localSeats.includes(e.p)) {
             const p = r.players[e.p],
               id = p && formIdOf(p.hero, e.form);
@@ -156,7 +157,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
             ? []
             : [f.rv.core, ...(f.rv.spare ? [f.rv.spare] : []), ...session.localSeats.map(i => f.rv.players[i]).filter(p => p?.active)].map(
                 p => ({
-                  ...v.toScreen(p.x, p.y),
+                  ...v.toScreen(p.x, p.y, p.alt),
                   up: 'idx' in p ? 130 * v.s * v.zoom : 20,
                 }),
               );
@@ -321,9 +322,18 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
                     call={rv.phase === 'live' || rv.phase === 'countdown' ? callName(rv, seat) : null}
                     lift={liftOf(rv, seat)}
                     magnet={magnetOf(rv, seat)}
+                    up={rv.core.alt > 0.5}
                   />
                 ),
             )}
+          {local.map(
+            (seat, i) =>
+              rv.phase === 'live' &&
+              rv.players[seat] && <Chain key={seat} p={rv.players[seat]} combo={session.tricks.get(seat)} slot={i} count={local.length} />,
+          )}
+          {(rv.phase === 'live' || rv.phase === 'countdown' || rv.phase === 'ot_countdown') && !opening && (
+            <MiniMap rv={rv} local={local} cols={[tc(0), tc(1)]} mid={local.length > 1} />
+          )}
           {opening && <LineUp rv={rv} teams={teams} tc={tc} crest={crestFor} mine={local[0]} />}
           {cd > 0 && (
             <div className="arh-count" key={`${rv.phase}${cd}`} data-testid="ar-countdown" aria-live="assertive">

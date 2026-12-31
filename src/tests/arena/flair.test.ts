@@ -61,13 +61,14 @@ describe('Arena: ways past a rival', () => {
     expect(up.m.core.x).toBeGreaterThan(860);
     expect(has(run(0).evs, 'over')).toHaveLength(0);
   });
-  it('it can be lifted again while it falls, and comes to rest on the ground', () => {
+  it('lifted again while it falls it goes up to the sky, and comes to rest on the ground in the end', () => {
     const m = live();
     step(m, { press: PRESS.FLICK, ax: 1 });
     for (let i = 0; i < 60 && (m.core.vz > 0 || m.core.z > 60); i++) step(m, { mx: 1, ax: 1 });
     const again = has(step(m, { press: PRESS.FLICK, mx: 1, ax: 1 }), 'flick');
     expect(again).toMatchObject([{ t: 'flick', p: 0, n: 2 }]);
-    step(m, {}, 180);
+    expect(m.core.deck).toBe(1);
+    step(m, {}, 420);
     expect(m.core.z).toBe(0);
     expect(m.core.juggle).toBe(0);
   });
@@ -81,14 +82,14 @@ describe('Arena: ways past a rival', () => {
     expect(shot(40).kind).toBe(STRIKE_KIND.volley);
     expect(shot(40).speed).toBeGreaterThan(shot(0).speed * 1.1);
   });
-  it('a dash into whoever carries the core wins it', () => {
+  it('a slide into whoever carries the core wins it', () => {
     const m = live();
     Object.assign(m.players[1], { x: 800, y: 450 });
     Object.assign(m.core, { x: 850, y: 450 });
     m.touches.push({ p: 1, team: 1, tick: m.tick - 30, kind: 0 });
     step(m, {}, 3);
     expect(m.core.holder).toBe(1);
-    const evs = step(m, { mx: 1, ax: 1, press: PRESS.DASH }, 14);
+    const evs = step(m, { mx: 1, ax: 1, press: PRESS.SLIDE }, 14);
     expect(has(evs, 'tackle')).toMatchObject([{ t: 'tackle', p: 0, on: 1 }]);
     expect(m.players[1].stagger + m.players[1].staggerImm).toBeGreaterThan(0);
   });
@@ -143,13 +144,13 @@ describe('Arena: an awakening changes the game', () => {
   it('the light of Sora turns a shot toward the open corner', () => {
     const at = (heat: '' | 'sora') => {
       const m = live('sora');
-      Object.assign(m.players[1], { x: 1540, y: 520 });
-      Object.assign(m.core, { x: 1000, vx: 1200, heat, heatT: heat ? 120 : 0, heatP: 0 });
+      Object.assign(m.players[1], { x: 2340, y: 745 });
+      Object.assign(m.core, { x: 1800, y: 675, vx: 1200, heat, heatT: heat ? 120 : 0, heatP: 0 });
       step(m, {}, 20);
       return m.core.y;
     };
-    expect(at('')).toBeCloseTo(450, 0);
-    expect(at('sora')).toBeLessThan(440);
+    expect(at('')).toBeCloseTo(675, 0);
+    expect(at('sora')).toBeLessThan(665);
   });
   it('a rival who touches the core puts the fire out', () => {
     const m = live('kai');

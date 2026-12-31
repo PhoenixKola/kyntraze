@@ -386,6 +386,134 @@
     46.0,
     150.0
    ]
+  },
+  "ArSlide": {
+   "sheet": "sheets/astra_east_arslide.png",
+   "frames": 10,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.5,
+   "blender_action": "ArSlide",
+   "events": {},
+   "frame_width": 181,
+   "frame_height": 113,
+   "origin_px": [
+    65.0,
+    111.0
+   ],
+   "source": "art/p03/poses/astra/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArDown": {
+   "sheet": "sheets/astra_east_ardown.png",
+   "frames": 24,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 1.2,
+   "blender_action": "ArDown",
+   "events": {},
+   "frame_width": 167,
+   "frame_height": 130,
+   "origin_px": [
+    79.0,
+    128.0
+   ],
+   "source": "art/p03/poses/astra/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArRise": {
+   "sheet": "sheets/astra_east_arrise.png",
+   "frames": 8,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.4444,
+   "blender_action": "ArRise",
+   "events": {},
+   "frame_width": 78,
+   "frame_height": 159,
+   "origin_px": [
+    40.0,
+    157.0
+   ],
+   "source": "art/p03/poses/astra/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArHover": {
+   "sheet": "sheets/astra_east_arhover.png",
+   "frames": 10,
+   "fps": 8,
+   "loop": true,
+   "duration_s": 1.25,
+   "blender_action": "ArHover",
+   "events": {},
+   "frame_width": 79,
+   "frame_height": 157,
+   "origin_px": [
+    42.0,
+    155.0
+   ],
+   "source": "art/p03/poses/astra/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArFly": {
+   "sheet": "sheets/astra_east_arfly.png",
+   "frames": 6,
+   "fps": 12,
+   "loop": true,
+   "duration_s": 0.5,
+   "blender_action": "ArFly",
+   "events": {},
+   "frame_width": 140,
+   "frame_height": 124,
+   "origin_px": [
+    79.0,
+    121.0
+   ],
+   "source": "art/p03/poses/astra/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArFall": {
+   "sheet": "sheets/astra_east_arfall.png",
+   "frames": 8,
+   "fps": 12,
+   "loop": false,
+   "duration_s": 0.6667,
+   "blender_action": "ArFall",
+   "events": {},
+   "frame_width": 88,
+   "frame_height": 155,
+   "origin_px": [
+    42.0,
+    153.0
+   ],
+   "source": "art/p03/poses/astra/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArDive": {
+   "sheet": "sheets/astra_east_ardive.png",
+   "frames": 4,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.2,
+   "blender_action": "ArDive",
+   "events": {},
+   "frame_width": 137,
+   "frame_height": 117,
+   "origin_px": [
+    69.0,
+    115.0
+   ],
+   "source": "art/p03/poses/astra/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArSlam": {
+   "sheet": "sheets/astra_east_arslam.png",
+   "frames": 4,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.2,
+   "blender_action": "ArSlam",
+   "events": {},
+   "frame_width": 125,
+   "frame_height": 102,
+   "origin_px": [
+    61.0,
+    100.0
+   ],
+   "source": "art/p03/poses/astra/east (P03 ImageGen key poses, posekit.py)"
   }
  }
 }

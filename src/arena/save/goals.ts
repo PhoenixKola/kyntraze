@@ -29,6 +29,7 @@ export interface GoalClip {
   score: [number, number];
   cast: Cast[];
   /** two cores in the picture */ twin: boolean;
+  /** 2 since the arena has two floors; older films were made on the small pitch */ v?: 2;
   film: string;
 }
 export interface GoalBook {
@@ -38,9 +39,21 @@ export interface GoalBook {
 
 // ------------------------------------------------------------------ film
 const ABILS = ['', 'solar_drive', 'comet_feint', 'ember_pounce', 'gravity_drive'],
-  PLAYER = 16,
-  CORE = 8;
-const packCore = (c: CoreV) => [c.x, c.y, c.vx, c.vy, c.z, c.spin * 50, c.heat ? HERO_IDS.indexOf(c.heat) + 1 : 0, c.fin ? 1 : 0],
+  /** numbers for each athlete and each core, by the version of the film */ PLAYER = [16, 21],
+  CORE = [8, 10],
+  /** the pitch has grown by this much since the first films */ GREW = 1.5;
+const packCore = (c: CoreV) => [
+    c.x,
+    c.y,
+    c.vx,
+    c.vy,
+    c.z,
+    c.spin * 50,
+    c.heat ? HERO_IDS.indexOf(c.heat) + 1 : 0,
+    c.fin ? 1 : 0,
+    c.alt * 1000,
+    c.deck,
+  ],
   packPlayer = (p: PV) => [
     p.active ? p.x : -4000,
     p.y,
@@ -58,6 +71,11 @@ const packCore = (c: CoreV) => [c.x, c.y, c.vx, c.vy, c.z, c.spin * 50, c.heat ?
     p.abilT,
     Math.max(0, ABILS.indexOf(p.abilKind)),
     Math.atan2(p.abilDy, p.abilDx) * 1000,
+    p.alt * 1000,
+    p.air,
+    p.slideT,
+    p.ko,
+    p.sonic,
   ];
 const clamp16 = (v: number) => Math.max(-32768, Math.min(32767, Math.round(Number.isFinite(v) ? v : 0)));
 function toText(nums: number[]): string {
@@ -94,6 +112,7 @@ export function makeClip(id: string, ev: GoalEv, cfg: MatchCfg, shots: RView[], 
     score,
     cast: cfg.seats.map(s => ({ hero: s.hero, team: s.team, name: s.name })),
     twin,
+    v: 2,
     film: toText(
       frames.flatMap(f => {
         const v = inFront(f, spare);
@@ -102,14 +121,17 @@ export function makeClip(id: string, ev: GoalEv, cfg: MatchCfg, shots: RView[], 
     ),
   };
 }
-const width = (c: GoalClip) => CORE * (c.twin ? 2 : 1) + PLAYER * c.cast.length;
+const kind = (c: GoalClip) => (c.v === 2 ? 1 : 0),
+  width = (c: GoalClip) => CORE[kind(c)] * (c.twin ? 2 : 1) + PLAYER[kind(c)] * c.cast.length;
 export function filmOf(c: GoalClip): RView[] {
   const a = fromText(c.film),
     w = width(c),
+    k = kind(c),
+    grow = k ? 1 : GREW,
     out: RView[] = [];
   const core = (o: number): CoreV => ({
-    x: a[o],
-    y: a[o + 1],
+    x: a[o] * grow,
+    y: a[o + 1] * grow,
     vx: a[o + 2],
     vy: a[o + 3],
     z: a[o + 4],
@@ -120,12 +142,37 @@ export function filmOf(c: GoalClip): RView[] {
     holder: -1,
     lively: false,
     loose: false,
+    alt: k ? a[o + 8] / 1000 : 0,
+    deck: k ? a[o + 9] : 0,
+    skyT: 0,
   });
   for (let o = 0, n = 0; o + w <= a.length; o += w, n++) {
-    let q = o + CORE * (c.twin ? 2 : 1);
+    let q = o + CORE[k] * (c.twin ? 2 : 1);
     const players = c.cast.map((s, idx): PV => {
-      const [x, y, vx, vy, fx, fy, form, windT, contactT, strikeKind, bits, dashT, stagger, abilT, kind, dir] = a.subarray(q, q + PLAYER);
-      q += PLAYER;
+      const [
+        x,
+        y,
+        vx,
+        vy,
+        fx,
+        fy,
+        form,
+        windT,
+        contactT,
+        strikeKind,
+        bits,
+        dashT,
+        stagger,
+        abilT,
+        abil,
+        dir,
+        alt = 0,
+        air = 0,
+        slideT = 0,
+        ko = 0,
+        sonic = 0,
+      ] = a.subarray(q, q + PLAYER[k]);
+      q += PLAYER[k];
       return {
         idx,
         team: s.team,
@@ -134,8 +181,8 @@ export function filmOf(c: GoalClip): RView[] {
         human: false,
         form,
         formT: form ? 9999 : 0,
-        x,
-        y,
+        x: x * grow,
+        y: y * grow,
         vx,
         vy,
         fx: fx / 1000,
@@ -152,7 +199,7 @@ export function filmOf(c: GoalClip): RView[] {
         dashT,
         stagger: stagger / 1000,
         abilT,
-        abilKind: ABILS[kind] ?? '',
+        abilKind: ABILS[abil] ?? '',
         abilDx: Math.cos(dir / 1000),
         abilDy: Math.sin(dir / 1000),
         resonance: 0,
@@ -172,6 +219,32 @@ export function filmOf(c: GoalClip): RView[] {
         magArm: 0,
         fakeT: 0,
         fin: 0,
+        alt: alt / 1000,
+        air,
+        slideT,
+        ko,
+        sonic,
+        slideAgo: 999,
+        flyPaid: false,
+        heldT: 0,
+        airT: 0,
+        climb: 0,
+        holdT: 0,
+        rush: 0,
+        fadeT: 0,
+        slideCd: 0,
+        slideV: 0,
+        slideDx: 0,
+        slideDy: 0,
+        wallT: 0,
+        wallX: 0,
+        wallY: 0,
+        koImm: 0,
+        resetCd: 0,
+        recover: 0,
+        chain: 0,
+        chainSeen: 0,
+        chainT: 0,
       };
     });
     out.push({
@@ -183,7 +256,7 @@ export function filmOf(c: GoalClip): RView[] {
       score: c.score,
       players,
       core: core(o),
-      ...(c.twin ? { spare: core(o + CORE) } : null),
+      ...(c.twin ? { spare: core(o + CORE[k]) } : null),
       pads: PADS.map(() => 0),
       zones: [],
       fields: [],
@@ -221,6 +294,7 @@ function readClip(x: unknown): GoalClip | null {
     score: [Math.round(num(score[0], 0, 99)), Math.round(num(score[1], 0, 99))],
     cast: cast.map(c => ({ hero: c.hero as HeroId, team: c.team === 1 ? 1 : 0, name: String(c.name ?? '').slice(0, 24) })),
     twin: r.twin === true,
+    ...(r.v === 2 ? { v: 2 as const } : null),
     film: r.film,
   };
   const n = Math.floor((r.film.length * 3) / 4 / 2 / width(clip));

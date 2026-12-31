@@ -1,5 +1,5 @@
 /** Shared field geometry: the same data feeds physics, the renderer and the generated art overlay. Points are quantised so every runtime builds identical walls. */
-import { FIELD, GOAL_BOT, GOAL_TOP, type Team } from './types';
+import { FIELD, GOAL_BOT, GOAL_TOP, PAD, RING_BOT, RING_TOP, type Team } from './types';
 export interface Seg {
   ax: number;
   ay: number;
@@ -32,7 +32,7 @@ function corner(cx: number, cy: number, a0: number, out: Seg[]) {
     py = y;
   }
 }
-function build(pockets: boolean): Seg[] {
+function build(top: number, bot: number): Seg[] {
   const { w, h, corner: c, goalD: D } = FIELD,
     s: Seg[] = [];
   s.push(seg(c, 0, w - c, 0, 0, 1), seg(c, h, w - c, h, 0, -1));
@@ -40,58 +40,86 @@ function build(pockets: boolean): Seg[] {
   corner(w - c, c, -Math.PI / 2, s);
   corner(w - c, h - c, 0, s);
   corner(c, h - c, Math.PI / 2, s);
-  if (pockets) {
-    s.push(
-      seg(0, c, 0, GOAL_TOP, 1, 0),
-      seg(0, GOAL_BOT, 0, h - c, 1, 0),
-      seg(w, c, w, GOAL_TOP, -1, 0),
-      seg(w, GOAL_BOT, w, h - c, -1, 0),
-    );
-    s.push(seg(0, GOAL_TOP, -D, GOAL_TOP, 0, 1), seg(-D, GOAL_TOP, -D, GOAL_BOT, 1, 0), seg(-D, GOAL_BOT, 0, GOAL_BOT, 0, -1));
-    s.push(seg(w, GOAL_TOP, w + D, GOAL_TOP, 0, 1), seg(w + D, GOAL_TOP, w + D, GOAL_BOT, -1, 0), seg(w + D, GOAL_BOT, w, GOAL_BOT, 0, -1));
+  if (bot > top) {
+    s.push(seg(0, c, 0, top, 1, 0), seg(0, bot, 0, h - c, 1, 0), seg(w, c, w, top, -1, 0), seg(w, bot, w, h - c, -1, 0));
+    s.push(seg(0, top, -D, top, 0, 1), seg(-D, top, -D, bot, 1, 0), seg(-D, bot, 0, bot, 0, -1));
+    s.push(seg(w, top, w + D, top, 0, 1), seg(w + D, top, w + D, bot, -1, 0), seg(w + D, bot, w, bot, 0, -1));
   } else s.push(seg(0, c, 0, h - c, 1, 0), seg(w, c, w, h - c, -1, 0));
   return s;
 }
-export const CORE_WALLS = build(true),
-  PLAYER_WALLS = build(false);
+export const CORE_WALLS = build(GOAL_TOP, GOAL_BOT),
+  SKY_WALLS = build(RING_TOP, RING_BOT),
+  PLAYER_WALLS = build(0, 0);
 export const POSTS = [
   { x: 0, y: GOAL_TOP },
   { x: 0, y: GOAL_BOT },
   { x: FIELD.w, y: GOAL_TOP },
   { x: FIELD.w, y: GOAL_BOT },
 ] as const;
+export const SKY_POSTS = [
+  { x: 0, y: RING_TOP },
+  { x: 0, y: RING_BOT },
+  { x: FIELD.w, y: RING_TOP },
+  { x: FIELD.w, y: RING_BOT },
+] as const;
 /** did a wall bounce happen on a goal post? (its event sits exactly on the post) */
-export const onPost = (x: number, y: number) => POSTS.some(p => p.x === x && p.y === y);
+export const onPost = (x: number, y: number) => [...POSTS, ...SKY_POSTS].some(p => p.x === x && p.y === y);
 /** Team 0 defends the left goal and attacks right. */
 export const goalX = (defending: Team) => (defending === 0 ? 0 : FIELD.w);
 export const attackDir = (t: Team) => (t === 0 ? 1 : -1);
 
-/** Boost pads: 8 small (4 per half, mirrored) and 2 medium (1 per half). */
-const SMALL: [number, number][] = [
-  [360, 150],
-  [360, 750],
-  [560, 300],
-  [560, 600],
+/** Boost pads: 16 small and 4 big ones on the pitch, 8 orbs in the Sky Arena, and the 4 launch pads that throw a rolling core up there. */
+export interface PadAt {
+  id: number;
+  x: number;
+  y: number;
+  big: boolean;
+  kind: number;
+}
+const HALF: [number, number, number][] = [
+  [PAD.small, 390, 675],
+  [PAD.small, 560, 250],
+  [PAD.small, 560, 1100],
+  [PAD.small, 860, 470],
+  [PAD.small, 860, 880],
+  [PAD.small, 300, 420],
+  [PAD.small, 300, 930],
+  [PAD.big, 190, 190],
+  [PAD.big, 190, 1160],
+  [PAD.orb, 420, 675],
+  [PAD.orb, 820, 330],
+  [PAD.orb, 820, 1020],
+  [PAD.launch, 880, 180],
+  [PAD.launch, 880, 1170],
 ];
-export const PADS: { id: number; x: number; y: number; big: boolean }[] = (() => {
-  const out: { id: number; x: number; y: number; big: boolean }[] = [];
-  let id = 0;
-  for (const [x, y] of SMALL) out.push({ id: id++, x, y, big: false });
-  for (const [x, y] of SMALL) out.push({ id: id++, x: FIELD.w - x, y, big: false });
-  out.push({ id: id++, x: 140, y: 450, big: true }, { id: id++, x: FIELD.w - 140, y: 450, big: true });
-  return out;
-})();
+const MIDDLE: [number, number, number][] = [
+  [PAD.small, 1200, 230],
+  [PAD.small, 1200, 1120],
+  [PAD.orb, 1200, 360],
+  [PAD.orb, 1200, 990],
+];
+export const PADS: PadAt[] = [...HALF, ...HALF.map(([k, x, y]) => [k, FIELD.w - x, y]), ...MIDDLE].map(([kind, x, y], id) => ({
+  id,
+  x,
+  y,
+  big: kind === PAD.big,
+  kind,
+}));
+/** the pads of the pitch that only fill boost */
+export const FUEL_PADS = PADS.filter(p => p.kind <= PAD.big),
+  SKY_ORBS = PADS.filter(p => p.kind === PAD.orb),
+  LAUNCH_PADS = PADS.filter(p => p.kind === PAD.launch);
 /** Mirrored kickoff slots by team size (index 0 nearest the core). Team 0 shown; team 1 mirrors x and faces left. */
 export const FORMATION: Record<number, [number, number][]> = {
-  1: [[620, 450]],
+  1: [[930, 675]],
   2: [
-    [640, 360],
-    [480, 560],
+    [960, 550],
+    [700, 840],
   ],
   3: [
-    [640, 450],
-    [500, 280],
-    [500, 620],
+    [960, 675],
+    [740, 420],
+    [740, 930],
   ],
 };
 export const slotFor = (team: Team, n: number, i: number): [number, number] => {

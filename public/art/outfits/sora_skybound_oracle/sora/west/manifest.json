@@ -244,6 +244,134 @@
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "ArSlide": {
+   "sheet": "sheets/sora_west_arslide.png",
+   "frames": 10,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.5,
+   "blender_action": "ArSlide",
+   "events": {},
+   "frame_width": 189,
+   "frame_height": 119,
+   "origin_px": [
+    110.0,
+    117.0
+   ],
+   "source": "art/p03/poses/sora/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArDown": {
+   "sheet": "sheets/sora_west_ardown.png",
+   "frames": 24,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 1.2,
+   "blender_action": "ArDown",
+   "events": {},
+   "frame_width": 145,
+   "frame_height": 141,
+   "origin_px": [
+    69.0,
+    139.0
+   ],
+   "source": "art/p03/poses/sora/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArRise": {
+   "sheet": "sheets/sora_west_arrise.png",
+   "frames": 8,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.4444,
+   "blender_action": "ArRise",
+   "events": {},
+   "frame_width": 73,
+   "frame_height": 166,
+   "origin_px": [
+    37.0,
+    164.0
+   ],
+   "source": "art/p03/poses/sora/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArHover": {
+   "sheet": "sheets/sora_west_arhover.png",
+   "frames": 10,
+   "fps": 8,
+   "loop": true,
+   "duration_s": 1.25,
+   "blender_action": "ArHover",
+   "events": {},
+   "frame_width": 71,
+   "frame_height": 164,
+   "origin_px": [
+    37.0,
+    162.0
+   ],
+   "source": "art/p03/poses/sora/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArFly": {
+   "sheet": "sheets/sora_west_arfly.png",
+   "frames": 6,
+   "fps": 12,
+   "loop": true,
+   "duration_s": 0.5,
+   "blender_action": "ArFly",
+   "events": {},
+   "frame_width": 133,
+   "frame_height": 131,
+   "origin_px": [
+    57.0,
+    123.0
+   ],
+   "source": "art/p03/poses/sora/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArFall": {
+   "sheet": "sheets/sora_west_arfall.png",
+   "frames": 8,
+   "fps": 12,
+   "loop": false,
+   "duration_s": 0.6667,
+   "blender_action": "ArFall",
+   "events": {},
+   "frame_width": 82,
+   "frame_height": 163,
+   "origin_px": [
+    45.0,
+    161.0
+   ],
+   "source": "art/p03/poses/sora/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArDive": {
+   "sheet": "sheets/sora_west_ardive.png",
+   "frames": 4,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.2,
+   "blender_action": "ArDive",
+   "events": {},
+   "frame_width": 125,
+   "frame_height": 123,
+   "origin_px": [
+    60.0,
+    121.0
+   ],
+   "source": "art/p03/poses/sora/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArSlam": {
+   "sheet": "sheets/sora_west_arslam.png",
+   "frames": 4,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.2,
+   "blender_action": "ArSlam",
+   "events": {},
+   "frame_width": 113,
+   "frame_height": 93,
+   "origin_px": [
+    54.0,
+    91.0
+   ],
+   "source": "art/p03/poses/sora/east (P03 ImageGen key poses, posekit.py)"
   }
  }
 }

@@ -115,13 +115,13 @@ describe('two cores', () => {
   it('a goal with either core counts for whoever sent it, and both come back to the middle', () => {
     const m = live('twin');
     clear(m);
-    Object.assign(m.spare!.core, { x: 1580, y: 450, vx: 1200, vy: 0 });
+    Object.assign(m.spare!.core, { x: 2380, y: 675, vx: 1200, vy: 0 });
     m.spare!.touches.push({ p: 0, team: 0, tick: m.tick - 5, kind: 1 });
     for (let i = 0; i < 20 && m.phase === 'live'; i++) quiet(m);
     expect(m.score).toEqual([1, 0]);
     expect(m.lastGoal?.scorer).toBe(0);
     for (let i = 0; i < 2000 && (m.phase as string) !== 'live'; i++) quiet(m);
-    expect([m.core.y, m.spare!.core.y]).toEqual([300, 600]);
+    expect([m.core.y, m.spare!.core.y]).toEqual([525, 825]);
   });
   it('two cores that meet bounce off each other', () => {
     const m = live('twin');

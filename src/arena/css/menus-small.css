@@ -350,15 +350,16 @@
   .am-shelves h3 {
     font-size: 1.05em;
   }
-  .am-shelves .medals small {
-    display: none;
-  }
-  .am-shelves .medals ul {
-    margin-top: 0.25em;
+  .am-shelves .medals > div {
+    gap: 0.8em;
+    margin-top: 0.2em;
   }
   .am-shelves .medals .am-medal {
-    width: 2.2em;
-    height: 2.2em;
+    width: 1.5em;
+    height: 1.5em;
+  }
+  .am-shelves .medals ul {
+    gap: 0.15em;
   }
   .am-shelves .sums dd {
     font-size: 1.5em;

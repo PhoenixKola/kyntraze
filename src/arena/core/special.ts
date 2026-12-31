@@ -70,6 +70,7 @@ export function eachCore(m: Match, turn: () => void) {
 }
 function bump(a: CoreS, b: CoreS) {
   const d = hyp(b.x - a.x, b.y - a.y);
+  if (Math.abs(a.alt - b.alt) > 0.35) return;
   if (d >= CORE_R * 2 || d < 1e-6 || Math.abs(a.z - b.z) > CORE_R * 2) return;
   const nx = (b.x - a.x) / d,
     ny = (b.y - a.y) / d,

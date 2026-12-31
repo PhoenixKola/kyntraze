@@ -21,7 +21,7 @@ const match = (mine: Partial<PlayerStats>, score: [number, number], mates = 0) =
     score,
     winner: score[0] === score[1] ? -1 : score[0] > score[1] ? 0 : 1,
     players: [
-      { idx: 0, team: 0, stats: { ...newStats(), touches: 20, abilities: 3, passes: 1, ...mine } },
+      { idx: 0, team: 0, stats: { ...newStats(), touches: 20, abilities: 3, passes: 1, tricks: 1, ...mine } },
       { idx: 1, team: 1, stats: { ...newStats(), touches: 20 } },
       ...Array.from({ length: mates }, (_, i) => ({ idx: 2 + i, team: 0, stats: newStats() })),
     ],
@@ -35,8 +35,9 @@ describe('arena: advice after a match', () => {
       adviceFor(match({ touches: 3 }, [1, 0]), 0),
       adviceFor(match({ passes: 0 }, [1, 0], 1), 0),
       adviceFor(match({ abilities: 0 }, [1, 0]), 0),
+      adviceFor(match({ tricks: 0 }, [1, 0]), 0),
     ].map(a => a?.drill);
-    expect(got).toEqual(['saves', 'saves', 'strikes', 'boost_intercept', 'pass_receive', 'abilities_forms']);
+    expect(got).toEqual(['saves', 'saves', 'strikes', 'boost_intercept', 'pass_receive', 'abilities_forms', 'perfect']);
     for (const d of got) expect(DRILLS.some(x => x.id === d)).toBe(true);
     expect(adviceFor(match({}, [2, 1]), 0)).toBeNull();
     expect(adviceFor(match({ passes: 0 }, [2, 1]), 0)).toBeNull();

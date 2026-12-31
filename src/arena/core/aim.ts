@@ -2,7 +2,7 @@
 import { clamp } from '../../core/Math';
 import { TUNE } from '../content/kits';
 import { goalX } from './geometry';
-import { CORE_R, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_R, type Team } from './types';
+import { CORE_R, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_R, RING_BOT, RING_TOP, type Team } from './types';
 const hyp = Math.hypot;
 interface Mate {
   idx: number;
@@ -50,7 +50,7 @@ export function passShot(q: Mate, from: Pt, drag = 1): { x: number; y: number; s
   for (let n = 0; n < 3; n++) {
     const d = hyp(tx - from.x, ty - from.y);
     speed = clamp(d * k + TUNE.passArrive, TUNE.passPower * 0.85, TUNE.passFast);
-    const t = Math.min(0.9, -Math.log(Math.max(0.2, 1 - (d * k) / speed)) / k);
+    const t = Math.min(1.1, -Math.log(Math.max(0.2, 1 - (d * k) / speed)) / k);
     tx = clamp(q.x + q.vx * t * 0.8, 50, FIELD.w - 50);
     ty = clamp(q.y + q.vy * t * 0.8, 50, FIELD.h - 50);
   }
@@ -60,12 +60,12 @@ export function passShot(q: Mate, from: Pt, drag = 1): { x: number; y: number; s
   return { x: dx / d, y: dy / d, speed };
 }
 /** a strike that would miss the opening by a little is turned to its nearest edge; anything else keeps the player's own aim */
-export function helpAim(team: Team, ax: number, ay: number, from: Pt): [number, number] {
+export function helpAim(team: Team, ax: number, ay: number, from: Pt, sky = false): [number, number] {
   const gx = goalX(team === 0 ? 1 : 0),
     dx = gx - from.x;
   if (dx * ax <= 0 || Math.abs(ax) < 0.2) return [ax, ay];
   const at = from.y + (ay / ax) * dx,
-    y = clamp(at, GOAL_TOP + 36, GOAL_BOT - 36);
+    y = clamp(at, (sky ? RING_TOP : GOAL_TOP) + 36, (sky ? RING_BOT : GOAL_BOT) - 36);
   if (y === at) return [ax, ay];
   const d = hyp(dx, y - from.y) || 1,
     nx = dx / d,

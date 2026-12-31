@@ -5,6 +5,7 @@ import type { Match } from './sim';
 import { gain, kindle } from './touch';
 import { AB, HEROES, TUNE, formMods } from '../content/kits';
 import { strikeArc } from './aim';
+import { isUp, level } from './levels';
 import { coreNear } from './special';
 import { AIM_RANGE, CORE_R, DT, FIELD, HELD, PLAYER_R, type FamS, type FieldS, type PlayerS } from './types';
 
@@ -43,7 +44,7 @@ const BUILTIN = new Set([
 export function abilityReady(p: PlayerS, slot: 0 | 1 | 2): string | null {
   if (!p.active) return 'inactive';
   if (p.stagger > 0) return 'staggered';
-  if (p.abilT > 0 || p.dashT > 0) return 'busy';
+  if (p.abilT > 0 || p.dashT > 0 || p.slideT > 0 || p.air === 4) return 'busy';
   const cd = slot === 2 ? p.sigCd : p.abCd[slot],
     def = HEROES[p.hero].abilities[slot];
   if (cd > 0) return 'cooldown';
@@ -89,7 +90,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
           d = hyp(dx, dy),
           reach = PLAYER_R + CORE_R + AB.celestial_arc.reach,
           side = p.inp.mx * -ay + p.inp.my * ax >= 0 ? 1 : -1;
-        if (d <= reach && (dx * ax + dy * ay) / Math.max(d, 1) > -0.2) {
+        if (level(p, m.core) && d <= reach && (dx * ax + dy * ay) / Math.max(d, 1) > -0.2) {
           const pace = AB.celestial_arc.power * mods(p).strike,
             [ox, oy] = swingOut(ax, ay, (side * AB.celestial_arc.curve * AB.celestial_arc.curveT) / 2 / pace);
           hit(m, p, ox, oy, pace, 3);
@@ -117,6 +118,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
           kind: 'orbit',
           owner: p.idx,
           team: p.team,
+          alt: isUp(p) ? 1 : 0,
           x: p.x + ax * aimDist(p, AB.orbital_field.dist, 280),
           y: p.y + ay * aimDist(p, AB.orbital_field.dist, 280),
           r: AB.orbital_field.r * (finalForm(p) ? 1.15 : 1),
@@ -132,6 +134,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
           kind: 'serpent',
           owner: p.idx,
           team: p.team,
+          alt: isUp(p) ? 1 : 0,
           t: 0,
           wind: T(AB.leviathan_relay.wind),
           dur: T(AB.leviathan_relay.dur),
@@ -163,6 +166,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
           kind: 'slow',
           owner: p.idx,
           team: p.team,
+          alt: isUp(p) ? 1 : 0,
           x: p.x + ax * aimDist(p, AB.fox_trail.dist, 260),
           y: p.y + ay * aimDist(p, AB.fox_trail.dist, 260),
           r: AB.fox_trail.r,
@@ -175,6 +179,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
           kind: 'anchor',
           owner: p.idx,
           team: p.team,
+          alt: isUp(p) ? 1 : 0,
           x: p.x + ax * aimDist(p, AB.void_anchor.dist, 300),
           y: p.y + ay * aimDist(p, AB.void_anchor.dist, 300),
           r: AB.void_anchor.r,
@@ -187,6 +192,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
           kind: 'guard',
           owner: p.idx,
           team: p.team,
+          alt: isUp(p) ? 1 : 0,
           x: p.x + ax * aimDist(p, AB.sky_guard.dist, 220),
           y: p.y + ay * aimDist(p, AB.sky_guard.dist, 220),
           nx: ax,
@@ -205,6 +211,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
           kind: 'barrier',
           owner: p.idx,
           team: p.team,
+          alt: isUp(p) ? 1 : 0,
           x: p.x + ax * aimDist(p, AB.guardian_reversal.dist, 240),
           y: p.y + ay * aimDist(p, AB.guardian_reversal.dist, 240),
           nx: ax,
@@ -225,6 +232,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
           kind: 'wyrm',
           owner: p.idx,
           team: p.team,
+          alt: isUp(p) ? 1 : 0,
           t: 0,
           wind: T(AB.dragon_relay.wind),
           dur: T(AB.dragon_relay.dur),
@@ -254,6 +262,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
           kind: 'fox',
           owner: p.idx,
           team: p.team,
+          alt: isUp(p) ? 1 : 0,
           t: 0,
           wind: T(AB.nine_tail.wind),
           dur: T(AB.nine_tail.dur),
@@ -285,6 +294,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
           kind: 'phoenix',
           owner: p.idx,
           team: p.team,
+          alt: isUp(p) ? 1 : 0,
           t: 0,
           wind: T(AB.phoenix_lift.wind),
           dur: T(AB.phoenix_lift.dur),
@@ -323,7 +333,7 @@ function driveTo(m: Match, p: PlayerS): [number, number] {
   const dx = m.core.x - p.x,
     dy = m.core.y - p.y,
     d = hyp(dx, dy);
-  return helped(p) && !p.abilHit && d > 1 && d < 230 ? [dx / d, dy / d] : [p.abilDx, p.abilDy];
+  return helped(p) && !p.abilHit && level(p, m.core) && d > 1 && d < 230 ? [dx / d, dy / d] : [p.abilDx, p.abilDy];
 }
 function start(p: PlayerS, kind: string, dx: number, dy: number, ticks: number, power: number, arc: number, reach: number) {
   p.abilKind = kind;
@@ -355,7 +365,7 @@ function riftStep(m: Match, p: PlayerS, ax: number, ay: number): boolean {
       y = p.y + ay * d;
     if (x < PLAYER_R + 6 || x > FIELD.w - PLAYER_R - 6 || y < PLAYER_R + 6 || y > FIELD.h - PLAYER_R - 6) continue;
     if (!carry && hyp(x - m.core.x, y - m.core.y) < PLAYER_R + CORE_R + 6) continue;
-    if (m.players.some(q => q !== p && q.active && hyp(q.x - x, y - q.y) < PLAYER_R * 2 + 6)) continue;
+    if (m.players.some(q => q !== p && q.active && level(p, q) && hyp(q.x - x, y - q.y) < PLAYER_R * 2 + 6)) continue;
     m.emit({ t: 'ability', p: p.idx, slot: 0, kind: 'rift_from' });
     p.x = x;
     p.y = y;
@@ -389,7 +399,7 @@ export function tickAction(m: Match, p: PlayerS) {
       kindle(m, p, k === 'solar_drive' ? AB.solar_drive.heat : AB.ember_pounce.heat);
     }
     for (const q of m.players)
-      if (q.active && q.team !== p.team && hyp(q.x - p.x, q.y - p.y) < PLAYER_R * 2 + 4) {
+      if (q.active && q.team !== p.team && level(p, q) && hyp(q.x - p.x, q.y - p.y) < PLAYER_R * 2 + 4) {
         const [nx, ny] = unit(q.x - p.x, q.y - p.y);
         if (k === 'ember_pounce') m.stagger(q, AB.ember_pounce.stagger, nx * 320, ny * 320);
         else m.stagger(q, 0.25, nx * AB.solar_drive.shove, ny * AB.solar_drive.shove);
@@ -421,13 +431,14 @@ export function tickAction(m: Match, p: PlayerS) {
       p.vx = sx * (AB.comet_feint.step / AB.comet_feint.stepDur);
       p.vy = sy * (AB.comet_feint.step / AB.comet_feint.stepDur);
       // the feint takes the core along instead of leaving it to the opponent
-      if (hyp(m.core.x - p.x, m.core.y - p.y) < PLAYER_R + CORE_R + AB.comet_feint.carry) {
+      if (level(p, m.core) && hyp(m.core.x - p.x, m.core.y - p.y) < PLAYER_R + CORE_R + AB.comet_feint.carry) {
         m.core.vx = p.vx;
         m.core.vy = p.vy;
       }
       if (el === stepT)
         for (const q of m.players)
-          if (q.active && q.team !== p.team && hyp(q.x - p.x, q.y - p.y) < AB.comet_feint.r) m.stagger(q, AB.comet_feint.stagger, 0, 0);
+          if (q.active && q.team !== p.team && level(p, q) && hyp(q.x - p.x, q.y - p.y) < AB.comet_feint.r)
+            m.stagger(q, AB.comet_feint.stagger, 0, 0);
     } else if (el >= T(AB.comet_feint.delay) && !p.abilHit) {
       if (m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, strikeArc(helped(p), p.abilArc), p.abilReach, 4)) {
         p.abilHit = true;
@@ -447,10 +458,10 @@ export function tickObjects(m: Match) {
     z.t--;
     if (z.kind === 'slow')
       for (const q of m.players)
-        if (q.active && q.team === z.team && q.zoneSlow >= 1 && hyp(q.x - z.x, q.y - z.y) < z.r + PLAYER_R * 0.5)
+        if (q.active && q.team === z.team && level(q, z) && q.zoneSlow >= 1 && hyp(q.x - z.x, q.y - z.y) < z.r + PLAYER_R * 0.5)
           q.zoneSlow = AB.fox_trail.haste;
     for (const q of m.players)
-      if (q.active && q.team !== z.team && hyp(q.x - z.x, q.y - z.y) < z.r + PLAYER_R * 0.5)
+      if (q.active && q.team !== z.team && level(q, z) && hyp(q.x - z.x, q.y - z.y) < z.r + PLAYER_R * 0.5)
         q.zoneSlow = Math.min(
           q.zoneSlow,
           z.kind === 'slow' ? AB.fox_trail.slow : z.kind === 'orbit' ? AB.orbital_field.slow : AB.void_anchor.slow,
@@ -489,7 +500,8 @@ export function tickObjects(m: Match) {
       coreNear(m, px, py);
       const c = m.core;
       let inReach = false;
-      if (f.kind === 'phoenix') {
+      if (!level(c, f)) inReach = false;
+      else if (f.kind === 'phoenix') {
         const rx = c.x - f.px,
           ry = c.y - f.py,
           along = rx * f.dx + ry * f.dy,
@@ -515,7 +527,7 @@ function pulse(m: Match, f: FieldS) {
     v = own && finalForm(own),
     r = v ? AB.guardian_reversal.pushRV : AB.guardian_reversal.pushR;
   for (const q of m.players)
-    if (q.active && q.team !== f.team) {
+    if (q.active && q.team !== f.team && level(q, f)) {
       const d = hyp(q.x - f.x, q.y - f.y);
       if (d < r) {
         const [nx, ny] = unit(q.x - f.x, q.y - f.y, f.nx, f.ny);
@@ -526,7 +538,7 @@ function pulse(m: Match, f: FieldS) {
 
 /** Core against deflection fields (Sky Guard) and the Guardian barrier. Returns true if the core bounced. */
 export function fieldCollide(m: Match, f: FieldS): boolean {
-  if (f.wind > 0 || (f.kind === 'barrier' && f.used)) return false;
+  if (f.wind > 0 || (f.kind === 'barrier' && f.used) || !level(m.core, f)) return false;
   const c = m.core;
   const tx = -f.ny,
     ty = f.nx,
@@ -561,7 +573,7 @@ export function zoneCore(m: Match) {
     const dx = z.x - c.x,
       dy = z.y - c.y,
       d = hyp(dx, dy);
-    if (d >= z.r + CORE_R) continue;
+    if (d >= z.r + CORE_R || !level(c, z)) continue;
     if (z.kind === 'orbit') {
       const sp = hyp(c.vx, c.vy);
       if (sp > 60) {

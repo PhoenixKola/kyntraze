@@ -127,18 +127,18 @@ describe('Arena strikes and passes', () => {
   });
 });
 describe('Arena aim help', () => {
-  const from = { x: 1200, y: 450 },
+  const from = { x: 2000, y: 675 },
     dir = (y: number): [number, number] => {
-      const d = Math.hypot(400, y - 450);
-      return [400 / d, (y - 450) / d];
+      const d = Math.hypot(400, y - 675);
+      return [400 / d, (y - 675) / d];
     };
   it('turns a near miss into the opening and leaves everything else alone', () => {
     const [ax, ay] = helpAim(0, ...dir(GOAL_BOT + 10), from),
       at = from.y + (ay / ax) * (FIELD.w - from.x);
     expect(at).toBeLessThan(GOAL_BOT);
-    const wide = dir(820);
+    const wide = dir(1100);
     expect(helpAim(0, ...wide, from)).toEqual(wide);
-    const good = dir(450);
+    const good = dir(675);
     expect(helpAim(0, ...good, from)).toEqual(good);
     expect(helpAim(0, -1, 0, from)).toEqual([-1, 0]);
   });
@@ -146,7 +146,7 @@ describe('Arena aim help', () => {
     const shot = (held: number) => {
       const m = live();
       Object.assign(m.core, { x: from.x, y: from.y });
-      Object.assign(m.players[0], { x: 1140, y: 450 });
+      Object.assign(m.players[0], { x: 1940, y: 675 });
       const [ax, ay] = dir(GOAL_BOT + 10);
       step(m, { ax, ay, held, press: PRESS.STRIKE });
       step(m, { ax, ay, held, press: PRESS.STRIKE_UP });
@@ -154,7 +154,7 @@ describe('Arena aim help', () => {
       return m.core.vy / m.core.vx;
     };
     const plain = shot(0);
-    expect(plain).toBeCloseTo((GOAL_BOT + 10 - 450) / 400, 2);
+    expect(plain).toBeCloseTo((GOAL_BOT + 10 - 675) / 400, 2);
     expect(shot(HELD.HELP)).toBeLessThan(plain - 0.01);
   });
 });
@@ -172,8 +172,8 @@ describe('Arena ball handling', () => {
       [-50, -50],
     ]) {
       const m = live();
-      Object.assign(m.players[0], { x: 800, y: 450 });
-      Object.assign(m.core, { x: 800 + dx, y: 450 + dy });
+      Object.assign(m.players[0], { x: 800, y: 675 });
+      Object.assign(m.core, { x: 800 + dx, y: 675 + dy });
       expect(tap(m).filter(e => e.t === 'strike').length, `${dx},${dy}`).toBe(1);
       expect(m.core.vx).toBeGreaterThan(300);
       expect(Math.abs(m.core.vy / m.core.vx)).toBeLessThan(0.05);
@@ -214,7 +214,7 @@ describe('Arena goals and labels', () => {
   it('a shot that brushes a defender on the way in belongs to the shooter', () => {
     const m = live(2);
     m.touches.push({ p: 0, team: 0, tick: m.tick - 20, kind: 1 }, { p: 2, team: 1, tick: m.tick - 2, kind: 0 });
-    Object.assign(m.core, { x: FIELD.w - 60, y: 450, vx: 1400, vy: 0 });
+    Object.assign(m.core, { x: FIELD.w - 60, y: FIELD.h / 2, vx: 1400, vy: 0 });
     let goal: { scorer: number; own: boolean } | null = null;
     for (let i = 0; i < 30; i++) for (const e of step(m)) if (e.t === 'goal') goal = e;
     expect(goal).toMatchObject({ scorer: 0, own: false });

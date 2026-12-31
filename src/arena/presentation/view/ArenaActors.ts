@@ -13,6 +13,7 @@ import type { ArenaView, Pt, DrawOpts } from '../view';
 interface Anim {
   dir: Dir;
   strikeAt: number;
+  slamAt: number;
   landed: boolean;
   cast: { clip: Clip; until: number } | null;
   winding: boolean;
@@ -45,6 +46,7 @@ export class ArenaActors {
       a = {
         dir: p.team === 0 ? 'east' : 'west',
         strikeAt: -9,
+        slamAt: -9,
         landed: false,
         cast: null,
         winding: false,
@@ -67,7 +69,11 @@ export class ArenaActors {
     a.strikeAt = this.view.clock - 0.05;
     a.landed = true;
   }
-  private poseFor(p: PV, a: Anim, rv: RView): { clip: Clip; frame: number; loop: boolean } {
+  slammed(p: PV) {
+    this.anim(p).slamAt = this.view.clock;
+  }
+  /** frame counts in frames; with span it is a share (0 to 1) of the whole clip, and a pace loop runs at the speed the clip was drawn for */
+  private poseFor(p: PV, a: Anim, rv: RView): { clip: Clip; frame: number; loop: boolean; span?: boolean; pace?: boolean } {
     const now = this.view.clock,
       sp = Math.hypot(p.vx, p.vy),
       pack = heroPack(p.hero, p.form),
@@ -75,12 +81,16 @@ export class ArenaActors {
         (rv.phase === 'goal' || rv.phase === 'replay' || rv.phase === 'ended') &&
         (rv.phase === 'ended' ? rv.winner === p.team : rv.score[p.team] > 0 && this.view.lastScorer === p.team),
       since = now - a.strikeAt;
+    if (p.ko > 0) return { clip: 'Down', frame: 1 - p.ko / (TUNE.koTime * 60), loop: false, span: true };
     if (p.stagger > 0) return { clip: 'Hurt', frame: Math.floor((0.45 - p.stagger) * 20), loop: false };
     if (a.xform > now && pack && hasClip(pack, a.dir, 'Transform'))
       return { clip: 'Transform', frame: Math.floor((0.9 - (a.xform - now)) * 20), loop: false };
     if (p.abilT > 0 && /solar_drive|ember_pounce|comet_feint|gravity_drive/.test(p.abilKind))
       return { clip: 'Dash', frame: Math.floor(since * 22), loop: false };
     if (a.cast && a.cast.until > now) return { clip: a.cast.clip, frame: Math.floor((0.5 - (a.cast.until - now)) * 40), loop: false };
+    if (p.slideT > 0) return { clip: 'Slide', frame: 1 - p.slideT / (TUNE.slideDur * 60), loop: false, span: true };
+    if (p.air === 4) return { clip: 'Plunge', frame: Math.floor(p.airT / 2), loop: false };
+    if (now - a.slamAt < 0.3 && p.air === 0 && sp < 260) return { clip: 'Slam', frame: Math.floor((now - a.slamAt) * 20), loop: false };
     const swing: Clip = p.strikeKind === STRIKE_KIND.dash && pack && hasClip(pack, a.dir, 'Lunge') ? 'Lunge' : 'BasicPunch';
     const waiting = p.contactT > 0 && !a.landed && since > 0.16;
     if (!waiting && (p.windT > 0 || p.contactT > 0 || (since < 0.3 && a.strikeAt > 0)))
@@ -89,6 +99,9 @@ export class ArenaActors {
     if (p.magT > 0) return { clip: 'TxGuard', frame: Math.min(4, Math.floor(p.magT / 2)), loop: false };
     if (p.charging) return { clip: 'TxWindup', frame: Math.floor(Math.min(1, p.charge / 0.7) * 7), loop: false };
     if (won && pack && hasClip(pack, a.dir, 'Victory')) return { clip: 'Victory', frame: Math.floor((now - a.joy) * 10), loop: true };
+    if (p.air === 1) return { clip: 'Rise', frame: p.alt, loop: false, span: true };
+    if (p.air === 3) return { clip: 'Fall', frame: 1 - p.alt, loop: false, span: true };
+    if (p.air === 2) return { clip: sp > 170 ? 'Soar' : 'Hover', frame: now, loop: true, pace: true };
     if (sp > 45) return { clip: 'Run', frame: Math.floor(now * clamp(sp / 28, 8, 20)), loop: true };
     return { clip: 'Idle', frame: Math.floor(now * 9), loop: true };
   }
@@ -116,14 +129,17 @@ export class ArenaActors {
           ? 'north'
           : 'south';
   }
-  drawActors(b: Brush, rv: RView, _o: DrawOpts) {
-    const { c, now, px } = b,
+  drawActors(b: Brush, rv: RView, _o: DrawOpts, sky: boolean) {
+    const { c, now } = b,
       cb = this.view.opts.colorblind,
-      list = rv.players.filter(p => p.active).sort((x, y) => x.y - y.y);
-    for (const g of this.view.ghosts) g.t -= b.dt;
+      list = rv.players.filter(p => p.active && p.alt >= 0.5 === sky).sort((x, y) => x.y - y.y);
+    if (!sky) for (const g of this.view.ghosts) g.t -= b.dt;
     this.view.ghosts = this.view.ghosts.filter(g => g.t > 0);
     for (const p of list) {
-      const a = this.anim(p),
+      this.view.lift(b, p.alt);
+      this.view.fx.alt = p.alt;
+      const px = b.px,
+        a = this.anim(p),
         local = this.view.opts.localSeats.includes(p.idx),
         tc = TEAM_COL(p.team, cb),
         id = p.form > 0 ? formIdOf(p.hero, p.form) : null,
@@ -158,9 +174,11 @@ export class ArenaActors {
         dashing: p.dashT > 0,
         striking: winding,
         calm: b.calm,
+        pieces: this.view.opts.regalia,
       });
       if (local || p.form > 0) this.drawCompanion(b, p, a);
-      const air = b.calm ? 0 : Math.max(0, now - a.hop) < 0.36 ? 46 * Math.sin((Math.PI * (now - a.hop)) / 0.36) : 0;
+      const hop = b.calm ? 0 : Math.max(0, now - a.hop) < 0.36 ? 46 * Math.sin((Math.PI * (now - a.hop)) / 0.36) : 0,
+        air = hop + (p.air === 2 && !b.calm ? 6 + 5 * Math.sin(now * 2.8 + p.idx) : 0);
       a.wear.draw(c, false);
       for (const g of this.view.ghosts)
         if (g.idx === p.idx) {
@@ -171,6 +189,8 @@ export class ArenaActors {
         }
       this.sprite(c, p, a, rv, p.x, p.y - air, k, false);
       a.wear.draw(c, true);
+      if (p.ko > 0) this.stars(b, p);
+      else if (p.koImm > 0 && p.air < 2) this.shell(b, p, tc);
       if (id && !b.plain && Math.random() < b.dt * (16 + p.form * 8))
         this.view.fx.add({
           x: p.x + (Math.random() - 0.5) * 60,
@@ -219,6 +239,42 @@ export class ArenaActors {
       c.restore();
     }
   }
+  /** knocked out: stars go round over the head */
+  private stars({ c, now, calm }: Brush, p: PV) {
+    c.save();
+    c.translate(p.x, p.y - 142);
+    c.globalAlpha = Math.min(1, p.ko / 12);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * TAU + (calm ? 0 : now * 5),
+        x = Math.cos(a) * 34,
+        y = Math.sin(a) * 11,
+        r = 8 + 3 * Math.sin(a);
+      c.fillStyle = '#ffe58a';
+      c.strokeStyle = 'rgba(40,20,0,0.85)';
+      c.lineWidth = 2.5;
+      c.lineJoin = 'round';
+      c.beginPath();
+      for (let j = 0; j < 10; j++) {
+        const q = (j / 10) * TAU - TAU / 4,
+          d = j % 2 ? r * 0.45 : r;
+        c.lineTo(x + Math.cos(q) * d, y + Math.sin(q) * d);
+      }
+      c.closePath();
+      c.stroke();
+      c.fill();
+    }
+    c.restore();
+  }
+  /** back on their feet: nobody can knock them out again until this fades */
+  private shell({ c, now, calm }: Brush, p: PV, col: string) {
+    c.save();
+    c.translate(p.x, p.y - 34);
+    c.globalAlpha = Math.min(1, p.koImm / 0.5) * (calm ? 0.4 : 0.35 + 0.12 * Math.sin(now * 9));
+    c.beginPath();
+    c.ellipse(0, 0, 46, 62, 0, 0, TAU);
+    glowLine(c, 3, col);
+    c.restore();
+  }
   /** what your own side is calling, over whoever calls, and a tick over the computer teammate who heard it */
   drawCalls(b: Brush, rv: RView) {
     if (rv.phase !== 'live') return;
@@ -229,8 +285,11 @@ export class ArenaActors {
         fade = Math.min(1, p.pingAge / 0.3),
         pop = b.calm ? 1 : 1 + 0.25 * Math.max(0, 1 - since / 0.14),
         to = rv.players[answers(rv.players, rv.core, p, p.lastPing)];
+      this.view.lift(b, p.alt);
       this.plate(b, p.x, p.y, CALLS[p.lastPing] ?? '', TEAM_COL(p.team, this.view.opts.colorblind), fade, pop);
-      if (to && !to.human && since > 0.25) this.plate(b, to.x, to.y, 'On it', '#ffffff', fade * 0.92, 1);
+      if (!to || to.human || since <= 0.25) continue;
+      this.view.lift(b, to.alt);
+      this.plate(b, to.x, to.y, 'On it', '#ffffff', fade * 0.92, 1);
     }
   }
   private plate(b: Brush, x: number, y: number, text: string, col: string, alpha: number, k: number) {
@@ -309,7 +368,12 @@ export class ArenaActors {
     if (!clip) return;
     const { info, img } = clip,
       n = info.frames,
-      f = pose.loop ? ((pose.frame % n) + n) % n : clamp(pose.frame, 0, n - 1),
+      ev = info.events ?? {},
+      from = (clip.clip as string) === 'FlySlam' && pose.clip === 'Slam' ? ev.impact : pose.loop ? (ev.loop_start ?? 0) : 0,
+      to = (clip.clip as string) === 'FlySlam' && pose.clip === 'Plunge' ? ev.impact : n,
+      raw = pose.span ? Math.round(pose.frame * (to - from - 1)) : pose.pace ? Math.floor(pose.frame * info.fps) : pose.frame,
+      len = to - from,
+      f = from + (pose.loop ? ((raw % len) + len) % len : clamp(raw, 0, len - 1)),
       w = info.frame_width,
       h = info.frame_height;
     c.save();
@@ -318,9 +382,11 @@ export class ArenaActors {
     c.drawImage(img, f * w, 0, w, h, x - info.origin_px[0] * k, y + 6 - info.origin_px[1] * k, w * k, h * k);
     c.restore();
   }
-  drawFams(b: Brush, rv: RView) {
+  drawFams(b: Brush, rv: RView, sky: boolean) {
     const c = b.c;
     for (const f of rv.fams) {
+      if (f.alt >= 0.5 !== sky) continue;
+      this.view.lift(b, f.alt);
       const own = rv.players[f.owner],
         col = own ? heroCol(own.hero) : '#ffffff',
         tele = f.wind > 0;
@@ -361,6 +427,8 @@ export class ArenaActors {
     }
   }
   drawCore(b: Brush, rv: RView) {
+    this.view.lift(b, rv.core.alt);
+    this.view.fx.alt = rv.core.alt;
     const { c, px } = b,
       q = { ...rv.core, y: rv.core.y - rv.core.z },
       heat = HEAT_COLS[q.heat],

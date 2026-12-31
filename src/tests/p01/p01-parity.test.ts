@@ -14,7 +14,8 @@ import { allTraces } from './traces';
  *  Re-captured when Sora got her own basic strike, so her bolt leaves from her new hand position: with the previous heroAnchors.ts every case matched; only the five cases with Sora moved.
  *  Re-captured when transformations were made to last longer (lower Drive drain, half the flight cost): only Rush cases that transform moved.
  *  Re-captured when both co-op fighters got boss heals, picks, relics and unlocks, crystals started drifting to the nearest fighter, and snapshots began to carry the plan's progress: only the co-op cases moved, every solo case and the five other engines are identical.
- *  Arena alone re-captured at Arena rules version 2 (remembered presses, dash strikes, exact aim, passes to a teammate, a narrower goal, keeper bots), and again at version 3 (longer reach, strikes to any side and steps into a near miss with aim help, close control), and at version 5 (the core has height, elements and curve; lifts, volleys, new abilities).
+ *  Arena alone re-captured at Arena rules version 2 (remembered presses, dash strikes, exact aim, passes to a teammate, a narrower goal, keeper bots), and again at version 3 (longer reach, strikes to any side and steps into a near miss with aim help, close control),
+ *  and at version 5 (the core has height, elements and curve; lifts, volleys, new abilities), and at version 8 (a larger pitch, two floors, supersonic, the slide and tricks).
  *  Legends alone re-captured at Legends rules version 6 (40-card decks, three copies, champion calls, a second draw from round 6).
  *  Every Rush case re-captured when the knockout streak was added (GameState.streak, crystals called in at a mark): with countKill switched off all 30 cases matched. */
 const FILE = new URL('./p01-baseline.json', import.meta.url);

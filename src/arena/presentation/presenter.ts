@@ -1,4 +1,5 @@
 /** Event presentation shared by offline and online sessions: HUD feed, goal banner, sound cues and the goal replay ring buffer. Presentation only; nothing here can change a rules outcome. */
+import { FULL_CHAIN, TRICKS, TRICK_TEXT } from '../core/chain';
 import { BIG_KINDS, STRIKE_KIND, type Ev, type Team } from '../core/types';
 import { onPost } from '../core/geometry';
 import type { ArenaAudio } from './audio';
@@ -19,13 +20,21 @@ export interface Reel {
   ev: Extract<Ev, { t: 'goal' }>;
   frames: RView[];
 }
+export interface Combo {
+  /** counts every trick, so the picture knows when to play again */ key: number;
+  last: number;
+  list: number[];
+}
 export interface Who {
   name: string;
   team: Team;
 }
 
+const LOUD: ReadonlySet<string> = new Set(['parry', 'wallpass', 'meteor', 'ground', 'snatch', 'double', 'dribble', 'reset']);
+
 export class Presenter {
   feed: FeedItem[] = [];
+  /** the tricks each local athlete has strung together, for the counter on the HUD */ readonly tricks = new Map<number, Combo>();
   goalBanner: GoalBanner = null;
   private feedId = 0;
   readonly reel: Reel[] = [];
@@ -36,6 +45,7 @@ export class Presenter {
     private who: (i: number) => Who | undefined,
     private replaysOn: boolean,
     private practice: boolean,
+    private mine: (i: number) => boolean = () => false,
   ) {}
   get replaying() {
     return this.replay !== null;
@@ -90,11 +100,20 @@ export class Presenter {
         case 'over':
           this.note(`Over the top · ${this.nm(e.p)}`, 'shot', [e.p, e.over]);
           break;
-        case 'parry':
-          this.note('Perfect block', 'skill', [e.p, e.on]);
+        case 'ko':
+          this.note(`Knocked out ${this.nm(e.on)}`, 'skill', [e.p, e.on]);
           break;
-        case 'wallpass':
-          this.note('Wall pass', 'skill', [e.p]);
+        case 'trick':
+          // the everyday ones would fill the list; the knockout has its own line
+          if (this.mine(e.p)) {
+            const was = this.tricks.get(e.p);
+            this.tricks.set(e.p, {
+              key: (was?.key ?? 0) + 1,
+              last: e.trick,
+              list: e.fresh ? [...(was && e.n > 1 ? was.list : []), e.trick] : (was?.list ?? [e.trick]),
+            });
+          }
+          if (e.fresh && LOUD.has(TRICKS[e.trick])) this.note(TRICK_TEXT[TRICKS[e.trick]].name, 'skill', [e.p]);
           break;
         case 'finisher':
           this.note('Finisher', 'skill', [e.p]);
@@ -151,6 +170,47 @@ export class Presenter {
       case 'dash':
         a.sfx('dash');
         break;
+      case 'sonic':
+        a.sfx('sonic', this.mine(e.p) ? 1 : 0.35);
+        break;
+      case 'slide':
+        a.sfx('slide', this.mine(e.p) ? 1 : 0.4);
+        break;
+      case 'fly':
+        a.sfx(e.fast ? 'flyfast' : 'fly', this.mine(e.p) ? 1 : 0.35);
+        break;
+      case 'land':
+        a.sfx('land', this.mine(e.p) ? 1 : 0.3);
+        break;
+      case 'dive':
+        a.sfx('dive', this.mine(e.p) ? 1 : 0.5);
+        break;
+      case 'slam':
+        a.sfx('slam', e.n > 0 ? 1 : 0.6);
+        if (e.n > 0) a.crowdRise(0.6);
+        break;
+      case 'ko':
+        a.sfx('ko');
+        a.crowdRise(0.9);
+        break;
+      case 'crash':
+        a.sfx('clash');
+        a.crowdRise(0.6);
+        break;
+      case 'corerise':
+        a.sfx('corerise');
+        break;
+      case 'coreland':
+        a.sfx('coreland');
+        break;
+      case 'launchpad':
+        a.sfx('launchpad');
+        break;
+      case 'trick':
+        // each new trick of a chain rings one step higher
+        if (this.mine(e.p) && e.fresh) a.trick(e.n, e.n >= FULL_CHAIN);
+        if (e.n >= FULL_CHAIN && e.fresh) a.crowdRise(1);
+        break;
       case 'stagger':
         a.sfx('stagger');
         break;
@@ -206,6 +266,7 @@ export class Presenter {
         break;
       case 'goal':
         a.sfx(e.own ? 'ownGoal' : 'goal');
+        if (e.points > 1 && !e.own) a.sfx('skygoal');
         a.crowdRise(1.4);
         break;
       case 'end':

@@ -1,13 +1,17 @@
 /** What sits over the pitch while a match runs: scoreboard, side feed, the round control emblems, the line-up card, the goal moment. Everything stays outside the part of the screen the camera plays in. */
-import { useMemo, type CSSProperties, type Ref } from 'react';
+import { useEffect, useMemo, useRef, type CSSProperties, type Ref } from 'react';
 import { formIdOf } from '../../presentation/forms/forms';
 import { HEROES, TUNE, nextForm } from '../content/kits';
 import { CORE_R, PLAYER_R, type Ev, type Team } from '../core/types';
+import { FULL_CHAIN, TRICKS, TRICK_TEXT } from '../core/chain';
+import { level } from '../core/levels';
 import type { FeedItem, Session } from '../presentation/controller';
+import { drawMap } from '../presentation/minimap';
+import type { Combo } from '../presentation/presenter';
 import type { DockKeys } from '../presentation/input';
 import type { PV, RView } from '../presentation/snapshot';
 import { Ic, type IconName } from './icons';
-import { abilityIcon, arArt, fmtClock, formArt, portrait, starArt, type Settings } from './kit';
+import { abilityIcon, arArt, fmtClock, formArt, moveIcon, portrait, starArt, type Settings } from './kit';
 
 export interface TeamInfo {
   name: string;
@@ -168,7 +172,7 @@ export function Feed({
 export const liftOf = (rv: RView, seat: number): 'feet' | 'air' | null => {
   const p = rv.players[seat],
     c = rv.core;
-  if (rv.phase !== 'live' || Math.hypot(c.x - p.x, c.y - p.y) > PLAYER_R + CORE_R + TUNE.flickReach) return null;
+  if (rv.phase !== 'live' || !level(p, c) || Math.hypot(c.x - p.x, c.y - p.y) > PLAYER_R + CORE_R + TUNE.flickReach) return null;
   return c.z > 0 ? 'air' : 'feet';
 };
 /** what the magnet would do now: meet a rival's shot, pull a free core, or nothing */
@@ -179,11 +183,102 @@ export const magnetOf = (rv: RView, seat: number): 'shot' | 'pull' | null => {
     dy = p.y - c.y,
     d = Math.hypot(dx, dy),
     v = Math.hypot(c.vx, c.vy);
-  if (rv.phase !== 'live' || c.z > TUNE.bodyHeight || c.holder === seat) return null;
+  if (rv.phase !== 'live' || !level(p, c) || c.z > TUNE.bodyHeight || c.holder === seat) return null;
   if (v > TUNE.blockSpeed && d < v * 0.6 && (dx * c.vx + dy * c.vy) / (v * (d || 1)) > 0.9) return 'shot';
   const theirs = c.holder >= 0 && rv.players[c.holder]?.team !== p.team;
   return d < TUNE.magnetR && !theirs ? 'pull' : null;
 };
+/** The body moves: slide (dive in the sky), flight and supersonic speed, each with its own ring. */
+function Moves({ p, keys, up }: { p: PV; keys: DockKeys; up: boolean }) {
+  const sky = p.air > 0 && p.alt > 0.5,
+    down = p.ko > 0,
+    wait = Math.min(1, p.slideCd / TUNE.slideCd),
+    slideOk = !down && (sky || (wait <= 0 && p.energy >= TUNE.slideCost)),
+    flyOk = !down && (p.air > 0 || p.energy >= TUNE.flyCost),
+    fast = p.sonic > 0 ? 1 : Math.min(1, p.rush / TUNE.sonicAfter);
+  return (
+    <div className="arh-body" data-testid="ar-moves">
+      <div
+        className="arh-mv"
+        data-on={p.slideT > 0 || p.air === 4 ? 1 : 0}
+        data-ready={slideOk ? 1 : 0}
+        style={css({ '--f': sky ? 0 : 1 - wait })}
+        title={sky ? 'Dive: slam down on the pitch, or through the core' : 'Slide: takes the core from a rival and ducks a supersonic hit'}
+      >
+        <i />
+        <img key={sky ? 'dive' : 'slide'} src={moveIcon(sky ? 'dive' : 'slide')} alt="" />
+        <kbd>{keys[7]}</kbd>
+        <small>{sky ? 'Dive' : 'Slide'}</small>
+      </div>
+      <div
+        className="arh-mv"
+        data-on={p.air > 0 ? 1 : 0}
+        data-ready={flyOk ? 1 : 0}
+        data-hot={up && p.air === 0 && flyOk ? 1 : 0}
+        style={css({ '--f': p.alt })}
+        title="Hold to take off for the Sky Arena. Flying burns boost."
+      >
+        <i />
+        <img src={moveIcon('fly')} alt="" />
+        <kbd>Hold {keys[8]}</kbd>
+        <small>{p.air > 0 ? 'Flying' : 'Fly'}</small>
+      </div>
+      <div
+        className="arh-mv"
+        data-on={p.sonic > 0 ? 1 : 0}
+        data-ready={!down && (p.sonic > 0 || p.energy > 0) ? 1 : 0}
+        style={css({ '--f': fast })}
+        title="Keep boosting to go supersonic. A supersonic hit knocks a rival out."
+      >
+        <i />
+        <img src={moveIcon('sonic')} alt="" />
+        <small>Supersonic</small>
+      </div>
+    </div>
+  );
+}
+/** The tricks strung together: the newest large, the chain under it, and the time left to add another. */
+export function Chain({ p, combo, slot, count }: { p: PV; combo: Combo | undefined; slot: number; count: number }) {
+  if (!combo || p.chainT <= 0) return null;
+  const id = TRICKS[combo.last],
+    full = combo.list.length >= FULL_CHAIN;
+  return (
+    <aside
+      className="arh-chain"
+      data-side={count > 1 && slot === 0 ? 'left' : 'right'}
+      data-full={full ? 1 : 0}
+      style={css({ '--hc': HEROES[p.hero].accent, '--t': Math.min(1, p.chainT / TUNE.chainTime) })}
+      aria-live="polite"
+      data-testid="ar-chain"
+    >
+      <div className="now" key={combo.key}>
+        <span className="face">
+          <img src={moveIcon(id)} alt="" />
+        </span>
+        <span className="say">
+          <b>{TRICK_TEXT[id].name}</b>
+          <small>{TRICK_TEXT[id].pays}</small>
+        </span>
+      </div>
+      {combo.list.length > 1 && (
+        <div className="row">
+          {combo.list.slice(-6).map(t => (
+            <img key={t} src={moveIcon(TRICKS[t])} alt="" />
+          ))}
+          <strong key={combo.list.length}>{full ? `Full chain ×${combo.list.length}` : `Chain ×${combo.list.length}`}</strong>
+        </div>
+      )}
+      <i className="left" />
+    </aside>
+  );
+}
+export function MiniMap({ rv, local, cols, mid }: { rv: RView; local: number[]; cols: [string, string]; mid: boolean }) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (cv.current) drawMap(cv.current, rv, cols, local, performance.now() / 1000);
+  });
+  return <canvas ref={cv} className="arh-map" data-mid={mid ? 1 : 0} aria-hidden data-testid="ar-map" />;
+}
 export function Dock({
   p,
   keys,
@@ -194,6 +289,7 @@ export function Dock({
   call,
   lift,
   magnet,
+  up,
   ref,
 }: {
   p: PV;
@@ -205,6 +301,7 @@ export function Dock({
   /** what the call button would say now; null without teammates */ call: string | null;
   /** the core can be lifted now, or lifted again out of the air */ lift: 'feet' | 'air' | null;
   magnet: 'shot' | 'pull' | null;
+  /** the core is up in the Sky Arena */ up: boolean;
   ref?: Ref<HTMLElement>;
 }) {
   const h = HEROES[p.hero],
@@ -295,6 +392,7 @@ export function Dock({
         className="arh-boost"
         data-low={p.energy < 20 ? 1 : 0}
         data-on={p.boosting ? 1 : 0}
+        data-sonic={p.sonic > 0 ? 1 : 0}
         role="img"
         aria-label={`Boost ${Math.round(p.energy)}`}
       >
@@ -303,6 +401,7 @@ export function Dock({
         <u />
         <u />
       </div>
+      <Moves p={p} keys={keys} up={up} />
       <div className="arh-moves">
         <div
           className="arh-call"
@@ -402,7 +501,8 @@ export function GoalMoment({
 }) {
   const sc = rv.players[ev.scorer],
     as = ev.assist >= 0 ? rv.players[ev.assist] : null,
-    word = ev.own ? 'OWN GOAL' : 'GOAL',
+    sky = ev.points > 1,
+    word = ev.own ? 'OWN GOAL' : sky ? 'SKY GOAL' : 'GOAL',
     art = sc && !ev.own && inForm(sc) ? formArt(sc.hero, sc.form, 'hero') : null;
   const bits = useMemo(
     () =>
@@ -422,6 +522,7 @@ export function GoalMoment({
       style={css({ '--tc': tc(ev.team), '--hc': sc ? HEROES[sc.hero].accent : '#fff' })}
       data-testid="ar-goal"
       data-own={ev.own ? 1 : 0}
+      data-sky={sky ? 1 : 0}
       data-side={ev.team}
     >
       <div className="arh-slab" aria-hidden>
@@ -441,7 +542,7 @@ export function GoalMoment({
         <b role="img" className="arh-word" aria-label={word}>
           {[...word].map((ch, i) => (
             <span key={i} style={css({ '--i': i })}>
-              {ch === ' ' ? ' ' : ch}
+              {ch === ' ' ? null : ch}
             </span>
           ))}
         </b>
@@ -451,6 +552,11 @@ export function GoalMoment({
           <small>{ev.own ? `Point to ${teams[ev.team].name}` : teams[ev.team].name}</small>
         </div>
         <div className="arh-meta">
+          {sky && (
+            <span className="two">
+              <img src={moveIcon('skygoal')} alt="" />2 points
+            </span>
+          )}
           <em>
             {rv.score[0]} – {rv.score[1]}
           </em>

@@ -2,6 +2,7 @@
 import { ArenaFx } from './view/ArenaFx';
 import { ArenaGround } from './view/ArenaGround';
 import { ArenaActors } from './view/ArenaActors';
+import { SkyStage } from './sky';
 import { TEAM_COL } from './view/colours';
 import { FIELD, type HeroId, type Team } from '../core/types';
 import { imgNow, loadHeroPack, loadImg, type ArenaImages } from './assets';
@@ -19,7 +20,8 @@ export interface ViewOpts {
   localSeats: number[];
   showHints: boolean;
   follow: boolean;
-  aimHelp: boolean /** face pictures for the markers of athletes outside the picture */;
+  aimHelp: boolean;
+  regalia: boolean /** face pictures for the markers of athletes outside the picture */;
   face: (p: PV) => string;
 }
 export interface Particle {
@@ -30,8 +32,9 @@ export interface Particle {
   life: number;
   max: number;
   size: number;
+  alt: number;
   col: string;
-  kind: 'spark' | 'ring' | 'conf' | 'burst' | 'img' | 'bloom' | 'slash' | 'word' | 'dust';
+  kind: 'spark' | 'ring' | 'conf' | 'burst' | 'img' | 'bloom' | 'slash' | 'word' | 'dust' | 'cone' | 'rise' | 'crack' | 'star';
   rot: number;
   grow: number;
   flat: number;
@@ -48,14 +51,25 @@ export interface Rise {
   landed: boolean;
   x: number;
   y: number;
+  alt: number;
 }
 export interface DrawOpts {
   replay?: boolean;
   focus?: Pt | null;
   aimOf?: (p: PV) => Pt | null;
 }
-/** how close the camera may come, and how large an athlete is drawn */
-const CLOSE = 1.2;
+/** how close the camera may come, how far it backs off, and how far at supersonic speed */
+const CLOSE = 1.2,
+  FAR = 0.86,
+  FAST = 0.78,
+  /** the part of the pitch the resting camera shows */ SEEN = { w: 1850, h: 926 },
+  /** how much smaller the pitch looks from the Sky Arena, and how far up the picture the Sky Arena hangs seen from the pitch */ DROP = 0.4,
+  NEARER = 0.06,
+  RAISE = 170;
+const smooth = (a: number, b: number, v: number) => {
+  const u = clamp((v - a) / (b - a), 0, 1);
+  return u * u * (3 - 2 * u);
+};
 
 export class ArenaView {
   readonly fx = new ArenaFx(this);
@@ -64,7 +78,8 @@ export class ArenaView {
   readonly ctx: CanvasRenderingContext2D;
   w = 1;
   h = 1;
-  dpr = 1; /** screen pixels per field unit at rest */
+  dpr = 1;
+  /** height of the camera: 0 over the pitch, 1 in the Sky Arena */ up = 0; /** screen pixels per field unit at rest */
   s = 1;
   zoom = 1;
   camX = FIELD.w / 2;
@@ -72,6 +87,7 @@ export class ArenaView {
   /** the part of the screen no HUD covers: the whole pitch fits in it at rest, and the camera keeps the core and your athlete inside it */
   safe = { x: 0, y: 0, w: 1, h: 1 };
   readonly stage: Stage;
+  readonly sky: SkyStage;
   parts: Particle[] = [];
   rises: Rise[] = [];
   ghosts: { x: number; y: number; idx: number; t: number }[] = [];
@@ -85,9 +101,11 @@ export class ArenaView {
   private fresh = true;
   goalAt = 9;
   goalSide: Team = 0;
+  goalSky = false;
+  private jolt = { x: 0, y: 0 };
   rv: RView | null = null;
   /** Practice markers in field units (drill beacons and target rings). */
-  markers: { x: number; y: number; r: number; col: string; label?: string; on?: boolean }[] = [];
+  markers: { x: number; y: number; r: number; col: string; label?: string; on?: boolean; alt?: number }[] = [];
   lastScorer: Team | -1 = -1;
 
   constructor(
@@ -98,6 +116,7 @@ export class ArenaView {
   ) {
     this.ctx = canvas.getContext('2d')!;
     this.stage = new Stage(imgs, arena);
+    this.sky = new SkyStage(imgs, arena);
     this.resize();
   }
 
@@ -110,10 +129,40 @@ export class ArenaView {
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
     const top = Math.max(46, this.h * 0.1),
-      bot = Math.max(60, this.h * 0.135),
+      bot = Math.max(64, this.h * 0.16),
       side = this.w * 0.012;
     this.safe = { x: side, y: top, w: this.w - side * 2, h: this.h - top - bot };
-    this.s = Math.min(this.safe.w / (FIELD.w + 250), this.safe.h / (FIELD.h + 26));
+    this.s = Math.min(this.safe.w / SEEN.w, this.safe.h / SEEN.h);
+  }
+  /** the zoom that shows the whole pitch */
+  private get whole() {
+    return Math.min(this.safe.w / (FIELD.w + 250), this.safe.h / (FIELD.h + 26)) / this.s;
+  }
+  /** size and shift of the picture at a height, seen from where the camera is */
+  private level(alt: number) {
+    const d = alt - this.up;
+    return d <= 0 ? { f: 1 + d * (this.opts.reducedMotion ? 0.1 : DROP), dy: 0 } : { f: 1 + d * NEARER, dy: -d * RAISE };
+  }
+  /** from here on everything is drawn at this height */
+  lift(b: Brush, alt: number) {
+    const { f, dy } = this.level(alt),
+      at = this.anchor(),
+      q = this.dpr * this.k * f;
+    b.px = 1 / (this.k * f);
+    b.c.setTransform(
+      q,
+      0,
+      0,
+      q,
+      (at.x + this.jolt.x) * this.dpr - this.camX * q,
+      (at.y + this.jolt.y) * this.dpr + dy * this.k * this.dpr - this.camY * q,
+    );
+  }
+  /** where a point at one height appears for whoever draws at another */
+  seen(x: number, y: number, from: number, on: number) {
+    const a = this.level(from),
+      b = this.level(on);
+    return { x: this.camX + ((x - this.camX) * a.f) / b.f, y: this.camY + ((y - this.camY) * a.f + a.dy - b.dy) / b.f };
   }
   private get k() {
     return this.s * this.zoom * (1 + this.kick);
@@ -121,61 +170,81 @@ export class ArenaView {
   private anchor() {
     return { x: this.safe.x + this.safe.w / 2, y: this.safe.y + this.safe.h / 2 };
   }
-  toScreen(x: number, y: number) {
-    const a = this.anchor();
-    return { x: a.x + (x - this.camX) * this.k, y: a.y + (y - this.camY) * this.k };
+  toScreen(x: number, y: number, alt = 0) {
+    const a = this.anchor(),
+      { f, dy } = this.level(alt);
+    return { x: a.x + (x - this.camX) * this.k * f, y: a.y + ((y - this.camY) * f + dy) * this.k };
   }
-  toWorld(cx: number, cy: number) {
+  /** the field point under the pointer, on the floor the camera looks at */
+  toWorld(cx: number, cy: number, alt = this.up) {
     const r = this.canvas.getBoundingClientRect(),
-      a = this.anchor();
-    return { x: (cx - r.left - a.x) / this.k + this.camX, y: (cy - r.top - a.y) / this.k + this.camY };
+      a = this.anchor(),
+      { f, dy } = this.level(alt);
+    return { x: (cx - r.left - a.x) / (this.k * f) + this.camX, y: ((cy - r.top - a.y) / this.k - dy) / f + this.camY };
   }
   /** the highest field line words may use without going under the scoreboard */
   clearTop() {
     return (this.safe.y + 30 - this.anchor().y) / this.k + this.camY;
   }
-  /** As close as keeps every local athlete and the core comfortably inside the safe area; out quickly, in slowly, so it never pumps. */
+  /** Follows your athlete and leans toward the core; closer in a tussle, back at speed, up into the Sky Arena with whoever flies. Out quickly, in slowly, so it never pumps. */
   private camera(rv: RView, dt: number, o: DrawOpts) {
-    let z = 1,
+    const mine = rv.players.filter(p => p.active && this.opts.localSeats.includes(p.idx));
+    let z = this.whole,
+      up = 0,
       tx = FIELD.w / 2,
       ty = FIELD.h / 2,
       rate = 3.2;
     const still = this.opts.reducedMotion || !this.opts.follow;
     if (o.replay) {
-      z = still ? 1 : 1.5;
+      up = rv.core.alt;
+      if (!still) z = 1.35;
       if (o.focus && !still) {
         tx = o.focus.x;
         ty = o.focus.y;
       }
       rate = 5;
-    } else if (!still && this.goalAt < 1.5 && rv.phase === 'goal') {
-      z = 1.55;
-      tx = this.goalSide === 0 ? FIELD.w - 190 : 190;
+    } else if (this.goalAt < 1.5 && rv.phase === 'goal') {
+      up = this.goalSky ? 1 : 0;
+      if (!still) {
+        z = 1.4;
+        tx = this.goalSide === 0 ? FIELD.w - 300 : 300;
+      }
       ty = FIELD.h / 2;
       rate = 5;
-    } else if (!still && rv.phase !== 'ended' && !rv.so) {
-      const mine = rv.players.filter(p => p.active && this.opts.localSeats.includes(p.idx)),
-        c = rv.core;
-      if (mine.length) {
-        const pts = [
-            { x: c.x, y: c.y },
-            { x: c.x + clamp(c.vx * 0.22, -190, 190), y: c.y + clamp(c.vy * 0.22, -120, 120) },
-            ...mine.map(p => ({ x: p.x + p.vx * 0.14, y: p.y + p.vy * 0.14 - 40 })),
-          ],
-          xs = pts.map(p => p.x),
-          ys = pts.map(p => p.y),
-          x0 = Math.min(...xs),
-          x1 = Math.max(...xs),
-          y0 = Math.min(...ys),
-          y1 = Math.max(...ys);
-        z = clamp(Math.min(this.safe.w / this.s / (x1 - x0 + 620), this.safe.h / this.s / (y1 - y0 + 330)), 1, CLOSE);
-        tx = (x0 + x1) / 2;
-        ty = (y0 + y1) / 2;
+    } else if (rv.phase !== 'ended' && mine.length) {
+      const c = rv.core;
+      up = mine.reduce((n, p) => n + p.alt, 0) / mine.length;
+      if (!still) {
+        const own = mine.map(p => ({ x: p.x + p.vx * 0.16, y: p.y + p.vy * 0.12 - 40 })),
+          pts = [{ x: c.x + clamp(c.vx * 0.2, -220, 220), y: c.y + clamp(c.vy * 0.2, -140, 140) }, ...own],
+          span = (list: Pt[]) => {
+            const xs = list.map(p => p.x),
+              ys = list.map(p => p.y);
+            return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+          },
+          all = span(pts),
+          us = span(own),
+          fit = (e: typeof all, mx: number, my: number) =>
+            Math.min(this.safe.w / this.s / (e.x1 - e.x0 + mx), this.safe.h / this.s / (e.y1 - e.y0 + my)),
+          fast = Math.max(...mine.map(p => Math.hypot(p.vx, p.vy))),
+          far = mine.some(p => p.sonic) ? FAST : FAR;
+        // two on one screen must both stay in the picture, whatever that takes
+        z = Math.max(
+          this.whole,
+          Math.min(clamp(fit(all, 620, 340), far, CLOSE) * (1 - 0.1 * clamp((fast - 450) / 400, 0, 1)), fit(us, 420, 330)),
+        );
+        const hw = this.safe.w / (this.s * z) / 2 - 190,
+          hh = this.safe.h / (this.s * z) / 2 - 150;
+        tx = clamp((all.x0 + all.x1) / 2, us.x1 - hw, Math.max(us.x1 - hw, us.x0 + hw));
+        ty = clamp((all.y0 + all.y1) / 2, us.y1 - hh, Math.max(us.y1 - hh, us.y0 + hh));
+        rate = 5;
       }
     }
     const jump = this.fresh;
     this.fresh = false;
-    this.zoom += (z - this.zoom) * (jump ? 1 : 1 - Math.exp(-dt * (z < this.zoom ? 4.2 : o.replay || rv.phase === 'goal' ? 4 : 1.3)));
+    this.up += (up - this.up) * (jump ? 1 : 1 - Math.exp(-dt * 7));
+    if (Math.abs(up - this.up) < 0.002) this.up = up;
+    this.zoom += (z - this.zoom) * (jump ? 1 : 1 - Math.exp(-dt * (z < this.zoom ? 3 : o.replay || rv.phase === 'goal' ? 4 : 1.3)));
     const f = jump ? 1 : 1 - Math.exp(-dt * rate);
     this.camX += (tx - this.camX) * f;
     this.camY += (ty - this.camY) * f;
@@ -223,32 +292,53 @@ export class ArenaView {
       sy = Math.cos(this.clock * 73) * m;
       if (this.shakeT <= 0) this.shakeMag = 0;
     }
-    const at = this.anchor(),
-      q = this.dpr * this.k,
-      b: Brush = { c, px: 1 / this.k, now: this.clock, dt, calm: this.opts.reducedMotion, plain: this.opts.reducedFx };
+    this.jolt = { x: sx, y: sy };
+    const b: Brush = { c, px: 1 / this.k, up: this.up, now: this.clock, dt, calm: this.opts.reducedMotion, plain: this.opts.reducedFx },
+      cols: [string, string] = [TEAM_COL(0, cb), TEAM_COL(1, cb)],
+      inSky = smooth(0.2, 0.95, this.up),
+      both = rv.spare ? [{ ...rv, core: rv.spare, other: !rv.other }, rv] : [rv],
+      aloft = both.some(v => v.core.alt > 0.02) || rv.players.some(p => p.active && p.alt > 0.02);
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.fillStyle = '#05060f';
     c.fillRect(0, 0, this.w, this.h);
-    c.setTransform(q, 0, 0, q, (at.x + sx) * this.dpr - this.camX * q, (at.y + sy) * this.dpr - this.camY * q);
-    this.stage.draw(b, [TEAM_COL(0, cb), TEAM_COL(1, cb)], rv.pads);
-    this.ground.drawZones(b, rv);
-    this.ground.drawMarkers(b);
-    this.ground.drawGround(b, rv, o);
-    const both = rv.spare ? [{ ...rv, core: rv.spare, other: !rv.other }, rv] : [rv];
-    for (const v of both) this.ground.drawCoreGround(b, v);
-    this.actors.drawActors(b, rv, o);
-    this.actors.drawFams(b, rv);
-    this.fx.drawRises(b);
-    this.fx.drawFx(b);
-    for (const v of both) this.actors.drawCore(b, v);
+    this.lift(b, 0);
+    this.stage.draw(b, cols, rv.pads);
+    this.ground.drawZones(b, rv, false);
+    this.ground.drawMarkers(b, false);
+    this.floor(b, rv, both, o, false);
+    this.fx.drawFx(b, false);
+    if (inSky > 0) {
+      c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      this.sky.haze(c, this.w, this.h, inSky);
+      this.lift(b, 0.5);
+      this.sky.under(b, inSky);
+    }
+    this.hint += ((aloft ? 0.62 : 0) - this.hint) * (1 - Math.exp(-dt * 5));
+    this.lift(b, 1);
+    this.sky.draw(b, cols, rv.pads, inSky, this.hint);
+    this.ground.drawZones(b, rv, true);
+    this.ground.drawMarkers(b, true);
+    if (inSky > 0.3) this.ground.drawBelow(b, rv, both, inSky);
+    this.floor(b, rv, both, o, true);
+    this.fx.drawFx(b, true);
+    this.lift(b, this.up);
     if (!o.replay) this.actors.drawCalls(b, rv);
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.vignette();
     if (!o.replay && rv.phase !== 'ended') this.drawEdge(rv);
   }
+  private hint = 0;
+  /** everyone and everything on one of the two floors */
+  private floor(b: Brush, rv: RView, both: RView[], o: DrawOpts, sky: boolean) {
+    this.ground.drawGround(b, rv, o, sky);
+    for (const v of both) this.ground.drawCoreGround(b, v, sky);
+    this.actors.drawActors(b, rv, o, sky);
+    this.actors.drawFams(b, rv, sky);
+    this.fx.drawRises(b, sky);
+    for (const v of both) if (v.core.alt >= 0.5 === sky) this.actors.drawCore(b, v);
+  }
   /** what the close camera leaves out: a golden arrow for the core, a face for every athlete */
   private drawEdge(rv: RView) {
-    if (this.zoom < 1.04) return;
     const c = this.ctx,
       k = clamp(this.h / 720, 0.8, 1.6),
       r = 15 * k,
@@ -256,8 +346,8 @@ export class ArenaView {
       x1 = this.w - r - 12,
       y0 = this.safe.y + r + 6,
       y1 = this.safe.y + this.safe.h - r;
-    const mark = (wx: number, wy: number, slack: number, draw: (x: number, y: number, a: number) => void) => {
-      const q = this.toScreen(wx, wy);
+    const mark = (wx: number, wy: number, alt: number, slack: number, draw: (x: number, y: number, a: number) => void) => {
+      const q = this.toScreen(wx, wy, alt);
       if (q.x > -slack && q.x < this.w + slack && q.y > this.safe.y - 30 && q.y < this.h + slack) return;
       const x = clamp(q.x, x0, x1),
         y = clamp(q.y, y0, y1);
@@ -277,7 +367,7 @@ export class ArenaView {
     };
     for (const p of rv.players)
       if (p.active)
-        mark(p.x, p.y - 50, 0, (x, y, a) => {
+        mark(p.x, p.y - 50, p.alt, 0, (x, y, a) => {
           const col = TEAM_COL(p.team, this.opts.colorblind),
             im = imgNow(this.opts.face(p));
           if (!im) void loadImg(this.opts.face(p));
@@ -303,7 +393,7 @@ export class ArenaView {
           c.restore();
         });
     for (const q of rv.spare ? [rv.spare, rv.core] : [rv.core])
-      mark(q.x, q.y, -10, (x, y, a) => {
+      mark(q.x, q.y, q.alt, -10, (x, y, a) => {
         c.save();
         c.translate(x, y);
         const im = this.imgs.cores[this.opts.coreSkin % 4];

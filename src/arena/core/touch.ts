@@ -2,7 +2,9 @@
 import { TUNE } from '../content/kits';
 import { attackDir, goalX } from './geometry';
 import type { Match } from './sim';
-import { GOAL_BOT, GOAL_TOP, type CoreS, type PlayerS, type Team } from './types';
+import { trick } from './chain';
+import { isUp, mouth } from './levels';
+import type { CoreS, PlayerS, Team } from './types';
 import { T } from './units';
 
 export function onTarget(match: Match, team: Team): boolean {
@@ -13,7 +15,8 @@ export function onTarget(match: Match, team: Team): boolean {
   const t = (gx - c.x) / c.vx;
   if (t < 0 || t > 3) return false;
   const y = c.y + c.vy * t;
-  return y > GOAL_TOP + 2 && y < GOAL_BOT - 2;
+  const [top, bot] = mouth(isUp(c));
+  return y > top + 2 && y < bot - 2;
 }
 export function checkSave(match: Match, p: PlayerS) {
   const pd = match.pending;
@@ -46,7 +49,14 @@ export function noteTouch(match: Match, p: PlayerS, kind: number, speed: number)
   if (c.bank === p.idx && prev?.p === p.idx) {
     gain(p, TUNE.resWallPass);
     match.emit({ t: 'wallpass', p: p.idx });
+    trick(match, p, 'wallpass');
   }
+  if (kind === 1 || prev?.p !== p.idx) {
+    c.wallBy = -1;
+    c.doubles = 0;
+  }
+  airReset(match, p);
+  if (c.deck) c.skyT = T(TUNE.skyFloat);
   c.bank = -1;
   c.loose = false;
   match.touches.push({ p: p.idx, team: p.team, tick: match.tick, kind });
@@ -80,4 +90,14 @@ export function kindle(match: Match, p: PlayerS, seconds = 0) {
   c.phased = 1;
   c.fin = false;
   c.homed = 0;
+}
+/** A touch of the core while it hangs above you gives the dash back. */
+function airReset(match: Match, p: PlayerS) {
+  const c = match.core;
+  if (p.air === 0 || p.air > 2 || p.resetCd > 0 || c.alt < 0.5 || (c.z < TUNE.resetHeight && p.air !== 1)) return;
+  if (c.holder === p.idx && p.air !== 1) return;
+  p.resetCd = TUNE.resetCd;
+  p.dashCd = 0;
+  p.energy = Math.min(TUNE.energyMax, p.energy + TUNE.resetBoost);
+  trick(match, p, 'reset');
 }

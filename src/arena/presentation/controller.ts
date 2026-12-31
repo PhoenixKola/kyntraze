@@ -1,13 +1,14 @@
 /** Offline match controller: owns the Match, the bots and the input devices, runs the fixed 60 Hz accumulator with bounded catch-up, records the goal replay buffer and feeds the view. Presentation never decides a rules outcome; it only forwards inputs and plays events. */
 import type { LinkSource } from '../../net/link';
 import { Bot } from '../core/bot';
+import { TRICKS } from '../core/chain';
 import { Match } from '../core/sim';
 import { BIG_KINDS, DT, FIELD, HELD, NO_INPUT, PRESS, STRIKE_KIND, type Ev, type Input, type MatchCfg } from '../core/types';
 import type { Device, DockKeys } from './input';
 import { blend, coreFirst, goalFirst, viewOf, type PV, type RView } from './snapshot';
 import type { ArenaAudio } from './audio';
 import { summarize, type MatchResult } from '../core/results';
-import { Presenter, type FeedItem, type GoalBanner, type Reel } from './presenter';
+import { Presenter, type Combo, type FeedItem, type GoalBanner, type Reel } from './presenter';
 
 export type { FeedItem } from './presenter';
 export interface Frame {
@@ -26,6 +27,7 @@ export interface Session {
   frame(dt: number): Frame;
   onEvents: ((evs: Ev[], rv: RView) => void) | null;
   feed: FeedItem[];
+  readonly tricks: ReadonlyMap<number, Combo>;
   goalBanner: GoalBanner;
   /** every goal of this match with the seconds before it */ readonly reel: Reel[];
   paused: boolean;
@@ -43,7 +45,7 @@ export interface Session {
   toWorld: ((cx: number, cy: number) => { x: number; y: number }) | null;
   /** the player's own aim-help setting, sent along with every input */ help: boolean;
   /** Practice overlays (drill beacons and rings). */
-  markers?: { x: number; y: number; r: number; col: string; label?: string; on?: boolean }[];
+  markers?: { x: number; y: number; r: number; col: string; label?: string; on?: boolean; alt?: number }[];
 }
 export interface HumanSeat {
   seat: number;
@@ -60,6 +62,7 @@ export class LocalSession implements Session {
   /** Practice drills observe every sim step and may place the core; rules code never reads this. */
   onStep: ((m: Match, evs: Ev[]) => void) | null = null;
   markers: NonNullable<Session['markers']> = [];
+  /** a drill moves its own rival */ coach: ((m: Match) => { seat: number; input: Input } | null) | null = null;
   paused = false;
   result: MatchResult | null = null;
   onEvents: Session['onEvents'] = null;
@@ -86,7 +89,13 @@ export class LocalSession implements Session {
     this.cur = viewOf(this.match);
     this.speed = opts.speed ?? 1;
     this.calm = opts.reducedMotion;
-    this.presenter = new Presenter(audio, i => this.match.players[i], opts.replays, cfg.practice);
+    this.presenter = new Presenter(
+      audio,
+      i => this.match.players[i],
+      opts.replays,
+      cfg.practice,
+      i => humans.some(h => h.seat === i),
+    );
     for (const s of cfg.seats.map((c, i) => [c, i] as const))
       if (!s[0].human && !s[0].idle) this.bots.set(s[1], new Bot(s[1], s[0].bot ?? 'adept', cfg.seed));
   }
@@ -98,6 +107,9 @@ export class LocalSession implements Session {
   }
   get feed() {
     return this.presenter.feed;
+  }
+  get tricks() {
+    return this.presenter.tricks;
   }
   get reel() {
     return this.presenter.reel;
@@ -130,6 +142,8 @@ export class LocalSession implements Session {
   private inputs(): Input[] {
     const out: Input[] = this.match.players.map(() => NO_INPUT);
     for (const [seat, bot] of this.bots) out[seat] = bot.think(this.match);
+    const led = this.coach?.(this.match);
+    if (led) out[led.seat] = led.input;
     for (const h of this.humans) {
       const p = this.cur.players[h.seat];
       out[h.seat] = h.device.read(p ? { x: p.x, y: p.y } : null, this.toWorld ?? (() => ({ x: 0, y: 0 })));
@@ -221,6 +235,9 @@ export class LocalSession implements Session {
       else if (e.t === 'ability' && e.kind.endsWith('_hit') && mine(e.p)) this.hold = Math.max(this.hold, 0.08);
       else if ((e.t === 'parry' && (mine(e.p) || mine(e.on))) || (e.t === 'clash' && (mine(e.p) || mine(e.on))))
         this.hold = Math.max(this.hold, 0.12);
+      else if (e.t === 'ko' && (mine(e.p) || mine(e.on))) this.hold = Math.max(this.hold, 0.13);
+      else if (e.t === 'slam' && mine(e.p) && e.n > 0) this.hold = Math.max(this.hold, 0.09);
+      else if (e.t === 'trick' && mine(e.p) && TRICKS[e.trick] === 'meteor') this.hold = Math.max(this.hold, 0.14);
       else if (e.t === 'save' && mine(e.p)) this.hold = Math.max(this.hold, 0.09);
       else if (e.t === 'goal') this.hold = Math.max(this.hold, 0.12);
     }

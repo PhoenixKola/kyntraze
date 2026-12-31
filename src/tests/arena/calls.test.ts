@@ -24,7 +24,7 @@ const cfg = (n: number): MatchCfg => ({
 const live = (n: number, me: [number, number], mate: [number, number], core: [number, number]) => {
   const m = new Match(cfg(n));
   while (m.phase !== 'live') m.step(m.players.map(() => NO_INPUT));
-  m.players.forEach((p, i) => Object.assign(p, { x: 1500, y: 60 + i * 60 }));
+  m.players.forEach((p, i) => Object.assign(p, { x: 2300, y: 160 + i * 60 }));
   Object.assign(m.players[0], { x: me[0], y: me[1] });
   if (n > 1) Object.assign(m.players[1], { x: mate[0], y: mate[1] });
   Object.assign(m.core, { x: core[0], y: core[1], vx: 0, vy: 0 });
@@ -43,9 +43,9 @@ function play(m: Match, call: boolean, ticks: number, bot = new Bot(1, 'adept', 
 
 describe('Arena team calls', () => {
   it('mean what the play asks for', () => {
-    expect(said(live(2, [1000, 300], [700, 450], [760, 450]))).toBe(CALL.PASS);
-    expect(said(live(2, [800, 450], [300, 200], [860, 450]))).toBe(CALL.MINE);
-    expect(said(live(2, [900, 450], [1250, 450], [1300, 450]))).toBe(CALL.SHOOT);
+    expect(said(live(2, [1400, 500], [1100, 675], [1160, 675]))).toBe(CALL.PASS);
+    expect(said(live(2, [1200, 675], [300, 200], [1260, 675]))).toBe(CALL.MINE);
+    expect(said(live(2, [1500, 675], [1850, 675], [1900, 675]))).toBe(CALL.SHOOT);
     const m = live(2, [900, 450], [700, 200], [260, 450]);
     Object.assign(m.players[2], { x: 300, y: 450 });
     expect(said(m)).toBe(CALL.COVER);

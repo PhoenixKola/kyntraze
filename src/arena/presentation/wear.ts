@@ -10,10 +10,10 @@ const at = (p: string) => `${ASSET_BASE}${p.replace(/^\//, '')}`,
   pieceUrl = (id: PieceId) => at(`art/forms/${id}.webp`);
 export const markUrl = (id: FormId) => at(formArtUrl(id, 'mark'));
 /** loads what a hero's transformations put on the pitch, before the first one is needed */
-export function warmWear(hero: string) {
+export function warmWear(hero: string, pieces: boolean) {
   for (const id of formsOf(hero)) {
     void loadImg(markUrl(id));
-    for (const p of REGALIA[id]) void loadImg(pieceUrl(p.art));
+    if (pieces) for (const p of REGALIA[id]) void loadImg(pieceUrl(p.art));
   }
 }
 const dark = new Map<string, HTMLCanvasElement>();
@@ -62,6 +62,7 @@ export interface WearIn {
   dashing: boolean;
   striking: boolean;
   calm: boolean;
+  /** without them the form shows in the athlete, the glow and the ring alone */ pieces: boolean;
 }
 
 export class Wear {
@@ -120,7 +121,8 @@ export class Wear {
       w.open = Math.max(0, w.open + this.openV * dt);
     }
     w.burn = i.left < 0.22 ? 1 - i.left / 0.22 : 0;
-    layoutRegalia(i.id, w, this.items);
+    if (i.pieces) layoutRegalia(i.id, w, this.items);
+    else this.items.length = 0;
   }
   draw(c: CanvasRenderingContext2D, front: boolean) {
     if (!front) for (const q of this.loose) this.piece(c, q, q.x0, q.y0, 1 - q.t / 0.8);

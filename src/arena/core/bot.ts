@@ -1,11 +1,13 @@
 /** Bot brains. They only produce ordinary Inputs (same legal actions, costs, cooldowns and strike windows as a human) from the public match state, with reaction delay and aim error by difficulty. */
 import { clamp } from '../../core/Math';
 import { TUNE } from '../content/kits';
-import { CORE_WALLS, POSTS, attackDir, goalX, PADS } from './geometry';
+import { CORE_WALLS, FUEL_PADS, POSTS, SKY_ORBS, SKY_POSTS, SKY_WALLS, attackDir, goalX } from './geometry';
 import { CALL, answers } from './calls';
 import { Rng } from './rng';
 import { abilityReady } from './abilities';
 import { bankPace, canBank } from './tricks';
+import { SKILL, SkillBrain } from './botSkill';
+import { isUp, level } from './levels';
 import { coreOf, special } from './special';
 import {
   CORE_MAX,
@@ -108,18 +110,21 @@ export function predictSamples(
   seconds: number,
   /** the next angled wall gives it pace */ lively = false,
   drag = 1,
+  sky = false,
 ): { x: number; y: number; vx: number; vy: number }[] {
   const h = 1 / 60,
     per = Math.max(1, Math.round(every / h)),
     n = Math.round(seconds / h),
-    out: { x: number; y: number; vx: number; vy: number }[] = [{ x, y, vx, vy }];
+    out: { x: number; y: number; vx: number; vy: number }[] = [{ x, y, vx, vy }],
+    walls = sky ? SKY_WALLS : CORE_WALLS,
+    posts = sky ? SKY_POSTS : POSTS;
   for (let i = 1; i <= n; i++) {
-    const f = Math.exp(-TUNE.coreFriction * drag * h);
+    const f = Math.exp(-TUNE.coreFriction * drag * (sky ? TUNE.skyDrag : 1) * h);
     vx *= f;
     vy *= f;
     x += vx * h;
     y += vy * h;
-    for (const s of CORE_WALLS) {
+    for (const s of walls) {
       const t = clamp(((x - s.ax) * s.dx + (y - s.ay) * s.dy) / s.len2, 0, 1),
         ox = x - (s.ax + s.dx * t),
         oy = y - (s.ay + s.dy * t),
@@ -153,7 +158,7 @@ export function predictSamples(
         }
       }
     }
-    for (const q of POSTS) {
+    for (const q of posts) {
       const dx = x - q.x,
         dy = y - q.y,
         R = CORE_R + FIELD.post,
@@ -216,6 +221,7 @@ export class Bot {
   private fooled = 0;
   private fakeSeen = -99;
   private trick = false;
+  private skill: SkillBrain;
   readonly rng: Rng;
   constructor(
     readonly seat: number,
@@ -224,6 +230,7 @@ export class Bot {
   ) {
     this.rng = new Rng(seed * 7919 + seat * 104729 + 1);
     this.timer = this.rng.int(6);
+    this.skill = new SkillBrain(SKILL[diff], this.rng);
   }
 
   think(m: Match): Input {
@@ -241,6 +248,7 @@ export class Bot {
     if (!live) {
       this.striking = 0;
       this.holdLeft = 0;
+      this.skill.reset();
       const dir = attackDir(p.team);
       return { ...NO_INPUT, ax: dir, ay: 0 };
     }
@@ -265,7 +273,7 @@ export class Bot {
     // time to intercept: the core path a short way ahead
     let tgt = { x: c.x, y: c.y, t: 0 };
     const spd = TUNE.boostSpeed;
-    const samples = predictSamples(c.x, c.y, c.vx, c.vy, 0.1, 1.2, canBank(m), special(m).drag);
+    const samples = predictSamples(c.x, c.y, c.vx, c.vy, 0.1, 1.6, canBank(m), special(m).drag, isUp(m.core));
     for (let k = 1; k < samples.length; k++) {
       const pr = samples[k],
         t = k * 0.1;
@@ -284,7 +292,7 @@ export class Bot {
     if (mates.length > 2) {
       const keeper = [...mates].sort((a, b) => Math.abs(a.x - ownGoalX) - Math.abs(b.x - ownGoalX) || a.idx - b.idx)[0],
         out = rank.filter(q => q !== keeper),
-        alone = dist(keeper) < dist(out[0]) * 0.8 && Math.abs(tgt.x - ownGoalX) < 520;
+        alone = dist(keeper) < dist(out[0]) * 0.8 && Math.abs(tgt.x - ownGoalX) < 760;
       role = p === keeper ? (alone ? 0 : 2) : p === out[0] && !alone ? 0 : 1;
     }
     if (mates.length === 2 && myRank === 1) role = (c.x - ownGoalX) * dir < FIELD.w * 0.68 || threat ? 2 : 1;
@@ -301,18 +309,19 @@ export class Bot {
     else if (call === CALL.COVER) role = 2;
     else if (call === CALL.MINE) role = threat ? 2 : 1;
     plan.role = role;
+    this.skill.decide(m, p, rank, role);
     plan.ability = -1;
     plan.dash = false;
     plan.strike = 0;
     plan.pass = false;
-    plan.form = !!p.formReady && hyp(p.x - c.x, p.y - c.y) < 650 && this.rng.chance(0.7);
-    const goalAim = { x: oppGoalX, y: FIELD.h / 2 + this.rng.range(-70, 70) };
+    plan.form = !!p.formReady && hyp(p.x - c.x, p.y - c.y) < 950 && this.rng.chance(0.7);
+    const goalAim = { x: oppGoalX, y: FIELD.h / 2 + this.rng.range(-95, 95) };
     if (role === 0) {
       const shotX = goalAim.x - tgt.x,
         shotY = goalAim.y - tgt.y;
       let [sx, sy] = unit(shotX, shotY, dir, 0);
       const mate = rank.find(q => q !== p),
-        onTargetOpen = !foes.some(q => hyp(q.x - tgt.x, q.y - tgt.y) < 130 && (q.x - tgt.x) * dir > 0);
+        onTargetOpen = !foes.some(q => hyp(q.x - tgt.x, q.y - tgt.y) < 170 && level(q, p) && (q.x - tgt.x) * dir > 0);
       if (call === CALL.PASS) {
         [sx, sy] = unit(caller!.x + caller!.vx * 0.3 - tgt.x, caller!.y + caller!.vy * 0.3 - tgt.y, dir, 0);
         plan.pass = true;
@@ -321,7 +330,7 @@ export class Bot {
         mate &&
         D.pass > 0 &&
         this.rng.chance(D.pass) &&
-        (!onTargetOpen || hyp(tgt.x - oppGoalX, 0) > 900) &&
+        (!onTargetOpen || hyp(tgt.x - oppGoalX, 0) > 1250) &&
         (mate.x - tgt.x) * dir > -60
       ) {
         [sx, sy] = unit(mate.x + mate.vx * 0.3 - tgt.x, mate.y + mate.vy * 0.3 - tgt.y, dir, 0);
@@ -346,32 +355,43 @@ export class Bot {
         plan.ty = tgt.y;
       }
       plan.hold =
-        hyp(tgt.x - oppGoalX, tgt.y - FIELD.h / 2) > 600 && this.rng.chance(D.charge) && onTargetOpen && !plan.pass
-          ? this.rng.range(0.25, 0.6)
+        hyp(tgt.x - oppGoalX, tgt.y - FIELD.h / 2) > 640 && this.rng.chance(D.charge) && onTargetOpen && !plan.pass
+          ? this.rng.chance(SKILL[this.diff].sweet)
+            ? 0.69
+            : this.rng.range(0.25, 0.62)
           : 0;
+      const pad = this.skill.launchAt(m, p),
+        below = this.skill.under(m, p);
+      if (pad) {
+        plan.tx = pad.x;
+        plan.ty = pad.y;
+      } else if (below) {
+        plan.tx = clamp(below.x, 60, FIELD.w - 60);
+        plan.ty = clamp(below.y, 60, FIELD.h - 60);
+      }
     } else if (role === 1) {
       const lead = rank[0];
       const side = lead && lead.y < FIELD.h / 2 ? 1 : -1;
-      plan.tx = clamp(c.x + dir * 150, 160, FIELD.w - 160);
-      plan.ty = clamp(FIELD.h / 2 + side * 210, 100, FIELD.h - 100);
+      plan.tx = clamp(c.x + dir * 260, 200, FIELD.w - 200);
+      plan.ty = clamp(FIELD.h / 2 + side * 320, 130, FIELD.h - 130);
       plan.aimX = dir;
       plan.aimY = 0;
       if (coreInMyHalf) {
-        plan.tx = clamp(c.x + dir * 40, 160, FIELD.w - 160);
+        plan.tx = clamp(c.x + dir * 110, 200, FIELD.w - 200);
       }
     } else {
-      const gx = ownGoalX + dir * 130,
+      const gx = ownGoalX + dir * 160,
         gy = FIELD.h / 2;
-      const k = clamp(0.3 + 0.0001 * hyp(c.x - ownGoalX, 0), 0.3, 0.5);
+      const k = clamp(0.26 + 0.00007 * hyp(c.x - ownGoalX, 0), 0.26, 0.42);
       plan.tx = gx + (c.x - gx) * k * 0.6;
-      plan.ty = clamp(gy + (c.y - gy) * k * 1.4, GOAL_TOP - 60, GOAL_BOT + 60);
+      plan.ty = clamp(gy + (c.y - gy) * k * 1.4, GOAL_TOP - 70, GOAL_BOT + 70);
       if (threat) {
         plan.tx = ownGoalX + dir * Math.min(90, Math.abs(c.x - ownGoalX) * 0.6);
         plan.ty = clamp(this.crossAt(samples, plan.tx) ?? c.y, GOAL_TOP - 10, GOAL_BOT + 10);
       }
       plan.aimX = dir;
       plan.aimY = 0;
-      if (hyp(p.x - c.x, p.y - c.y) < 200) {
+      if (hyp(p.x - c.x, p.y - c.y) < 230 && level(p, m.core)) {
         const [ux, uy] = unit(c.x - p.x, c.y - p.y);
         plan.aimX = dir * 0.8 + ux * 0.2;
         plan.aimY = uy * 0.5;
@@ -383,9 +403,19 @@ export class Bot {
     const far = hyp(plan.tx - p.x, plan.ty - p.y),
       rescue = threat && role !== 1;
     plan.boost = far > (rescue ? 60 : 260) && p.energy > (rescue ? 4 : 22) && this.rng.chance(rescue ? 1 : D.boost);
-    if (p.energy < 28 && role !== 0) {
-      const pad = PADS.filter(q => m.pads[q.id].t <= 0).sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y))[0];
-      if (pad && hyp(pad.x - p.x, pad.y - p.y) < 380) {
+    this.skill.roll(p);
+    if (!rescue && this.skill.keepsBoost(p, far)) plan.boost = true;
+    const prey = role === 2 ? null : this.skill.prey(m, p);
+    if (prey) {
+      plan.tx = prey.x + prey.vx * 0.2;
+      plan.ty = prey.y + prey.vy * 0.2;
+      plan.boost = true;
+    }
+    if (p.energy < 34 && role !== 0) {
+      const pad = (p.air > 0 ? SKY_ORBS : FUEL_PADS)
+        .filter(q => m.pads[q.id].t <= 0 && (call !== CALL.MINE || hyp(q.x - c.x, q.y - c.y) > 240))
+        .sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y))[0];
+      if (pad && hyp(pad.x - p.x, pad.y - p.y) < 480) {
         plan.tx = pad.x;
         plan.ty = pad.y;
         plan.boost = false;
@@ -394,10 +424,12 @@ export class Bot {
     plan.dash =
       role !== 1 &&
       p.dashCd <= 0 &&
+      p.sonic <= 0 &&
       (rescue
         ? far > 110 && p.energy >= TUNE.dashCost && this.rng.chance(D.ability)
-        : far > 420 && p.energy > 55 && this.rng.chance(0.25 * D.ability));
-    if (this.rng.chance(D.ability) && call !== CALL.PASS) plan.ability = this.pickAbility(p, role, c, threat, foes, dir);
+        : far > 480 && p.energy > 70 && this.rng.chance(0.25 * D.ability));
+    if (level(p, m.core) && this.rng.chance(D.ability) && call !== CALL.PASS)
+      plan.ability = this.pickAbility(p, role, c, threat, foes, dir);
   }
   /** the height at which the predicted path passes the line x */
   private crossAt(path: { x: number; y: number }[], x: number): number | null {
@@ -459,7 +491,7 @@ export class Bot {
       case 'vex':
         if (R(0) && role === 2 && threat && dc > 300) return 0;
         if (R(1) && (threat || (role === 2 && dc < 240))) return 1;
-        if (R(2) && threat && hyp(c.x - goalX(p.team), 0) < 520) return 2;
+        if (R(2) && threat && hyp(c.x - goalX(p.team), 0) < 700) return 2;
         break;
     }
     return -1;
@@ -473,7 +505,7 @@ export class Bot {
         const dx = q.x - p.x,
           dy = q.y - p.y,
           d = hyp(dx, dy);
-        return q.active && q.team !== p.team && d > 95 && d < 190 && (dx * ux + dy * uy) / d > 0.85;
+        return q.active && q.team !== p.team && level(q, p) && d > 95 && d < 190 && (dx * ux + dy * uy) / d > 0.85;
       }) && this.rng.chance(k)
     );
   }
@@ -483,7 +515,7 @@ export class Bot {
       c = m.core,
       last = m.touches[m.touches.length - 1],
       v = hyp(c.vx, c.vy);
-    if (!last || last.team === p.team || last.kind !== 1 || v < TUNE.blockSpeed || c.z > TUNE.bodyHeight) return false;
+    if (!last || last.team === p.team || last.kind !== 1 || !level(p, c) || v < TUNE.blockSpeed || c.z > TUNE.bodyHeight) return false;
     const dx = p.x - c.x,
       dy = p.y - c.y,
       along = (dx * c.vx + dy * c.vy) / v,
@@ -537,6 +569,19 @@ export class Bot {
       return { mx: 0, my: 0, ax: ux, ay: uy, held: held | HELD.MAGNET, press };
     }
     if (plan.boost) held |= HELD.BOOST;
+    const wish = this.skill.act(m, p, plan.role);
+    if (wish) {
+      held |= wish.held;
+      if (wish.press || wish.mx !== undefined)
+        return {
+          mx: wish.mx ?? mx,
+          my: wish.my ?? my,
+          ax: wish.ax ?? plan.aimX,
+          ay: wish.ay ?? plan.aimY,
+          held,
+          press: press | wish.press,
+        };
+    }
     if (plan.dash) {
       press |= PRESS.DASH;
       plan.dash = false;
@@ -545,7 +590,7 @@ export class Bot {
       press |= PRESS.FORM;
       plan.form = false;
     }
-    if (p.fin === 1 && plan.role === 0 && hyp(p.x - m.core.x, p.y - m.core.y) < 200 && Math.abs(p.x - goalX(p.team === 0 ? 1 : 0)) < 760)
+    if (p.fin === 1 && plan.role === 0 && hyp(p.x - m.core.x, p.y - m.core.y) < 200 && Math.abs(p.x - goalX(p.team === 0 ? 1 : 0)) < 1000)
       press |= PRESS.FORM;
     if (this.lifts(m, p, D.lift)) press |= PRESS.FLICK;
     if (plan.ability >= 0) {
@@ -563,7 +608,18 @@ export class Bot {
       ry = pred.y - p.y,
       rd = hyp(rx, ry),
       reach = PLAYER_R + CORE_R + TUNE.reach * 0.9;
-    if (this.striking === 0 && p.strikeCd <= 0 && p.stagger <= 0 && p.abilT <= 0 && p.dashT <= 0 && p.windT <= 0 && p.contactT <= 0) {
+    if (
+      this.striking === 0 &&
+      level(p, c) &&
+      p.air !== 4 &&
+      p.slideT <= 0 &&
+      p.strikeCd <= 0 &&
+      p.stagger <= 0 &&
+      p.abilT <= 0 &&
+      p.dashT <= 0 &&
+      p.windT <= 0 &&
+      p.contactT <= 0
+    ) {
       const inArc = rd < reach && (D.help || (rx * ax + ry * ay) / Math.max(rd, 1) > 0.55);
       const defendClear = plan.role === 2 && rd < reach && (c.vx * attackDir(p.team) < 0 || hyp(c.vx, c.vy) < 120);
       if (inArc || (defendClear && (rx * ax + ry * ay) / Math.max(rd, 1) > 0.5)) {

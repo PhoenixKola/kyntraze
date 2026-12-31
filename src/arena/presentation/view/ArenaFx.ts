@@ -2,15 +2,16 @@ import { HEAT_COLS, TEAM_COL, heroCol } from './colours';
 import { ASSET_BASE } from '../../../app/assetBase';
 import { accentLook, beatKeys, coreKey, coreUrl, type Beat } from '../../../presentation/accents';
 import { formIdOf } from '../../../presentation/forms/forms';
-import { UI_FONT } from '../../../ui/fonts';
 import { HEROES } from '../../content/kits';
 import { strikeReach } from '../../core/aim';
-import { PADS, goalX, onPost } from '../../core/geometry';
+import { TRICKS } from '../../core/chain';
+import { PADS, SKY_POSTS, goalX, onPost } from '../../core/geometry';
 import { BIG_KINDS, FIELD, PLAYER_R, STRIKE_KIND, type Ev, type Team } from '../../core/types';
 import { imgNow, loadImg } from '../assets';
-import { TAU, clamp, glowLine, light, type Brush } from '../paint';
+import { TAU, clamp, light, type Brush } from '../paint';
 import type { PV, RView } from '../snapshot';
 import { formColour, warmWear } from '../wear';
+import { drawParticles } from './particles';
 import type { ArenaView, Particle, Rise, Pt } from '../view';
 
 /** Reacts to what happens in the match: hits, goals, abilities and forms. */
@@ -18,12 +19,15 @@ export class ArenaFx {
   constructor(private readonly view: ArenaView) {}
 
   private warm = new Set<string>();
+  /** the height new effects appear at */ alt = 0;
 
   // ------------------------------------------------------------------ events -> effects
   event(e: Ev, rv: RView) {
     const P = (i: number) => rv.players[i],
       core = { x: rv.core.x, y: rv.core.y - rv.core.z },
-      cb = this.view.opts.colorblind;
+      cb = this.view.opts.colorblind,
+      mine = (i: number) => this.view.opts.localSeats.includes(i);
+    this.alt = 'p' in e && P(e.p) ? P(e.p).alt : rv.core.alt;
     switch (e.t) {
       case 'touch': {
         const p = P(e.p);
@@ -56,7 +60,7 @@ export class ArenaFx {
           this.ring(e.x, e.y, this.view.stage.rim, 60 + 60 * clamp((e.speed - 380) / 900, 0, 1), 0.3);
           if (e.speed > 900) this.view.shake(3.5, 0.14);
         }
-        if (onPost(e.x, e.y) && e.speed > 260) {
+        if (onPost(e.x, e.y) && e.speed > 260 && this.alt >= 0.5 === SKY_POSTS.some(p => p.x === e.x && p.y === e.y)) {
           this.word(e.x, e.y - 70, 'OFF THE POST', '#fff2c0', 28);
           this.bloom(e.x, e.y, '#ffffff', 130);
           this.view.shake(4, 0.18);
@@ -135,7 +139,7 @@ export class ArenaFx {
         const p = P(e.p),
           q = P(e.over);
         if (!p || !q) break;
-        this.word(q.x, q.y - 165, 'OVER THE TOP', heroCol(p.hero), 32);
+        if (!mine(e.p)) this.word(q.x, q.y - 165, 'OVER THE TOP', heroCol(p.hero), 32);
         this.ring(q.x, q.y, heroCol(p.hero), 84, 0.4, 0.6);
         this.sparks(core.x, core.y, heroCol(p.hero), 10, 240);
         this.view.stage.rouse(0.45, heroCol(p.hero));
@@ -146,7 +150,7 @@ export class ArenaFx {
         if (!p) break;
         for (let i = 0; i < 3; i++)
           this.view.ghosts.push({ x: p.x - p.aimX * 26 * i, y: p.y - p.aimY * 26 * i, idx: p.idx, t: 0.2 + i * 0.04 });
-        this.word(p.x, p.y - 212, 'FAKE', heroCol(p.hero), 26);
+        if (!mine(e.p)) this.word(p.x, p.y - 212, 'FAKE', heroCol(p.hero), 26);
         break;
       }
       case 'parry': {
@@ -156,7 +160,7 @@ export class ArenaFx {
         const col = heroCol(p.hero);
         this.view.lastHit = p.team;
         this.view.squash = 1;
-        this.word(p.x, p.y - 212, 'PERFECT BLOCK', '#ffffff', 40);
+        if (!mine(e.p)) this.word(p.x, p.y - 212, 'PERFECT BLOCK', '#ffffff', 40);
         this.ring(core.x, core.y, '#ffffff', 210, 0.4);
         this.ring(core.x, core.y, col, 150, 0.55);
         this.bloom(core.x, core.y, '#ffffff', 200);
@@ -185,7 +189,7 @@ export class ArenaFx {
       case 'wallpass': {
         const p = P(e.p);
         if (!p) break;
-        this.word(p.x, p.y - 212, 'WALL PASS', heroCol(p.hero), 30);
+        if (!mine(e.p)) this.word(p.x, p.y - 212, 'WALL PASS', heroCol(p.hero), 30);
         this.ring(core.x, core.y, heroCol(p.hero), 90, 0.35);
         break;
       }
@@ -247,7 +251,7 @@ export class ArenaFx {
         break;
       }
       case 'goal':
-        this.goalFx(e.team);
+        this.goalFx(e.team, e.points > 1);
         break;
       case 'save': {
         const p = P(e.p);
@@ -257,8 +261,140 @@ export class ArenaFx {
         this.ring(core.x, core.y, '#ffffff', 80, 0.3);
         this.sparks(core.x, core.y, col, 16, 340);
         // blocks in midfield count as saves in the statistics; only one near the goal earns the word
-        if (Math.abs(p.x - goalX(p.team)) < 460) this.word(p.x, p.y - 150, 'SAVE', col);
+        if (Math.abs(p.x - goalX(p.team)) < 640) this.word(p.x, p.y - 150, 'SAVE', col);
         this.view.stage.rouse(0.4, col);
+        break;
+      }
+      case 'sonic': {
+        const p = P(e.p);
+        if (!p) break;
+        const a = Math.atan2(p.vy, p.vx),
+          col = p.form > 0 ? formColour(formIdOf(p.hero, p.form)!) : heroCol(p.hero);
+        this.cone(p.x, p.y - 24, '#ffffff', 150, 0.45, a);
+        this.cone(p.x - Math.cos(a) * 30, p.y - 24 - Math.sin(a) * 30, col, 210, 0.6, a);
+        this.bloom(p.x, p.y - 24, '#ffffff', 150);
+        this.sparks(p.x, p.y - 20, col, 12, 420);
+        for (let i = 0; i < 4; i++) this.view.ghosts.push({ x: p.x, y: p.y, idx: p.idx, t: 0.24 + i * 0.03 });
+        if (mine(e.p)) {
+          this.view.punch(0.03);
+          this.view.shake(3, 0.16);
+        }
+        break;
+      }
+      case 'slide': {
+        const p = P(e.p);
+        if (!p) break;
+        const a = Math.atan2(p.slideDy, p.slideDx);
+        this.ring(p.x, p.y + 4, '#ffffff', 64, 0.24, 0.6);
+        this.dust(p.x, p.y + 8, a + Math.PI, 9);
+        break;
+      }
+      case 'fly': {
+        const p = P(e.p);
+        if (!p) break;
+        const col = heroCol(p.hero),
+          k = e.fast ? 1.5 : 1;
+        this.alt = 0;
+        this.ring(p.x, p.y, '#ffffff', 90 * k, 0.4, 0.6);
+        this.ring(p.x, p.y, col, 150 * k, 0.55, 0.6);
+        this.add({ x: p.x, y: p.y, life: 0.42, size: 84 * k, col, kind: 'rise' });
+        this.dust(p.x, p.y + 6, 0, 7);
+        this.dust(p.x, p.y + 6, Math.PI, 7);
+        if (mine(e.p)) this.view.shake(2 * k, 0.14);
+        break;
+      }
+      case 'land': {
+        const p = P(e.p);
+        if (!p) break;
+        this.ring(p.x, p.y + 4, TEAM_COL(p.team, cb), 84, 0.32, 0.6);
+        this.dust(p.x, p.y + 8, 0, 6);
+        this.dust(p.x, p.y + 8, Math.PI, 6);
+        break;
+      }
+      case 'dive': {
+        const p = P(e.p);
+        if (!p) break;
+        const a = Math.atan2(p.vy, p.vx);
+        this.cone(p.x, p.y - 24, heroCol(p.hero), 130, 0.35, a);
+        for (let i = 0; i < 5; i++) this.view.ghosts.push({ x: p.x, y: p.y, idx: p.idx, t: 0.2 + i * 0.03 });
+        break;
+      }
+      case 'slam': {
+        const p = P(e.p);
+        if (!p) break;
+        const col = heroCol(p.hero);
+        this.alt = 0;
+        this.view.actors.slammed(p);
+        this.add({ x: p.x, y: p.y + 4, life: 1.3, size: 120, col, kind: 'crack', rot: p.x % TAU });
+        this.ring(p.x, p.y + 4, '#ffffff', 135, 0.34, 0.7);
+        this.ring(p.x, p.y + 4, col, 190, 0.5, 0.7);
+        this.accent(p, 'ground', p.x, p.y + 4, 240, 0.55);
+        this.sparks(p.x, p.y, '#ffffff', 16, 520);
+        for (let i = 0; i < 6; i++) this.dust(p.x, p.y + 8, (i / 6) * TAU, 4);
+        this.view.shake(e.n > 0 ? 10 : 6, 0.3);
+        if (e.n > 0) this.word(p.x, p.y - 190, e.n > 1 ? `SLAM ×${e.n}` : 'SLAM', col, 38);
+        break;
+      }
+      case 'ko': {
+        const p = P(e.p),
+          q = P(e.on);
+        if (!p || !q) break;
+        const col = heroCol(p.hero),
+          a = Math.atan2(q.vy, q.vx);
+        this.alt = q.alt;
+        this.add({ x: q.x, y: q.y - 24, life: 0.6, size: 260, col, kind: 'burst' });
+        this.cone(q.x, q.y - 24, '#ffffff', 190, 0.4, a);
+        this.ring(q.x, q.y, '#ffffff', 230, 0.45, 0.75);
+        this.accent(p, 'heavy', q.x, q.y - 24, 260, 0.5, a);
+        this.sparks(q.x, q.y - 20, col, 22, 700);
+        this.word(q.x, q.y - 160, 'KNOCKOUT', '#ffffff', mine(e.p) || mine(e.on) ? 46 : 32);
+        this.view.shake(mine(e.p) || mine(e.on) ? 11 : 5, 0.34);
+        this.view.stage.rouse(0.75, col);
+        break;
+      }
+      case 'crash': {
+        const p = P(e.p),
+          q = P(e.on);
+        if (!p || !q) break;
+        const x = (p.x + q.x) / 2,
+          y = (p.y + q.y) / 2 - 20;
+        this.word(x, y - 130, 'CRASH', '#ffffff', 42);
+        this.add({ x, y, life: 0.5, size: 230, col: '#ffffff', kind: 'burst' });
+        this.ring(x, y, TEAM_COL(p.team, cb), 190, 0.45);
+        this.ring(x, y, TEAM_COL(q.team, cb), 240, 0.55);
+        this.sparks(x, y, '#ffffff', 20, 640);
+        this.view.shake(8, 0.28);
+        break;
+      }
+      case 'corerise':
+        this.alt = 0;
+        this.add({ x: e.x, y: e.y, life: 0.6, size: 92, col: '#ffd36a', kind: 'rise' });
+        this.ring(e.x, e.y, '#ffd36a', 120, 0.45, 0.6);
+        break;
+      case 'coreland':
+        this.alt = 0;
+        this.view.squash = 1;
+        this.ring(e.x, e.y + 6, '#ffffff', 96, 0.3, 0.6);
+        this.ring(e.x, e.y + 6, '#ffd36a', 150, 0.45, 0.6);
+        this.dust(e.x, e.y + 8, 0, 6);
+        this.dust(e.x, e.y + 8, Math.PI, 6);
+        this.view.shake(3, 0.14);
+        break;
+      case 'launchpad': {
+        const d = PADS[e.pad];
+        if (!d) break;
+        this.alt = 0;
+        this.add({ x: d.x, y: d.y, life: 0.7, size: 130, col: '#8fe6ff', kind: 'rise' });
+        this.ring(d.x, d.y, '#ffffff', 110, 0.35, 0.7);
+        this.ring(d.x, d.y, '#8fe6ff', 190, 0.55, 0.7);
+        this.sparks(d.x, d.y, '#d8f7ff', 16, 380);
+        break;
+      }
+      case 'trick': {
+        const p = P(e.p),
+          id = TRICKS[e.trick];
+        if (!p || !id) break;
+        this.trickFx(p, id, core);
         break;
       }
       case 'pass': {
@@ -269,6 +405,61 @@ export class ArenaFx {
       default:
         break;
     }
+  }
+  /** each trick leaves its own mark where it happened; the name of your own is on the HUD */
+  private trickFx(p: PV, id: (typeof TRICKS)[number], core: Pt) {
+    const col = p.form > 0 ? formColour(formIdOf(p.hero, p.form)!) : heroCol(p.hero),
+      a = Math.atan2(p.aimY, p.aimX);
+    if (id === 'perfect') {
+      this.star(core.x, core.y, '#ffffff', 150);
+      this.cone(core.x, core.y, '#fff1b8', 120, 0.4, a);
+    } else if (id === 'cancel' || id === 'wallkick') {
+      const v = Math.atan2(p.vy, p.vx);
+      for (let i = 0; i < 3; i++)
+        this.cone(p.x - Math.cos(v) * i * 34, p.y - 22 - Math.sin(v) * i * 34, i ? col : '#ffffff', 96 + i * 34, 0.3 + i * 0.1, v);
+      this.star(p.x, p.y - 22, col, 120);
+    } else if (id === 'snatch') this.star(core.x, core.y, '#6ee8ff', 130);
+    else if (id === 'ground') {
+      this.add({ x: p.x, y: p.y + 4, life: 1, size: 110, col, kind: 'crack', rot: 1 });
+      this.ring(p.x, p.y, '#ffffff', 210, 0.5, 0.7);
+      this.star(p.x, p.y - 30, '#ffffff', 200);
+    } else if (id === 'dribble' || id === 'reset') {
+      this.ring(p.x, p.y - 30, '#6ee8ff', 96, 0.4);
+      this.ring(p.x, p.y - 30, '#ffffff', 62, 0.3);
+      this.star(core.x, core.y, '#6ee8ff', 110);
+    } else if (id === 'double') {
+      this.star(core.x, core.y, col, 190);
+      this.ring(core.x, core.y, col, 170, 0.5);
+    } else if (id === 'meteor') {
+      this.star(core.x, core.y, '#ffffff', 260);
+      this.add({ x: core.x, y: core.y, life: 0.6, size: 290, col, kind: 'burst' });
+      this.cone(core.x, core.y, col, 230, 0.5, a);
+      this.view.shake(13, 0.4);
+      this.view.stage.rouse(0.9, col);
+    } else if (id === 'launch') this.star(p.x, p.y - 30, '#8fe6ff', 130);
+  }
+  /** a sharp four-pointed glint */
+  private star(x: number, y: number, col: string, size: number) {
+    this.add({ x, y, life: 0.34, size, col, kind: 'star' });
+  }
+  private cone(x: number, y: number, col: string, size: number, life: number, rot: number) {
+    this.add({ x, y, life, size, col, kind: 'cone', rot });
+  }
+  /** sparks thrown up behind a slide */
+  grind(p: PV, a: number) {
+    if (this.view.opts.reducedFx || Math.random() < 0.35) return;
+    const q = a + Math.PI + (Math.random() - 0.5) * 0.9,
+      v = 180 + Math.random() * 260;
+    this.add({
+      x: p.x - Math.cos(a) * 14,
+      y: p.y + 8,
+      vx: Math.cos(q) * v,
+      vy: Math.sin(q) * v - 60,
+      life: 0.18 + Math.random() * 0.2,
+      size: 2 + Math.random() * 2,
+      col: Math.random() < 0.5 ? '#ffffff' : '#ffd98a',
+      kind: 'spark',
+    });
   }
   /** a strike meets the core: a flash at the contact, a crescent of the swing and sparks thrown along the shot */
   private impact(p: PV, kind: number, core: Pt, speed: number, heat?: string) {
@@ -308,12 +499,13 @@ export class ArenaFx {
       this.view.stage.rouse(0.25, heat);
     }
     if (volley) this.word(core.x, core.y - 96, 'VOLLEY', col, 34);
+    const own = this.view.opts.localSeats.includes(p.idx);
     if (kind === STRIKE_KIND.flip) {
-      this.word(core.x, core.y - 96, 'FLICK', col, 34);
+      if (!own) this.word(core.x, core.y - 96, 'FLICK', col, 34);
       this.dust(core.x, core.y + 8, a + Math.PI, 12);
     }
     if (kind === STRIKE_KIND.spike) {
-      this.word(core.x, core.y - 110, 'SPIKE', col, 42);
+      if (!own) this.word(core.x, core.y - 110, 'SPIKE', col, 42);
       this.ring(core.x, core.y + 10, '#ffffff', 200, 0.45);
       this.add({ x: core.x, y: core.y, life: 0.45, size: 190, col, kind: 'burst' });
       this.dust(core.x, core.y + 10, a, 16);
@@ -321,7 +513,7 @@ export class ArenaFx {
     }
     if (pass) return;
     this.view.shake(2 + 6 * power, 0.12 + 0.12 * power);
-    if (!this.view.opts.localSeats.includes(p.idx)) return;
+    if (!own) return;
     this.view.punch(0.02 + 0.05 * power);
     // a hard shot of your own shows its pace
     if (speed > 1000) this.word(core.x, core.y - 70, `${Math.round(speed / 10)} km/h`, '#ffffff', 26 + 10 * power);
@@ -338,13 +530,16 @@ export class ArenaFx {
       grow: k,
     });
   }
-  private goalFx(team: Team) {
+  private goalFx(team: Team, sky: boolean) {
     const gx = team === 0 ? FIELD.w : 0,
       gy = FIELD.h / 2,
       col = TEAM_COL(team, this.view.opts.colorblind),
       d = team === 0 ? -1 : 1;
     this.view.goalAt = 0;
     this.view.goalSide = team;
+    this.view.goalSky = sky;
+    this.alt = sky ? 1 : 0;
+    if (sky) this.view.sky.goal(team);
     this.view.stage.goal(team, col);
     this.add({ x: gx, y: gy, life: 1.1, size: 560, col, kind: 'burst' });
     this.ring(gx, gy, '#ffffff', 280, 0.9);
@@ -368,7 +563,7 @@ export class ArenaFx {
     if (!this.view.opts.reducedMotion)
       for (let i = 0; i < 90; i++)
         this.add({
-          x: gx + d * Math.random() * 760,
+          x: gx + d * Math.random() * 1000,
           y: -260 - Math.random() * 320,
           vx: (Math.random() - 0.5) * 90,
           vy: 210 + Math.random() * 190,
@@ -382,7 +577,7 @@ export class ArenaFx {
   private awaken(p: PV) {
     const id = formIdOf(p.hero, p.form),
       col = id ? formColour(id) : heroCol(p.hero);
-    this.view.rises.push({ idx: p.idx, t: 0, col, hot: '#ffffff', tier: Math.max(1, p.form), landed: false, x: p.x, y: p.y });
+    this.view.rises.push({ idx: p.idx, t: 0, col, hot: '#ffffff', tier: Math.max(1, p.form), landed: false, x: p.x, y: p.y, alt: p.alt });
     this.warmHero(p.hero, p.form);
     this.accent(p, 'gather', p.x, p.y - 40, 300, 0.4);
     if (this.view.opts.reducedFx) return;
@@ -407,6 +602,7 @@ export class ArenaFx {
     if (p) {
       r.x = p.x;
       r.y = p.y;
+      this.alt = p.alt;
       this.accent(p, 'ground', r.x, r.y + 4, 360, 0.9);
       this.accent(p, 'finish', r.x, r.y - 50, 300, 0.7);
     }
@@ -481,11 +677,11 @@ export class ArenaFx {
     const k = `${hero}:${form}`;
     if (this.warm.has(k)) return;
     this.warm.add(k);
-    warmWear(hero);
+    warmWear(hero, this.view.opts.regalia);
     for (const key of beatKeys(hero, [form, form + 1])) void loadImg(`${ASSET_BASE}${coreUrl(key)}`);
   }
   add(p: Partial<Particle> & Pick<Particle, 'x' | 'y' | 'life' | 'size' | 'col' | 'kind'>) {
-    this.view.parts.push({ vx: 0, vy: 0, rot: 0, grow: 1, flat: 1, max: p.life, ...p });
+    this.view.parts.push({ alt: this.alt, vx: 0, vy: 0, rot: 0, grow: 1, flat: 1, max: p.life, ...p });
   }
   private ring(x: number, y: number, col: string, size: number, life: number, flat = 1) {
     this.add({ x, y, life, size, col, kind: 'ring', flat });
@@ -539,15 +735,20 @@ export class ArenaFx {
       });
     }
   }
-  drawRises(b: Brush) {
+  drawRises(b: Brush, sky: boolean) {
     const c = b.c,
       keep: Rise[] = [];
     for (const r of this.view.rises) {
       const p = this.view.rv?.players.find(q => q.idx === r.idx);
+      if (r.alt >= 0.5 !== sky) {
+        keep.push(r);
+        continue;
+      }
       if (p && r.t < 0.5) {
         r.x = p.x;
         r.y = p.y;
       }
+      this.view.lift(b, r.alt);
       r.t += b.dt;
       if (!r.landed && r.t >= 0.32) {
         r.landed = true;
@@ -596,126 +797,7 @@ export class ArenaFx {
     }
     this.view.rises = keep;
   }
-  drawFx(b: Brush) {
-    const { c, dt, px } = b,
-      keep: Particle[] = [];
-    for (const p of this.view.parts) {
-      p.life -= dt;
-      if (p.life <= 0) continue;
-      keep.push(p);
-      const u = 1 - p.life / p.max;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      c.save();
-      switch (p.kind) {
-        case 'ring':
-          c.globalCompositeOperation = 'lighter';
-          c.globalAlpha = (1 - u) ** 1.4;
-          c.beginPath();
-          {
-            const r = p.size * (0.2 + 0.8 * (1 - (1 - u) ** 2.4));
-            c.ellipse(p.x, p.y, r, r * p.flat, 0, 0, TAU);
-          }
-          glowLine(c, Math.max(px * 1.4, 7 * (1 - u)), p.col);
-          break;
-        case 'bloom':
-          light(c, p.x, p.y, p.size * (0.7 + u * 0.5), p.col, (1 - u) * 0.85);
-          break;
-        case 'img':
-          if (p.img) {
-            const w = p.size * (p.grow < 0 ? 1.5 - u * 1.1 : 0.55 + 0.45 * (1 - (1 - u) ** 3)),
-              h = w * (p.img.height / Math.max(1, p.img.width)) * p.flat;
-            c.globalCompositeOperation = 'lighter';
-            c.globalAlpha = Math.min(1, (1 - u) * 1.4) * 0.92;
-            c.translate(p.x, p.y);
-            if (p.rot && p.flat === 1) c.rotate(p.rot);
-            c.drawImage(p.img, -w / 2, -h / 2, w, h);
-          }
-          break;
-        case 'burst':
-          if (this.view.imgs.burst) {
-            const r = p.size * (0.4 + u * 0.9);
-            c.globalCompositeOperation = 'lighter';
-            c.globalAlpha = (1 - u) * 0.75;
-            c.drawImage(this.view.imgs.burst, p.x - r, p.y - r, r * 2, r * 2);
-          }
-          break;
-        case 'slash': {
-          const r = p.size,
-            sweep = 1.05 * (0.5 + 0.5 * p.grow),
-            open = Math.min(1, u * 3);
-          c.globalCompositeOperation = 'lighter';
-          c.translate(p.x, p.y);
-          c.scale(1, 0.86);
-          c.rotate(p.rot);
-          c.globalAlpha = (1 - u) * (0.35 + 0.65 * p.grow);
-          c.fillStyle = p.col;
-          c.beginPath();
-          c.arc(0, 0, r, -sweep, -sweep + sweep * 2 * open);
-          c.arc(-r * 0.28, 0, r * 0.92, -sweep * 0.86 + sweep * 1.72 * open, -sweep * 0.86, true);
-          c.closePath();
-          c.fill();
-          c.strokeStyle = '#ffffff';
-          c.lineWidth = 3.5;
-          c.beginPath();
-          c.arc(0, 0, r, -sweep * 0.8, -sweep * 0.8 + sweep * 1.6 * open);
-          c.stroke();
-          break;
-        }
-        case 'conf':
-          p.vx += Math.sin(this.view.clock * 3 + p.rot) * 90 * dt;
-          c.globalAlpha = Math.min(1, (1 - u) * 3);
-          c.translate(p.x, p.y);
-          c.rotate(p.rot + u * 9);
-          c.scale(1, Math.cos(u * 16 + p.rot));
-          c.fillStyle = p.col;
-          c.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-          break;
-        case 'dust':
-          p.vx *= 0.93;
-          p.vy *= 0.93;
-          c.globalAlpha = (1 - u) * 0.2;
-          c.fillStyle = p.col;
-          c.beginPath();
-          c.ellipse(p.x, p.y, p.size * (0.6 + u), p.size * (0.4 + u * 0.6), 0, 0, TAU);
-          c.fill();
-          break;
-        case 'word': {
-          const pop = b.calm ? 1 : u < 0.12 ? 0.6 + (u / 0.12) * 0.55 : 1.15 - Math.min(0.15, (u - 0.12) * 1.2),
-            z = Math.max(p.size, 17 * px);
-          c.globalAlpha = Math.min(1, (1 - u) * 2.6);
-          c.translate(p.x, p.y);
-          c.transform(pop, 0, -0.2 * pop, pop, 0, 0);
-          c.font = `800 italic ${z}px ${UI_FONT}`;
-          c.textAlign = 'center';
-          c.lineJoin = 'round';
-          c.lineWidth = z * 0.24;
-          c.strokeStyle = 'rgba(4,6,18,0.9)';
-          c.strokeText(p.text ?? '', 0, 0);
-          c.fillStyle = p.col;
-          c.fillText(p.text ?? '', 0, 0);
-          break;
-        }
-        default: {
-          p.vx *= 1 - 4.2 * dt;
-          p.vy *= 1 - 4.2 * dt;
-          const v = Math.hypot(p.vx, p.vy),
-            len = clamp(v * 0.045, p.size, 46),
-            ux = v ? p.vx / v : 1,
-            uy = v ? p.vy / v : 0;
-          c.globalCompositeOperation = 'lighter';
-          c.globalAlpha = Math.min(1, (1 - u) * 1.6);
-          c.strokeStyle = p.col;
-          c.lineCap = 'round';
-          c.lineWidth = Math.max(px, p.size * (1 - u * 0.6));
-          c.beginPath();
-          c.moveTo(p.x, p.y);
-          c.lineTo(p.x - ux * len, p.y - uy * len);
-          c.stroke();
-        }
-      }
-      c.restore();
-    }
-    this.view.parts = keep.length > 600 ? keep.slice(-600) : keep;
+  drawFx(b: Brush, sky: boolean) {
+    drawParticles(this.view, b, sky);
   }
 }

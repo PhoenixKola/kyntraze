@@ -4,7 +4,7 @@ import { Empty } from '../../ui/Frame';
 import { Num } from '../../ui/Num';
 import { HEROES } from '../content/kits';
 import { COSMETICS, COSMETIC_BY_ID, MILESTONES, type CosmeticKind, type Milestone } from '../content/progression';
-import { DRILLS } from '../core/drills';
+import { DRILLS, DRILL_PARTS } from '../core/drills';
 import { SPECIAL_TEXT } from '../core/special';
 import { HERO_IDS } from '../core/types';
 import type { Profile, RecordRow, Settings } from '../save/save';
@@ -121,17 +121,29 @@ function Cabinet({ profile, onPlay }: { profile: Profile; onPlay?: () => void })
         </div>
         <div className="shelf medals">
           <h3>Training medals</h3>
-          <ul>
-            {DRILLS.map((d, i) => {
-              const m = profile.drills[d.id]?.medal ?? 0;
+          <div>
+            {DRILL_PARTS.map(q => {
+              const all = DRILLS.filter(q.has),
+                medal = (id: string) => profile.drills[id]?.medal ?? 0;
               return (
-                <li key={d.id} style={{ '--i': i } as CSSProperties} title={d.name}>
-                  <Medal m={m} />
-                  <small>{d.name}</small>
-                </li>
+                <section key={q.id}>
+                  <h4>
+                    {q.name}
+                    <small>
+                      {all.filter(d => medal(d.id) > 0).length} of {all.length}
+                    </small>
+                  </h4>
+                  <ul>
+                    {all.map((d, i) => (
+                      <li key={d.id} style={{ '--i': i } as CSSProperties} title={d.name}>
+                        <Medal m={medal(d.id)} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               );
             })}
-          </ul>
+          </div>
         </div>
         <div className="shelf sums">
           <dl>

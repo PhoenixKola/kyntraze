@@ -1,6 +1,6 @@
 /** Online match session: sends normalised input at the tick rate, interpolates remote players and the core ~100 ms behind, and predicts only the local player's own movement with a small reconciliation blend. The server stays the only authority for contacts, goals, score and clock. */
 import { Match } from '../core/sim';
-import { DT, HELD, HELD_ALL, NO_INPUT, PRESS, PRESS_ALL, type Input, type MatchCfg } from '../core/types';
+import { DT, FIELD, HELD, HELD_ALL, NO_INPUT, PRESS, PRESS_ALL, type Input, type MatchCfg } from '../core/types';
 import type { MatchResult } from '../core/results';
 import type { ArenaAudio } from '../presentation/audio';
 import type { Device } from '../presentation/input';
@@ -32,7 +32,7 @@ export class NetSession implements Session {
   private acc = 0;
   private lastSend = 0;
   private ghost: Match;
-  private pred: { x: number; y: number; vx: number; vy: number } | null = null;
+  private pred: { x: number; y: number; vx: number; vy: number; alt: number } | null = null;
   private off = { x: 0, y: 0 };
   private recAcc = 0;
   private recN = 0;
@@ -68,6 +68,7 @@ export class NetSession implements Session {
       i => this.roster[i] && { name: this.roster[i].name, team: this.roster[i].team },
       opts.replays,
       false,
+      i => i === start.seat,
     );
     net.handlers = {
       onStart: m => this.onStart(m),
@@ -80,6 +81,9 @@ export class NetSession implements Session {
   }
   get feed() {
     return this.presenter.feed;
+  }
+  get tricks() {
+    return this.presenter.tricks;
   }
   get reel() {
     return this.presenter.reel;
@@ -182,7 +186,6 @@ export class NetSession implements Session {
       bufT: me.bufT,
       charging: me.charging,
       charge: me.charge,
-      heldT: me.charge,
       windT: me.windT,
       contactT: me.contactT,
       abilT: me.abilT,
@@ -199,17 +202,47 @@ export class NetSession implements Session {
       magT: me.magT,
       fakeT: me.fakeT,
       fin: me.fin,
+      heldT: me.heldT,
+      air: me.air,
+      alt: me.alt,
+      airT: me.airT,
+      climb: me.climb,
+      holdT: me.holdT,
+      rush: me.rush,
+      sonic: me.sonic,
+      fadeT: me.fadeT,
+      slideT: me.slideT,
+      slideCd: me.slideCd,
+      slideV: me.slideV,
+      slideDx: me.slideDx,
+      slideDy: me.slideDy,
+      slideAgo: me.slideAgo,
+      wallT: me.wallT,
+      wallX: me.wallX,
+      wallY: me.wallY,
+      ko: me.ko,
+      koImm: me.koImm,
+      resetCd: me.resetCd,
+      recover: me.recover,
+      chain: me.chain,
+      chainSeen: me.chainSeen,
+      chainT: me.chainT,
+      flyPaid: me.flyPaid,
       active: true,
     });
     g.zones = [];
     g.fields = [];
     g.fams = [];
     rv.players.forEach((p, i) => {
-      if (i !== seat) Object.assign(g.players[i], { x: p.x, y: p.y, vx: p.vx, vy: p.vy });
+      if (i !== seat) Object.assign(g.players[i], { x: p.x, y: p.y, vx: p.vx, vy: p.vy, alt: p.alt, air: p.air });
     });
-    Object.assign(g.core, { x: rv.core.x, y: rv.core.y, vx: rv.core.vx, vy: rv.core.vy, z: rv.core.z, holder: rv.core.holder });
+    g.pads.forEach((p, i) => {
+      p.t = rv.pads[i] ?? 0;
+    });
+    const { x, y, vx, vy, z, holder, deck, alt, skyT } = rv.core;
+    Object.assign(g.core, { x, y, vx, vy, z, holder, deck, alt, skyT });
     for (const u of this.unacked) this.stepGhost(u.inp);
-    this.pred = { x: gp.x, y: gp.y, vx: gp.vx, vy: gp.vy };
+    this.pred = { x: gp.x, y: gp.y, vx: gp.vx, vy: gp.vy, alt: gp.alt };
     if (before) {
       const dx = before.x - this.pred.x,
         dy = before.y - this.pred.y,
@@ -232,6 +265,7 @@ export class NetSession implements Session {
       this.pred.y = gp.y;
       this.pred.vx = gp.vx;
       this.pred.vy = gp.vy;
+      this.pred.alt = gp.alt;
     }
   }
   private flush(force = false) {
@@ -330,11 +364,28 @@ export class NetSession implements Session {
               hero: r.hero,
               name: r.name,
               human: r.human,
-              x: 800,
-              y: 450,
+              x: FIELD.w / 2,
+              y: FIELD.h / 2,
+              alt: 0,
             }) as unknown as RView['players'][number],
         ),
-        core: { x: 800, y: 450, vx: 0, vy: 0, spin: 0, z: 0, heat: '', heatP: -1, holder: -1, fin: false, lively: false, loose: false },
+        core: {
+          x: FIELD.w / 2,
+          y: FIELD.h / 2,
+          vx: 0,
+          vy: 0,
+          spin: 0,
+          z: 0,
+          deck: 0,
+          alt: 0,
+          skyT: 0,
+          heat: '',
+          heatP: -1,
+          holder: -1,
+          fin: false,
+          lively: false,
+          loose: false,
+        },
         pads: [],
         zones: [],
         fields: [],
@@ -360,7 +411,14 @@ export class NetSession implements Session {
     this.off.y *= Math.exp(-dt / 0.12);
     if (this.pred && me) {
       const players = rv.players.slice();
-      players[seat] = { ...me, x: this.pred.x + this.off.x, y: this.pred.y + this.off.y, vx: this.pred.vx, vy: this.pred.vy };
+      players[seat] = {
+        ...me,
+        x: this.pred.x + this.off.x,
+        y: this.pred.y + this.off.y,
+        vx: this.pred.vx,
+        vy: this.pred.vy,
+        alt: this.pred.alt,
+      };
       rv = { ...rv, players, phase: latest.phase, phaseT: latest.phaseT, clock: latest.clock, score: latest.score };
     } else if (me) {
       const players = rv.players.slice();

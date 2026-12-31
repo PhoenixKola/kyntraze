@@ -104,7 +104,7 @@ describe('Arena skill moves', () => {
   });
   it('a strike into a wall at an angle comes back faster once, and taking it again is a wall pass', () => {
     const m = live();
-    Object.assign(m.core, { x: 700, y: 760, vx: 600, vy: 700 });
+    Object.assign(m.core, { x: 700, y: 1210, vx: 600, vy: 700 });
     m.touches.push({ p: 0, team: 0, tick: m.tick, kind: 1 });
     let before = 0;
     const evs: Ev[] = [];
@@ -119,7 +119,7 @@ describe('Arena skill moves', () => {
     expect(m.core.bank).toBe(-1);
   });
   it('the predicted path knows about the lively bounce', () => {
-    const end = (lively: boolean) => predictSamples(700, 760, 600, 700, 0.1, 0.6, lively).at(-1)!;
+    const end = (lively: boolean) => predictSamples(700, 1210, 600, 700, 0.1, 0.6, lively).at(-1)!;
     expect(Math.hypot(end(true).vx, end(true).vy)).toBeGreaterThan(Math.hypot(end(false).vx, end(false).vy) * 1.1);
   });
   it('striking out of a dash that began with the core flicks it up and forward; without the core it stays a dash strike', () => {
@@ -164,7 +164,7 @@ describe('Arena skill moves', () => {
       return evs;
     };
     expect(has(meet(), 'clash')).toHaveLength(1);
-    expect(m.core.z).toBeGreaterThan(20);
+    expect(m.core.deck).toBe(1);
     expect(speed(m)).toBeLessThan(200);
     expect(m.core.loose).toBe(true);
     expect(has(step(m, {}, 60), 'over')).toHaveLength(0);

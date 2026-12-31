@@ -127,6 +127,14 @@ export class ArenaAudio {
     this.hiss('sfx', 0.03 + 0.03 * k, 0.3 + 0.35 * k, 5200, 1500);
     if (k > 0.45) this.tone('sfx', 1250, 380, 0.09, 'square', 0.1 * k);
   }
+  /** a bright step up the scale for every new trick in a row, and a full chord when the chain is complete */
+  trick(n: number, full: boolean) {
+    const f = 587 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, n - 1)] / 12);
+    this.tone('sfx', f, f, 0.3, 'triangle', 0.26);
+    this.tone('sfx', f * 2, f * 2, 0.22, 'sine', 0.14, 0.035);
+    if (n > 1) this.tone('sfx', f * 1.5, f * 1.5, 0.26, 'triangle', 0.14, 0.05);
+    if (full) for (const [i, k] of [1, 1.26, 1.5, 2].entries()) this.tone('sfx', f * k, f * k, 0.6, 'triangle', 0.15, 0.09 + i * 0.045);
+  }
   sfx(name: string, v = 1) {
     switch (name) {
       case 'strike':
@@ -198,6 +206,60 @@ export class ArenaAudio {
         break;
       case 'dash':
         this.hiss('sfx', 0.22, 0.4 * v, 600, 3200, 0, 2);
+        break;
+      case 'sonic':
+        this.tone('sfx', 150, 34, 0.5, 'sine', 0.95 * v);
+        this.hiss('sfx', 0.07, 0.7 * v, 7000, 1800);
+        this.hiss('sfx', 0.6, 0.4 * v, 2600, 300, 0.03, 0.8);
+        break;
+      case 'slide':
+        this.hiss('sfx', 0.38, 0.42 * v, 3400, 700, 0, 1.4);
+        this.tone('sfx', 170, 90, 0.2, 'triangle', 0.24 * v);
+        break;
+      case 'fly':
+        this.hiss('sfx', 0.45, 0.4 * v, 380, 2600, 0, 1.6);
+        this.tone('sfx', 130, 390, 0.42, 'triangle', 0.3 * v);
+        break;
+      case 'flyfast':
+        this.hiss('sfx', 0.3, 0.55 * v, 500, 5200, 0, 1.6);
+        this.tone('sfx', 160, 740, 0.26, 'triangle', 0.36 * v);
+        this.tone('sfx', 90, 45, 0.2, 'sine', 0.6 * v);
+        break;
+      case 'land':
+        this.tone('sfx', 130, 55, 0.13, 'sine', 0.5 * v);
+        this.hiss('sfx', 0.1, 0.2 * v, 1100, 400);
+        break;
+      case 'dive':
+        this.tone('sfx', 900, 180, 0.26, 'triangle', 0.28 * v);
+        this.hiss('sfx', 0.26, 0.45 * v, 4200, 900, 0, 1.6);
+        break;
+      case 'slam':
+        this.tone('sfx', 110, 28, 0.5, 'sine', v);
+        this.tone('sfx', 260, 60, 0.18, 'square', 0.2 * v);
+        this.hiss('sfx', 0.32, 0.55 * v, 2200, 260);
+        break;
+      case 'ko':
+        this.tone('sfx', 95, 26, 0.6, 'sine', v);
+        this.tone('sfx', 1500, 240, 0.2, 'square', 0.14 * v);
+        this.hiss('sfx', 0.24, 0.7 * v, 6000, 500);
+        for (const [i, f] of [1568, 1318, 1046].entries()) this.tone('sfx', f, f * 0.97, 0.16, 'sine', 0.14 * v, 0.2 + i * 0.1);
+        break;
+      case 'corerise':
+        this.tone('sfx', 260, 1040, 0.4, 'sine', 0.24 * v);
+        this.tone('sfx', 390, 1560, 0.42, 'triangle', 0.12 * v, 0.04);
+        break;
+      case 'coreland':
+        this.tone('sfx', 210, 62, 0.16, 'sine', 0.55 * v);
+        this.tone('sfx', 740, 520, 0.09, 'triangle', 0.16 * v);
+        break;
+      case 'launchpad':
+        this.tone('sfx', 220, 1320, 0.32, 'triangle', 0.34 * v);
+        this.tone('sfx', 90, 40, 0.24, 'sine', 0.6 * v);
+        this.hiss('sfx', 0.3, 0.4 * v, 700, 6000, 0, 2);
+        break;
+      case 'skygoal':
+        for (const [i, f] of [1046, 1318, 1568, 2093, 2637].entries())
+          this.tone('sfx', f, f * 1.003, 0.9, 'triangle', 0.15 * v, 0.12 + i * 0.07);
         break;
       case 'stagger':
         this.tone('sfx', 180, 80, 0.16, 'square', 0.25 * v);

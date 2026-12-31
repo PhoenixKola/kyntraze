@@ -1,12 +1,14 @@
-/** What lets an athlete get past a rival: lifting the core, striking it in the air, bending a charged shot, winning it with a dash, and the element an awakening gives it. */
+/** What lets an athlete get past a rival: lifting the core, striking it in the air, bending a charged shot, and the element an awakening gives it. */
 import { clamp } from '../../core/Math';
 import { TUNE } from '../content/kits';
 import { attackDir, goalX } from './geometry';
 import type { Match } from './sim';
-import { coreOf, special } from './special';
+import { special } from './special';
 import { gravity } from './tricks';
+import { trick } from './chain';
+import { isUp, level, mouth, moveLevel, sendUp } from './levels';
 import { douse, gain, kindle, noteTouch } from './touch';
-import { CORE_R, DT, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_R, STRIKE_KIND, type CoreS, type PlayerS } from './types';
+import { CORE_R, DT, FIELD, PLAYER_R, STRIKE_KIND, type CoreS, type PlayerS } from './types';
 import { T, aimOf, hyp, unit } from './units';
 
 export const newCore = (x: number, y: number): CoreS => ({
@@ -20,6 +22,11 @@ export const newCore = (x: number, y: number): CoreS => ({
   curveY: 0,
   lastX: x,
   lastY: y,
+  deck: 0,
+  alt: 0,
+  skyT: 0,
+  wallBy: -1,
+  doubles: 0,
   z: 0,
   vz: 0,
   juggle: 0,
@@ -47,28 +54,33 @@ export const heightLoss = (match: Match, p: PlayerS) => {
 export function flick(match: Match, p: PlayerS): boolean {
   const c = match.core;
   if (p.flickCd > 0 || p.abilT > 0 || hyp(c.x - p.x, c.y - p.y) > PLAYER_R + CORE_R + TUNE.flickReach - heightLoss(match, p)) return false;
-  if (c.z > TUNE.flickHigh || (c.z > 0 && c.vz > 0)) return false;
+  if (!level(p, c) || c.z > TUNE.flickHigh || (c.z > 0 && c.vz > 0)) return false;
   const [dx, dy] = hyp(p.inp.mx, p.inp.my) > 0.1 ? unit(p.inp.mx, p.inp.my) : aimOf(p),
     pace = Math.max(TUNE.flickPace, hyp(p.vx, p.vy) + TUNE.flickExtra),
     last = match.touches[match.touches.length - 1],
     again = c.z > 0 && last?.p === p.idx;
   c.vx = dx * pace;
   c.vy = dy * pace;
+  const airborne = c.z > 0 && c.deck === 0;
   c.vz = TUNE.flickLift;
   c.z = Math.max(c.z, 1);
   c.curve = 0;
-  c.juggle = again ? c.juggle + 1 : 1;
+  c.juggle = again || (c.deck === 1 && last?.p === p.idx) ? c.juggle + 1 : 1;
   c.over = [];
   p.flickCd = TUNE.flickCd;
   p.charging = false;
   noteTouch(match, p, 1, pace);
   kindle(match, p);
   match.emit({ t: 'flick', p: p.idx, n: c.juggle });
+  // lifted again while it is still in the air it goes up to the Sky Arena
+  if (airborne) sendUp(match, 0.8);
+  else if (c.deck === 1 && c.juggle % 3 === 0) trick(match, p, 'dribble');
   return true;
 }
 /** Height of the core for one tick, and who it has just been lifted over. */
 export function moveHeight(match: Match) {
   const c = match.core;
+  moveLevel(match);
   if (c.z <= 0 && c.vz <= 0) return;
   c.vz -= TUNE.gravity * special(match).gravity * DT;
   c.z += c.vz * DT;
@@ -76,7 +88,7 @@ export function moveHeight(match: Match) {
     c.z = 0;
     c.vz = c.vz < -TUNE.bounceMin ? -c.vz * TUNE.bounceE : 0;
     if (c.vz === 0) {
-      c.juggle = 0;
+      if (c.deck === 0) c.juggle = 0;
       c.over = [];
     }
     return;
@@ -85,17 +97,18 @@ export function moveHeight(match: Match) {
     by = last && match.players[last.p];
   if (!by || c.loose || !overHead(c.z)) return;
   for (const q of match.players)
-    if (q.active && q.team !== by.team && !c.over.includes(q.idx) && hyp(q.x - c.x, q.y - c.y) < PLAYER_R + 10) {
+    if (q.active && q.team !== by.team && level(q, c) && !c.over.includes(q.idx) && hyp(q.x - c.x, q.y - c.y) < PLAYER_R + 10) {
       c.over.push(q.idx);
       gain(by, TUNE.resOver);
       match.emit({ t: 'over', p: by.idx, over: q.idx });
+      trick(match, by, 'over');
     }
 }
 /** A teammate takes a lob down to their own feet. */
 export function receive(match: Match, p: PlayerS): boolean {
   const c = match.core,
     last = match.touches[match.touches.length - 1];
-  if (last?.team !== p.team || last.p === p.idx || c.vz > 0 || c.loose) return false;
+  if (!level(p, c) || last?.team !== p.team || last.p === p.idx || c.vz > 0 || c.loose) return false;
   const pace = hyp(c.vx - p.vx, c.vy - p.vy);
   c.z = 0;
   c.vz = 0;
@@ -112,7 +125,7 @@ export function bend(match: Match, p: PlayerS, ax: number, ay: number) {
     v = hyp(c.vx, c.vy);
   if (Math.abs(side) < 0.5 || v < 700) return;
   const gx = goalX(p.team === 0 ? 1 : 0),
-    d = clamp(ax * attackDir(p.team) > 0.2 ? (gx - c.x) / ax : 520, 160, 760),
+    d = clamp(ax * attackDir(p.team) > 0.2 ? (gx - c.x) / ax : 620, 160, 900),
     t = -Math.log(Math.max(0.15, 1 - (d * TUNE.coreFriction) / v)) / TUNE.coreFriction,
     a = TUNE.bend * side,
     turn = clamp((a * t) / 2 / v, -0.42, 0.42),
@@ -123,22 +136,6 @@ export function bend(match: Match, p: PlayerS, ax: number, ay: number) {
   c.curveX = -ay * a;
   c.curveY = ax * a;
 }
-/** A dash into the athlete who carries the core knocks it loose. */
-export function tackle(match: Match, a: PlayerS, b: PlayerS) {
-  if (a.team === b.team) return;
-  const [by, on] = a.dashT > 0 ? [a, b] : [b, a];
-  coreOf(match, on);
-  const c = match.core;
-  if (by.dashT <= 0 || on.dashT > 0 || c.holder !== on.idx || c.z > 0) return;
-  c.holder = -1;
-  c.vx = by.dashDx * TUNE.tacklePower;
-  c.vy = by.dashDy * TUNE.tacklePower;
-  c.curve = 0;
-  noteTouch(match, by, 1, TUNE.tacklePower);
-  match.stagger(on, TUNE.tackleStagger, by.dashDx * 160, by.dashDy * 160);
-  match.emit({ t: 'tackle', p: by.idx, on: on.idx });
-}
-
 // ------------------------------------------------------------------ awakening
 /** The awakening itself: rivals close by are thrown back, a loose core comes to you, and you are ready to play at once. */
 export function awakenBurst(match: Match, p: PlayerS) {
@@ -150,13 +147,13 @@ export function awakenBurst(match: Match, p: PlayerS) {
   p.stagger = 0;
   for (const q of match.players) {
     const d = hyp(q.x - p.x, q.y - p.y);
-    if (!q.active || q.team === p.team || d > TUNE.burstR) continue;
+    if (!q.active || q.team === p.team || d > TUNE.burstR || !level(p, q)) continue;
     const [nx, ny] = unit(q.x - p.x, q.y - p.y),
       k = 1 - 0.5 * (d / TUNE.burstR);
     match.stagger(q, TUNE.burstStagger, nx * TUNE.burstPush * k, ny * TUNE.burstPush * k);
   }
   const d = hyp(c.x - p.x, c.y - p.y);
-  if (d > TUNE.burstR || d < PLAYER_R + CORE_R) return;
+  if (d > TUNE.burstR || d < PLAYER_R + CORE_R || !level(p, c)) return;
   const [nx, ny] = unit(p.x - c.x, p.y - c.y),
     v = Math.min(620, d * 3.2);
   c.vx = nx * v;
@@ -168,7 +165,7 @@ export function awakenBurst(match: Match, p: PlayerS) {
 export function passes(match: Match, q: PlayerS): boolean {
   const c = match.core,
     by = match.players[c.heatP];
-  if (c.heatT <= 0 || !by || by.team === q.team) return false;
+  if (c.heatT <= 0 || !by || by.team === q.team || !level(q, c)) return false;
   const v = hyp(c.vx, c.vy);
   if (c.fin && v > 260) {
     if (c.heat === 'kai') match.stagger(q, 0.4, (c.vx / v) * 420, (c.vy / v) * 420);
@@ -210,7 +207,7 @@ export function heatCore(match: Match) {
     for (const q of match.players) {
       if (!q.active || q.team === by.team) continue;
       const d = hyp(q.x - c.x, q.y - c.y);
-      if (d > r) continue;
+      if (d > r || !level(q, c)) continue;
       if (c.heat === 'astra') gravity(c, q, d);
       q.zoneSlow = Math.min(q.zoneSlow, c.heat === 'astra' ? 0.62 : 0.72);
     }
@@ -224,7 +221,8 @@ function guideTo(match: Match, by: PlayerS): [number, number] {
   if ((c.vx * dir) / v > 0.5) {
     const gx = goalX(by.team === 0 ? 1 : 0),
       keeper = match.players.filter(q => q.active && q.team !== by.team).sort((a, b) => Math.abs(a.x - gx) - Math.abs(b.x - gx))[0],
-      y = keeper && keeper.y > FIELD.h / 2 ? GOAL_TOP + 44 : GOAL_BOT - 44;
+      [top, bot] = mouth(isUp(c)),
+      y = keeper && keeper.y > FIELD.h / 2 ? top + 44 : bot - 44;
     return unit(gx - c.x, y - c.y);
   }
   let best: PlayerS | null = null,

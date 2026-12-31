@@ -33,6 +33,7 @@ export interface Settings {
   follow: boolean;
   replays: boolean /** light help with the aim of strikes */;
   aimHelp: boolean;
+  /** the wings, tails and cloaks of the forms on the pitch */ regalia: boolean;
   coreSkin: number;
   trail: number;
   banner: number;
@@ -135,6 +136,7 @@ export const defaultSettings = (): Settings => ({
   follow: true,
   replays: true,
   aimHelp: true,
+  regalia: false,
   coreSkin: 0,
   trail: 0,
   banner: 0,
@@ -219,13 +221,24 @@ function bindings(x: unknown): Bindings {
       if (keys.length) out[a] = keys;
     }
   }
+  if (!r.slide) {
+    // the right mouse button used to pass and now slides; keys the player chose themselves stay as they are
+    const taken = (k: string, but: Action) => (Object.keys(out) as Action[]).some(a => a !== but && !!r[a] && out[a].includes(k)),
+      ping = out.ping.join() === 'KeyC' && !taken('KeyG', 'ping');
+    if (ping) out.ping = ['KeyG'];
+    out.pass = out.pass.filter(k => k !== 'Mouse2');
+    if (out.pass.join() === 'KeyK' || !out.pass.length) {
+      const key = ['KeyC', 'KeyH', 'KeyB', 'KeyT', 'KeyU'].find(k => !taken(k, 'pass'));
+      if (key) out.pass.unshift(key);
+    }
+  }
   // saves from before this action existed may already use its key for something else
-  const late = (['flick', 'magnet'] as const).filter(a => !r[a]),
+  const late = (['flick', 'magnet', 'slide'] as const).filter(a => !r[a]),
     used = new Set((Object.keys(out) as Action[]).filter(a => !(late as readonly Action[]).includes(a)).flatMap(a => out[a]));
   for (const a of late) {
-    const own = DEFAULT_BINDINGS[a][0],
+    const own = DEFAULT_BINDINGS[a].find(k => !k.startsWith('Mouse')) ?? '',
       key = [own, 'KeyV', 'KeyC', 'KeyX', 'KeyB', 'KeyG', 'KeyT', 'KeyZ'].find(k => !used.has(k)) ?? own;
-    out[a] = [key];
+    out[a] = a === 'slide' && !used.has('Mouse2') ? ['Mouse2', key] : [key];
     used.add(key);
   }
   return out;
@@ -260,6 +273,7 @@ export function parseProfile(text: string): { ok: true; profile: Profile } | { o
     follow: bool(s.follow, true),
     replays: bool(s.replays, true),
     aimHelp: bool(s.aimHelp, true),
+    regalia: bool(s.regalia, false),
     coreSkin: Math.round(num(s.coreSkin, 0, 3, 0)),
     trail: Math.round(num(s.trail, 0, 3, 0)),
     banner: Math.round(num(s.banner, 0, 3, 0)),
@@ -324,7 +338,7 @@ export function parseProfile(text: string): { ok: true; profile: Profile } | { o
   for (const id of Array.isArray(r.owned) ? r.owned : []) if (COSMETICS.some(c => c.id === id)) owned.add(id as string);
   for (const m of MILESTONES) if (ms[m.id] !== undefined && m.reward) owned.add(m.reward);
   const drills: Record<string, Medal> = {};
-  for (const [k, v] of Object.entries(rec(r.drills)).slice(0, 20)) {
+  for (const [k, v] of Object.entries(rec(r.drills)).slice(0, 60)) {
     const q = rec(v);
     drills[k.slice(0, 24)] = {
       medal: Math.round(num(q.medal, 0, 3, 0)) as 0 | 1 | 2 | 3,

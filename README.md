@@ -3,7 +3,7 @@
 > **Working title.** Six original games in one living world, for the browser and Windows desktop. This is a **release candidate pending owner sign-off**, not a final release. The title is not trademark-cleared; see [LICENSE-NOTICES.md](LICENSE-NOTICES.md).
 
 ## The games
-
+we56
 **Enter the Nexus** from the title to walk the city and travel to each game through its district, or use **Quick Play** to open one directly.
 
 | Game | What it is | Its save |
@@ -62,6 +62,10 @@ Status and what is still unverified: [B43-STATUS.md](docs/project/B43-STATUS.md)
 ## Extras in Arena and Beasts
 
 - **Arena, special rules** (offline quick matches): low gravity, a heavy core, two cores or everyone awakened.
+- **Arena, two floors:** hold Space to fly. The sky has its own rings, and a goal through one counts 2 points. Slide in the air to dive on whoever stands below.
+- **Arena, supersonic:** boost for about a second without braking. A supersonic hit knocks a rival out for a moment, and a well-timed magnet turns that hit round.
+- **Arena, tricks:** 17 tricks that only good timing gives, such as the slide cancel, the wall kick, the sky dribble and the meteor. Each pays at once, and different ones in a row pay more. 26 drills with medals teach them.
+- **Arena, wings and tails:** forms are drawn without their large pieces on the pitch. An option brings them back.
 - **Arena, goal collection:** keep your goals from the replay and watch them again in the Records, up to 12.
 - **Beasts, Echo Tower:** floor after floor against stronger teams with one team, with a prize every fifth floor. It does not train or cost your own creatures.
 - **Beasts, rare colours:** one wild creature in forty has a different colour.
@@ -70,7 +74,7 @@ Status and what is still unverified: [B43-STATUS.md](docs/project/B43-STATUS.md)
 
 | Game | Keys |
 |---|---|
-| **Arena** | WASD move, mouse aim, left button strike (hold to charge), right button pass, Shift boost, Space dash, **V lift the core** (again to keep it in the air), **X magnet** (hold to pull a free core, press as a shot arrives to send it back), pass while charging to fake, strike during a dash to flick, Q / E abilities, R signature, F awaken and then arm the finisher, C call. All of them are listed in the options. |
+| **Arena** | WASD move, mouse aim, left button strike (hold to charge), **right button slide**, C pass, Shift boost, Space dash, **hold Space to fly**, **V lift the core** (again to keep it in the air), **X magnet** (hold to pull a free core, press as a shot arrives to send it back), pass while charging to fake, strike during a dash to flick, Q / E abilities, R signature, F awaken and then arm the finisher, G call. All of them are listed in the options, and older saves keep the keys you chose yourself. |
 | **Beasts** | 1-4 techniques, B brace, R bind, Q switch, E bag, F flee, L battle log |
 
 ## Fracture Rush

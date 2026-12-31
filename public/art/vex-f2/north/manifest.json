@@ -784,6 +784,38 @@
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "ArSlide": {
+   "sheet": "sheets/vex_north_arslide.png",
+   "frames": 10,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.5,
+   "blender_action": "ArSlide",
+   "events": {},
+   "frame_width": 140,
+   "frame_height": 128,
+   "origin_px": [
+    77.0,
+    126.0
+   ],
+   "source": "art/p03/poses/vex-f2/north (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArDown": {
+   "sheet": "sheets/vex_north_ardown.png",
+   "frames": 24,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 1.2,
+   "blender_action": "ArDown",
+   "events": {},
+   "frame_width": 139,
+   "frame_height": 134,
+   "origin_px": [
+    68.0,
+    132.0
+   ],
+   "source": "art/p03/poses/vex-f2/north (P03 ImageGen key poses, posekit.py)"
   }
  }
 }

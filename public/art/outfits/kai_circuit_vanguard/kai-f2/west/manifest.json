@@ -646,6 +646,38 @@
     138.0
    ],
    "source": "art/p03/poses/kai-f2/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArSlide": {
+   "sheet": "sheets/kai_west_arslide.png",
+   "frames": 10,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.5,
+   "blender_action": "ArSlide",
+   "events": {},
+   "frame_width": 154,
+   "frame_height": 112,
+   "origin_px": [
+    95.0,
+    110.0
+   ],
+   "source": "art/p03/poses/kai-f2/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArDown": {
+   "sheet": "sheets/kai_west_ardown.png",
+   "frames": 24,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 1.2,
+   "blender_action": "ArDown",
+   "events": {},
+   "frame_width": 143,
+   "frame_height": 128,
+   "origin_px": [
+    71.0,
+    126.0
+   ],
+   "source": "art/p03/poses/kai-f2/east (P03 ImageGen key poses, posekit.py)"
   }
  }
 }

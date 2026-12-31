@@ -7,9 +7,11 @@ import { awakenBurst, flick, heatCore, moveHeight } from './flair';
 import { fake, magnet, magnetKey } from './tricks';
 import { kindle, noteTouch } from './touch';
 import { coreOf, eachCore, firstCore, type Ball } from './special';
-import { aimOf, hyp, T, unit } from './units';
+import { aimOf, hyp, T } from './units';
 import { FNV_SEED, fnvStep } from '../../core/random';
 import { HEROES, TUNE, formMods, nextForm } from '../content/kits';
+import { chainTick } from './chain';
+import { airTick, slideSteal, slideTick, sonicTick, startDash, startSlide } from './moves';
 import { PADS, attackDir, slotFor } from './geometry';
 import { Rng } from './rng';
 import * as A from './abilities';
@@ -147,6 +149,33 @@ export class Match {
         fin: 0,
         dashDx: 0,
         dashDy: 0,
+        dashV: 0,
+        air: 0,
+        alt: 0,
+        airT: 0,
+        climb: TUNE.climbTime,
+        holdT: 0,
+        flyPaid: false,
+        rush: 0,
+        sonic: 0,
+        fadeT: 0,
+        slideT: 0,
+        slideCd: 0,
+        slideV: 0,
+        slideDx: dir,
+        slideDy: 0,
+        slideWon: false,
+        slideAgo: 999,
+        wallT: 0,
+        wallX: 0,
+        wallY: 0,
+        ko: 0,
+        koImm: 0,
+        resetCd: 0,
+        sweet: false,
+        chain: 0,
+        chainSeen: 0,
+        chainT: 0,
         recover: 0,
         buf: 0,
         bufT: 0,
@@ -195,7 +224,7 @@ export class Match {
         p.formT = p.formDur;
       }
     });
-    this.pads = PADS.map(p => ({ id: p.id, x: p.x, y: p.y, big: p.big, t: 0 }));
+    this.pads = PADS.map(p => ({ ...p, t: 0 }));
     resetKickoff(this);
     this.phase = 'countdown';
     this.phaseT = T(TUNE.countdown);
@@ -295,6 +324,7 @@ export class Match {
       if (p.active) {
         coreOf(this, p);
         A.tickAction(this, p);
+        slideSteal(this, p);
         contactWindow(this, p);
       }
     A.tickObjects(this);
@@ -333,12 +363,19 @@ export class Match {
     p.recover = dec(p.recover);
     p.stagger = dec(p.stagger);
     p.staggerImm = dec(p.staggerImm);
+    p.koImm = dec(p.koImm);
+    p.slideCd = dec(p.slideCd);
+    p.resetCd = dec(p.resetCd);
+    chainTick(p, dt);
     p.touchCd = dec(p.touchCd);
     p.pingCd = dec(p.pingCd);
     p.abCd[0] = dec(p.abCd[0]);
     p.abCd[1] = dec(p.abCd[1]);
     p.sigCd = dec(p.sigCd);
     p.regenDelay = dec(p.regenDelay);
+    const stoodUp = p.ko === 1;
+    airTick(this, p, M.boostDrain);
+    if (stoodUp) p.stagger = 0;
     p.resBudget = Math.min(8, p.resBudget + TUNE.resCap * dt);
     if (p.formT > 0) {
       p.formT -= 1;
@@ -397,21 +434,10 @@ export class Match {
     }
     for (const [bit, slot] of CASTS) if (press & bit && A.cast(this, p, slot)) done(bit);
     if (press & PRESS.FLICK && p.stagger <= 0 && flick(this, p)) done(PRESS.FLICK);
-    if (press & PRESS.DASH && p.dashCd <= 0 && p.energy >= TUNE.dashCost && p.stagger <= 0 && p.abilT <= 0 && p.dashT <= 0) {
-      done(PRESS.DASH);
-      const [dx, dy] = hyp(i.mx, i.my) > 0.1 ? unit(i.mx, i.my) : [ax, ay];
-      p.dashT = T(TUNE.dashDur);
-      p.dashDx = dx;
-      p.dashDy = dy;
-      p.dashCarry = this.core.holder === p.idx;
-      p.energy -= TUNE.dashCost;
-      p.stats.boostUsed += TUNE.dashCost;
-      p.dashCd = TUNE.dashCd;
-      p.regenDelay = TUNE.regenDelay;
-      this.emit({ t: 'dash', p: p.idx });
-    }
-    const free = p.stagger <= 0 && p.abilT <= 0 && p.windT <= 0 && p.contactT <= 0 && p.strikeCd <= 0,
-      rushing = p.dashT > 0 || p.recover > TUNE.dashRecover - TUNE.dashLate;
+    if (press & PRESS.SLIDE && p.stagger <= 0 && startSlide(this, p)) done(PRESS.SLIDE);
+    if (press & PRESS.DASH && p.stagger <= 0 && startDash(this, p)) done(PRESS.DASH);
+    const free = p.stagger <= 0 && p.abilT <= 0 && p.windT <= 0 && p.contactT <= 0 && p.strikeCd <= 0 && p.air !== 4,
+      rushing = p.dashT > 0 || p.slideT > 0 || p.recover > TUNE.dashRecover - TUNE.dashLate;
     if (p.charging && p.stagger > 0) {
       p.charging = false;
       p.charge = 0;
@@ -420,8 +446,9 @@ export class Match {
       done(PRESS.STRIKE);
       if (rushing) {
         p.windT = 2;
-        p.windKind = STRIKE_KIND.dash;
-        p.strikePower = TUNE.dashPower * M.strike;
+        const low = p.slideT > 0;
+        p.windKind = low ? STRIKE_KIND.slide : STRIKE_KIND.dash;
+        p.strikePower = (low ? TUNE.slidePower : TUNE.dashPower) * M.strike;
         p.strikeCd = TUNE.strikeCd;
         p.strikeArc = TUNE.dashArc;
         p.charge = 0;
@@ -455,34 +482,41 @@ export class Match {
       p.contactHit = false;
     }
     const moving = hyp(i.mx, i.my) > 0.1;
-    p.boosting = !!(i.held & HELD.BOOST) && moving && p.energy > 0 && p.stagger <= 0 && p.dashT <= 0;
-    if (p.boosting) {
-      const use = TUNE.drain * M.boostDrain * dt;
+    p.boosting = !!(i.held & HELD.BOOST) && moving && p.energy > 0 && p.stagger <= 0 && p.dashT <= 0 && p.slideT <= 0 && p.air !== 4;
+    sonicTick(this, p, M.speed);
+    if (p.boosting && p.air === 0) {
+      const use = TUNE.drain * (p.sonic > 0 ? TUNE.sonicDrain : 1) * M.boostDrain * dt;
       p.energy = Math.max(0, p.energy - use);
       p.stats.boostUsed += use;
       p.regenDelay = TUNE.regenDelay;
     } else if (p.magT > 0) p.energy = Math.max(0, p.energy - TUNE.magnetDrain * dt);
-    else if (p.regenDelay <= 0) p.energy = Math.min(TUNE.energyMax, p.energy + TUNE.regen * dt);
+    else if (p.regenDelay <= 0 && p.air === 0) p.energy = Math.min(TUNE.energyMax, p.energy + TUNE.regen * dt);
     p.lowEnergy = p.energy < 20;
     if (p.dashT > 0) {
       p.dashT--;
-      p.vx = p.dashDx * TUNE.dashSpeed * M.speed;
-      p.vy = p.dashDy * TUNE.dashSpeed * M.speed;
-      if (p.dashT === 0) p.recover = TUNE.dashRecover;
+      p.vx = p.dashDx * p.dashV;
+      p.vy = p.dashDy * p.dashV;
+      if (p.dashT === 0 && p.sonic <= 0 && p.air === 0) p.recover = TUNE.dashRecover;
       return;
     }
-    if (p.abilT > 0) return;
+    if (p.abilT > 0 || p.air === 4) return;
+    if (p.slideT > 0) {
+      slideTick(p);
+      return;
+    }
     const lunge = lungeAt(this, p);
     if (lunge) {
       p.vx = lunge[0] * TUNE.lungeSpeed;
       p.vy = lunge[1] * TUNE.lungeSpeed;
       return;
     }
+    const fast = p.sonic > 0,
+      flying = p.air > 0;
     let maxS =
-      (p.boosting ? TUNE.boostSpeed : TUNE.baseSpeed) *
+      (fast ? TUNE.sonicSpeed : flying ? (p.boosting ? TUNE.flyFast : TUNE.flySpeed) : p.boosting ? TUNE.boostSpeed : TUNE.baseSpeed) *
       M.speed *
       p.zoneSlow *
-      (p.charging ? (i.held & HELD.HELP ? TUNE.chargeSlowHelp : TUNE.chargeSlow) : 1) *
+      (p.charging ? (fast ? 0.92 : i.held & HELD.HELP ? TUNE.chargeSlowHelp : TUNE.chargeSlow) : 1) *
       (p.recover > 0 ? 0.55 : 1) *
       (p.magT > 0 ? TUNE.magnetSlow : 1) *
       (p.fakeT > 0 ? TUNE.fakeSpeed : 1);
@@ -493,7 +527,18 @@ export class Match {
       ddy = dy - p.vy,
       dl = hyp(ddx, ddy),
       accelerating = hyp(dx, dy) > hyp(p.vx, p.vy) * 0.95 && maxS > 0;
-    const step = (p.stagger > 0 ? TUNE.decel * 0.3 : accelerating ? (p.boosting ? TUNE.boostAccel : TUNE.accel) : TUNE.decel) * dt;
+    const step =
+      (p.stagger > 0
+        ? TUNE.decel * 0.3
+        : fast
+          ? TUNE.sonicAccel
+          : flying
+            ? TUNE.flyAccel
+            : accelerating
+              ? p.boosting
+                ? TUNE.boostAccel
+                : TUNE.accel
+              : TUNE.decel) * dt;
     if (dl <= step) {
       p.vx = dx;
       p.vy = dy;
@@ -502,7 +547,7 @@ export class Match {
       p.vy += (ddy / dl) * step;
     }
     const sp = hyp(p.vx, p.vy),
-      cap = maxS * 1.0001;
+      cap = p.fadeT > 0 || flying ? Math.max(maxS, sp - 2200 * dt) : maxS * 1.0001;
     if (sp > cap && p.stagger <= 0) {
       p.vx *= cap / sp;
       p.vy *= cap / sp;
@@ -530,9 +575,9 @@ export class Match {
     if (!p) return;
     noteTouch(this, p, 1, hyp(this.core.vx, this.core.vy));
   }
-  stagger(q: PlayerS, dur: number, px: number, py: number) {
+  stagger(q: PlayerS, dur: number, px: number, py: number, most: number = TUNE.staggerMax) {
     if (q.staggerImm > 0 || q.dashT > 0) return;
-    q.stagger = Math.min(TUNE.staggerMax, dur);
+    q.stagger = Math.min(most, dur);
     q.staggerImm = TUNE.staggerImm + q.stagger;
     q.vx += px;
     q.vy += py;
@@ -540,6 +585,7 @@ export class Match {
     q.windT = 0;
     q.contactT = 0;
     q.abilT = 0;
+    q.slideT = 0;
     this.emit({ t: 'stagger', p: q.idx });
   }
   private resonanceTick() {
@@ -548,7 +594,7 @@ export class Match {
       coreOf(this, p);
       const c = this.core;
       let g = TUNE.resPassive * DT;
-      if (hyp(p.vx, p.vy) > 150 && hyp(p.x - c.x, p.y - c.y) < 450) g += TUNE.resNear * DT;
+      if (hyp(p.vx, p.vy) > 150 && hyp(p.x - c.x, p.y - c.y) < TUNE.resRange) g += TUNE.resNear * DT;
       p.resonance = Math.min(100, p.resonance + g);
     }
   }
@@ -568,6 +614,7 @@ export class Match {
     mix(this.core.vx);
     mix(this.core.vy);
     mix(this.core.z);
+    mix(this.core.alt);
     if (this.spare) {
       mix(this.spare.core.x);
       mix(this.spare.core.y);
@@ -579,6 +626,7 @@ export class Match {
       mix(p.vy);
       mix(p.energy);
       mix(p.resonance);
+      mix(p.alt);
     }
     return h >>> 0;
   }

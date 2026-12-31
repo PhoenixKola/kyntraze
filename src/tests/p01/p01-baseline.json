@@ -390,13 +390,13 @@
   "convergence": ["7:0085e77b:0f06316d:23", "8:ee1ebbbf:29fae4dd:23"],
   "beasts": ["5:6:8fff6c86", "6:10:a3c9f063"],
   "arena": [
-    "3v3:600:live:81c9cfff",
-    "3v3:1200:countdown:94486ef9",
-    "3v3:1800:live:2198ee46",
-    "3v3:2400:live:8d1414f2",
-    "1v1:600:live:4283cb7",
-    "1v1:1200:live:8ae5790d",
-    "1v1:1800:live:8239bf35",
-    "1v1:2400:live:13df313"
+    "3v3:600:live:5859709d",
+    "3v3:1200:live:f5827388",
+    "3v3:1800:live:f1a290f0",
+    "3v3:2400:live:89932ee8",
+    "1v1:600:live:64f34e1",
+    "1v1:1200:live:3bde2db6",
+    "1v1:1800:live:a0e696bc",
+    "1v1:2400:live:cd539ae1"
   ]
 }

@@ -1,5 +1,5 @@
 /** Everything the match is played on: the stands and their crowd, the painted floor with its lines, the goals and the boost pads. Drawn in field units. */
-import { PADS } from '../core/geometry';
+import { FUEL_PADS, LAUNCH_PADS } from '../core/geometry';
 import { TUNE } from '../content/kits';
 import { FIELD, GOAL_BOT, GOAL_TOP, type Team } from '../core/types';
 import type { ArenaImages } from './assets';
@@ -69,7 +69,7 @@ export class Stage {
     const key = cols.join();
     if (this.made === key) return;
     this.made = key;
-    const K = 1.25,
+    const K = 1.1,
       f = document.createElement('canvas');
     f.width = W * K;
     f.height = H * K;
@@ -81,7 +81,7 @@ export class Stage {
     g.fillStyle = '#141a2c';
     g.fillRect(0, 0, W, H);
     if (this.imgs.pitch) g.drawImage(this.imgs.pitch, 0, 0, W, H);
-    const m = g.createRadialGradient(W / 2, MID, 0, W / 2, MID, 330);
+    const m = g.createRadialGradient(W / 2, MID, 0, W / 2, MID, 480);
     m.addColorStop(0, 'rgba(5,8,22,0.62)');
     m.addColorStop(0.6, 'rgba(5,8,22,0.42)');
     m.addColorStop(1, 'rgba(5,8,22,0)');
@@ -90,27 +90,27 @@ export class Stage {
     for (const t of [0, 1] as const) {
       const x = t ? W : 0,
         d = t ? -1 : 1,
-        e = g.createLinearGradient(x, 0, x + d * 520, 0);
+        e = g.createLinearGradient(x, 0, x + d * 760, 0);
       e.addColorStop(0, `${cols[t]}4d`);
       e.addColorStop(0.45, `${cols[t]}1f`);
       e.addColorStop(1, `${cols[t]}00`);
       g.fillStyle = e;
-      g.fillRect(t ? W - 520 : 0, 0, 520, H);
+      g.fillRect(t ? W - 760 : 0, 0, 760, H);
       g.strokeStyle = cols[t];
       g.globalAlpha = 0.6;
       g.lineWidth = 4;
       g.beginPath();
-      g.arc(x, MID, 215, 0, TAU);
+      g.arc(x, MID, 300, 0, TAU);
       g.stroke();
       g.globalAlpha = 0.22;
       g.lineWidth = 2;
       g.beginPath();
-      g.arc(x, MID, 235, 0, TAU);
+      g.arc(x, MID, 324, 0, TAU);
       g.stroke();
       g.globalAlpha = 1;
-      for (const y of [150, 750]) {
+      for (const y of [225, H - 225]) {
         g.save();
-        g.translate(x + d * 250, y);
+        g.translate(x + d * 370, y);
         g.scale(d, 1);
         g.strokeStyle = cols[t];
         g.globalAlpha = 0.2;
@@ -130,14 +130,14 @@ export class Stage {
     g.lineWidth = 3.5;
     g.beginPath();
     g.moveTo(W / 2, 0);
-    g.lineTo(W / 2, MID - 118);
-    g.moveTo(W / 2, MID + 118);
+    g.lineTo(W / 2, MID - 165);
+    g.moveTo(W / 2, MID + 165);
     g.lineTo(W / 2, H);
     g.stroke();
     g.beginPath();
-    g.arc(W / 2, MID, 118, 0, TAU);
+    g.arc(W / 2, MID, 165, 0, TAU);
     g.stroke();
-    const v = g.createRadialGradient(W / 2, MID, 380, W / 2, MID, 980);
+    const v = g.createRadialGradient(W / 2, MID, 560, W / 2, MID, 1460);
     v.addColorStop(0, 'rgba(4,6,16,0)');
     v.addColorStop(1, 'rgba(4,6,16,0.5)');
     g.fillStyle = v;
@@ -175,6 +175,7 @@ export class Stage {
     this.drawRim(b);
     for (const t of [0, 1] as const) this.drawGoal(b, t, cols[t]);
     this.drawPads(b, pads);
+    this.drawLaunch(b, pads);
   }
   private drawStands(b: Brush) {
     const c = b.c,
@@ -191,7 +192,6 @@ export class Stage {
       y = -y0 * h;
     for (let j = -1; j <= 1; j++)
       for (let i = -1; i <= 1; i++) {
-        if (j && i) continue;
         c.save();
         c.translate(x + i * w + (i ? w : 0), y + j * h + (j ? h : 0));
         c.scale(i ? -1 : 1, j ? -1 : 1);
@@ -292,7 +292,7 @@ export class Stage {
       k = FIELD.goalW / (ART.bot - ART.top),
       h = this.hitT[t],
       jolt = h < 1.2 && !b.calm ? Math.sin(h * 26) * Math.exp(-h * 4) * 0.16 : 0;
-    light(c, x, MID, 250, col, 0.24 + (h < 1.6 ? (1 - h / 1.6) * 0.7 : 0), 0.8);
+    light(c, x, MID, 320, col, 0.24 + (h < 1.6 ? (1 - h / 1.6) * 0.7 : 0), 0.8);
     c.save();
     c.translate(x, 0);
     c.scale(t ? 1 : -1, 1);
@@ -306,7 +306,7 @@ export class Stage {
       c.globalAlpha = (1 - h / 1.1) * 0.8;
       c.strokeStyle = '#ffffff';
       for (let i = 0; i < 3; i++) {
-        const r = (h * 210 + i * 26) % 130;
+        const r = (h * 290 + i * 36) % 180;
         c.lineWidth = 3;
         c.beginPath();
         c.ellipse(46, MID, r * 0.42, r, 0, 0, TAU);
@@ -324,12 +324,50 @@ export class Stage {
     c.stroke();
     c.restore();
   }
+  /** the pads that throw a rolling core, and whoever arrives with it, into the Sky Arena */
+  private drawLaunch(b: Brush, pads: readonly number[]) {
+    const c = b.c,
+      im = this.imgs.pad,
+      r = TUNE.launchR * 1.32;
+    for (const p of LAUNCH_PADS) {
+      const left = pads[p.id] ?? 0,
+        on = left <= 0;
+      if (on) light(c, p.x, p.y, r * 2.2, '#8fe6ff', b.calm ? 0.4 : 0.36 + 0.1 * Math.sin(b.now * 3 + p.id));
+      c.save();
+      c.translate(p.x, p.y);
+      c.globalAlpha = on ? 1 : 0.45;
+      if (im) c.drawImage(im, -r, -r, r * 2, r * 2);
+      c.globalAlpha = 1;
+      if (on && !b.calm && !b.plain) {
+        // rings of light leave the pad upward
+        c.globalCompositeOperation = 'lighter';
+        c.strokeStyle = '#d8f7ff';
+        c.lineWidth = 3;
+        for (let i = 0; i < 3; i++) {
+          const u = (b.now * 0.7 + i / 3 + p.id * 0.17) % 1;
+          c.globalAlpha = Math.sin(u * Math.PI) * 0.5;
+          c.beginPath();
+          c.ellipse(0, -u * 74, r * (0.62 - u * 0.2), r * (0.42 - u * 0.14), 0, 0, TAU);
+          c.stroke();
+        }
+      } else if (!on) {
+        c.strokeStyle = '#bff4ff';
+        c.lineWidth = 4;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.arc(0, 0, r + 6, -TAU / 4, -TAU / 4 + clamp(1 - left / (TUNE.launchCd * 60), 0, 1) * TAU);
+        c.stroke();
+      }
+      c.restore();
+    }
+  }
   private drawPads(b: Brush, pads: readonly number[]) {
     const c = b.c;
-    for (const p of PADS) {
+    for (const p of FUEL_PADS) {
       const left = pads[p.id] ?? 0,
         on = left <= 0,
-        r = p.big ? 38 : 26,
+        big = p.big,
+        r = big ? 38 : 26,
         beat = b.calm ? 1 : 1 + 0.05 * Math.sin(b.now * 3.4 + p.id);
       if (on) light(c, p.x, p.y, r * 2.1, '#46dcff', 0.42);
       c.save();
@@ -346,14 +384,14 @@ export class Stage {
       hex(r);
       c.fillStyle = on ? 'rgba(12,58,84,0.85)' : 'rgba(10,16,30,0.7)';
       c.fill();
-      if (on) glowLine(c, p.big ? 4 : 3, '#7deaff');
+      if (on) glowLine(c, big ? 4 : 3, '#7deaff');
       else {
         c.strokeStyle = 'rgba(140,190,215,0.35)';
         c.lineWidth = 2;
         c.stroke();
       }
       if (!on) {
-        const u = 1 - left / ((p.big ? TUNE.padBigCd : TUNE.padSmallCd) * 60);
+        const u = 1 - left / ((big ? TUNE.padBigCd : TUNE.padSmallCd) * 60);
         c.strokeStyle = '#bff4ff';
         c.lineWidth = 3.5;
         c.lineCap = 'round';

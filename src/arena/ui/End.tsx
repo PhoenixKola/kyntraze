@@ -6,10 +6,11 @@ import { COSMETIC_BY_ID, MILESTONE_BY_ID } from '../content/progression';
 import type { MatchResult } from '../core/results';
 import type { Advice } from '../core/advice';
 import { DRILLS } from '../core/drills';
+import { TRICKS, TRICK_TEXT } from '../core/chain';
 import type { Team } from '../core/types';
 import { Crest, Figure, bg, tint } from './Page';
 import { Ic } from './icons';
-import { arArt, fmtClock, portrait } from './kit';
+import { arArt, fmtClock, moveIcon, portrait } from './kit';
 
 const pts = (n: number) => n.toFixed(1).replace('.0', ''),
   sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
@@ -49,12 +50,17 @@ export function EndScreen({
     draw = r.winner < 0,
     ts = r.teamStats,
     mv = r.players.find(p => p.idx === r.mvp);
+  const both = (k: 'kos' | 'tricks'): [number, number] =>
+    [0, 1].map(t => sum(r.players.filter(p => p.team === t).map(p => p.stats[k]))) as [number, number];
   const stats: [string, [number, number]][] = [
     ['Shots on target', ts.shots],
     ['Saves', ts.saves],
     ['Completed passes', ts.passes],
-    ['Core touches', ts.touches],
+    ['Knockouts', both('kos')],
+    ['Tricks', both('tricks')],
   ];
+  const me = r.players.find(p => playerSeats.includes(p.idx)),
+    done = me ? TRICKS.map((id, i) => ({ id, n: me.stats.byTrick[i] ?? 0 })).filter(t => t.n > 0) : [];
   const hardest = r.goals.length > 1 ? Math.max(...r.goals.map(g => g.speed)) : -1;
   const how = [
     r.cup ? 'Fracture Cup' : r.mode,
@@ -132,7 +138,7 @@ export function EndScreen({
                     <time>{fmtClock(g.time)}</time>
                     <b>
                       {r.players[g.scorer]?.name ?? '–'}
-                      {g.own ? ', own goal' : ''}
+                      {g.own ? ', own goal' : g.points > 1 ? ', sky ring, 2 points' : ''}
                     </b>
                     {g.assist >= 0 && <small>from {r.players[g.assist]?.name}</small>}
                     <em
@@ -214,6 +220,26 @@ export function EndScreen({
             </tbody>
           </table>
         </div>
+        {done.length > 0 && me && (
+          <section className="tricks" aria-label="Your tricks" data-testid="ar-tricks">
+            <h3>
+              Your tricks
+              <small>{me.stats.chain > 1 ? `Best chain ${me.stats.chain}` : 'Two different ones in a row make a chain'}</small>
+            </h3>
+            <ul>
+              {done
+                .sort((a, b) => b.n - a.n)
+                .slice(0, 8)
+                .map((t, i) => (
+                  <li key={t.id} style={{ '--i': i } as CSSProperties} title={TRICK_TEXT[t.id].how}>
+                    <img src={moveIcon(t.id)} alt="" />
+                    <span>{TRICK_TEXT[t.id].name}</span>
+                    <b>{t.n}</b>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        )}
         {earned.length > 0 && (
           <ul className="won" aria-label="Milestones earned">
             {earned.map((id, i) => {

@@ -162,7 +162,7 @@ describe('arena protocol', () => {
       expect(p.boosting).toBe(rv.players[i].boosting);
       expect(p.hero).toBe(rv.players[i].hero);
     });
-    expect(JSON.stringify(compactView(rv)).length).toBeLessThan(1500);
+    expect(JSON.stringify(compactView(rv)).length).toBeLessThan(2000);
   });
 });
 
@@ -263,7 +263,7 @@ describe('arena server', () => {
     expect(s0.seats.filter(s => s.human)).toHaveLength(2);
     const snap = await cs[0].wait('snap', 3000);
     expect(snap.k.p).toHaveLength(2);
-    expect(JSON.stringify(snap).length).toBeLessThan(2500);
+    expect(JSON.stringify(snap).length).toBeLessThan(3000);
     let seq = 0;
     const t0 = Date.now();
     while (Date.now() - t0 < 4500) {
@@ -382,8 +382,8 @@ describe('arena server', () => {
     for (let g = 0; g < 3; g++) {
       const m = rm.match!;
       while (m.phase !== 'live') await sleep(30);
-      m.core.x = 1590;
-      m.core.y = 450;
+      m.core.x = 2390;
+      m.core.y = 675;
       m.core.vx = 1500;
       m.core.vy = 0;
       await sleep(120);

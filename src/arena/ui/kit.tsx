@@ -16,6 +16,8 @@ export const abilityIcon = (h: HeroId, i: number, a?: { art?: string }) => {
   const n = SHIPPED.indexOf(h);
   return arArt(`icons/${a?.art ?? (n >= 0 ? `ab${n * 3 + i}` : `base${i}`)}.webp`);
 };
+/** the emblem of a move or trick */
+export const moveIcon = (id: string) => arArt(`icons/mv-${id}.webp`);
 /** the big painting of a hero, or the portrait for one nobody has painted yet */
 export const starArt = (h: HeroId) => (h in STARS ? arArt(`star/${h}.webp`) : portrait(h));
 const STARS = { kai: 1, ren: 1, sora: 1, vex: 1, astra: 1 };

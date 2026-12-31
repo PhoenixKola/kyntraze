@@ -28,18 +28,18 @@ test('Arena: V lifts the core over a rival who stands in the way', async ({ page
       me = m.players[0],
       rival = m.players.find(q => q.team !== me.team)!;
     m.players.forEach((q, i) => {
-      if (i) Object.assign(q, { x: 1450, y: 100 + i * 90 });
+      if (i) Object.assign(q, { x: 2300, y: 100 + i * 90, resonance: 0 });
     });
-    Object.assign(rival, { x: 930, y: 450, vx: 0, vy: 0, stagger: 3 });
-    Object.assign(me, { x: 760, y: 450, vx: 0, vy: 0 });
-    Object.assign(m.core, { x: 810, y: 450, vx: 0, vy: 0, z: 0, vz: 0 });
+    Object.assign(rival, { x: 1330, y: 675, vx: 0, vy: 0, stagger: 3, resonance: 0, abilT: 0, windT: 0, contactT: 0, dashT: 0, slideT: 0 });
+    Object.assign(me, { x: 1160, y: 675, vx: 0, vy: 0 });
+    Object.assign(m.core, { x: 1210, y: 675, vx: 0, vy: 0, z: 0, vz: 0 });
   });
   await page.waitForTimeout(120);
   await page.keyboard.press('v');
   await page.waitForFunction(
     () => {
       const c = (window as W).__arena!.session.match.core;
-      return c.z > 0 && c.x > 960;
+      return c.z > 0 && c.x > 1360;
     },
     null,
     { polling: 'raf', timeout: 5000 },

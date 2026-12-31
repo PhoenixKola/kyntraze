@@ -243,6 +243,134 @@
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "ArSlide": {
+   "sheet": "sheets/ren_south_arslide.png",
+   "frames": 10,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.5,
+   "blender_action": "ArSlide",
+   "events": {},
+   "frame_width": 125,
+   "frame_height": 139,
+   "origin_px": [
+    62.0,
+    137.0
+   ],
+   "source": "art/p03/poses/ren/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArDown": {
+   "sheet": "sheets/ren_south_ardown.png",
+   "frames": 24,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 1.2,
+   "blender_action": "ArDown",
+   "events": {},
+   "frame_width": 133,
+   "frame_height": 142,
+   "origin_px": [
+    66.0,
+    140.0
+   ],
+   "source": "art/p03/poses/ren/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArRise": {
+   "sheet": "sheets/ren_south_arrise.png",
+   "frames": 8,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.4444,
+   "blender_action": "ArRise",
+   "events": {},
+   "frame_width": 91,
+   "frame_height": 158,
+   "origin_px": [
+    45.0,
+    156.0
+   ],
+   "source": "art/p03/poses/ren/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArHover": {
+   "sheet": "sheets/ren_south_arhover.png",
+   "frames": 10,
+   "fps": 8,
+   "loop": true,
+   "duration_s": 1.25,
+   "blender_action": "ArHover",
+   "events": {},
+   "frame_width": 93,
+   "frame_height": 156,
+   "origin_px": [
+    47.0,
+    153.0
+   ],
+   "source": "art/p03/poses/ren/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArFly": {
+   "sheet": "sheets/ren_south_arfly.png",
+   "frames": 6,
+   "fps": 12,
+   "loop": true,
+   "duration_s": 0.5,
+   "blender_action": "ArFly",
+   "events": {},
+   "frame_width": 140,
+   "frame_height": 136,
+   "origin_px": [
+    76.0,
+    125.0
+   ],
+   "source": "art/p03/poses/ren/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArFall": {
+   "sheet": "sheets/ren_south_arfall.png",
+   "frames": 8,
+   "fps": 12,
+   "loop": false,
+   "duration_s": 0.6667,
+   "blender_action": "ArFall",
+   "events": {},
+   "frame_width": 91,
+   "frame_height": 154,
+   "origin_px": [
+    45.0,
+    152.0
+   ],
+   "source": "art/p03/poses/ren/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArDive": {
+   "sheet": "sheets/ren_south_ardive.png",
+   "frames": 4,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.2,
+   "blender_action": "ArDive",
+   "events": {},
+   "frame_width": 108,
+   "frame_height": 149,
+   "origin_px": [
+    50.0,
+    147.0
+   ],
+   "source": "art/p03/poses/ren/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "ArSlam": {
+   "sheet": "sheets/ren_south_arslam.png",
+   "frames": 4,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.2,
+   "blender_action": "ArSlam",
+   "events": {},
+   "frame_width": 142,
+   "frame_height": 128,
+   "origin_px": [
+    69.0,
+    126.0
+   ],
+   "source": "art/p03/poses/ren/south (P03 ImageGen key poses, posekit.py)"
   }
  }
 }

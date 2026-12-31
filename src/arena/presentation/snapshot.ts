@@ -51,6 +51,32 @@ export interface PV {
   magArm: number;
   fakeT: number;
   fin: number;
+  /** the newer moves; core/types.ts says what each one means */ heldT: number;
+  air: number;
+  alt: number;
+  airT: number;
+  climb: number;
+  holdT: number;
+  rush: number;
+  sonic: number;
+  fadeT: number;
+  slideT: number;
+  slideCd: number;
+  slideV: number;
+  slideDx: number;
+  slideDy: number;
+  slideAgo: number;
+  wallT: number;
+  wallX: number;
+  wallY: number;
+  ko: number;
+  koImm: number;
+  resetCd: number;
+  recover: number;
+  chain: number;
+  chainSeen: number;
+  chainT: number;
+  flyPaid: boolean;
 }
 export interface CoreV {
   x: number;
@@ -59,6 +85,9 @@ export interface CoreV {
   vy: number;
   spin: number;
   z: number;
+  /** the floor it belongs to, its height between the floors, and the ticks it still floats */ deck: number;
+  alt: number;
+  skyT: number;
   heat: HeroId | '';
   heatP: number;
   holder: number;
@@ -93,6 +122,9 @@ const coreView = (c: CoreS, lively: boolean): CoreV => ({
   vy: c.vy,
   spin: c.spin,
   z: c.z,
+  deck: c.deck,
+  alt: c.alt,
+  skyT: c.skyT,
   heat: c.heatT > 0 ? c.heat : '',
   heatP: c.heatP,
   holder: c.holder,
@@ -154,6 +186,32 @@ export function viewOf(m: Match): RView {
       magArm: p.magArm,
       fakeT: p.fakeT,
       fin: p.fin,
+      heldT: p.heldT,
+      air: p.air,
+      alt: p.alt,
+      airT: p.airT,
+      climb: p.climb,
+      holdT: p.holdT,
+      rush: p.rush,
+      sonic: p.sonic,
+      fadeT: p.fadeT,
+      slideT: p.slideT,
+      slideCd: p.slideCd,
+      slideV: p.slideV,
+      slideDx: p.slideDx,
+      slideDy: p.slideDy,
+      slideAgo: p.slideAgo,
+      wallT: p.wallT,
+      wallX: p.wallX,
+      wallY: p.wallY,
+      ko: p.ko,
+      koImm: p.koImm,
+      resetCd: p.resetCd,
+      recover: p.recover,
+      chain: p.chain,
+      chainSeen: p.chainSeen,
+      chainT: p.chainT,
+      flyPaid: p.flyPaid,
     })),
     core: coreView(m.core, canBank(m)),
     ...(m.spare ? { spare: coreView(m.spare.core, false) } : null),
@@ -173,13 +231,15 @@ export function blend(a: RView | null, b: RView, t: number): RView {
   const tt = Math.max(0, Math.min(1, t));
   const jump = (x0: number, y0: number, x1: number, y1: number) => Math.hypot(x1 - x0, y1 - y0) > 160,
     glide = (p: CoreV, q: CoreV): CoreV =>
-      jump(p.x, p.y, q.x, q.y) ? q : { ...q, x: lerp(p.x, q.x, tt), y: lerp(p.y, q.y, tt), z: lerp(p.z, q.z, tt) };
+      jump(p.x, p.y, q.x, q.y)
+        ? q
+        : { ...q, x: lerp(p.x, q.x, tt), y: lerp(p.y, q.y, tt), z: lerp(p.z, q.z, tt), alt: lerp(p.alt, q.alt, tt) };
   return {
     ...b,
     players: b.players.map((p, i) => {
       const q = a.players[i];
       if (jump(q.x, q.y, p.x, p.y)) return p;
-      return { ...p, x: lerp(q.x, p.x, tt), y: lerp(q.y, p.y, tt) };
+      return { ...p, x: lerp(q.x, p.x, tt), y: lerp(q.y, p.y, tt), alt: lerp(q.alt, p.alt, tt) };
     }),
     core: glide(a.core, b.core),
     ...(a.spare && b.spare ? { spare: glide(a.spare, b.spare) } : null),

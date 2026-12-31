@@ -1,12 +1,14 @@
-/** Practice academy: eleven state-checked drills. Every objective is verified from sim events and positions, never from timers alone. */
+/** Practice academy: state-checked drills. Every objective is verified from sim events and positions, never from timers alone. */
 import { HEROES } from '../content/kits';
 import type { Match } from './sim';
+import { LESSONS, LESSON_DEFS } from './lessons';
 import { buildLineup } from './lineup';
 import { Rng } from './rng';
-import { FIELD, GOAL_BOT, GOAL_TOP, STRIKE_KIND, type Ev, type HeroId, type MatchCfg } from './types';
+import { FIELD, GOAL_BOT, GOAL_TOP, STRIKE_KIND, type Ev, type HeroId, type Input, type MatchCfg } from './types';
 
 export interface DrillDef {
   id: string;
+  group?: 'ground' | 'sky' | 'final';
   name: string;
   blurb: string;
   steps: string;
@@ -62,7 +64,7 @@ export const DRILLS: DrillDef[] = [
     id: 'pass_receive',
     name: 'Pass and Receive',
     blurb: 'Move the core to a teammate.',
-    steps: 'Pass (right click or K) to your teammate. They relocate after each completed pass.',
+    steps: 'Pass (C or K) to your teammate. They relocate after each completed pass.',
     unit: 'passes',
     target: 5,
     limit: 80,
@@ -162,6 +164,7 @@ export const DRILLS: DrillDef[] = [
     mode: '1v1',
     opponents: 'bot',
   },
+  ...LESSON_DEFS,
 ];
 export const DRILL_BY_ID: Record<string, DrillDef> = Object.fromEntries(DRILLS.map(d => [d.id, d]));
 export interface Marker {
@@ -171,6 +174,7 @@ export interface Marker {
   col: string;
   label?: string;
   on?: boolean;
+  /** the floor it lies on */ alt?: number;
 }
 export type DrillState = 'ready' | 'running' | 'done' | 'failed';
 const M = FIELD.h / 2,
@@ -206,11 +210,13 @@ export class Drill {
   markers: Marker[] = [];
   misses = 0;
   flash = 0;
+  wait = 0;
+  /** seconds since this situation was set up */ beat = 0;
   private rng: Rng;
+  private since = 0;
   private beacon = 0;
   private touched = false;
   private wall = 0;
-  private wait = 0;
   private spot = 0;
   private steps = new Set<string>();
   private fired = false;
@@ -237,13 +243,14 @@ export class Drill {
   step(m: Match, evs: Ev[]) {
     if (this.state === 'done' || this.state === 'failed') return;
     const me = m.players.find(p => p.human);
-    if (!me || m.phase === 'ended') return;
-    if (m.phase !== 'live') return;
+    // a goal ends live play in the same step, and still counts
+    if (!me || (m.phase !== 'live' && !evs.some(e => e.t === 'goal' || e.t === 'end'))) return;
     if (this.state === 'ready') {
       this.state = 'running';
       this.setup(m);
     }
     this.elapsed += 1 / 60;
+    this.beat += 1 / 60;
     me.energy = 100;
     if (this.elapsed >= this.def.limit) {
       this.state = 'failed';
@@ -285,6 +292,8 @@ export class Drill {
       case 'scrimmage':
         this.scrimmage(m, evs);
         break;
+      default:
+        LESSONS[this.def.id].tick(this, m, me, evs);
     }
     if (this.progress >= this.def.target) {
       this.state = 'done';
@@ -292,7 +301,29 @@ export class Drill {
       this.hint = 'Drill complete.';
     }
   }
-  private place(m: Match, x: number, y: number) {
+  /** one more done */
+  score() {
+    this.progress++;
+    this.flash = 1;
+    this.since = 0;
+    this.hint = this.def.steps;
+  }
+  /** true once, when this many seconds have passed since the last success */
+  waited(seconds: number) {
+    this.since += 1 / 60;
+    return this.since >= seconds && this.since < seconds + 1 / 60;
+  }
+  range(a: number, b: number) {
+    return this.rng.range(a, b);
+  }
+  /** what the rival of this drill does; null when they just stand there */
+  drive(m: Match): { seat: number; input: Input } | null {
+    const me = m.players.find(p => p.human),
+      foe = m.players.find(p => p.team === 1),
+      act = LESSONS[this.def.id]?.drive;
+    return act && me && foe && this.state === 'running' && m.phase === 'live' ? { seat: foe.idx, input: act(this, m, foe, me) } : null;
+  }
+  place(m: Match, x: number, y: number) {
     const c = m.core;
     c.x = x;
     c.y = y;
@@ -306,6 +337,12 @@ export class Drill {
     c.vz = 0;
     c.bank = -1;
     c.loose = false;
+    c.deck = 0;
+    c.alt = 0;
+    c.skyT = 0;
+    c.wallBy = -1;
+    c.doubles = 0;
+    c.holder = -1;
     c.lastX = x;
     c.lastY = y;
   }
@@ -328,7 +365,7 @@ export class Drill {
         this.ring(m);
         break;
       case 'banks':
-        this.place(m, 760, M);
+        this.place(m, 1200, M);
         break;
       case 'pass_receive': {
         this.place(m, me.x + 80, me.y);
@@ -342,31 +379,31 @@ export class Drill {
         this.place(m, me.x + 60, me.y);
         break;
       case 'perfect_block': {
-        Object.assign(me, { x: 420, y: M });
+        Object.assign(me, { x: 520, y: M });
         this.wait = 1.2;
         break;
       }
       case 'boost_intercept':
-        this.place(m, 1100, M);
+        this.place(m, 1700, M);
         break;
       case 'saves':
         this.place(m, FIELD.w / 2, M);
-        me.x = 200;
+        me.x = 240;
         me.y = M;
         this.wait = 1.5;
         break;
       default:
-        break;
+        LESSONS[this.def.id]?.setup(this, m, me);
     }
   }
   private beacons() {
     const pts = [
-      [420, 220],
-      [1180, 220],
-      [1180, 690],
-      [420, 690],
-      [800, 450],
-      [1380, 450],
+      [900, 330],
+      [1700, 330],
+      [1700, 1020],
+      [900, 1020],
+      [1300, 675],
+      [2050, 675],
     ];
     this.markers = pts.map(([x, y], i) => ({ x, y, r: 36, col: '#ffd070', label: String(i + 1), on: i === this.beacon }));
   }
@@ -382,10 +419,10 @@ export class Drill {
     }
   }
   private ring(m: Match) {
-    const x = 1000 + this.rng.range(0, 380),
-      y = 160 + this.rng.range(0, 580);
-    this.markers = [{ x, y, r: 62, col: '#8ff0ff', label: '◎' }];
-    this.place(m, 560 + this.rng.range(0, 160), 200 + this.rng.range(0, 500));
+    const x = 1450 + this.rng.range(0, 450),
+      y = 260 + this.rng.range(0, 830);
+    this.markers = [{ x, y, r: 74, col: '#8ff0ff', label: '◎' }];
+    this.place(m, 950 + this.rng.range(0, 200), 320 + this.rng.range(0, 710));
     this.touched = false;
     this.idle = 0;
   }
@@ -422,12 +459,12 @@ export class Drill {
   private moveMate(m: Match) {
     const mate = m.players.find(p => !p.human && p.team === 0)!,
       spots = [
-        [900, 200],
-        [900, 700],
-        [1250, 450],
-        [600, 170],
-        [600, 730],
-        [1100, 300],
+        [1350, 320],
+        [1350, 1030],
+        [1800, 675],
+        [950, 250],
+        [950, 1100],
+        [1650, 450],
       ],
       s = spots[this.spot++ % spots.length];
     mate.x = s[0];
@@ -450,7 +487,7 @@ export class Drill {
         }
       }
     const c = m.core;
-    if (Math.hypot(c.vx, c.vy) < 20 && Math.hypot(c.x - me.x, c.y - me.y) > 600) this.place(m, me.x + 70, me.y);
+    if (Math.hypot(c.vx, c.vy) < 20 && Math.hypot(c.x - me.x, c.y - me.y) > 800) this.place(m, me.x + 70, me.y);
   }
   /** the rival steps in front of you again, and the core comes back to your feet */
   private moveRival(m: Match, me: { x: number; y: number }) {
@@ -476,16 +513,16 @@ export class Drill {
       return;
     }
     const c = m.core;
-    if (Math.hypot(c.x - me.x, c.y - me.y) > 420 || m.touches[m.touches.length - 1]?.team === 1) {
+    if (Math.hypot(c.x - me.x, c.y - me.y) > 420 || c.deck === 1 || m.touches[m.touches.length - 1]?.team === 1) {
       this.misses++;
-      this.hint = 'Closer: lift it one step in front of them.';
+      this.hint = c.deck ? 'One lift is enough. A second one sends it up to the sky.' : 'Closer: lift it one step in front of them.';
       this.moveRival(m, me);
     }
   }
   private skills(m: Match, me: { idx: number; x: number; y: number }, evs: Ev[]) {
     const order = ['fake', 'flick', 'wall', 'spike'],
       say: Record<string, string> = {
-        fake: 'Fake: hold the strike, then press Pass (right click or K) to break it off.',
+        fake: 'Fake: hold the strike, then press Pass (C or K) to break it off.',
         flick: 'Flick: run with the core, dash (Space) and strike during the dash.',
         wall: 'Wall pass: strike into a wall at an angle and get to the core first.',
         spike: 'Spike: lift the core (V), hold the strike and let go while it is in the air.',
@@ -523,7 +560,7 @@ export class Drill {
       } else if (this.fired && !met && (e.t === 'trap' || e.t === 'touch' || e.t === 'goal')) {
         this.misses++;
         this.fired = false;
-        this.wait = e.t === 'goal' ? 2.8 : 1.1;
+        this.wait = e.t === 'goal' ? 0.8 : 1.1;
         this.hint = e.t === 'trap' ? 'A little too early. Wait until it is almost at your feet.' : 'Press X right as the core arrives.';
       }
     }
@@ -563,7 +600,7 @@ export class Drill {
       this.launchIntercept(m);
       return;
     }
-    if (c.x < 150 || Math.hypot(c.vx, c.vy) < 40) {
+    if (c.x < 180 || Math.hypot(c.vx, c.vy) < 40) {
       this.misses++;
       this.fired = false;
       this.wait = 0.8;
@@ -571,8 +608,8 @@ export class Drill {
     }
   }
   private launchIntercept(m: Match) {
-    const y = 120 + this.rng.range(0, 660);
-    this.fire(m, 1300, y, 0, CY + this.rng.range(-80, 80), 560 + this.rng.range(0, 160));
+    const y = 200 + this.rng.range(0, 950);
+    this.fire(m, 1500, y, 0, CY + this.rng.range(-110, 110), 760 + this.rng.range(0, 160));
     this.fired = true;
     this.hint = 'Shot incoming. Boost and touch the core.';
   }
@@ -580,9 +617,9 @@ export class Drill {
     if (this.wait > 0) {
       this.wait -= 1 / 60;
       if (this.wait <= 0) {
-        const sx = 520 + this.rng.range(0, 700),
-          sy = 120 + this.rng.range(0, 660);
-        this.fire(m, sx, sy, 30, CY + this.rng.range(-70, 70), 720 + this.rng.range(0, 160));
+        const sx = 750 + this.rng.range(0, 800),
+          sy = 200 + this.rng.range(0, 950);
+        this.fire(m, sx, sy, 30, CY + this.rng.range(-95, 95), 900 + this.rng.range(0, 160));
         this.fired = true;
       }
       return;
@@ -603,7 +640,7 @@ export class Drill {
       if (e.t === 'goal') {
         this.misses++;
         this.fired = false;
-        this.wait = 2.8;
+        this.wait = 0.8;
         this.hint = `Conceded ${this.misses} of 4.`;
         if (this.misses >= 4) {
           this.state = 'failed';
@@ -650,3 +687,10 @@ export class Drill {
     }
   }
 }
+
+export type DrillPart = 'basics' | 'ground' | 'sky';
+export const DRILL_PARTS: { id: DrillPart; name: string; has: (d: DrillDef) => boolean }[] = [
+  { id: 'basics', name: 'Basics', has: d => !d.group },
+  { id: 'ground', name: 'Tricks on the ground', has: d => d.group === 'ground' },
+  { id: 'sky', name: 'In the sky', has: d => d.group === 'sky' || d.group === 'final' },
+];

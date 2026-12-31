@@ -362,6 +362,24 @@ html[data-ar-text="large"] .ar-match {
   align-items: end;
   justify-items: center;
 }
+/* the camera moves the pitch under the controls, so they stand on a plate of their own */
+.arh-dock::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -1.75em -14.6em -0.6em -17em;
+  background: linear-gradient(180deg, rgba(11, 16, 38, 0.9), rgba(6, 9, 24, 0.96));
+  border-top: 0.14em solid color-mix(in srgb, var(--tc) 70%, #fff);
+  clip-path: polygon(1.6em 0, calc(100% - 1.6em) 0, 100% 100%, 0 100%);
+}
+.arh-dock[data-coop="1"]::before {
+  inset: -4.7em -12.6em -0.6em -1.4em;
+  clip-path: polygon(0 0, calc(100% - 1.6em) 0, 100% 100%, 0 100%);
+}
+.arh-dock[data-coop="1"][data-side="right"]::before {
+  inset: -4.7em -1.4em -0.6em -12.6em;
+  clip-path: polygon(1.6em 0, 100% 0, 100% 100%, 0 100%);
+}
 .arh-dock[data-coop="1"] {
   left: 1.4em;
   translate: none;
@@ -371,8 +389,7 @@ html[data-ar-text="large"] .ar-match {
   right: 1.4em;
 }
 .arh-dock[data-coop="1"] .arh-form strong {
-  left: -0.4em;
-  translate: none;
+  display: none;
 }
 .arh-dock[data-coop="1"] .arh-seat {
   left: auto;

@@ -1,7 +1,8 @@
 /** Small painting helpers for the pitch: soft lights, tapered ribbons and recoloured copies, all made once and reused. */
 export interface Brush {
   c: CanvasRenderingContext2D /** field units per screen pixel, so a line never gets thinner than it can be seen */;
-  px: number;
+  px: number /** height of the camera: 0 over the pitch, 1 in the Sky Arena */;
+  up: number;
   now: number;
   dt: number;
   /** reduced motion */ calm: boolean /** reduced effects */;

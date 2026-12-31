@@ -3,7 +3,7 @@ import { hyp, T } from './units';
 import { TUNE } from '../content/kits';
 import { newCore } from './flair';
 import { attackDir, goalX, slotFor } from './geometry';
-import { DT, FIELD, NO_INPUT, type Ev, type Team } from './types';
+import { DT, FIELD, NO_INPUT, SKY_POINTS, type Ev, type Team } from './types';
 import type { Match } from './sim';
 import { gain } from './touch';
 
@@ -36,6 +36,25 @@ export function resetKickoff(match: Match) {
       magCd: 0,
       fakeT: 0,
       dashCarry: false,
+      air: 0,
+      alt: 0,
+      airT: 0,
+      holdT: 0,
+      flyPaid: false,
+      rush: 0,
+      sonic: 0,
+      fadeT: 0,
+      slideT: 0,
+      slideCd: 0,
+      slideAgo: 999,
+      wallT: 0,
+      ko: 0,
+      koImm: 0,
+      resetCd: 0,
+      sweet: false,
+      chain: 0,
+      chainSeen: 0,
+      chainT: 0,
       recover: 0,
       buf: 0,
       bufT: 0,
@@ -106,9 +125,10 @@ export function periodEnd(match: Match) {
 }
 
 // ------------------------------------------------------------------ goals
-export function scoreGoal(match: Match, scoring: Team) {
+export function scoreGoal(match: Match, scoring: Team, sky = false) {
   const c = match.core,
     speed = hyp(c.vx, c.vy),
+    points = sky ? SKY_POINTS : 1,
     last = match.touches[match.touches.length - 1];
   let scorer = -1,
     assist = -1,
@@ -139,10 +159,13 @@ export function scoreGoal(match: Match, scoring: Team) {
     endShootoutRound(match, scoring === match.so!.att);
     return;
   }
-  match.score[scoring]++;
+  match.score[scoring] += points;
   if (scorer >= 0) {
     if (own) match.players[scorer].stats.ownGoals++;
-    else match.players[scorer].stats.goals++;
+    else {
+      match.players[scorer].stats.goals++;
+      if (sky) match.players[scorer].stats.skyGoals++;
+    }
   }
   if (assist >= 0) {
     match.players[assist].stats.assists++;
@@ -158,6 +181,7 @@ export function scoreGoal(match: Match, scoring: Team) {
     speed,
     time: match.cfg.duration - match.clock * DT,
     ot: match.ot,
+    points,
   }) as Extract<Ev, { t: 'goal' }>;
   match.lastGoal = ev;
   match.goalLog.push(ev);
@@ -192,6 +216,12 @@ export function setupShootoutRound(match: Match) {
     p.abilT = 0;
     p.dashT = 0;
     p.stagger = 0;
+    p.air = 0;
+    p.alt = 0;
+    p.slideT = 0;
+    p.sonic = 0;
+    p.rush = 0;
+    p.ko = 0;
     p.energy = 60;
     p.abCd = [0, 0];
     if (!p.active) {
@@ -200,8 +230,8 @@ export function setupShootoutRound(match: Match) {
     }
   }
   const gx = goalX(def);
-  ap.x = gx - dir * 600;
-  ap.y = FIELD.h / 2 + (so.round % 2 ? 90 : -90);
+  ap.x = gx - dir * 760;
+  ap.y = FIELD.h / 2 + (so.round % 2 ? 130 : -130);
   ap.fx = dir;
   ap.fy = 0;
   dp.x = gx + (def === 0 ? 70 : -70);

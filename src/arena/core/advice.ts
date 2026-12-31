@@ -28,6 +28,11 @@ export function adviceFor(r: MatchResult, seat: number): Advice | null {
   if (r.players.some(p => p.team === me.team && p.idx !== seat) && s.passes === 0 && !(s.goals >= 3))
     return { text: 'You completed no pass. A teammate in space is often the shorter way to goal.', drill: 'pass_receive' };
   if (s.abilities === 0) return { text: 'You used no ability. Each one can win a core you would miss.', drill: 'abilities_forms' };
+  if (s.tricks === 0)
+    return {
+      text: 'You landed no trick. Letting a held strike go on its bright mark is the easiest one, and it hits harder.',
+      drill: 'perfect',
+    };
   return null;
 }
 const STEPS: readonly Difficulty[] = ['initiate', 'adept', 'ascendant'];

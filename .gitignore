@@ -93,3 +93,9 @@ docs/**/*-review/
 
 /art/arena/ui9/*.png
 /art/arena/ui9/ref/
+
+/art/arena/sky/*.png
+/art/arena/sky/ref/
+# raw drawing sheets of the sport's clips; the clips are built from the cut frames
+/art/p03/poses/*/*/*-arena[0-9].png
+/art/p03/poses/*/*/*-sky[0-9].png

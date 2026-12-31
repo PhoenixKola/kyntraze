@@ -8,7 +8,7 @@ import type { MatchResult } from '../core/results';
 import type { PV, RView } from '../presentation/snapshot';
 
 export const ARENA_PATH = '/arena',
-  ARENA_PROTOCOL = 4,
+  ARENA_PROTOCOL = 5,
   MAX_FRAME = 2048,
   MAX_HUMANS = 6;
 export const DURATIONS = [120, 180, 300, 420] as const;
@@ -229,8 +229,52 @@ const NUM: PN[] = [
   'magArm',
   'fakeT',
   'fin',
+  'heldT',
+  'air',
+  'alt',
+  'airT',
+  'climb',
+  'holdT',
+  'rush',
+  'sonic',
+  'fadeT',
+  'slideT',
+  'slideCd',
+  'slideV',
+  'slideDx',
+  'slideDy',
+  'slideAgo',
+  'wallT',
+  'wallX',
+  'wallY',
+  'ko',
+  'koImm',
+  'resetCd',
+  'recover',
+  'chain',
+  'chainSeen',
+  'chainT',
 ];
-const BOOL: PN[] = ['boosting', 'charging', 'active', 'disconnected'];
+/** kept to two decimals; everything else needs one */
+const FINE: ReadonlySet<PN> = new Set([
+  'aimX',
+  'aimY',
+  'fx',
+  'fy',
+  'alt',
+  'heldT',
+  'climb',
+  'rush',
+  'slideCd',
+  'slideDx',
+  'slideDy',
+  'wallX',
+  'wallY',
+  'koImm',
+  'recover',
+  'chainT',
+]);
+const BOOL: PN[] = ['boosting', 'charging', 'active', 'disconnected', 'flyPaid'];
 const r1 = (v: number) => Math.round(v * 10) / 10,
   r2 = (v: number) => Math.round(v * 100) / 100;
 export interface CompactView {
@@ -270,7 +314,7 @@ export function compactView(rv: RView): CompactView {
     w: rv.winner,
     er: rv.endReason,
     p: rv.players.map(p => [
-      ...NUM.map(k => (k === 'aimX' || k === 'aimY' || k === 'fx' || k === 'fy' ? r2(p[k] as number) : r1(p[k] as number))),
+      ...NUM.map(k => (FINE.has(k) ? r2(p[k] as number) : r1(p[k] as number))),
       ...BOOL.map(k => (p[k] ? 1 : 0)),
       p.abilKind,
       p.abCd[0],
@@ -289,6 +333,9 @@ export function compactView(rv: RView): CompactView {
       rv.core.fin ? 1 : 0,
       rv.core.lively ? 1 : 0,
       rv.core.loose ? 1 : 0,
+      rv.core.deck,
+      r2(rv.core.alt),
+      rv.core.skyT,
     ],
     pd: rv.pads,
     z: roundDeep(rv.zones) as unknown[],
@@ -338,6 +385,9 @@ export function expandView(k: CompactView, roster: RosterEntry[]): RView {
       fin: !!k.c[9],
       lively: !!k.c[10],
       loose: !!k.c[11],
+      deck: k.c[12] ?? 0,
+      alt: k.c[13] ?? 0,
+      skyT: k.c[14] ?? 0,
     },
     pads: k.pd,
     zones: k.z as RView['zones'],

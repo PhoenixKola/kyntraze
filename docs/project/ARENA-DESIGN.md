@@ -3,7 +3,7 @@
 A physics-driven, top-down celestial arena sport inside KYNTRAZE. Fracture Rush and every other mode are unchanged; Arena has its own root, save key (`kyntraze-arena-v1`) and server route (`/arena`).
 
 ## Rules
-- Field 1600x900, team 0 attacks right. 3v3, 2v2, 1v1 and practice. Core (ball) physics, walls, goals, boost pads and zones are identical in all four stadiums (Aetherfall, Gloam Circuit, Ashen Coliseum, Paradox Pavilion); stadiums differ only in art.
+- Field 2400x1350 with a camera that follows the player and a small map, team 0 attacks right. 3v3, 2v2, 1v1 and practice. Core (ball) physics, walls, goals, boost pads and zones are identical in all four stadiums (Aetherfall, Gloam Circuit, Ashen Coliseum, Paradox Pavilion); stadiums differ only in art.
 - Match: 5:00 default, overtime 2:00 then a shoot-out. Optional goal limit.
 - Heroes: Kai (Striker), Ren (Interceptor), Sora (Playmaker), Vex (Defender). 13 kits across 9 awakening forms. Resonance builds from passes, saves and strikes and unlocks forms mid-match. Each hero has a bound celestial familiar.
 - Controls: move, aim, boost, strike (tap or charge), dash, three abilities. Keyboard/mouse, gamepad, split keyboard for local 2P. All bindings are remappable.
@@ -18,7 +18,7 @@ A physics-driven, top-down celestial arena sport inside KYNTRAZE. Fracture Rush 
 ## Modes
 - **Quick Play** with setup (format, hero, teammates, stadium, difficulty, rules, local second player).
 - **Fracture Cup:** six clubs, five fixtures (circle-method schedule). CPU fixtures use a seeded strength model. 3 points for a win, 2 for a shoot-out win, 1 for a shoot-out loss. Ties: goal difference, goals for, name. Cup state persists and resumes.
-- **Practice Academy:** eight state-checked drills with gold/silver/limit medals, plus freeplay. Practice never records match stats.
+- **Practice Academy:** 26 state-checked drills in three groups (the last one asks for a whole chain) with gold/silver/limit medals, plus freeplay. Practice never records match stats.
 - **Online private rooms:** 2-6 humans, bots fill the rest.
 - **Heroes, Records (16 milestones), Cosmetics** (emblems, banners, cores, trails, celebrations; equipped items appear in matches).
 
@@ -31,7 +31,19 @@ A physics-driven, top-down celestial arena sport inside KYNTRAZE. Fracture Rush 
 - The goal mouth is 210 units. A shot that brushes a defender still belongs to the shooter. Bots keep one player home in 3v3.
 - Hit pauses and slow motion exist only offline and never change the rules.
 
-## Online protocol (version 2)
+## The sky and the skill moves (rules version 8)
+
+- **Two floors.** A tap on dash is a dash; holding it takes off (20 boost, then 20 per second). Letting go comes down. Players and core only touch what is on their own floor. Launch pads send players and core up. The sky rings above the goals count 2 points.
+- **Dive.** Slide while flying: a dive with a slam that stuns whoever stands below. Through a core in the sky it is a meteor, the fastest shot of all.
+- **Slide** (right mouse button). Costs 12 boost, wins the core from its owner, and costs a moment when it misses.
+- **Supersonic.** About a second of boost without braking. It steers wide, a wall ends it, and it knocks a rival out for 1.2 s; that rival is then safe for 3 s. A dash or a slide gets out of the way, and a magnet tapped at the hit turns it round.
+- **Tricks** (`core/chain.ts`). Each has a condition, a counter, a cost and a reward. A new trick in a chain pays more resonance, a repeated one 30 %. The chain ends 3.5 s after the last trick.
+- **Bots** (`core/botSkill.ts`) use the same inputs; how often and how well depends on the difficulty.
+- **Pictures.** Slide and knockout have clips of their own in every form. The base heroes also have their own sky clips; the forms use their flight clips. `CLIP_ALIAS` in `presentation/assets.ts` decides, and `keys-clips.test.ts` checks that nobody falls back.
+- **Regalia** (wings, tails, cloaks) is off on the pitch unless the option is on.
+- Layers: `core/levels.ts` (floors), `core/moves.ts` (supersonic, slide, flight), `presentation/sky.ts` (clouds and rings), `presentation/minimap.ts`, `core/lessons.ts` (drills for the new moves).
+
+## Online protocol (version 5)
 - Server runs the real `Match` at 60 Hz with a fixed accumulator and sends compact 20 Hz snapshots with events and the last acknowledged input sequence.
 - Client sends input frames (monotonic sequence). Server queues, merges when more than 10 are waiting and neutralises input that is older than 250 ms. A disconnected player is replaced by a bot after a grace period and gets their seat back with a 48-hex reconnect token held in memory only.
 - Client renders remote players and the core about 100 ms behind (interpolation) and predicts only its own movement with a decaying correction offset. Goals, score and clock are never predicted.

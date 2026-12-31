@@ -21,6 +21,7 @@ export interface GoalRecord {
   speed: number;
   time: number;
   ot: boolean;
+  points: number;
 }
 export interface MatchResult {
   mode: ModeId;
@@ -41,9 +42,9 @@ export interface MatchResult {
   practice: boolean;
   teamStats: { shots: [number, number]; saves: [number, number]; passes: [number, number]; touches: [number, number] };
 }
-/** Contribution: 3 per goal, 2 per assist, 2 per save, 0.5 per shot on target, 0.5 per completed pass. Own goals count -2. Taps and touches score nothing. */
+/** Contribution: 3 per goal, 2 more for one through a sky ring, 2 per assist, 2 per save, 0.5 per shot on target, 0.5 per completed pass, steal and knockout. Own goals count -2. Taps and touches score nothing. */
 export const contribution = (s: PlayerStats) =>
-  s.goals * 3 + s.assists * 2 + s.saves * 2 + s.shotsOn * 0.5 + s.passes * 0.5 - s.ownGoals * 2;
+  s.goals * 3 + s.skyGoals * 2 + s.assists * 2 + s.saves * 2 + (s.shotsOn + s.passes + s.steals + s.kos) * 0.5 - s.ownGoals * 2;
 export function summarize(m: Match, cfg: MatchCfg): MatchResult {
   const players: PlayerResult[] = m.players.map(p => ({
     idx: p.idx,
@@ -51,12 +52,12 @@ export function summarize(m: Match, cfg: MatchCfg): MatchResult {
     hero: p.hero,
     team: p.team,
     human: p.human,
-    stats: { ...p.stats },
+    stats: { ...p.stats, byTrick: [...p.stats.byTrick] },
     contribution: contribution(p.stats),
     forms: p.stats.forms,
     tier: p.tier,
   }));
-  const sum = (k: keyof PlayerStats): [number, number] =>
+  const sum = (k: Exclude<keyof PlayerStats, 'byTrick'>): [number, number] =>
     [0, 1].map(t => players.filter(p => p.team === t).reduce((n, p) => n + p.stats[k], 0)) as [number, number];
   const goals: GoalRecord[] = m.goalLog.map(g => ({
     team: g.team,
@@ -66,6 +67,7 @@ export function summarize(m: Match, cfg: MatchCfg): MatchResult {
     speed: g.speed,
     time: g.time,
     ot: g.ot,
+    points: g.points,
   }));
   const pool = m.winner >= 0 ? players.filter(p => p.team === m.winner) : players;
   const best = [...pool].sort((a, b) => b.contribution - a.contribution || b.stats.goals - a.stats.goals)[0];

@@ -1,10 +1,11 @@
-/** Practice Academy: eleven drills with medals plus a freeplay sandbox. */
+/** Practice Academy: drills with medals in three groups, plus a freeplay sandbox. */
 import { mmss } from '../../core/format';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { HEROES } from '../content/kits';
-import { DRILLS, Drill, drillConfig, type DrillDef } from '../core/drills';
+import { DRILLS, DRILL_PARTS as PARTS, Drill, drillConfig, type DrillDef, type DrillPart as Part } from '../core/drills';
 import { inFront, putSpot, takeSpot, type Spot } from '../core/spot';
 import type { HeroId } from '../core/types';
+import { keyLabel } from '../presentation/input';
 import type { LocalSession } from '../presentation/controller';
 import { checkCounters } from '../save/progress';
 import type { Profile } from '../save/save';
@@ -129,7 +130,13 @@ function DrillHud({
         </div>
       </div>
     );
-  const over = drill.state === 'done' || drill.state === 'failed',
+  const keys = api.getProfile().settings.bindings,
+    /** the lessons name the default keys; whoever changed theirs reads their own */
+    say = (t: string) =>
+      t
+        .replace(/right click/g, keyLabel(keys.slide[0]).toLowerCase() === 'right click' ? 'right click' : keyLabel(keys.slide[0]))
+        .replace(/\bSpace\b/g, keyLabel(keys.dash[0])),
+    over = drill.state === 'done' || drill.state === 'failed',
     pct = Math.min(100, (drill.progress / drill.target) * 100);
   return (
     <>
@@ -144,7 +151,7 @@ function DrillHud({
           </span>
           <time data-warn={drill.left < 10 ? 1 : 0}>{mmss(drill.left)}</time>
         </div>
-        <small>{drill.hint}</small>
+        <small>{say(drill.hint)}</small>
         <div className="ar-drill-keys">
           <PitchKey k="⌫" onUse={retry} id="ar-drill-restart">
             Restart
@@ -180,7 +187,7 @@ function DrillHud({
               </>
             ) : (
               <p>
-                {drill.hint} You reached {drill.progress} of {drill.target} {drill.def.unit}.
+                {say(drill.hint)} You reached {drill.progress} of {drill.target} {drill.def.unit}.
               </p>
             )}
             <footer>
@@ -198,6 +205,9 @@ function DrillHud({
   );
 }
 
+/** the group you practised last is open when you come back from the pitch */
+let last: Part = 'basics';
+
 export default function TrainScreen({
   api,
   ask,
@@ -208,7 +218,9 @@ export default function TrainScreen({
   onAsked?: () => void;
 }) {
   const { profile } = api,
-    [hero, setHero] = useState<HeroId>(profile.setup.hero);
+    [hero, setHero] = useState<HeroId>(profile.setup.hero),
+    [part, setPart] = useState<Part>(() => last);
+  last = part;
   const run = (def: DrillDef | null) => {
     const seed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0,
       drill = def ? new Drill(def, seed) : null,
@@ -228,6 +240,7 @@ export default function TrainScreen({
       init: s => {
         const ls = s as LocalSession;
         bench.session = ls;
+        ls.coach = drill ? m => drill.drive(m) : null;
         ls.onStep = drill
           ? (m, evs) => {
               drill.step(m, evs);
@@ -278,7 +291,7 @@ export default function TrainScreen({
     <Page
       testId="ar-train"
       title="Training"
-      sub="Eleven drills with medals, and an empty pitch"
+      sub={`${DRILLS.length} drills with medals, and an empty pitch`}
       scene={arArt('home/train.webp')}
       onBack={api.onBack}
       className="am-train"
@@ -305,48 +318,72 @@ export default function TrainScreen({
           </div>
           <Faces label="Your athlete" value={hero} onPick={setHero} />
         </section>
-        <section className="am-drills" aria-label="Drills">
-          {DRILLS.map((x, i) => {
-            const m = profile.drills[x.id],
-              md = m?.medal ?? 0,
-              next = md < 3 ? [x.limit, x.silver, x.gold][md] : 0;
-            return (
+        <section className="am-school">
+          <div className="am-parts" role="tablist" aria-label="Drill groups">
+            {PARTS.map(q => {
+              const all = DRILLS.filter(q.has);
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={part === q.id}
+                  onClick={() => setPart(q.id)}
+                  data-testid={`ar-part-${q.id}`}
+                >
+                  <b>{q.name}</b>
+                  <small>
+                    {all.filter(x => (profile.drills[x.id]?.medal ?? 0) > 0).length} of {all.length}
+                  </small>
+                </button>
+              );
+            })}
+          </div>
+          <div className="am-drills" role="tabpanel" aria-label="Drills" key={part} data-part={part}>
+            {DRILLS.filter(PARTS.find(q => q.id === part)!.has).map((x, i) => {
+              const m = profile.drills[x.id],
+                md = m?.medal ?? 0,
+                next = md < 3 ? [x.limit, x.silver, x.gold][md] : 0;
+              return (
+                <button
+                  key={x.id}
+                  type="button"
+                  className={`am-drill m${md} ${x.group === 'final' ? 'free final' : ''}`}
+                  onClick={() => run(x)}
+                  data-testid={`ar-drill-${x.id}`}
+                  data-medal={md}
+                  style={{ '--i': i } as CSSProperties}
+                >
+                  <Board id={x.id} art={!!x.group} />
+                  <Medal m={md} />
+                  <span>
+                    <b>{x.name}</b>
+                    <small>{x.blurb}</small>
+                    <em>
+                      {m?.best ? <span className={next ? 'extra' : ''}>Best {mmss(m.best)}. </span> : null}
+                      <span className={next ? '' : 'extra'}>{next ? `${MEDAL[md + 1]} in ${mmss(next)}` : 'All done'}</span>
+                    </em>
+                  </span>
+                </button>
+              );
+            })}
+            {part === 'basics' && (
               <button
-                key={x.id}
                 type="button"
-                className={`am-drill m${md}`}
-                onClick={() => run(x)}
-                data-testid={`ar-drill-${x.id}`}
-                data-medal={md}
-                style={{ '--i': i } as CSSProperties}
+                className="am-drill free"
+                onClick={() => run(null)}
+                data-testid="ar-drill-free"
+                style={{ '--i': 11 } as CSSProperties}
               >
-                <Board id={x.id} />
-                <Medal m={md} />
+                <Board id="free" />
                 <span>
-                  <b>{x.name}</b>
-                  <small>{x.blurb}</small>
-                  <em>
-                    {m?.best ? <span className={next ? 'extra' : ''}>Best {mmss(m.best)}. </span> : null}
-                    <span className={next ? '' : 'extra'}>{next ? `${MEDAL[md + 1]} in ${mmss(next)}` : 'Nothing left to prove'}</span>
-                  </em>
+                  <b>Freeplay</b>
+                  <small>An empty pitch for testing your kit.</small>
+                  <em>No clock, nothing recorded</em>
                 </span>
               </button>
-            );
-          })}
-          <button
-            type="button"
-            className="am-drill free"
-            onClick={() => run(null)}
-            data-testid="ar-drill-free"
-            style={{ '--i': 8 } as CSSProperties}
-          >
-            <Board id="free" />
-            <span>
-              <b>Freeplay</b>
-              <small>An empty pitch for testing your kit.</small>
-              <em>No clock, nothing recorded</em>
-            </span>
-          </button>
+            )}
+          </div>
         </section>
       </div>
     </Page>

@@ -10,6 +10,7 @@ export type Action =
   | 'pass'
   | 'boost'
   | 'dash'
+  | 'slide'
   | 'flick'
   | 'magnet'
   | 'abilityA'
@@ -26,16 +27,17 @@ export const DEFAULT_BINDINGS: Bindings = {
   left: ['KeyA', 'ArrowLeft'],
   right: ['KeyD', 'ArrowRight'],
   strike: ['Mouse0', 'KeyJ'],
-  pass: ['Mouse2', 'KeyK'],
+  pass: ['KeyC', 'KeyK'],
   boost: ['ShiftLeft', 'ShiftRight'],
   dash: ['Space'],
+  slide: ['Mouse2', 'KeyZ'],
   flick: ['KeyV'],
   magnet: ['KeyX'],
   abilityA: ['KeyQ'],
   abilityB: ['KeyE'],
   signature: ['KeyR'],
   form: ['KeyF'],
-  ping: ['KeyC'],
+  ping: ['KeyG'],
   pause: ['Escape', 'KeyP'],
   skip: ['Enter'],
 };
@@ -47,16 +49,17 @@ export const SPLIT_P1: Bindings = {
   left: ['KeyA'],
   right: ['KeyD'],
   strike: ['Mouse0', 'KeyF'],
-  pass: ['Mouse2', 'KeyG'],
+  pass: ['KeyC'],
   boost: ['ShiftLeft'],
   dash: ['Space'],
+  slide: ['Mouse2', 'KeyZ'],
   flick: ['KeyV'],
   magnet: ['KeyX'],
   abilityA: ['KeyQ'],
   abilityB: ['KeyE'],
   signature: ['KeyR'],
   form: ['KeyT'],
-  ping: ['KeyC'],
+  ping: ['KeyG'],
   skip: ['Enter'],
 };
 export const SPLIT_P2: Bindings = {
@@ -68,6 +71,7 @@ export const SPLIT_P2: Bindings = {
   pass: ['Comma'],
   boost: ['ShiftRight'],
   dash: ['Slash'],
+  slide: ['KeyO'],
   flick: ['KeyN'],
   magnet: ['KeyJ'],
   abilityA: ['KeyK'],
@@ -83,10 +87,11 @@ export const ACTION_LABEL: Record<Action, string> = {
   down: 'Move down',
   left: 'Move left',
   right: 'Move right',
-  strike: 'Strike (hold to charge)',
+  strike: 'Strike, hold to charge',
   pass: 'Pass',
   boost: 'Boost',
-  dash: 'Dash',
+  dash: 'Dash, hold to fly',
+  slide: 'Slide or dive',
   flick: 'Lift the core',
   magnet: 'Magnet and block (hold)',
   abilityA: 'Ability 1',
@@ -111,8 +116,8 @@ export const keyLabel = (code: string) =>
     .replace('Semicolon', ';')
     .replace('Quote', "'");
 
-/** what to press for the two abilities, the signature, the awakening, the team call, the lift and the magnet */
-export type DockKeys = readonly [string, string, string, string, string, string, string];
+/** what to press for the two abilities, the signature, the awakening, the team call, the lift, the magnet, the slide and the dash */
+export type DockKeys = readonly [string, string, string, string, string, string, string, string, string];
 export interface Device {
   id: string;
   kind: 'kbm' | 'pad';
@@ -154,6 +159,8 @@ export class KeyboardMouse implements Device {
       keyLabel(b.ping[0]),
       keyLabel(b.flick[0]),
       keyLabel(b.magnet[0]),
+      keyLabel(b.slide[0]),
+      keyLabel(b.dash[0]),
     ];
   }
   private act(code: string, fn: (a: Action) => void) {
@@ -168,6 +175,8 @@ export class KeyboardMouse implements Device {
         return up ? 0 : PRESS.PASS;
       case 'dash':
         return up ? 0 : PRESS.DASH;
+      case 'slide':
+        return up ? 0 : PRESS.SLIDE;
       case 'flick':
         return up ? 0 : PRESS.FLICK;
       case 'abilityA':
@@ -234,7 +243,7 @@ export class KeyboardMouse implements Device {
     if (e.target instanceof HTMLCanvasElement) e.preventDefault();
   };
   private blur = () => {
-    const had = this.down.has('Mouse0') || this.down.has('KeyJ');
+    const had = this.held('strike');
     this.down.clear();
     if (had) this.press |= PRESS.STRIKE_UP;
   };
@@ -264,7 +273,11 @@ export class KeyboardMouse implements Device {
     }
     const press = this.press;
     this.press = 0;
-    const held = (this.held('strike') ? HELD.STRIKE : 0) | (this.held('boost') ? HELD.BOOST : 0) | (this.held('magnet') ? HELD.MAGNET : 0);
+    const held =
+      (this.held('strike') ? HELD.STRIKE : 0) |
+      (this.held('boost') ? HELD.BOOST : 0) |
+      (this.held('magnet') ? HELD.MAGNET : 0) |
+      (this.held('dash') ? HELD.FLY : 0);
     return { mx, my, ax, ay, held, press };
   }
   /** Mouse is used for aim only once it has moved over the pitch, so keyboard-only play falls back to move/facing aim. */
@@ -279,7 +292,7 @@ export class KeyboardMouse implements Device {
   }
 }
 
-/** Standard-mapping gamepad: left stick move, right stick aim, X strike, B pass, RT boost, A dash, LB/RB abilities, Y signature, LT awaken, Start pause. */
+/** Standard-mapping gamepad: left stick move, right stick aim, X strike, B pass, RT boost, A dash (hold: fly), LT slide, LB/RB abilities, Y signature, D-pad up awaken, Start pause. */
 export class Pad implements Device {
   id: string;
   kind = 'pad' as const;
@@ -300,7 +313,7 @@ export class Pad implements Device {
     return !!this.pad()?.connected;
   }
   keys(): DockKeys {
-    return ['LB', 'RB', 'Y', 'LT', '→', 'R3', 'L3'];
+    return ['LB', 'RB', 'Y', '↑', '→', 'R3', 'L3', 'LT', 'A'];
   }
   read(): Input {
     const g = this.pad();
@@ -349,14 +362,22 @@ export class Pad implements Device {
     edge(4, PRESS.A);
     edge(5, PRESS.B);
     edge(3, PRESS.SIG);
-    edge(6, PRESS.FORM);
+    edge(6, PRESS.SLIDE);
+    edge(12, PRESS.FORM);
     edge(15, PRESS.PING);
     edge(8, PRESS.SKIP);
     if (b(9) && !this.prev[9]) this.onPause();
     this.prev[9] = b(9);
     const press = this.press;
     this.press = 0;
-    return { mx, my, ax, ay, held: (strike ? HELD.STRIKE : 0) | (b(7) ? HELD.BOOST : 0) | (b(10) ? HELD.MAGNET : 0), press };
+    return {
+      mx,
+      my,
+      ax,
+      ay,
+      held: (strike ? HELD.STRIKE : 0) | (b(7) ? HELD.BOOST : 0) | (b(10) ? HELD.MAGNET : 0) | (b(0) ? HELD.FLY : 0),
+      press,
+    };
   }
   dispose() {
     /* nothing to detach: polled */

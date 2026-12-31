@@ -181,6 +181,29 @@
 .arh-goal[data-own="1"] .arh-word {
   font-size: 14vh;
 }
+.arh-goal[data-sky="1"] .arh-word {
+  font-size: min(19vh, 12vw);
+  color: #fff6d8;
+}
+.arh-goal[data-sky="1"] .arh-slab {
+  border-block-color: #ffd36a;
+}
+.arh-meta .two {
+  padding: 0.1em 0.7em 0.1em 0.3em;
+  font-weight: 800;
+  color: #2a1a00;
+  text-shadow: none;
+  background: linear-gradient(180deg, #ffeab0, #f2b53c);
+  border-radius: 0.3em;
+}
+.arh-meta .two img {
+  width: 1.9em;
+  height: 1.9em;
+  object-fit: contain;
+}
+.arh-word span:empty {
+  width: 0.26em;
+}
 .arh-word span {
   animation: arh-letter 0.42s calc(0.1s + var(--i) * 0.045s) cubic-bezier(0.1, 1.4, 0.4, 1) both;
 }

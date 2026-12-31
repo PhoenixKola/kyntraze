@@ -1,5 +1,6 @@
 /** What a drill asks for, drawn on a tactics board: the pitch, you (cyan), the others (pink), the core (gold) and the path to take. */
 import type { ReactNode } from 'react';
+import { moveIcon } from './kit';
 
 const you = (x: number, y: number) => <circle className="you" cx={x} cy={y} r="5" />,
   foe = (x: number, y: number) => <circle className="foe" cx={x} cy={y} r="5" />,
@@ -116,7 +117,9 @@ const BOARD: Record<string, ReactNode> = {
     </>
   ),
 };
-export const Board = ({ id }: { id: string }) => (
+/** a lesson about one move shows that move's emblem on the board */
+const EMBLEM: Record<string, string> = { supersonic: 'sonic', chain: 'full' };
+export const Board = ({ id, art }: { id: string; art?: boolean }) => (
   <svg className="am-board" viewBox="0 0 160 84" aria-hidden="true">
     <defs>
       <marker id="am-tip" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="4.500" markerHeight="4.500" orient="auto">
@@ -129,6 +132,6 @@ export const Board = ({ id }: { id: string }) => (
       <circle cx="80" cy="42" r="14" />
       <path d="M8 30 H3 V54 H8 M152 30 H157 V54 H152" />
     </g>
-    {BOARD[id] ?? BOARD.free}
+    {art ? <image className="emblem" href={moveIcon(EMBLEM[id] ?? id)} x="47" y="9" width="66" height="66" /> : (BOARD[id] ?? BOARD.free)}
   </svg>
 );
