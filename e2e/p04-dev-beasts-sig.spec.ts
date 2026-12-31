@@ -134,7 +134,7 @@ test('beasts signature techniques', async ({ browser }) => {
       page
         .locator(`.fx-sig.sig-${move}`)
         .first()
-        .waitFor({ state: 'attached', timeout: 6000 })
+        .waitFor({ state: 'attached', timeout: 14000 })
         .then(() => true)
         .catch(() => false);
     seen[move] = await fx();

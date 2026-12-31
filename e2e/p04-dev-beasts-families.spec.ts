@@ -10,7 +10,7 @@ const GROUPS: [string, string[]][] = [
   ['mossprig', ['thorn_lash', 'bramble_snare', 'sap_drain', 'regrowth']],
   ['shardmole', ['crag_slam', 'bulwark_shell', 'shard_barrage', 'tremor']],
   ['zephyrlet', ['gust_cut', 'squall_veil', 'tailwind', 'chain_bolt']],
-  ['riftmite', ['shade_claw', 'dread_whisper', 'umbra_snare', 'hollow_pulse']],
+  ['riftmite', ['hollow_pulse', 'shade_claw', 'dread_whisper', 'umbra_snare']],
   ['flintusk', ['strike', 'heavy', 'clear', 'breath']],
 ].filter(([s]) => !process.env.P04_FAM || process.env.P04_FAM.split(',').includes(s as string)) as [string, string[]][];
 const VW = Number(process.env.P04_VP?.split('x')[0] ?? 1280),

@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { p04RunDir, report } from './p04-run';
-/* P04 M5: every Convergence actor on the board in a real core battle at 1x. Three labelled Practice fixtures (?qa=1) place all 34 units, heroes,
-   familiars and every creature (Practice seats eight a side, so a third fight brings the last three), so each role family (Vanguard, Warden, Duelist, Marksman, Arcanist, Weaver) and the summons are seen
+/* P04 M5: every Convergence actor on the board in a real core battle at 1x. Four labelled Practice fixtures (?qa=1) place all 40 units, heroes,
+   familiars and every creature (Practice seats eight a side, so a third fight brings three more and a fourth the host from the rift), so each role family (Vanguard, Warden, Duelist, Marksman, Arcanist, Weaver) and the summons are seen
    attacking, casting, being struck and falling on both halves. Video plus the real fight log per fight. */
 const FIGHTS: [string[], string[]][] = [
   [
@@ -16,6 +16,10 @@ const FIGHTS: [string[], string[]][] = [
   [
     ['castellan', 'flanker', 'pursuer', 'bruiser'],
     ['phase_harrier', 'oathkeeper', 'sov_arm', 'choir_cone'],
+  ],
+  [
+    ['chain_warden', 'cinder_mortar', 'pulse_mender'],
+    ['rift_burrower', 'null_herald', 'shard_brood'],
   ],
 ];
 const NEAR = [29, 30, 31, 32, 33, 37, 38, 39],

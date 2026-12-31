@@ -81,7 +81,7 @@ export function BattleResult({
       'Your team was overwhelmed. You are carried back to the Haven sanctuary and healed.'
     )
   ) : o.fled ? (
-    `You slipped away from ${title} without a scratch.`
+    `You slipped away from ${title}.`
   ) : !o.won ? (
     `${title} proved too strong this time. Heal up and try again.`
   ) : o.bound ? (
