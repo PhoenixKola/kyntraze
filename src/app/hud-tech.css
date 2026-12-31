@@ -1,0 +1,66 @@
+/* The Technique cards that charge or stack, under the health cluster. */
+.hud-tech {
+  position: absolute;
+  top: calc(var(--pad) + var(--pm) + max(10px, calc(12 * var(--hu))));
+  left: var(--pad);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: max(5px, calc(6 * var(--hu)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.hud-tech li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: max(46px, calc(52 * var(--hu)));
+  padding: max(3px, calc(4 * var(--hu))) 0 max(5px, calc(6 * var(--hu)));
+  background: rgba(7, 10, 18, 0.88);
+  border: 1px solid color-mix(in srgb, var(--c) 34%, #131a28);
+  transition: border-color 0.18s;
+}
+.hud-tech img {
+  width: max(24px, calc(28 * var(--hu)));
+  height: max(24px, calc(28 * var(--hu)));
+  object-fit: contain;
+  opacity: 0.72;
+}
+.hud-tech b {
+  font-size: calc(max(11px, calc(12 * var(--hu))) * var(--kz-tx, 1));
+  line-height: 1.15;
+  font-weight: 700;
+  color: #b9c4dc;
+  white-space: nowrap;
+}
+.hud-tech li > i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--c);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+  transition: transform 0.12s linear;
+}
+.hud-tech li.on {
+  border-color: var(--c);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c) 45%, transparent);
+}
+.hud-tech li.on img {
+  opacity: 1;
+}
+.hud-tech li.on b {
+  color: #fff;
+}
+.hud.fx-off .hud-tech li,
+.hud.fx-off .hud-tech li > i {
+  transition: none;
+}
+/* in co-op the row hangs under the partner's panel */
+.hud-partner .hud-tech {
+  top: calc(100% + max(7px, calc(8 * var(--hu))));
+  left: 0;
+}

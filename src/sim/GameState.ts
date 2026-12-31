@@ -150,6 +150,7 @@ export interface EnemyShot extends Vec {
   damage: number;
   radius: number;
   kind?: 'bolt' | 'orb' | 'prism' | 'shard' | 'time' | 'reflect' | 'lance';
+  /** already counted as a close call */ grazed?: boolean;
   dodged?: boolean /** B22: local time factor from a Chronophage well (1 = normal); the shot really moves at speed x k */;
   k?: number;
   owner?: number;
@@ -407,6 +408,7 @@ export interface DodgeState {
   after?: { at: number; x: number; y: number; dx: number; dy: number };
 }
 export interface HeroFx {
+  tc?: import('./techniques').TechState /** what the Technique cards remember between ticks */;
   pd?: DodgeState /** B65: Astra's live gravity objects (shards, orbit blades, wells); created on first use, dropped by clear */;
   ax?: import('./AstraCombat').AstraFx;
   /** B34: Star Traces on foes (target id, expiry sim time) */ traces?: {

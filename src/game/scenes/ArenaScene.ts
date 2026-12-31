@@ -39,6 +39,7 @@ import { loadClassicSet, loadOdysseyShared } from '../render/odysseyWorld';
 import { spawnEvent } from '../../sim/LivingFractures';
 import { LightLayer } from '../render/lightLayer';
 import { WorldFeel } from '../render/worldFeel';
+import { TechFx } from '../render/techFx';
 import { DodgeFx } from '../render/dodgeFx';
 import { EvoFx } from '../render/evoFx';
 import { DebugOverlay } from '../render/debugOverlay';
@@ -466,6 +467,7 @@ export class ArenaScene extends Phaser.Scene {
       this.reduced,
       this.entityRenderer.heroSprite,
     );
+    (this.techFx ??= new TechFx(this)).update(s, Math.min(0.05, (this.slowLeft > 0 ? simDelta : delta) / 1000), this.reduced);
     if (s.phase === 'dead' && this.entityRenderer.deathPresented()) this.bridge.markDeathShown();
     const hp = this.entityRenderer.debugPose(),
       k0 = formKey(s.hero, s.player.form) ?? (s.hero === 'kai' && s.hx.kk?.surge ? 'surge' : null);
@@ -566,6 +568,7 @@ export class ArenaScene extends Phaser.Scene {
   private maFx: MasteryFx | null = null;
   worldFeel: WorldFeel | null = null;
   private dodgeFx: DodgeFx | null = null;
+  private techFx: TechFx | null = null;
   /** A perfect dodge drops the world to a crawl for a beat; the ultimate's release holds a heavier freeze. Never online or in co-op (one shared clock). */
   private watchSlowmo(s: Simulation['state']) {
     for (const ev of s.abilityEvents) {
@@ -784,6 +787,8 @@ export class ArenaScene extends Phaser.Scene {
     this.maFx = null;
     this.dodgeFx?.destroy();
     this.dodgeFx = null;
+    this.techFx?.destroy();
+    this.techFx = null;
     this.entityRenderer?.destroy();
     this.partnerRenderer?.destroy();
     this.partnerRenderer = null;

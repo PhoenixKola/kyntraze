@@ -36,6 +36,7 @@ import { streakMark } from '../../sim/Streak';
 import type { GameState } from '../../sim/GameState';
 import { RunMusic } from './RunMusic';
 import { MusicDirector, STINGERS, type MusicCue } from './music';
+import { TechVoice } from './techVoice';
 import { UPGRADES } from '../../content/upgrades';
 
 /** Minimal slice of the Web Audio API the ability sounds need; real code passes a browser AudioContext, tests pass a fake. */
@@ -341,6 +342,7 @@ export class AbilityAudio {
     for (const ev of s.abilityEvents) {
       if (ev.id <= this.lastEvent) continue;
       this.lastEvent = ev.id;
+      if (s.phase === 'running') this.tech.handle(ev, this.ctx.currentTime);
       if (s.phase === 'running' && (ev.kind === 'kai_dodge' || ev.kind === 'hero_dodge')) {
         this.play('perfect_dodge', 'misc', FEEL_MIX.dodge);
         this.eventDuck = { until: this.ctx.currentTime + 0.5, level: 0.6 };
@@ -366,6 +368,7 @@ export class AbilityAudio {
     this.foes.b22Sync(s);
   }
   private lastMark = 0;
+  private readonly tech = new TechVoice(this);
   b22Cur = 0;
   b22Ab = 0;
   /** A synthesised accent the picture owns (a transformation's painting, landing and end), fired exactly when it shows. */

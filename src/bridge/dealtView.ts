@@ -18,6 +18,7 @@ const SAY: Record<Means, Pick<DealtRow, 'name' | 'key' | 'art'>> = {
   v: { name: 'V technique', key: 'V', art: null },
   ult: { name: 'Ultimate', key: null, art: 'ui/icons/comet.png' },
   fam: { name: 'Familiar', key: null, art: 'ui/icons/gear_bond_knot.png' },
+  tech: { name: 'Technique cards', key: null, art: 'ui/upgrades/starchain.png' },
   extra: { name: 'Relics and upgrades', key: null, art: 'ui/icons/gear_prism_edge.png' },
 };
 export function dealtView(s: GameState, most = 5): DealtRow[] {

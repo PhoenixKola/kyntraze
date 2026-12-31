@@ -12,6 +12,7 @@ import { feetInCircle, feetInCone, feetInLane, feetInRect } from './Ground';
 import { damagePlayer } from './damage';
 import { pushEnemyEvent } from './EntityRegistry';
 import { updateBoss } from './BossAiSystem';
+import { techEvade, techGraze } from './techniques';
 import { onPerfectDodge } from './B22Tick';
 import { eachTarget, pickTarget, swapTo } from './CoopSystem';
 
@@ -246,6 +247,7 @@ export function updateEnemyShots(state: GameState, dt: number) {
         if (p.invulnerable > 0 && p.dashRemaining > 0 && !s.dodged && Math.hypot(p.x - s.x, p.y - s.y) < p.radius + s.radius - 2) {
           s.dodged = true;
           onPerfectDodge(state);
+          techEvade(state, 'shot');
         } // a dash through a shot is a perfect dodge
         if (p.invulnerable <= 0 && Math.hypot(p.x - s.x, p.y - s.y) < p.radius + s.radius - 2) {
           damagePlayer(state, s.damage, s.kind ?? 'bolt', s, s.owner ?? 1, s.owner ?? -1);
@@ -264,6 +266,7 @@ export function updateEnemyShots(state: GameState, dt: number) {
           consumed = true;
           return true;
         }
+        techGraze(state, s);
       });
     if (consumed) continue;
     if (hitWall) {

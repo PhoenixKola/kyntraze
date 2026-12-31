@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { UiSnapshot, RunTrack } from '../../bridge/UiSnapshot';
 import { roundedTime } from '../../core/Math';
 import { RULES } from '../../core/Rules';
+import { TechRow } from './TechRow';
 import { Minimap } from './Minimap';
 import { LivingHud } from './LivingHud';
 import { OdysseyHud } from './OdysseyUi';
@@ -246,8 +247,10 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
               <i style={{ width: pct(s.party.resonance) }} />
             </u>
           )}
+          <TechRow chips={s.tech} />
         </div>
       )}
+      {!s.partner && <TechRow chips={s.tech} />}
       <FormSelector
         hero={s.hero}
         open={s.selector.open}

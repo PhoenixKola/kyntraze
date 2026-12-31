@@ -1,6 +1,6 @@
 import type { GameState } from '../sim/GameState';
 
-export type UpgradeCategory = 'core' | 'beam' | 'sphere' | 'survival' | 'mobility' | 'pickup' | 'drive';
+export type UpgradeCategory = 'core' | 'beam' | 'sphere' | 'survival' | 'mobility' | 'pickup' | 'drive' | 'technique';
 export type Rarity = 'common' | 'rare' | 'epic';
 export type UpgradeId =
   | 'impact'
@@ -27,7 +27,19 @@ export type UpgradeId =
   | 'richveins'
   | 'surgecell'
   | 'flareheart'
-  | 'embercore';
+  | 'embercore'
+  | 'slipcut'
+  | 'followup'
+  | 'readblow'
+  | 'lastword'
+  | 'starchain'
+  | 'cadence'
+  | 'closecall'
+  | 'opening'
+  | 'heldbreath'
+  | 'untouched'
+  | 'harvest'
+  | 'lastlight';
 
 /** Everything an upgrade can scale. Kept apart from Fighter so combat systems read one small, resettable block. */
 export interface Mods {
@@ -49,6 +61,18 @@ export interface Mods {
   regen: number;
   armor: number;
   revive: number;
+  /** the Technique cards (sim/techniques.ts); 0 = not held */ dashCut: number;
+  followUp: number;
+  evadeGift: number;
+  finisher: number;
+  starChain: number;
+  cadence: number;
+  graze: number;
+  opening: number;
+  heldBreath: number;
+  untouched: number;
+  harvest: number;
+  lastLight: number;
 }
 export const baseMods = (): Mods => ({
   beamWidth: 1,
@@ -69,6 +93,18 @@ export const baseMods = (): Mods => ({
   regen: 0,
   armor: 1,
   revive: 0,
+  dashCut: 0,
+  followUp: 0,
+  evadeGift: 0,
+  finisher: 0,
+  starChain: 0,
+  cadence: 0,
+  graze: 0,
+  opening: 0,
+  heldBreath: 0,
+  untouched: 0,
+  harvest: 0,
+  lastLight: 0,
 });
 
 type View = Pick<GameState, 'player' | 'mods'>;
@@ -100,9 +136,13 @@ export const CATEGORIES: Record<UpgradeCategory, { name: string; color: string; 
   mobility: { name: 'MOBILITY', color: '#7ff0b4', icon: 'dash' },
   pickup: { name: 'SALVAGE', color: '#5fe3d6', icon: 'upg-magnet' },
   drive: { name: 'DRIVE', color: '#ffb347', icon: 'form' },
+  technique: { name: 'TECHNIQUE', color: '#a9bcff', icon: 'dash' },
 };
 export const RARITY_LABEL: Record<Rarity, string> = { common: 'COMMON', rare: 'RARE', epic: 'EPIC' };
 
+const add = (k: keyof Mods, n: number) => (s: View) => {
+  (s.mods[k] as number) += n;
+};
 const mul = (k: keyof Mods, f: number) => (s: View) => {
   (s.mods[k] as number) *= f;
 };
@@ -452,6 +492,151 @@ export const UPGRADES: readonly UpgradeDef[] = [
       s.mods.formPower *= 1.25;
       s.mods.formCd *= 0.5;
     },
+  },
+  {
+    id: 'slipcut',
+    name: 'SLIPCUT',
+    category: 'technique',
+    rarity: 'common',
+    blurb: 'Your dash cuts every enemy it passes through.',
+    maxStacks: 3,
+    weight: 3.4,
+    minLevel: 2,
+    stat: { label: 'Dash cut', read: s => s.player.attackDamage * s.mods.dashCut },
+    apply: add('dashCut', 0.8),
+  },
+  {
+    id: 'followup',
+    name: 'FOLLOW THROUGH',
+    category: 'technique',
+    rarity: 'common',
+    blurb: 'The first basic attack after a dash hits much harder.',
+    maxStacks: 3,
+    weight: 3.4,
+    minLevel: 2,
+    stat: { label: 'After a dash', read: s => 100 + s.mods.followUp * 100, unit: '%' },
+    apply: add('followUp', 0.7),
+  },
+  {
+    id: 'closecall',
+    name: 'CLOSE CALL',
+    category: 'technique',
+    rarity: 'common',
+    blurb: 'A shot that misses you by a hair fills Drive and brings your dash back sooner.',
+    maxStacks: 2,
+    weight: 2.8,
+    minLevel: 2,
+    stat: { label: 'Drive per close call', read: s => s.mods.graze },
+    apply: add('graze', 4),
+  },
+  {
+    id: 'opening',
+    name: 'OPENING',
+    category: 'technique',
+    rarity: 'common',
+    blurb: 'Hit harder while an enemy winds up or recovers from its attack.',
+    maxStacks: 3,
+    weight: 3.4,
+    minLevel: 2,
+    stat: { label: 'Against an opening', read: s => 100 + s.mods.opening * 100, unit: '%' },
+    apply: add('opening', 0.15),
+  },
+  {
+    id: 'readblow',
+    name: 'READ THE BLOW',
+    category: 'technique',
+    rarity: 'rare',
+    blurb: 'Dash through an attack: the dash returns at once and Q, E and R recharge sooner.',
+    maxStacks: 2,
+    weight: 2.2,
+    minLevel: 4,
+    stat: { label: 'Time given back', read: s => s.mods.evadeGift, unit: 's', digits: 1 },
+    apply: add('evadeGift', 1),
+  },
+  {
+    id: 'cadence',
+    name: 'CADENCE',
+    category: 'technique',
+    rarity: 'rare',
+    blurb: 'Each ability different from the last adds damage for 6 s, up to four links. Repeating one starts over.',
+    maxStacks: 2,
+    weight: 2.2,
+    minLevel: 4,
+    stat: { label: 'Damage per link', read: s => s.mods.cadence * 100, unit: '%' },
+    apply: add('cadence', 0.06),
+  },
+  {
+    id: 'heldbreath',
+    name: 'HELD BREATH',
+    category: 'technique',
+    rarity: 'rare',
+    blurb: 'Stand still for a moment, and your next basic attack lands with a shockwave.',
+    maxStacks: 2,
+    weight: 2.2,
+    minLevel: 4,
+    stat: { label: 'Shockwave', read: s => s.player.attackDamage * s.mods.heldBreath },
+    apply: add('heldBreath', 1.6),
+  },
+  {
+    id: 'lastword',
+    name: 'LAST WORD',
+    category: 'technique',
+    rarity: 'rare',
+    blurb: 'Your hits finish weakened enemies at once. Bosses hold on.',
+    maxStacks: 2,
+    weight: 2.2,
+    minLevel: 4,
+    stat: { label: 'Finishes below', read: s => s.mods.finisher * 100, unit: '% health' },
+    apply: add('finisher', 0.12),
+  },
+  {
+    id: 'starchain',
+    name: 'CHAIN OF STARS',
+    category: 'technique',
+    rarity: 'rare',
+    blurb: 'A defeated enemy bursts, and a burst that defeats another sets off the next, up to three in a row.',
+    maxStacks: 3,
+    weight: 2.2,
+    minLevel: 5,
+    stat: { label: 'Burst damage', read: s => s.player.attackDamage * s.mods.starChain },
+    apply: add('starChain', 0.6),
+  },
+  {
+    id: 'untouched',
+    name: 'UNTOUCHED',
+    category: 'technique',
+    rarity: 'epic',
+    blurb: 'Every 8 s without being hurt adds 6% damage, up to 30%. One hit takes it all away.',
+    maxStacks: 1,
+    weight: 1.4,
+    minLevel: 7,
+    needs: { category: 'technique', count: 2 },
+    stat: { label: 'Damage per step', read: s => s.mods.untouched * 100, unit: '%' },
+    apply: add('untouched', 0.06),
+  },
+  {
+    id: 'harvest',
+    name: 'HARVEST PULSE',
+    category: 'pickup',
+    rarity: 'rare',
+    blurb: 'Every 15 crystals you gather release a wave that strikes and pushes enemies away.',
+    maxStacks: 2,
+    weight: 2.2,
+    minLevel: 3,
+    stat: { label: 'Wave damage', read: s => s.player.attackDamage * s.mods.harvest },
+    apply: add('harvest', 1.8),
+  },
+  {
+    id: 'lastlight',
+    name: 'LAST LIGHT',
+    category: 'survival',
+    rarity: 'epic',
+    blurb: 'Below 35% health you hit 30% harder, and every defeated enemy heals you a little.',
+    maxStacks: 1,
+    weight: 1.4,
+    minLevel: 7,
+    stat: { label: 'Damage when low', read: s => 100 + s.mods.lastLight * 100, unit: '%' },
+    apply: add('lastLight', 0.3),
   },
 ];
 export const UPGRADE_BY_ID: Readonly<Record<UpgradeId, UpgradeDef>> = Object.fromEntries(UPGRADES.map(u => [u.id, u])) as Record<

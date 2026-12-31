@@ -1,6 +1,7 @@
 import type { GameState } from './GameState';
 import { distanceSquared, normalize } from '../core/Math';
 import { gainXp } from './UpgradeSystem';
+import { techShard } from './techniques';
 import { STREAK } from './Streak';
 import { slotPlayer, standing } from './CoopSystem';
 /** Co-op magnet, once per tick: every crystal ages and drifts to the nearest standing fighter whose own pickup range reaches it. */
@@ -40,6 +41,7 @@ export function collectPickups(state: GameState, dt: number, onLevelUp: () => vo
     if (distanceSquared(p.x, p.y, pickup.x, pickup.y) <= (p.radius + 13) ** 2) {
       pickup.age = 999;
       state.impacts.push({ id: state.nextId++, kind: 'xp', x: pickup.x, y: pickup.y, ttl: 0.2, life: 0.2 });
+      techShard(state);
       gainXp(state, pickup.xp, onLevelUp);
       if (state.phase !== 'running') break;
     }

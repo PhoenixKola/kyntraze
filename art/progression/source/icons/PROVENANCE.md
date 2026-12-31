@@ -169,3 +169,45 @@ Draw EXACTLY 4 icons:
 No text, no numbers, no labels, no watermark.
 ```
 
+## 2026-12-31T14:08:26.035Z - tech3.png
+
+- File: tech3.png (2172x724)
+- Codex: 0.180.0-alpha.5.1 (model: gpt-6.1-sol)
+- Thread: 01a2cc6d-9790-7c70-bd6f-d12e0f4568ed
+- Reference images: core.png
+- Seconds: 42.9
+
+Prompt:
+
+```text
+Game upgrade icon sheet. Match the attached icon sheet EXACTLY in rendering style: crisp chunky pixel art with dark outlines, glowing bright cores, small sparks. Flat pure magenta #ff00ff background everywhere, no shadows on the background, no frames, no text, no letters, no numbers. FOUR separate icons in ONE horizontal row, equal size, each clearly separated by a very wide empty magenta gutter, sparks staying close to their own icon. Main colours: periwinkle blue, silver white and pale gold accents (never magenta or pink). Left to right:  1) a calm blue sphere of held breath above a still water ring with a shockwave starting. 2) an immaculate silver laurel wreath around an unbroken white diamond. 3) a cluster of teal XP crystals releasing a round pulse wave. 4) a single small candle-like golden flame burning fiercely inside a cracked red heart.
+```
+
+## 2026-12-31T14:08:32.339Z - tech2.png
+
+- File: tech2.png (2172x724)
+- Codex: 0.180.0-alpha.5.1 (model: gpt-6.1-sol)
+- Thread: 01a2cc6d-9790-7833-8e2f-ef25c9516b27
+- Reference images: core.png
+- Seconds: 49.2
+
+Prompt:
+
+```text
+Game upgrade icon sheet. Match the attached icon sheet EXACTLY in rendering style: crisp chunky pixel art with dark outlines, glowing bright cores, small sparks. Flat pure magenta #ff00ff background everywhere, no shadows on the background, no frames, no text, no letters, no numbers. FOUR separate icons in ONE horizontal row, equal size, each clearly separated by a very wide empty magenta gutter, sparks staying close to their own icon. Main colours: periwinkle blue, silver white and pale gold accents (never magenta or pink). Left to right:  1) a chain of three exploding stars linked by light, large to small. 2) three interlocking rhythm rings with a bright beat line passing through them. 3) a glowing bolt passing extremely close past a round blue shield edge, leaving a bright scratch of sparks. 4) a dark armour plate with a glowing golden weak point and a silver spear tip entering it.
+```
+
+## 2026-12-31T14:08:33.186Z - tech1.png
+
+- File: tech1.png (1672x941)
+- Codex: 0.180.0-alpha.5.1 (model: gpt-6.1-sol)
+- Thread: 01a2cc6d-9790-76e1-9021-f21a31ff597b
+- Reference images: core.png
+- Seconds: 50.1
+
+Prompt:
+
+```text
+Game upgrade icon sheet. Match the attached icon sheet EXACTLY in rendering style: crisp chunky pixel art with dark outlines, glowing bright cores, small sparks. Flat pure magenta #ff00ff background everywhere, no shadows on the background, no frames, no text, no letters, no numbers. FOUR separate icons in ONE horizontal row, equal size, each clearly separated by a very wide empty magenta gutter, sparks staying close to their own icon. Main colours: periwinkle blue, silver white and pale gold accents (never magenta or pink). Left to right:  1) a sharp blade-like slipstream: a streaking silver-blue dash trail that cuts through two small dark shards. 2) an armoured gauntlet fist surging forward with a golden speed wake behind it. 3) an open watchful eye inside a clock ring with one hand turning back. 4) a cracked dark crystal skull-less mask being split in half by one clean silver cut.
+```
+

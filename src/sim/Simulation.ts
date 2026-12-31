@@ -68,6 +68,7 @@ function stepV(
   bf.v = input.sigAbort || started ? 0 : press ? V_BUFFER : retry ? Math.max(0, bf.v - dt) : 0;
   return k;
 }
+import { techTick } from './techniques';
 import { masteryLinkCast, updateLifts, updateMastery } from './mastery/hooks';
 const recordForm = (s: GameState) => {
   const f = s.player.form,
@@ -139,6 +140,7 @@ function fighterTick(s: GameState, dt: number) {
   updateAbilities(s, dt);
   if (s.hero !== 'kai') updateHero(s, dt);
   updateFamiliar(s, dt);
+  techTick(s, dt);
 }
 /** The whole simulation as plain data. */
 export interface Frozen {

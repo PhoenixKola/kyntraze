@@ -1,6 +1,6 @@
 """B10.1: slices the full-colour ImageGen icon sheets in art/progression/source/icons into public/ui/upgrades/<id>.png (96x96, transparent) and a large one for the level-up cards in lg/<id>.webp.
-  python scripts/build-upgrade-icons.py"""
-import numpy as np, os
+  python scripts/build-upgrade-icons.py [sheet ...]"""
+import numpy as np, os, sys
 from PIL import Image
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S = os.path.join(R, "art", "progression", "source", "icons"); P = os.path.join(R, "public", "ui", "upgrades")
 os.makedirs(os.path.join(P, "lg"), exist_ok=True)
@@ -8,7 +8,9 @@ SHEETS = {
     "core": ["impact", "tempo", "reach", "echo", "pulse"], "beam": ["widelance", "hardlight", "afterburn", "lancecool", "conductor"],
     "sphere": ["bloombulk", "novacool", "afterglow", "twinbloom"], "survival": ["endurance", "plating", "mending", "secondwind"],
     "move": ["stride", "dashcool", "magnet", "richveins"], "drive": ["surgecell", "flareheart", "embercore"],
+    "tech1": ["slipcut", "followup", "readblow", "lastword"], "tech2": ["starchain", "cadence", "closecall", "opening"], "tech3": ["heldbreath", "untouched", "harvest", "lastlight"],
 }
+ONLY = sys.argv[1:]
 SIZE, INNER = 96, 90; BIG = 288
 
 def key(im):
@@ -18,6 +20,7 @@ def key(im):
     return rgb, np.where(al < 0.1, 0, al)
 
 for sheet, ids in SHEETS.items():
+    if ONLY and sheet not in ONLY: continue
     im = Image.open(os.path.join(S, sheet + ".png")); rgb, al = key(im)
     cols = (al > 0.5).any(axis=0); runs = []
     for gap in range(70, 3, -2):   # widest gap that still yields the expected icon count: sparks never bridge two icons

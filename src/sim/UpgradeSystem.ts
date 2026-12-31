@@ -3,6 +3,7 @@ import { lfMul } from './lfHooks';
 import { UPGRADES, UPGRADE_BY_ID, type UpgradeCategory, type UpgradeDef, type UpgradeId } from '../content/upgrades';
 import { xpThreshold, type GameState } from './GameState';
 import type { Rng } from '../core/random';
+import { legendariesFor } from '../b22/legendary';
 import { UPGRADE_OVERRIDES } from '../content/heroKits';
 
 /** Stacks already taken in a category. */
@@ -27,7 +28,16 @@ function weightOf(state: GameState, u: UpgradeDef): number {
   const invested = categoryStacks(state, u.category);
   if (invested > 0) w *= 1 + Math.min(1.2, invested * 0.4);
   if ((state.upgradeStacks[u.id] ?? 0) > 0) w *= 1.15;
+  if (wantedByRecipe(state, u.id)) w *= RECIPE_PULL;
   return w;
+}
+const RECIPE_PULL = 2.1;
+/** A legendary recipe the fighter has begun still lacks this card. */
+function wantedByRecipe(state: GameState, id: UpgradeId): boolean {
+  const have = (n: { id: UpgradeId }) => state.upgradeStacks[n.id] ?? 0;
+  return legendariesFor(state.hero).some(
+    l => !state.b22.legendary.includes(l.id) && l.needs.some(n => n.id === id && have(n) < n.stacks) && l.needs.some(n => have(n) > 0),
+  );
 }
 function pick(pool: UpgradeDef[], weights: number[], rng: Rng): number {
   const total = weights.reduce((a, b) => a + b, 0);

@@ -1,3 +1,4 @@
+import { techDamage, techEvade, techFinishes, techHurt, techKill, techLanded } from './techniques';
 import { riftArmor, riftDeath } from './RiftEnemies';
 import { countKill } from './Streak';
 import { installDamageRules } from './damage';
@@ -47,6 +48,7 @@ export function damagePlayer(
     if (p.invulnerable > 0) {
       masteryRefused(state, src, owner ?? state.lastHazardOwner);
       perfectDodge(state, src);
+      techEvade(state, src);
     }
     return false;
   }
@@ -93,6 +95,7 @@ export function damagePlayer(
   state.b22.bossHurt = true;
   state.lastHit = { src, t: state.time };
   noteHurt(state, had - p.hp, src, by);
+  techHurt(state);
   if (state.nem) rivalHurt(state);
   state.impacts.push({ id: state.nextId++, kind: 'hurt', x: p.x, y: p.y, ttl: 0.4, life: 0.4, heavy: damage >= 20 });
   interruptOnHit(state);
@@ -186,9 +189,10 @@ export function damageEnemy(state: GameState, enemy: Enemy, damage: number, opts
     dmg = rift.dmg;
     blocked ||= rift.blocked;
   }
-  dmg = b22PreDamage(state, enemy, dmg, opts);
+  dmg = b22PreDamage(state, enemy, dmg, opts) * techDamage(state, enemy, opts);
   const had = enemy.hp;
   enemy.hp = Math.max(0, enemy.hp - dmg);
+  if (techFinishes(state, enemy, opts)) enemy.hp = 0;
   noteDealt(state, had - enemy.hp, opts);
   if (dmg > 0 && !enemy.part && !opts?.noOd) odGain(state);
   state.impacts.push({
@@ -205,6 +209,7 @@ export function damageEnemy(state: GameState, enemy: Enemy, damage: number, opts
     eid: enemy.id,
   });
   b22PostDamage(state, enemy, dmg, opts);
+  techLanded(state, enemy, opts);
   if (enemy.part) {
     const core = state.enemies.find(c => c.id === enemy.part!.of);
     if (core) behaviorOf(core.kind)?.onPartHit?.(state, core, enemy, dmg);
@@ -239,6 +244,7 @@ export function damageEnemy(state: GameState, enemy: Enemy, damage: number, opts
     if (kaiKill) kaiFinish(state, enemy, opts);
     return true;
   }
+  techKill(state, enemy);
   riftDeath(state, enemy);
   const d = ENEMIES[enemy.kind as keyof typeof ENEMIES];
   if (d.xp > 0 && state.pickups.length < RULES.maxPickups)

@@ -8,6 +8,7 @@ import { normalize } from '../core/Math';
 import { slideMove, flyMove, ejectFromSolids } from './CollisionSystem';
 import { castMoveScale } from './AbilitySystem';
 import { cancelCast } from './castControl';
+import { techDash } from './techniques';
 import { masteryDash, masteryLinkDash } from './mastery/hooks';
 import { APEX } from '../content/stillfire';
 import { FLY, OD } from '../content/kaiCombat';
@@ -65,6 +66,7 @@ export function movePlayer(state: GameState, input: InputState, dt: number) {
     state.impacts.push({ id: state.nextId++, kind: 'dash', x: p.x, y: p.y, ttl: apex ? 0.3 : 0.22, life: apex ? 0.3 : 0.22 });
     if (apex) state.abilityEvents.push({ id: state.nextId++, kind: 'form3_dash', x: p.x, y: p.y });
     if (state.mastery) masteryDash(state);
+    techDash(state);
   }
   const odMul =
       (hasOverdrive(state.hero) && p.odT > 0 ? (overdriveOf(state.hero)?.speedMul ?? OD.speedMul) : 1) *

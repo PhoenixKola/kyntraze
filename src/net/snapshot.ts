@@ -104,6 +104,7 @@ const fighter = (s: GameState) => ({
     sf: s.hx.sf?.slice(0, 10),
     vf: s.hx.vf?.slice(0, 12),
     ax: axView(s.hx.ax),
+    tc: s.hx.tc && { ...s.hx.tc, cut: [], bursts: [] },
     moving: s.hx.moving,
     autoStep: s.hx.autoStep,
     t: s.hx.t,

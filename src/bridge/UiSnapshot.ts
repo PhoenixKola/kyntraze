@@ -22,6 +22,7 @@ export interface UiSnapshot {
   seconds: number;
   kills: number;
   streak: { n: number; left: number } | null;
+  tech: import('./techView').TechChip[];
   enemies: number;
   dashCooldown: number;
   sigCd: number;
@@ -276,6 +277,7 @@ export const blankSnapshot: UiSnapshot = {
   seconds: 0,
   kills: 0,
   streak: null,
+  tech: [],
   enemies: 0,
   dashCooldown: 0,
   sigCd: 0,

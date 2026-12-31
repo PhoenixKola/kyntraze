@@ -52,4 +52,5 @@ import './b31b.css';
 import './hud.css';
 import './hud-abilities.css';
 import './hud-live.css';
+import './hud-tech.css';
 import './scene.css';

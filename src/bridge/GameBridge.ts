@@ -28,6 +28,7 @@ import { statSheet } from './statSheet';
 import { systemReducedMotion } from '../core/format';
 import { canKeep, dropKeptRun, storeKeptRun, type KeptRun } from '../sim/keptRun';
 import { tollView } from './tollView';
+import { techView } from './techView';
 import { roomView } from './roomView';
 import { roomCommand, type RoomCmd } from '../sim/practiceRoom';
 import { artFor } from '../bonds/runtime';
@@ -335,6 +336,7 @@ export class GameBridge {
       seconds: s.time,
       kills: s.kills,
       streak: liveStreak(s),
+      tech: techView(s),
       enemies: s.enemies.length,
       dashCooldown: p.dashCooldown,
       sigCd: p.sigCd,

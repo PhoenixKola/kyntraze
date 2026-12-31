@@ -5,7 +5,7 @@ import { slotOfAct } from './BranchSystem';
 import type { GameState } from './GameState';
 import { autoDepth } from './mastery/transient';
 
-export type Means = 'auto' | 'q' | 'e' | 'r' | 'v' | 'ult' | 'fam' | 'extra';
+export type Means = 'auto' | 'q' | 'e' | 'r' | 'v' | 'ult' | 'fam' | 'tech' | 'extra';
 export type DealtBy = Partial<Record<Means, number>>;
 const BY_KILL = { auto: 'auto', sig: 'v', ult: 'ult', trans: 'ult', trans_final: 'ult' } as const;
 

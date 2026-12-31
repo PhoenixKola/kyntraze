@@ -109,7 +109,7 @@ function clearOnServer(room: Room) {
 }
 describe('B55 online: Odyssey rooms (real sockets, two real clients)', () => {
   it('protocol v5 (Odyssey commands from v3) parses only well-formed Odyssey commands', () => {
-    expect(PROTOCOL_VERSION).toBe(7);
+    expect(PROTOCOL_VERSION).toBe(8);
     expect(parseClient(JSON.stringify({ t: 'ody', c: { a: 'depart' } }))).toEqual({ t: 'ody', c: { a: 'depart' } });
     expect(parseClient(JSON.stringify({ t: 'ody', c: { a: 'pick', epoch: 2, id: 'heal' } }))).toBeTruthy();
     expect(parseClient(JSON.stringify({ t: 'ody', c: { a: 'vote', epoch: 2, id: 'seam:relay_pulses' } }))).toBeTruthy();

@@ -3,6 +3,7 @@ import { densestOrbTarget, emit } from './heroCast';
 import type { KillSrc } from './B22Hooks';
 import type { Enemy, GameState } from './GameState';
 import { damageEnemy } from './damage';
+import { techCast } from './techniques';
 import { masteryCast } from './mastery/hooks';
 import { slideMove } from './CollisionSystem';
 import { isBoss } from '../content/enemies';
@@ -291,6 +292,7 @@ export function onCast(s: GameState, slot: Slot) {
   b.castHits = [];
   b.castId = ++s.castSeq;
   if (s.mastery) masteryCast(s, slot);
+  techCast(s, slot);
   // ---- Kai
   if (s.hero === 'kai') {
     if (slot === 'q') {

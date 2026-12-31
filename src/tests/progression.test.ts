@@ -16,9 +16,9 @@ const take = (s: ReturnType<typeof makeState>, id: UpgradeId) => {
   return applyUpgrade(s, id);
 };
 describe('upgrade content', () => {
-  it('has a real pool: 25 cards across 7 categories and 3 rarities, unique ids, a shipped icon each', () => {
-    expect(UPGRADES).toHaveLength(25);
-    expect(new Set(UPGRADES.map(u => u.id)).size).toBe(25);
+  it('has a real pool: 37 cards across 8 categories and 3 rarities, unique ids, a shipped icon each', () => {
+    expect(UPGRADES).toHaveLength(37);
+    expect(new Set(UPGRADES.map(u => u.id)).size).toBe(37);
     expect(new Set(UPGRADES.map(u => u.category))).toEqual(new Set(Object.keys(CATEGORIES)));
     expect(new Set(UPGRADES.map(u => u.rarity))).toEqual(new Set(['common', 'rare', 'epic']));
     for (const u of UPGRADES) {
