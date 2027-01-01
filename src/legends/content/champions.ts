@@ -70,7 +70,7 @@ export const FORMS: CardDef[] = [
       cost: 3,
       atk: 7,
       hp: 9,
-      text: 'Momentum. Stillness: Kai gains Barrier at the start of each round.',
+      text: 'Momentum. Stillness: Kai gains Barrier at the start of each round. Unshaken.',
       triggers: [MOMENTUM, { when: 'roundStart', effects: [{ op: 'keyword', who: 'self', keyword: 'barrier', until: 'round' }] }],
     },
   ]),
@@ -93,7 +93,7 @@ export const FORMS: CardDef[] = [
       cost: 3,
       atk: 7,
       hp: 8,
-      text: 'When Ren strikes a unit, brand it. 1 time each round, when a branded enemy unit is defeated, deal 1 damage to the enemy Core.',
+      text: 'When Ren strikes a unit, brand it. 1 time each round, when a branded enemy unit is defeated, deal 1 damage to the enemy Core. Unshaken.',
       triggers: [BRANDING, { when: 'enemyDefeated', cond: 'branded', perRound: 1, effects: [{ op: 'core', amount: 1 }] }],
     },
   ]),
@@ -120,7 +120,7 @@ export const FORMS: CardDef[] = [
       cost: 3,
       atk: 5,
       hp: 9,
-      text: 'Alternation: 1 time each round, once your Techniques have touched both an ally and an enemy that round, draw 1 card.',
+      text: 'Alternation: 1 time each round, once your Techniques have touched both an ally and an enemy that round, draw 1 card. Unshaken.',
       triggers: [BOTH],
     },
   ]),
@@ -146,7 +146,7 @@ export const FORMS: CardDef[] = [
       cost: 3,
       atk: 6,
       hp: 9,
-      text: 'When Vex strikes a unit, put 1 Oath Mark on it. 1 time each round, when your Reactive Technique takes effect, Vex gains Guard 2 and the enemy Core takes 1 damage.',
+      text: 'When Vex strikes a unit, put 1 Oath Mark on it. 1 time each round, when your Reactive Technique takes effect, Vex gains Guard 2 and the enemy Core takes 1 damage. Unshaken.',
       triggers: [
         OATHBLADE,
         {
@@ -180,7 +180,7 @@ export const FORMS: CardDef[] = [
       cost: 3,
       atk: 6,
       hp: 9,
-      text: 'Gravity. Singularity: 1 time each round, when your Technique damages an enemy unit, deal 1 damage to the enemy Core.',
+      text: 'Gravity. Singularity: 1 time each round, when your Technique damages an enemy unit, deal 1 damage to the enemy Core. Unshaken.',
       triggers: [PRESSURE, WEIGHTBLADE, { when: 'resolved', cond: 'damagedEnemy', perRound: 1, effects: [{ op: 'core', amount: 1 }] }],
     },
   ]),
@@ -192,7 +192,7 @@ export const FORMS: CardDef[] = [
       cost: od,
       atk: 8,
       hp: 11,
-      text: 'On fusion: put 2 Gravity Weight on every enemy unit and deal 1 damage to each. Strikes leave 1 Gravity Weight.',
+      text: 'On fusion: put 2 Gravity Weight on every enemy unit and deal 1 damage to each. Strikes leave 1 Gravity Weight. Unshaken.',
       triggers: [
         {
           when: 'fuse',
@@ -214,7 +214,7 @@ export const FORMS: CardDef[] = [
       atk: 9,
       hp: 11,
       innate: ['breach'],
-      text: 'On fusion: deal 2 damage to every enemy unit. Momentum, and Breach while fused.',
+      text: 'On fusion: deal 2 damage to every enemy unit. Momentum, and Breach while fused. Unshaken.',
       triggers: [{ when: 'fuse', effects: [{ op: 'damage', who: 'enemies', amount: 2 }] }, MOMENTUM],
     },
   ]),
@@ -226,7 +226,7 @@ export const FORMS: CardDef[] = [
       cost: od,
       atk: 9,
       hp: 10,
-      text: 'On fusion: brand every enemy unit. When Ren strikes a unit, brand it and heal 2 damage from Ren.',
+      text: 'On fusion: brand every enemy unit. When Ren strikes a unit, brand it and heal 2 damage from Ren. Unshaken.',
       triggers: [
         { when: 'fuse', effects: [{ op: 'mark', who: 'enemies', mark: 'brand', n: 1 }] },
         BRANDING,
@@ -242,7 +242,7 @@ export const FORMS: CardDef[] = [
       cost: od,
       atk: 7,
       hp: 11,
-      text: 'On fusion: heal 3 damage from each of your units and put 1 Star Trace on every enemy unit. Keeps Alternation: draw 1 card.',
+      text: 'On fusion: heal 3 damage from each of your units and put 1 Star Trace on every enemy unit. Keeps Alternation: draw 1 card. Unshaken.',
       triggers: [
         {
           when: 'fuse',
@@ -263,7 +263,7 @@ export const FORMS: CardDef[] = [
       cost: od,
       atk: 8,
       hp: 11,
-      text: 'On fusion: every ally gains Barrier this round. Vex gains Guard 2 at the start of each round, and strikes leave 1 Oath Mark.',
+      text: 'On fusion: every ally gains Barrier this round. Vex gains Guard 2 at the start of each round, and strikes leave 1 Oath Mark. Unshaken.',
       triggers: [
         { when: 'fuse', effects: [{ op: 'keyword', who: 'allies', keyword: 'barrier', until: 'round' }] },
         { when: 'roundStart', effects: [{ op: 'guard', who: 'self', amount: 2 }] },

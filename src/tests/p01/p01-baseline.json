@@ -386,7 +386,7 @@
     "6000:snap:c247b48d:97a2aba3"
   ],
   "tactics": ["patrol:won:622a8c2b", "warden:won:dd6d81b6", "chronophage:won:80420cc7"],
-  "legends": ["3:1:13:142:2/1:false/false:core:0", "9:1:14:145:1/0:false/false:core:0", "27:1:14:135:0/0:false/false:core:0"],
+  "legends": ["3:1:12:131:2/2:false/false:core:0", "9:1:14:149:1/1:false/false:core:0", "27:1:14:135:0/0:false/false:core:0"],
   "convergence": ["7:9a26d478:5d52d89d:24", "8:f7929d77:20247285:23"],
   "beasts": ["5:9:578dfb2c", "6:13:eec2a407"],
   "arena": [

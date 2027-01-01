@@ -35,6 +35,18 @@
   font: 600 max(calc(11px * var(--kz-tx, 1)), 0.72em) var(--kz-font);
   color: rgb(255 255 255 / 0.8);
 }
+.lg-log .drew,
+.lg-log .words li {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.lg-log :is(.drew, .words) img {
+  flex: none;
+  width: 1.4em;
+  height: 1.6em;
+  object-fit: contain;
+}
 .lg-log .drew {
   margin: 0;
   padding: 0 0.9em;
@@ -62,7 +74,10 @@
   border-left-color: rgb(255 255 255 / 0.3);
 }
 .lg-log .step.quiet > .pic {
-  height: 0;
+  height: 2em;
+}
+.lg-log .step.quiet {
+  align-items: center;
 }
 .lg-log .pic {
   position: relative;
@@ -87,6 +102,10 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 22%;
+}
+.lg-log .pic.sign > img {
+  object-fit: contain;
+  object-position: center;
 }
 .lg-log .step p {
   margin: 0;

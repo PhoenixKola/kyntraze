@@ -35,6 +35,7 @@ import {
   specsOf,
   targetsFor,
   unitsOf,
+  unshaken,
 } from './board';
 import { shuffle } from './rng';
 import {
@@ -272,6 +273,12 @@ function closeWindow(c: Ctx) {
   s.priority = other(s.initiator);
   s.windowPasses = 0;
 }
+/** A champion that takes its highest form, or arrives in it, has Ward. */
+function stand(c: Ctx, u: Unit) {
+  if (!unshaken(u) || u.keywords.ward === 'permanent') return;
+  u.keywords.ward = 'permanent';
+  emit(c, { type: 'keyword', unit: u.iid, keyword: 'ward' });
+}
 function play(c: Ctx, a: Extract<Action, { type: 'play' }>) {
   const s = c.s,
     p = s.players[a.side],
@@ -299,10 +306,13 @@ function play(c: Ctx, a: Extract<Action, { type: 'play' }>) {
     return;
   }
   if (isUnitCard(card)) {
-    const u = fresh(inst, a.side, a.slot!);
+    const u = fresh(inst, a.side, a.slot!),
+      arrival = pendingOf(u, 'summon', { targets });
+    u.form = p.reached[inst.card] ?? 0;
     p.units[a.slot!] = u;
     emit(c, { type: 'summon', side: a.side, unit: u.iid, slot: u.slot, card: card.id });
-    enqueue(c, pendingOf(u, 'summon', { targets }));
+    stand(c, u);
+    enqueue(c, arrival);
   } else if (card.kind === 'relic') {
     const u = refUnit(s, targets[0])!;
     if (u.relic) p.discard.push(u.relic);
@@ -329,7 +339,9 @@ function awaken(c: Ctx, a: Extract<Action, { type: 'awaken' }>) {
   p.energy -= defOf(u).cost;
   u.progress = {};
   for (const x of allUnits(s)) x.hurtBy = x.hurtBy.filter(id => id !== u.iid);
+  p.reached[u.card] = u.form;
   emit(c, { type: 'awaken', side: a.side, unit: u.iid, card: defId(u), from });
+  stand(c, u);
   s.priority = other(a.side);
   settle(c);
 }
@@ -511,6 +523,7 @@ export function createMatch({ seed, decks, showcase, pve }: Setup): { state: Sta
       mulliganed: false,
       fused: null,
       fusedOnce: [],
+      reached: {},
       showcase: !!showcase?.[side],
       deck,
       pick: null,

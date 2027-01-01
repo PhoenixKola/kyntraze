@@ -283,6 +283,7 @@ export function Full({
   testId,
   closeTestId,
   className = '',
+  outside = false,
   children,
 }: {
   label: string;
@@ -290,6 +291,7 @@ export function Full({
   testId?: string;
   closeTestId?: string;
   className?: string;
+  /** a press on the empty space closes it */ outside?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -305,6 +307,10 @@ export function Full({
       data-lg-layer=""
       ref={ref}
       {...sealed}
+      onClick={e => {
+        sealed.onClick(e);
+        if (outside && e.target === e.currentTarget) onClose();
+      }}
     >
       {children}
       <CloseX onClick={onClose} testId={closeTestId} />

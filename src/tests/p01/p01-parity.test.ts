@@ -22,7 +22,8 @@ import { allTraces } from './traces';
  *  with the new enemies, cards and pull switched off every Rush case matched; Tactics, Legends and Arena are unchanged.
  *  Co-op Rush re-captured when the last hit began to name the fighter it struck (GameState.lastHit.who, co-op only): without that field every case matched.
  *  Beasts re-captured when the reserve share, waiting gifts and draws changed, Convergence when the Mirror Tyrant and the Chronophage were rebalanced.
- *  Legends re-captured when the ready-made decks were evened out; the rules did not change. */
+ *  Legends re-captured when the ready-made decks were evened out; the rules did not change.
+ *  Legends alone re-captured at Legends rules version 8 (champions come back in the form they reached, the highest form is Unshaken). */
 const FILE = new URL('./p01-baseline.json', import.meta.url);
 describe('Perfection P01 cross-engine deterministic parity', () => {
   it('Rush (solo, Mastery, Bond, Living, Nemesis, Odyssey, co-op, snapshots) and the five other engines match the recorded digests', () => {

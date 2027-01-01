@@ -27,6 +27,7 @@ export function viewFor(s: State, you: Side): View {
       mulliganed: p.mulliganed,
       fused: structuredClone(p.fused),
       fusedOnce: [...p.fusedOnce],
+      reached: { ...p.reached },
       showcase: p.showcase,
       handCount: p.hand.length,
       deckCount: p.deck.length,

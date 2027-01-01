@@ -13,7 +13,15 @@ import { Verdict } from './Verdict';
 const bossOf = (id: string) => BOSSES.find(b => b.id === id) ?? null;
 
 /** Always visible during an encounter: who you face, the rule that is in force, and when it will change. */
-export function BossPanel({ ctl, onInspect }: { ctl: DuelController; onInspect: (card: string) => void }) {
+export function BossPanel({
+  ctl,
+  onInspect,
+  onOpen,
+}: {
+  ctl: DuelController;
+  onInspect: (card: string | null) => void;
+  onOpen: (card: string) => void;
+}) {
   const adv = ctl.options.adventure,
     pve = ctl.view.pve;
   if (!adv || !pve) return null;
@@ -39,7 +47,19 @@ export function BossPanel({ ctl, onInspect }: { ctl: DuelController; onInspect: 
         </span>
       )}
       {passive ? (
-        <button type="button" className="rule" onClick={() => onInspect(passive.id)} data-testid="lg-boss-rule">
+        <button
+          type="button"
+          className="rule"
+          onClick={() => {
+            onInspect(null);
+            onOpen(passive.id);
+          }}
+          onMouseEnter={() => onInspect(passive.id)}
+          onMouseLeave={() => onInspect(null)}
+          onFocus={() => onInspect(passive.id)}
+          onBlur={() => onInspect(null)}
+          data-testid="lg-boss-rule"
+        >
           <b>{passive.name}</b>
           <span>{passive.text}</span>
         </button>

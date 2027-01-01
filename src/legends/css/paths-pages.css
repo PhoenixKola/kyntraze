@@ -97,6 +97,10 @@
 .lm-seals .lm-relic i {
   font-size: 2.2em;
 }
+.lm-seals .have .lm-relic {
+  width: 6.4em;
+  height: 6.4em;
+}
 .lm-seals .disc {
   display: grid;
   place-items: center;

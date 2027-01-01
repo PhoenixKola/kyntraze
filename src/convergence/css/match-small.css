@@ -137,8 +137,9 @@
 .cv-stage[data-compact="1"] .cv-result footer :is(.loss, .cv-nextin) {
   flex: 1 0 100%;
 }
-.cv-stage[data-compact="1"] .cv-result footer .cv-btn {
-  flex: 1 1 0;
+.cv-stage[data-compact="1"] .cv-result footer .kz-b {
+  flex: 1 1 auto;
+  font-size: 13px;
   padding-inline: 3px;
   letter-spacing: 0;
   white-space: nowrap;

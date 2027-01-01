@@ -3,7 +3,7 @@ import { think, type Tier } from '../ai/brain';
 import { CARD, CONTENT_VERSION } from '../content/cards';
 import { TOP } from '../content/champions';
 import { DECKS, deckById, deckCards, type Deck } from '../content/decks';
-import { legalActions, problem } from '../core/board';
+import { comesAs, legalActions, problem } from '../core/board';
 import { applyAction, createMatch, type Record1 } from '../core/engine';
 import { snap as snapshot } from '../core/context';
 import { Deeds } from '../core/deeds';
@@ -33,6 +33,16 @@ export interface Reveal {
   side: Side;
   key: number;
   label: string;
+}
+/** A card on its way from a deck to a hand. Theirs shows only its back. */
+export interface Drawn {
+  key: number;
+  side: Side;
+  card: string | null;
+  iid: number | null;
+  burned: boolean;
+  /** what made it happen, outside the draw every round gives */ cause: string | null;
+  /** how long its flight takes on screen */ ms: number;
 }
 /** A scripted moment of an adventure encounter: the boss arriving, a new phase, or the finisher. */
 export interface Cue {
@@ -150,6 +160,8 @@ export function describe(e: GameEvent, snap: Snap, foe = 'Opponent'): string {
       return `${name(e.unit)}: Guard stops ${e.amount}`;
     case 'exhaust':
       return `${name(e.unit)} is locked down`;
+    case 'steady':
+      return `${name(e.unit)} is Unshaken and cannot be locked down`;
     case 'arrive':
       return `${e.name} arrives: ${CARD[e.card].name}`;
     case 'phase':
@@ -198,6 +210,9 @@ export class DuelController {
   lastPass: Side | null = null;
   notice = '';
   cue: Cue | null = null;
+  drawn: Drawn | null = null;
+  /** cards the rules have already put in your hand, whose draw has not been shown yet */ readonly coming = new Set<number>();
+  /** cards that flew into the hand, so the hand does not deal them a second time */ readonly flown = new Set<number>();
   private stage: Stage | null = null;
   private queue: GameEvent[] = [];
   private listeners = new Set<() => void>();
@@ -357,6 +372,7 @@ export class DuelController {
     window.clearTimeout(this.timer);
     this.state = state;
     this.queue = [];
+    this.landed();
     this.marks.length = 0;
     this.view = viewFor(state, YOU);
     this.shown = snapshot(state);
@@ -535,7 +551,7 @@ export class DuelController {
     this.view = view;
     this.notice = '';
     if (clock) this.setClock(clock);
-    this.queue.push(...events);
+    this.enqueue(events);
     this.deeds.feed(events);
     this.busy = true;
     this.touch();
@@ -550,6 +566,7 @@ export class DuelController {
     if (view.revision !== this.view.revision || view.phase !== this.view.phase) {
       window.clearTimeout(this.timer);
       this.queue = [];
+      this.landed();
       this.view = view;
       this.shown = snap;
       this.reveal = null;
@@ -590,13 +607,27 @@ export class DuelController {
     this.record.actions.push(a);
     this.view = viewFor(r.state, YOU);
     this.busy = true;
-    this.queue.push(...eventsFor(r.events, YOU));
+    this.enqueue(eventsFor(r.events, YOU));
     this.options.onMove?.();
     this.touch();
     void this.pump();
     return null;
   }
-  /** Skip the pictures of everything already decided. */
+  private enqueue(events: GameEvent[]) {
+    this.queue.push(...events);
+    if (this.settings.speed !== 'instant' && !this.skipping)
+      for (const e of events) if (e.type === 'draw' && e.side === YOU && e.inst) this.coming.add(e.inst.iid);
+  }
+  /** a card leaves a deck: the page shows it large on its way to the hand */
+  fly(d: Omit<Drawn, 'key'>) {
+    this.drawn = { ...d, key: ++this.keys };
+    if (d.iid !== null) this.flown.add(d.iid);
+    this.touch();
+  }
+  private landed() {
+    this.coming.clear();
+    this.drawn = null;
+  }
   /** a blow has landed on screen: the unit's numbers fall with it instead of after the whole fight */
   wound(iid: number, hurt: number, guard = 0, barrier = false) {
     this.strikeShown(p => ({
@@ -624,7 +655,9 @@ export class DuelController {
   skip() {
     if (this.playing) {
       this.skipping = true;
+      this.landed();
       this.stage?.skip();
+      this.touch();
     }
   }
   private step(e: GameEvent, line: string) {
@@ -656,11 +689,17 @@ export class DuelController {
     if (this.playing || this.dead || !this.stage) return;
     this.playing = true;
     this.busy = true;
-    let latest = this.shown;
+    let latest = this.shown,
+      fought = false;
     while (this.queue.length && !this.dead) {
       const e = this.queue.shift()!,
         before = this.shown,
         line = describe(e, e.type === 'death' || e.type === 'return' ? before : e.snap, this.foeName);
+      // once the blows fall the attack is over on screen, though the rules keep it until every blow is counted
+      if (e.type === 'clash') fought = true;
+      else if (e.type === 'attack') fought = false;
+      const snap = fought && e.snap.attack ? { ...e.snap, attack: null } : e.snap;
+      if (e.type === 'clash') this.shown = { ...this.shown, attack: null };
       this.note(e, line);
       if (e.type === 'pass') this.lastPass = e.side;
       else if (e.type === 'play' || e.type === 'attack' || e.type === 'round' || e.type === 'awaken' || e.type === 'fuse')
@@ -668,7 +707,12 @@ export class DuelController {
       const live = !this.skipping && this.settings.speed !== 'instant';
       if (live) this.talk.react(e, before);
       if (e.type === 'play' && live)
-        this.reveal = { card: e.inst.card, side: e.side, key: ++this.keys, label: e.side === THEM ? 'OPPONENT PLAYS' : '' };
+        this.reveal = {
+          card: comesAs(this.view, e.side, e.inst.card),
+          side: e.side,
+          key: ++this.keys,
+          label: e.side === THEM ? 'OPPONENT PLAYS' : '',
+        };
       if ((e.type === 'awaken' || e.type === 'fuse') && live)
         this.reveal = {
           card: e.card,
@@ -711,14 +755,19 @@ export class DuelController {
       this.touch();
       const shownStage = this.stage;
       if (shownStage && !this.skipping) await shownStage.show(e, before);
-      else shownStage?.sync(e.snap);
-      latest = e.snap;
+      else shownStage?.sync(snap);
+      latest = snap;
+      if (e.type === 'draw' || e.type === 'burn') {
+        if (e.inst) this.coming.delete(e.inst.iid);
+        this.drawn = null;
+      }
       // the blows already moved the numbers; the damage events that follow a clash only confirm them one by one
       if (e.type === 'clash' || ('combat' in e && e.combat)) continue;
-      this.shown = e.snap;
+      this.shown = snap;
       this.touch();
     }
     this.shown = latest;
+    this.landed();
     this.touch();
     this.playing = false;
     this.skipping = false;

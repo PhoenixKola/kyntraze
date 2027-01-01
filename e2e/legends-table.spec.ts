@@ -381,3 +381,67 @@ test('the form tracker opens over the number badges of the units beside it, on b
     expect(hidden).toBe(0);
   }
 });
+
+test('skipping an attack leaves no arrow on the table', async ({ page }) => {
+  test.setTimeout(240_000);
+  await table(page);
+  await load(page, {
+    hand: [],
+    mine: ['n_aegis', null, null, null, null],
+    foes: ['ren_hammer', 'n_walker', 'ren_stalker', 'n_mortar', null],
+    block: true,
+  });
+  await page.waitForTimeout(900);
+  await expect(page.locator('.lg-lanes path')).not.toHaveCount(0);
+  await page.getByTestId('lg-confirm').click();
+  await expect(page.locator('.lg-stage')).toHaveClass(/fight/, { timeout: 30_000 });
+  await page.keyboard.press('s');
+  await page.waitForFunction(() => !(window as unknown as { __LG_QA__: { ctl: { playing: boolean } } }).__LG_QA__.ctl.playing);
+  await page.waitForTimeout(500);
+  await expect(page.locator('.lg-lanes path')).toHaveCount(0);
+});
+
+test('a unit that draws shows each card on its way to the hand', async ({ page }) => {
+  test.setTimeout(240_000);
+  await table(page);
+  await load(page, { hand: ['n_chrono'], mine: [null, null, null, null, null] });
+  await page.waitForTimeout(900);
+  await drag(page, await mid(page, 'lg-hand-n_chrono'), { x: 640, y: 400 });
+  const flying = page.getByTestId('lg-drawn');
+  await expect(flying).toBeVisible({ timeout: 20_000 });
+  if (process.env.SHOT)
+    for (let i = 0; i < 9; i++) {
+      await page.screenshot({ path: `test-results/zz/draw-${i}.png` });
+      await page.waitForTimeout(60);
+    }
+  await expect(flying).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator('[data-testid^="lg-hand-"]')).toHaveCount(2);
+});
+
+test('a champion that reached its highest form comes back in it', async ({ page }) => {
+  test.setTimeout(240_000);
+  const errs: string[] = [];
+  page.on('pageerror', e => errs.push(String(e)));
+  await table(page);
+  await load(page, { hand: ['kai_champion'], mine: [null, null, null, null, null], foes: ['n_walker', null, null, null, null] });
+  await page.evaluate(() => {
+    const c = (window as unknown as { __LG_QA__: Q }).__LG_QA__.ctl,
+      s = structuredClone(c.state);
+    s.players[0].reached = { kai_champion: 3 };
+    s.revision += 100;
+    c.load(s);
+  });
+  await page.waitForTimeout(900);
+  if (process.env.SHOT) await page.screenshot({ path: 'test-results/zz/return-0.png' });
+  await drag(page, await mid(page, 'lg-hand-kai_champion'), { x: 640, y: 400 });
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __LG_QA__: Q }).__LG_QA__.ctl.state.players[0].units.find(Boolean)?.form))
+    .toBe(3);
+  if (process.env.SHOT)
+    for (let i = 1; i < 6; i++) {
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: `test-results/zz/return-${i}.png` });
+    }
+  await expect(page.getByTestId('lg-unit-0-0').or(page.getByTestId('lg-unit-0-2')).first()).toBeVisible({ timeout: 20_000 });
+  expect(errs).toEqual([]);
+});

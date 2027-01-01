@@ -61,6 +61,7 @@ export function FocusCard({ reading, duel, ctl }: { reading: Reading; duel: Duel
             .filter(
               k =>
                 !focusCard.unit ||
+                k === KEYWORDS.unshaken ||
                 (Object.keys(focusCard.unit.keywords) as (keyof typeof KEYWORDS)[]).some(w => KEYWORDS[w].name === k.name),
             )
             .map(k => (

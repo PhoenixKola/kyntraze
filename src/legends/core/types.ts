@@ -1,9 +1,9 @@
-/** Fracture Legends rules v4: every shape the pure core works on. No DOM, no Phaser, no clocks. */
+/** Fracture Legends rules v8: every shape the pure core works on. No DOM, no Phaser, no clocks. */
 export type Side = 0 | 1;
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
 
 export const RULES = {
-  version: 7,
+  version: 8,
   call: 8,
   /** most and fewest cards in a deck */ deck: 40,
   deckMin: 30,
@@ -238,8 +238,12 @@ export interface BoardPlayer {
   techCount: number;
   aimed: { ally: boolean; foe: boolean };
   mulliganed: boolean;
-  fused: Fused | null /** champions that have fused this match */;
-  fusedOnce: string[] /** the unlock-all showcase duel: awakening conditions are waived */;
+  fused: Fused | null;
+  /** champions that have fused this match */
+  fusedOnce: string[];
+  /** the highest form each champion card has awakened into this duel: it comes back in that form */
+  reached: Record<string, number>;
+  /** the unlock-all showcase duel: awakening conditions are waived */
   showcase: boolean;
 }
 export interface Board {
@@ -415,6 +419,8 @@ export type EventBody =
   | { type: 'heal'; unit: number; amount: number }
   | { type: 'buff'; unit: number; atk: number; hp: number }
   | { type: 'keyword'; unit: number; keyword: Keyword }
+  /** the other side tried to exhaust a champion in its highest form */
+  | { type: 'steady'; unit: number }
   | { type: 'mark'; unit: number; mark: Mark; n: number }
   | { type: 'consume'; unit: number; mark: Mark; n: number }
   | { type: 'guard'; unit: number; amount: number }

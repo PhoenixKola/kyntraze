@@ -27,7 +27,7 @@ import { type ReactNode, useState, type CSSProperties } from 'react';
 import { useStaged } from '../../ui/Stages';
 import { encounterById, bossById } from '../adventure/encounters';
 import { RUN, CHAPTERS, RELIC_MAX, relicById, BARGAINS } from '../adventure/data';
-import { Stop, bg, Glints, Say, Pick } from './adventureParts';
+import { Stop, bg, Glints, Painted, Say, Pick } from './adventureParts';
 import { BOSS_DOWN } from '../adventure/story';
 import { CardFace } from './Card';
 import { Ic, lgArt } from './Kit';
@@ -114,9 +114,7 @@ export function RewardView({ run, notes, commit, status }: { run: Run; notes: st
                 onClick={() => setRelic(relic === id ? null : id)}
                 data-testid={`lg-ad-relicoffer-${id}`}
               >
-                <span className="lm-relic" aria-hidden="true">
-                  <i>{r.glyph}</i>
-                </span>
+                <Painted n={id} />
                 <b>{r.name}</b>
                 <small>{r.text}</small>
               </button>
@@ -192,16 +190,14 @@ export function MerchantView({ run, commit, status }: { run: Run; commit: Commit
       <div className="lm-services">
         {o.relic && relic && (
           <button type="button" disabled={o.relic.sold} onClick={() => act(buyRelic(run))} data-testid="lg-ad-buy-relic">
-            <span className="lm-relic" aria-hidden="true">
-              <i>{relic.glyph}</i>
-            </span>
+            <Painted n={relic.id} />
             <b>{relic.name}</b>
             <small>{relic.text}</small>
             {o.relic.sold ? <span className="price">Sold</span> : price(o.relic.price)}
           </button>
         )}
         <button type="button" disabled={o.healed} onClick={() => act(buyHeal(run))} data-testid="lg-ad-buy-heal">
-          <Ic n="rs_core" />
+          <Painted n="potion" />
           <b>Heal {RUN.heal} Core</b>
           <small>
             You stand at {run.core} of {RUN.core}
@@ -209,13 +205,13 @@ export function MerchantView({ run, commit, status }: { run: Run; commit: Commit
           {o.healed ? <span className="price">Healed</span> : price(priceOf(run, RUN.healPrice))}
         </button>
         <button type="button" onClick={() => setMode('remove')} disabled={!trims} data-testid="lg-ad-remove-open">
-          <Ic n="ac_cancel" />
+          <Painted n="burn" />
           <b>Remove a card</b>
           <small>{trims ? 'A smaller deck finds its best cards sooner' : 'Your deck is at its minimum'}</small>
           {price(removePrice(run))}
         </button>
         <button type="button" onClick={() => setMode('upgrade')} disabled={!tempers} data-testid="lg-ad-upgrade-open">
-          <Ic n="ac_confirm" />
+          <Painted n="temper" />
           <b>Temper a card</b>
           <small>A stronger copy, for this run only</small>
           {price(priceOf(run, RUN.upgradePrice))}
@@ -244,6 +240,8 @@ export function MerchantView({ run, commit, status }: { run: Run; commit: Commit
     </Stop>
   );
 }
+/** what a bargain pays in, where it is no work on a card */
+const GAIN: Record<string, string> = { lantern: 'sl_relic', gambler: 'rs_glint', pool: 'rs_core' };
 export function ShrineView({ run, commit, status }: { run: Run; commit: Commit; status: ReactNode }) {
   const o = run.offer!,
     [say, setSay] = useState(''),
@@ -292,10 +290,17 @@ export function ShrineView({ run, commit, status }: { run: Run; commit: Commit; 
               onClick={() => (needsCard(id) ? setPickFor(id) : take(id))}
               data-testid={`lg-ad-bargain-${id}`}
             >
+              <Painted n={id} />
               <h2>{b.name}</h2>
               <p>{b.text}</p>
-              <span className="give">{b.cost}</span>
-              <span className="get">{b.gain}</span>
+              <span className="give">
+                <Ic n={b.cost.includes('Core') ? 'rs_core' : 'rs_glint'} />
+                {b.cost}
+              </span>
+              <span className="get">
+                {GAIN[id] ? <Ic n={GAIN[id]} /> : <Painted n={needsCard(id) === 'remove' ? 'burn' : 'temper'} />}
+                {b.gain}
+              </span>
               {why && <small>{why}</small>}
             </button>
           );
@@ -339,14 +344,22 @@ export function RestView({ run, commit, status }: { run: Run; commit: Commit; st
           data-testid="lg-ad-rest-heal"
           data-pad-default
         >
+          <Painted n="bedroll" />
           <h2>Rest</h2>
           <p>Sleep until the fire burns low.</p>
-          <span className="get">{heal > 0 ? `Heal ${heal} Core` : 'Your Core is whole'}</span>
+          <span className="get">
+            <Ic n="rs_core" />
+            {heal > 0 ? `Heal ${heal} Core` : 'Your Core is whole'}
+          </span>
         </button>
         <button type="button" onClick={() => setUp(true)} disabled={!upgradable(run.deck).length} data-testid="lg-ad-rest-upgrade">
+          <Painted n="temper" />
           <h2>Temper</h2>
           <p>Hold one card over the flames.</p>
-          <span className="get">Upgrade a card for this run</span>
+          <span className="get">
+            <Painted n="temper" />
+            Upgrade a card for this run
+          </span>
         </button>
       </div>
       {up && (

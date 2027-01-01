@@ -99,9 +99,8 @@
 .cv-result footer :is(.loss, .primary, .cv-nextin) {
   grid-column: 1 / -1;
 }
-.cv-result footer .cv-btn {
-  padding-inline: 0.5em;
-  letter-spacing: 0.04em;
+.cv-result footer .kz-b {
+  padding-inline: 0.8em;
 }
 .cv-result footer .loss {
   color: #e2daf0;

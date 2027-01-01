@@ -692,6 +692,15 @@ i.lm-crest {
   line-height: 1;
   color: #ffe9b8;
 }
+.lm-painted {
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 0.2em 0.35em rgb(0 0 0 / 0.6));
+}
+.lm-relic .lm-painted {
+  width: 78%;
+  height: 78%;
+}
 .lm-relic.none {
   background: rgb(255 255 255 / 0.05);
   box-shadow: inset 0 0 0 1px var(--line);

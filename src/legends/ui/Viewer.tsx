@@ -3,9 +3,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { RARITY_NAME } from '../collection/economy';
 import { CARD } from '../content/cards';
 import type { HeroId, SnapUnit } from '../core/types';
-import { ALLEGIANCE, CardFace, keywordsIn, kindLabel } from './Card';
+import { ALLEGIANCE, CardFace, keywordsIn, kindLabel, pictureOf } from './Card';
 import { FormFacts, FormStrip } from './Champions';
-import { Full, Gem, Tilt, artUrl } from './Kit';
+import { Full, Gem, Tilt } from './Kit';
 
 interface Props {
   id: string /** the cards the arrows walk through */;
@@ -59,22 +59,14 @@ export function Viewer({
     <Full
       label={c.name}
       onClose={onClose}
+      outside
       testId={testId}
       closeTestId={closeTestId}
       className={`lm-view ${c.allegiance} ${hero ? 'forms' : ''}`}
     >
-      <div
-        key={shown}
-        className="lm-view-glow"
-        aria-hidden="true"
-        style={{ backgroundImage: `url(${artUrl(`cards/${CARD[shown].base ?? shown}`)})` }}
-      />
+      <div key={shown} className="lm-view-glow" aria-hidden="true" style={{ backgroundImage: `url(${pictureOf(shown)})` }} />
       <Tilt className="lm-view-card" key={`c${shown}`}>
-        {bare ? (
-          <img src={artUrl(`cards/${c.base ?? shown}`)} alt={`Painting of ${c.name}`} draggable={false} />
-        ) : (
-          <CardFace card={shown} />
-        )}
+        {bare ? <img src={pictureOf(shown)} alt={`Painting of ${c.name}`} draggable={false} /> : <CardFace card={shown} />}
       </Tilt>
       <section className="lm-view-say" key={`s${shown}`}>
         <p className="kind">
@@ -87,20 +79,22 @@ export function Viewer({
             <FormFacts hero={hero} id={shown} unit={unit} waived={waived} />
           ) : (
             <>
-              <p className="lm-costs">
-                <b>{c.cost}</b> energy
-                {c.atk !== undefined && (
-                  <>
-                    {' '}
-                    <span>
-                      <i>{c.atk}</i> attack
-                    </span>{' '}
-                    <span>
-                      <i>{c.hp}</i> health
-                    </span>
-                  </>
-                )}
-              </p>
+              {!c.id.startsWith('rule_') && (
+                <p className="lm-costs">
+                  <b>{c.cost}</b> energy
+                  {c.atk !== undefined && (
+                    <>
+                      {' '}
+                      <span>
+                        <i>{c.atk}</i> attack
+                      </span>{' '}
+                      <span>
+                        <i>{c.hp}</i> health
+                      </span>
+                    </>
+                  )}
+                </p>
+              )}
               <p>{c.text}</p>
             </>
           )}

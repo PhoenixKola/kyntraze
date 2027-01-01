@@ -1,9 +1,9 @@
 import { u } from './shared';
 import type { CSSProperties } from 'react';
 import { CARD } from '../../content/cards';
-import { costOf } from '../../core/board';
+import { comesAs, costOf } from '../../core/board';
 import { BACKS, YOU, type DuelController } from '../../presentation/controller';
-import { HAND, SH, SW, cardAt, deckAt } from '../../presentation/layout';
+import { DRAW_AT, HAND, SH, SW, cardAt, deckAt } from '../../presentation/layout';
 import { CardArt, CardFace, kindLabel } from '../Card';
 import { artUrl, lgArt } from '../Kit';
 import { RoundAction, TurnButton } from '../TablePieces';
@@ -12,6 +12,56 @@ import type { Duel } from './useDuel';
 import type { Choices } from './useChoices';
 import type { Reading } from './useReading';
 import type { Dragging } from './useDragging';
+/** A card on its way from a deck: it rises, turns its face to you, says what drew it, and settles into the gap the hand keeps for it. */
+export function DrawnCard({ ctl }: { ctl: DuelController }) {
+  const d = ctl.drawn;
+  if (!d) return null;
+  const hand = ctl.view.players[YOU].hand,
+    i = hand.findIndex(c => c.iid === d.iid),
+    mine = d.side === YOU,
+    w = mine ? HAND.w : 92,
+    h = mine ? HAND.h : 129,
+    f = mine ? fan(i < 0 ? hand.length : i, Math.max(1, hand.length)) : { x: SW / 2 - w / 2, y: -40, tilt: 0 },
+    mid = { x: f.x + w / 2, y: f.y + h / 2 },
+    from = deckAt(d.side),
+    show = DRAW_AT[d.side],
+    face = d.card && comesAs(ctl.view, d.side, i < 0 ? d.card : hand[i].card);
+  return (
+    <div
+      key={d.key}
+      className={`lg-drawn ${mine ? 'you' : 'them'} ${d.burned ? 'burned' : ''} ${d.cause ? 'caused' : ''}`}
+      style={
+        {
+          left: u(f.x),
+          top: u(f.y),
+          width: u(w),
+          height: u(h),
+          '--t': `${Math.round(d.ms)}ms`,
+          '--back': `url(${lgArt(mine ? 'back_you' : 'back_foe')})`,
+          '--tilt': `${f.tilt}deg`,
+          '--dx': u(from.x - mid.x),
+          '--dy': u(from.y - mid.y),
+          '--sx': u(show.x - mid.x),
+          '--sy': u(show.y - mid.y),
+        } as CSSProperties
+      }
+      aria-hidden="true"
+      data-testid="lg-drawn"
+      data-side={d.side}
+    >
+      <i className="glow" />
+      <div className="turn">
+        <span className="back" />
+        {face && <CardFace card={face} cost={costOf(ctl.view, YOU, CARD[d.card!])} className="hand" />}
+      </div>
+      {d.cause && (
+        <p>
+          <b>{CARD[d.cause].name}</b> {mine ? 'draws you a card' : 'draws them a card'}
+        </p>
+      )}
+    </div>
+  );
+}
 /** Your hand. */
 export function Hand({
   duel,
@@ -46,14 +96,15 @@ export function Hand({
         {me.hand.map((c, i) => {
           const f = fan(i, me.hand.length),
             on = sel?.kind === 'card' && sel.iid === c.iid,
+            face = comesAs(view, YOU, c.card),
             read = () => {
-              if (!grab.current?.live) setInspect({ card: c.card, at: 'hand', x: f.x + HAND.w / 2, iid: c.iid });
+              if (!grab.current?.live) setInspect({ card: face, at: 'hand', x: f.x + HAND.w / 2, iid: c.iid });
             };
           return (
             <button
               key={c.iid}
               type="button"
-              className={`lg-held ${playable.has(c.iid) ? 'playable' : act ? 'no' : ''} ${on ? 'on' : ''} ${ghostCard?.iid === c.iid ? 'lifted' : ''} ${CARD[c.card].recall ? 'called' : ''} ${fresh.includes(c.iid) && ctl.settings.speed !== 'instant' ? 'dealt' : ''}`}
+              className={`lg-held ${playable.has(c.iid) ? 'playable' : act ? 'no' : ''} ${on ? 'on' : ''} ${ghostCard?.iid === c.iid ? 'lifted' : ''} ${CARD[c.card].recall ? 'called' : ''} ${ctl.coming.has(c.iid) ? 'coming' : ctl.flown.has(c.iid) ? 'landed' : fresh.has(c.iid) && ctl.settings.speed !== 'instant' ? 'dealt' : ''}`}
               style={
                 {
                   left: u(f.x),
@@ -63,7 +114,7 @@ export function Hand({
                   '--tilt': `${f.tilt}deg`,
                   '--dx': u(deckAt(YOU).x - f.x - HAND.w / 2),
                   '--dy': u(deckAt(YOU).y - f.y - HAND.h / 2),
-                  '--dl': `${Math.max(0, fresh.indexOf(c.iid)) * 110}ms`,
+                  '--dl': `${(fresh.get(c.iid) ?? 0) * 110}ms`,
                   zIndex: on ? 30 : 10 + i,
                 } as CSSProperties
               }
@@ -79,11 +130,11 @@ export function Hand({
               onFocus={read}
               onBlur={() => setInspect(null)}
               aria-pressed={on}
-              aria-label={`${CARD[c.card].name}, ${kindLabel(CARD[c.card])}, cost ${costOf(view, YOU, CARD[c.card])}. ${CARD[c.card].text}${playable.has(c.iid) ? '' : ` ${whyNot(c.iid)}`}`}
+              aria-label={`${CARD[face].name}, ${kindLabel(CARD[face])}, cost ${costOf(view, YOU, CARD[c.card])}. ${CARD[face].text}${playable.has(c.iid) ? '' : ` ${whyNot(c.iid)}`}`}
               data-testid={`lg-hand-${c.card}`}
               data-playable={playable.has(c.iid) ? '1' : '0'}
             >
-              <CardFace card={c.card} cost={costOf(view, YOU, CARD[c.card])} className="hand" />
+              <CardFace card={face} cost={costOf(view, YOU, CARD[c.card])} className="hand" />
             </button>
           );
         })}

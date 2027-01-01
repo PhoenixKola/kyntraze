@@ -119,6 +119,13 @@ export class Tale {
         this.step('play', e.side, e.inst.card, VERB[c.kind] ?? 'summoned', e.targets.map(named).join(' and '));
         break;
       }
+      case 'summon': {
+        // a champion that comes back stands in the form it had reached
+        const s = this.find(x => x.kind === 'play' && x.card === e.card),
+          def = snap.players[e.side].units[e.slot]?.def;
+        if (s && def) s.card = def;
+        break;
+      }
       case 'cast': {
         const s = this.find(x => x.kind === 'play' && x.side === e.side && x.card === e.card && x.item === undefined);
         if (s) s.item = e.item;
@@ -224,6 +231,9 @@ export class Tale {
         break;
       case 'exhaust':
         note(e.unit, 'Exhausted');
+        break;
+      case 'steady':
+        note(e.unit, 'Unshaken: cannot be exhausted');
         break;
       case 'death':
       case 'return': {

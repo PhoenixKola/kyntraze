@@ -541,7 +541,14 @@
   }
   .lm-bargains h2 {
     font-size: 1.4em;
-    margin-top: 1em;
+  }
+  .lm-bargains button > .lm-painted {
+    width: 5.4em;
+    height: 5.4em;
+  }
+  .lm-relics .lm-painted {
+    width: 3.6em;
+    height: 3.6em;
   }
   .lm-online .bring .lm-boxart {
     aspect-ratio: 16 / 7;

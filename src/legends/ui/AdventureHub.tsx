@@ -2,7 +2,7 @@
 import type { LegendsSave } from '../save/save';
 import { CHAPTERS, RUN, originOf, relicById, ORIGINS, RELICS } from '../adventure/data';
 import { Page, Painting, Ic, Seg, Tabs, artUrl } from './Kit';
-import { bg, Emblem } from './adventureParts';
+import { bg, Emblem, Painted } from './adventureParts';
 import { capital } from '../../core/format';
 import { BOSSES, bossById } from '../adventure/encounters';
 import { BADGES } from '../adventure/store';
@@ -188,7 +188,7 @@ export function HeroPick({
         <p>{o.line}</p>
         <p className="start">
           <span className="lm-relic" aria-hidden="true">
-            <i>{r.glyph}</i>
+            <Painted n={r.id} />
           </span>
           <span>
             <b>{r.name}</b> {r.text}
@@ -280,7 +280,7 @@ export function Codex({ save, everything, onBack }: { everything: boolean; save:
             return (
               <article key={r.id} className={seen ? 'have' : ''} data-testid={`lg-ad-codex-relic-${r.id}`}>
                 <span className="lm-relic" aria-hidden="true">
-                  <i>{seen ? r.glyph : '?'}</i>
+                  {seen ? <Painted n={r.id} /> : <i>?</i>}
                 </span>
                 <h3>{seen ? r.name : 'Unknown relic'}</h3>
                 <p>{seen ? r.text : 'Not found yet'}</p>

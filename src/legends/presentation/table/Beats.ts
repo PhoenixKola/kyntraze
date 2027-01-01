@@ -14,6 +14,8 @@ export class Beats {
   constructor(private readonly scene: LegendsScene) {}
 
   private wanted = 0;
+  /** the card whose effect is being played out, and the unit it stands on */
+  private cause: { card: string; unit: number | null } | null = null;
 
   /* ------------------------------------------------------------------ the event adapter */
   async show(e: GameEvent, before: Snap): Promise<void> {
@@ -24,6 +26,9 @@ export class Beats {
     const turn = ++this.wanted;
     this.scene.skipping = false;
     this.scene.fieldSnap = e.type === 'fuse' ? before : e.snap;
+    if (e.type === 'trigger') this.cause = { card: e.card, unit: e.unit };
+    else if (e.type === 'resolve') this.cause = { card: e.card, unit: null };
+    else if (e.type === 'round' || e.type === 'play' || e.type === 'attack' || e.type === 'pass') this.cause = null;
     const find = (iid: number) => this.scene.actors.get(iid) ?? null,
       unitIn = (iid: number) => e.snap.players.flatMap(p => p.units).find(u => u?.iid === iid) ?? null;
     switch (e.type) {
@@ -38,10 +43,10 @@ export class Beats {
         await this.scene.wait(650);
         break;
       case 'draw':
-        await this.scene.cinema.draw(e.side, false);
+        await this.scene.cinema.draw(e, this.cause);
         break;
       case 'burn':
-        await this.scene.cinema.draw(e.side, true);
+        await this.scene.cinema.draw(e, this.cause);
         break;
       case 'play': {
         const was = before.players[e.side],
@@ -72,6 +77,7 @@ export class Beats {
         if (!a) break;
         this.scene.dress(a, u);
         await (CARD[u.card].token ? this.scene.forms.hatch(a) : this.scene.forms.emerge(a));
+        if (u.form) this.scene.forms.banner(CARD[u.def].name, 'RETURNS IN THIS FORM', TINT[CARD[u.def].allegiance]);
         break;
       }
       case 'equip': {
@@ -180,6 +186,7 @@ export class Beats {
       case 'clash':
         this.scene.fighting(true);
         for (const lane of e.lanes) {
+          if (this.scene.skipping) break;
           const a = find(lane.attacker),
             t = lane.blocker === null ? null : find(lane.blocker);
           if (a && (t || lane.toCore > 0)) await this.scene.attacks.strike(a, t, lane, before);
@@ -271,6 +278,17 @@ export class Beats {
         a.exhausted = true;
         this.scene.fx.number(a.chest, 'LOCKED', '#c8d4ff', 24);
         await this.scene.wait(320);
+        break;
+      }
+      case 'steady': {
+        const a = find(e.unit);
+        if (!a) break;
+        lgCue('ward');
+        a.hit(0.4, 0xffe08a);
+        this.scene.fx.ring(a.chest, 0xffe08a, 130, 160);
+        this.scene.cinema.shards(a.chest, 0xc8d4ff, 8);
+        this.scene.fx.number(a.chest, 'UNSHAKEN', '#ffe08a', 24);
+        await this.scene.wait(360);
         break;
       }
       case 'heal': {

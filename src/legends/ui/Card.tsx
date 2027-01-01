@@ -39,6 +39,7 @@ const WORDS: [keyof typeof KEYWORDS, RegExp][] = [
   ['ward', /\bward\b/i],
   ['breach', /breach/i],
   ['guard', /\bguard \d/i],
+  ['unshaken', /\bunshaken\b/i],
   ['brand', /brand/i],
   ['trace', /star trace/i],
   ['oath', /oath[- ]mark/i],
@@ -51,13 +52,15 @@ export const keywordsIn = (c: CardDef) => {
   );
 };
 
+/** The elite encounters' rules have no guardian of their own to show. */
+const ELITE_RULE: Record<string, string> = { ember: 'cards/n_warden', relay: 'cards/n_relay', mist: 'cards/n_aegis' };
+/** The painting behind a card's words: an encounter rule shows the guardian that brings it, an upgraded copy the card it came from. */
+export function pictureOf(card: string) {
+  const [, who] = card.match(/^rule_([a-z]+)_/) ?? [];
+  return artUrl(who ? (ELITE_RULE[who] ?? `ad_boss_${who === 'oath' ? 'oathkeeper' : who}`) : `cards/${CARD[card].base ?? card}`);
+}
 export function CardArt({ card }: { card: string }) {
-  if (card.startsWith('rule_'))
-    return (
-      <span className="lg-art rule" aria-hidden="true">
-        <i>{'◈'}</i>
-      </span>
-    );
+  if (card.startsWith('rule_')) return <img className="lg-art" src={pictureOf(card)} alt="" draggable={false} />;
   card = CARD[card].base ?? card;
   return ART.has(card) ? (
     <img className="lg-art" src={artUrl(`cards/${card}`)} alt="" draggable={false} />
@@ -221,12 +224,14 @@ export function CardFace({
         title={`${nice(c.rarity)} card`}
         draggable={false}
       />
-      <b
-        className={`lg-cost ${shown < c.cost ? 'cheaper' : ''}`}
-        title={c.kind === 'form' ? 'Energy to awaken' : c.kind === 'overdrive' ? 'Energy to fuse' : 'Energy cost'}
-      >
-        {shown}
-      </b>
+      {!c.id.startsWith('rule_') && (
+        <b
+          className={`lg-cost ${shown < c.cost && c.kind !== 'form' ? 'cheaper' : ''}`}
+          title={c.kind === 'form' && cost === undefined ? 'Energy to awaken' : c.kind === 'overdrive' ? 'Energy to fuse' : 'Energy cost'}
+        >
+          {shown}
+        </b>
+      )}
       {c.base && (
         <i className="lg-plus" title="Upgraded for this adventure">
           +

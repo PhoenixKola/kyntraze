@@ -5,6 +5,7 @@ import { Modal } from '../Trial';
 import { neutralAt } from '../../core/pace';
 import { Face } from '../Standings';
 import { Btn } from '../kit';
+import { Act } from '../Page';
 import type { BattleResult } from '../../core/battle/shared';
 import type { ViewUnit } from '../../presentation/Actor';
 import { Meter } from '../Meter';
@@ -117,26 +118,26 @@ export function ResultCard({
           {n && L.winner === 0 ? ' · Reward waiting' : ''}
           {gain > 0 ? ` · +${gain} Aether next planning` : ''}
         </span>
-        <ReportButton r={r} units={seats} you={0} />
+        <ReportButton r={r} units={seats} you={0} menu />
         {tournament && (
-          <Btn v="secondary" onClick={onBoard} data-testid="cv-allfights">
-            ALL FIGHTS
-          </Btn>
+          <Act onClick={onBoard} data-testid="cv-allfights">
+            All fights
+          </Act>
         )}
         {online ? (
           online.eliminated ? (
-            <Btn v="primary" onClick={online.onContinue} data-testid="cv-ol-continue" data-pad-default>
-              CONTINUE
-            </Btn>
+            <Act main big onClick={online.onContinue} data-testid="cv-ol-continue" data-pad-default>
+              Continue
+            </Act>
           ) : (
             <span className="cv-nextin" role="timer" data-testid="cv-ol-nextin">
               NEXT ROUND IN {online.left}s
             </span>
           )
         ) : (
-          <Btn v="primary" onClick={onNext} data-testid="cv-next" data-pad-default>
-            {lastRound ? 'CONTINUE' : `NEXT: ROUND ${m.round + 1}`}
-          </Btn>
+          <Act main big onClick={onNext} data-testid="cv-next" data-pad-default>
+            {lastRound ? 'Continue' : `Next: round ${m.round + 1}`}
+          </Act>
         )}
       </footer>
     </section>

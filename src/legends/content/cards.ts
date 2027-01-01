@@ -35,7 +35,7 @@ export const isStandard = (id: string) =>
 export const baseId = (id: string) => CARD[id]?.base ?? id;
 export const isUnitCard = (c: CardDef) => c.kind === 'unit' || c.kind === 'champion' || c.kind === 'familiar';
 export const KEYWORDS: Record<
-  'barrier' | 'ward' | 'breach' | 'guard' | 'exhausted' | 'brand' | 'trace' | 'oath' | 'weight',
+  'barrier' | 'ward' | 'breach' | 'guard' | 'exhausted' | 'unshaken' | 'brand' | 'trace' | 'oath' | 'weight',
   { name: string; text: string }
 > = {
   barrier: { name: 'Barrier', text: 'Prevents the next damage this unit would take, then is gone.' },
@@ -46,6 +46,10 @@ export const KEYWORDS: Record<
   },
   guard: { name: 'Guard', text: 'Guard N prevents the next N damage, until the round ends.' },
   exhausted: { name: 'Exhausted', text: 'Has attacked or blocked, or was locked down. Cannot attack or block until next round.' },
+  unshaken: {
+    name: 'Unshaken',
+    text: 'A champion’s highest form. It gains Ward when it awakens into that form or arrives in it, and the other side cannot exhaust it.',
+  },
   brand: {
     name: 'Ash Brand',
     text: 'Ren’s mark (up to 3). A branded unit takes 1 extra damage every time it is damaged. Some Techniques consume the stacks.',

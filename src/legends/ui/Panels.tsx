@@ -42,6 +42,7 @@ const KEY_ICON: Record<string, string> = {
   breach: 'st_breach',
   guard: 'st_guard',
   exhausted: 'st_tired',
+  unshaken: 'ra_champion',
   brand: 'st_ash',
   trace: 'st_trace',
   oath: 'st_oath',
@@ -230,7 +231,8 @@ const PAGES: Record<Chapter, () => ReactNode> = {
           <p>
             When the current stage’s conditions are met (both players can see them), <b>awakening</b> is a main action and costs normal
             energy. It keeps damage, exhaustion, relic and slot, heals nothing, and cannot skip a stage. A champion that leaves the table
-            loses all of it.
+            loses those, but it comes back in the highest form it reached in this duel. In its last form it is <b>Unshaken</b>: it gains
+            Ward, and the other side cannot exhaust it.
           </p>
         </section>
         <section>

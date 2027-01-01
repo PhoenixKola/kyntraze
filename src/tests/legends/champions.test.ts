@@ -117,7 +117,7 @@ describe('awakening', () => {
     const other = position({ units: ['n_walker'] });
     expect(applyAction(other, { type: 'awaken', side: 0, unit: unit(other, 0, 0)!.iid }).ok).toBe(false);
   });
-  it('shows both players the progress, and forgets it when the champion leaves', () => {
+  it('shows both players the progress; a champion that leaves comes back in its form with the progress gone', () => {
     let s = position({ units: [champion('ren', { progress: ready('ren', 0), form: 0 })], hand: ['n_recall'] });
     expect(viewFor(s, 1).players[0].units[0]!.progress).toEqual(ready('ren', 0));
     s = awaken(s, 0, 0);
@@ -125,7 +125,7 @@ describe('awakening', () => {
     s = resolve(play(s, 0, 'n_recall', [ref(s, 0, 0)]));
     s = pass(s);
     s = play(s, 0, 'ren_champion', [], 0);
-    expect([unit(s, 0, 0)!.form, unit(s, 0, 0)!.progress, defId(unit(s, 0, 0)!)]).toEqual([0, {}, 'ren_champion']);
+    expect([unit(s, 0, 0)!.form, unit(s, 0, 0)!.progress, defId(unit(s, 0, 0)!)]).toEqual([1, {}, 'ren_f1']);
   });
 });
 

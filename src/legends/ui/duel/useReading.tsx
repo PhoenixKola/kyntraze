@@ -176,11 +176,12 @@ export function useReading({
   });
   const focusCard = inspect?.iid !== undefined && sel?.kind === 'card' && sel.iid === inspect.iid ? null : inspect;
 
-  const seenHand = useRef(new Set<number>()),
-    fresh = view.phase === 'mulligan' ? [] : me.hand.filter(c => !seenHand.current.has(c.iid)).map(c => c.iid);
-  useEffect(() => {
-    if (view.phase !== 'mulligan') for (const c of me.hand) seenHand.current.add(c.iid);
-  });
+  // the order in which cards were dealt into the hand; kept, so a redraw never cuts a card's deal short
+  const fresh = useRef(new Map<number, number>()).current;
+  if (view.phase !== 'mulligan') {
+    let n = 0;
+    for (const c of me.hand) if (!fresh.has(c.iid)) fresh.set(c.iid, n++);
+  }
   const lastRound = useRef(0),
     wasAct = useRef(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: announces a change of round or turn, with what is true at that moment

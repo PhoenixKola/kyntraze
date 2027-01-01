@@ -2,12 +2,12 @@
 import { TITLE_FONT } from '../../ui/fonts';
 import Phaser from 'phaser';
 import { ASSET_BASE } from '../../app/assetBase';
-import type { Side } from '../core/types';
+import type { GameEvent, Side } from '../core/types';
 import type { LivingCard } from './LivingCard';
 import { SHOWPIECES } from './kits';
 import { lgCue, lgDuck } from './audio';
 import type { LegendsScene } from './LegendsScene';
-import { HAND, SH, SW, coreHit, deckAt, feetAt } from './layout';
+import { DRAW_AT, SH, SW, coreHit, deckAt, feetAt } from './layout';
 
 type Point = { x: number; y: number };
 export class Cinema {
@@ -288,61 +288,41 @@ export class Cinema {
       );
     }
   }
-  /** the real card back of a side (yours warm, theirs cool) as a scene texture */
-  private async back(side: Side) {
-    const key = `lg-back-${side}`;
-    if (this.sc.textures.exists(key)) return key;
-    await new Promise<void>(res => {
-      const l = this.sc.load;
-      l.image(key, `${ASSET_BASE}art/legends/b53/${side === 0 ? 'back_you' : 'back_foe'}.webp`);
-      l.once('complete', () => res());
-      l.once('loaderror', () => res());
-      l.start();
-    });
-    return key;
-  }
-  /** A card back arcs from its deck to a hand; a burned one turns to embers. Your own draws are shown by the hand itself, which lands the real face. */
-  async draw(side: Side, burned: boolean) {
+  /** A card leaves its deck, is held up, and goes to its hand; a burned one is held up and lost. The page draws the card itself, the scene the light around it. */
+  async draw(e: Extract<GameEvent, { type: 'draw' | 'burn' }>, cause: { card: string; unit: number | null } | null) {
     if (this.sc.skipping) return;
-    const from = deckAt(side),
-      to = side === 0 ? { x: HAND.x, y: 640 } : { x: SW / 2, y: 28 };
-    lgCue('draw');
-    if (side === 1 || burned) {
-      const key = await this.back(side);
+    const from = deckAt(e.side),
+      show = DRAW_AT[e.side],
+      burned = e.type === 'burn',
+      tone = e.side === 0 ? 0xffd98a : 0xb9a6ff,
+      source = cause?.unit ? this.sc.actors.get(cause.unit) : null,
+      ms = burned ? 900 : cause ? 820 : 520;
+    if (source) {
+      source.hit(0.5, tone);
+      await this.sc.fx.bolt(source.chest, from, tone, 240);
       if (this.sc.skipping) return;
-      const c = this.sc.textures.exists(key)
-        ? this.sc.add.image(from.x, from.y, key).setDisplaySize(52, 74)
-        : this.sc.add.rectangle(from.x, from.y, 52, 74, 0x1a1546, 1);
-      c.setDepth(90);
-      this.sc.props.add(c);
-      const o = { t: 0 },
-        base = c.scaleX,
-        tone = side === 0 ? 0xffd98a : 0xb9a6ff;
-      await this.sc.tw(
-        o,
-        {
-          t: 1,
-          onUpdate: () => {
-            const k = o.t,
-              e = k * k * (3 - 2 * k);
-            c.setPosition(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 70)
-              .setAngle(e * (side ? 200 : 340))
-              .setScale(base * (1 + Math.sin(Math.PI * e) * 0.18));
-            if (!this.sc.skipping && Math.random() < 0.7) this.sc.fx.rising({ x: c.x, y: c.y }, tone, 3);
-          },
-        },
-        480,
-        'Linear',
-      );
-      this.sc.props.delete(c);
-      c.destroy();
-    } else await this.sc.wait(260);
-    if (burned) {
-      lgCue('burn');
-      this.sc.fx.rising(to, 0xff6a2a, 20);
-      this.sc.fx.number(to, 'BURNED', '#ff9a5a', 28);
-      await this.sc.wait(360);
     }
+    lgCue('draw');
+    this.sc.fx.ring(from, tone, 130, 160);
+    this.sc.ctl.fly({
+      side: e.side,
+      card: e.inst?.card ?? null,
+      iid: e.inst?.iid ?? null,
+      burned,
+      cause: cause?.card ?? null,
+      ms: ms * this.sc.pace,
+    });
+    if (!this.calm) this.sc.fx.streak(from, show, tone, 90, ms * 0.6);
+    await this.sc.wait(ms * 0.4);
+    this.sc.fx.rising({ x: show.x, y: show.y + 60 }, tone, cause ? 18 : 8);
+    if (burned) {
+      await this.sc.wait(ms * 0.2);
+      if (this.sc.skipping) return;
+      lgCue('burn');
+      this.sc.fx.rising({ x: show.x, y: show.y + 40 }, 0xff6a2a, 24);
+      this.sc.fx.number(show, 'BURNED', '#ff9a5a', 32);
+      await this.sc.wait(ms * 0.4);
+    } else await this.sc.wait(ms * 0.6);
   }
   /** a card's own picture travels or unfurls (relic to wearer, field onto the table) */
   async picture(card: string, from: Point, to: Point, size: [number, number], ms: number) {

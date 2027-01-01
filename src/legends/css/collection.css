@@ -577,6 +577,7 @@
   max-width: calc(100% - 2em);
 }
 .lm-view-glow {
+  pointer-events: none;
   position: absolute;
   z-index: -1;
   inset: -6em;

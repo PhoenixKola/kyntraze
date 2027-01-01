@@ -75,17 +75,16 @@ export interface Relic {
   id: string;
   name: string;
   text: string;
-  glyph: string;
 }
 export const RELICS: readonly Relic[] = [
-  { id: 'spark_coil', name: 'Spark Coil', text: 'Every duel starts with 1 energy already banked.', glyph: '⚡' },
-  { id: 'glint_purse', name: 'Glint Purse', text: '+10 Glints after every won duel.', glyph: '◆' },
-  { id: 'campfire_kit', name: 'Campfire Kit', text: 'Resting heals 3 more Core.', glyph: '♨' },
-  { id: 'seal_ledger', name: 'Seal Ledger', text: 'Merchants charge 20% less.', glyph: '⚖' },
-  { id: 'scout_lens', name: 'Scout Lens', text: 'Card rewards offer 4 cards instead of 3.', glyph: '◎' },
-  { id: 'steady_ward', name: 'Steady Ward', text: 'Heal 2 Core after every won duel.', glyph: '❈' },
-  { id: 'ember_heart', name: 'Ember Heart', text: 'Heal 6 Core now. Elite wins pay 50% more Glints.', glyph: '♥' },
-  { id: 'bounty_mark', name: 'Bounty Mark', text: 'Elite and boss wins pay 50% more Glints.', glyph: '★' },
+  { id: 'spark_coil', name: 'Spark Coil', text: 'Every duel starts with 1 energy already banked.' },
+  { id: 'glint_purse', name: 'Glint Purse', text: '+10 Glints after every won duel.' },
+  { id: 'campfire_kit', name: 'Campfire Kit', text: 'Resting heals 3 more Core.' },
+  { id: 'seal_ledger', name: 'Seal Ledger', text: 'Merchants charge 20% less.' },
+  { id: 'scout_lens', name: 'Scout Lens', text: 'Card rewards offer 4 cards instead of 3.' },
+  { id: 'steady_ward', name: 'Steady Ward', text: 'Heal 2 Core after every won duel.' },
+  { id: 'ember_heart', name: 'Ember Heart', text: 'Heal 6 Core now. Elite wins pay 50% more Glints.' },
+  { id: 'bounty_mark', name: 'Bounty Mark', text: 'Elite and boss wins pay 50% more Glints.' },
 ];
 export const RELIC_MAX = 4;
 export const relicById = (id: string) => RELICS.find(r => r.id === id);

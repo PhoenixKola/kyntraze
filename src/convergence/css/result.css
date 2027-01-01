@@ -206,7 +206,7 @@
   gap: 0.8em;
 }
 .cm-end > footer .kz-b:not(.primary) {
-  background: rgb(var(--kz-veil) / 0.82);
+  background: linear-gradient(rgb(255 255 255 / 0.16) 0 0), rgb(var(--kz-veil) / 0.82);
 }
 .cm-end > footer .kz-b:not(.primary):is(:hover, :focus-visible) {
   background: var(--kz-theme-hi);
@@ -436,4 +436,19 @@
   .cm-wall .tiers {
     --c: min((100vh - 15em) / 5.7, (44vw - var(--pad) - 3.4em) / 8.6);
   }
+}
+
+/* eliminated, while the others play on */
+.cm-out .still {
+  font: 700 1.3em / 1.2 var(--kz-font-title);
+}
+.cm-out .still b {
+  font-size: 1.5em;
+  color: var(--gold);
+}
+.cm-out .cm-board .gone:not(.me) {
+  color: var(--dim);
+}
+.cm-out .cm-board .gone:not(.me) .cv-cface {
+  filter: grayscale(1) brightness(0.7);
 }

@@ -29,11 +29,13 @@ export const Glints = ({ n }: { n: number }) => (
     <b>{n}</b>
   </span>
 );
+/** a painted object of the road: a relic, a bargain or a service */
+export const Painted = ({ n }: { n: string }) => <img className="lm-painted" src={artUrl(`relics/${n}`)} alt="" draggable={false} />;
 export const Seal = ({ id, children }: { id: string; children?: ReactNode }) => {
   const r = relicById(id)!;
   return (
     <span className="lm-relic" title={`${r.name}: ${r.text}`} tabIndex={0} data-testid={`lg-ad-relic-${id}`}>
-      <i aria-hidden="true">{r.glyph}</i>
+      <Painted n={id} />
       {children}
     </span>
   );

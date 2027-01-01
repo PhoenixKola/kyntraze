@@ -314,7 +314,7 @@ function Binder({ save, everything, onSave }: Omit<Props, 'onBack'>) {
             options={[
               { value: 'all', label: 'Any' },
               ...Object.entries(KEYWORDS)
-                .filter(([k]) => k !== 'exhausted')
+                .filter(([k]) => k !== 'exhausted' && k !== 'unshaken')
                 .map(([k, v]) => ({ value: k, label: v.name })),
             ]}
           />

@@ -17,6 +17,11 @@ export const feetAt = (side: Side, slot: number) => {
 };
 export const fieldAt = (side: Side) => (side === 0 ? { x: 204, y: 426, scale: 0.8 } : { x: 246, y: 226, scale: 0.72 });
 export const deckAt = (side: Side) => (side === 0 ? { x: 1072, y: 426, scale: 0.8 } : { x: 1034, y: 226, scale: 0.72 });
+/** where a drawn card is held up before it goes to its hand */
+export const DRAW_AT = [
+  { x: 900, y: 372 },
+  { x: 900, y: 226 },
+] as const;
 /** the middle of each player's portrait medallion */
 export const coreAt = (side: Side) => (side === 0 ? { x: 92, y: 606 } : { x: 92, y: 88 });
 /** where blows against a Core land: beside its medallion, low enough for the number to stay on screen */

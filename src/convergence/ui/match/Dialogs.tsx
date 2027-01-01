@@ -1,53 +1,123 @@
+import type { CSSProperties } from 'react';
 import type { TableView } from './useTableView';
 import type { Fight } from './useFight';
-import { Btn, unitPainting } from '../kit';
+import { RULES } from '../../core/match';
+import { standings } from '../../core/tournament';
+import { cvArt, unitPainting } from '../kit';
+import { Act, Slice, bg } from '../Page';
 import { Modal } from '../Trial';
 import { Ask, PauseMenu } from '../../../ui/Frame';
-import { ordinal } from '../Standings';
+import { Face, ordinal } from '../Standings';
 import type { TableState } from './useTableState';
 import type { Board } from './useBoard';
-/** You were eliminated. */
+/** You are out: the place you finished in, the team that got you there, who is still standing, and what to do next. */
 export function OutCard({ state, bout }: { state: TableState; bout: Fight }) {
-  const { phase, t, m, on, setPhase, setScouting, setBanner, onExit } = state;
-  const { skipToEnd } = bout;
+  const { phase, t, me, on, acc, setPhase, setScouting, setBanner, onExit } = state;
+  if (phase !== 'out' || !t) return null;
+  const rows = standings(t),
+    place = rows.findIndex(r => r.seat === 0) + 1,
+    left = rows.filter(r => !r.eliminated).length,
+    field = Object.values(me.board).map(u => me.pieces[u].def),
+    hist = acc.current.hist,
+    last = hist[hist.length - 1];
   return (
-    phase === 'out' &&
-    t && (
-      <div className="cv-scrim" data-pad-root="">
-        <section className="cv-modal end loss" role="dialog" aria-modal="true" aria-label="You were eliminated" data-testid="cv-out">
-          <h2>ELIMINATED</h2>
-          <p className="cv-lede">
-            Your Integrity reached zero in round {m.history[m.history.length - 1]?.round}. You placed{' '}
-            <b>{ordinal(m.seats.filter(s => !s.eliminated).length + 1)}</b> or lower.{' '}
-            {on
-              ? 'The other players keep fighting. Stay to watch the standings change round by round, or leave the table.'
-              : 'The other players keep fighting; you can watch every remaining round, or go straight to the final result.'}
+    <div
+      className={`cm cm-end cm-out ${place <= 4 ? 'top' : 'low'}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="You were eliminated"
+      data-testid="cv-out"
+      data-pad-root=""
+    >
+      <div className="cm-bg" style={bg(cvArt('outcome/loss.webp'))} aria-hidden="true" />
+      <header>
+        <h2>
+          <b>{ordinal(place)}</b> <span>of {rows.length}</span>
+        </h2>
+        <div>
+          <p className="line">{last && last.res === 'loss' ? `Eliminated by ${last.foe}` : 'You are eliminated'}</p>
+          <p>
+            Your Integrity ran out in round {t.match.history[t.match.history.length - 1]?.round}. {me.wins} won, {me.losses} lost.
           </p>
-          <div className="cv-modal-actions">
-            <Btn
-              v="primary"
-              onClick={() => {
-                setPhase('watch');
-                setScouting(null);
-                setBanner('SPECTATING');
-              }}
-              data-testid="cv-out-watch"
-              data-pad-default
-            >
-              WATCH THE REST
-            </Btn>
-            {!on && (
-              <Btn onClick={skipToEnd} data-testid="cv-out-skip">
-                SEE FINAL RESULT
-              </Btn>
-            )}
-            <Btn v="quiet" onClick={onExit} data-testid="cv-out-leave">
-              LEAVE
-            </Btn>
+        </div>
+      </header>
+      <section className="cm-team" aria-label="Your team">
+        {field.length ? (
+          <div className="cm-slices">
+            {field.map((d, i) => (
+              <Slice
+                key={i}
+                def={d}
+                i={i}
+                note={acc.current.byDef[d] ? `${acc.current.byDef[d].toLocaleString('en-US')} damage` : undefined}
+              />
+            ))}
           </div>
-        </section>
-      </div>
-    )
+        ) : (
+          <p>You had no unit on the board at the end.</p>
+        )}
+        <ol className="cm-fights" aria-label="Fight history">
+          {hist.map(h => (
+            <li
+              key={h.round}
+              className={h.res === 'win' ? 'w' : h.res === 'loss' ? 'l' : 'd'}
+              title={`Round ${h.round} against ${h.foe}: ${h.res === 'win' ? 'won' : h.res === 'loss' ? 'lost' : 'drawn'}${h.lost ? `, ${h.lost} Integrity lost` : ''}`}
+            >
+              {h.round}
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="cm-board" aria-label="Standings">
+        <p className="still">
+          <b>{left}</b> still fighting for the crown
+        </p>
+        <ol>
+          {rows.map((r, i) => (
+            <li
+              key={r.seat}
+              className={`${r.seat === 0 ? 'me' : ''} ${r.eliminated ? 'gone' : ''}`}
+              style={{ '--i': i, '--hp': Math.max(0, r.integrity) / RULES.integrity } as CSSProperties}
+            >
+              <b className="pl">{i + 1}</b>
+              <Face id={r.id} you={r.seat === 0} size={34} />
+              <span>
+                <b>{r.seat === 0 ? 'You' : r.id.name}</b>
+              </span>
+              <small className="wl">
+                {r.wins} won, {r.losses} lost
+              </small>
+              <b className="hp" title="Integrity left">
+                {r.eliminated ? 'Out' : r.integrity}
+              </b>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <footer>
+        <Act
+          main
+          big
+          onClick={() => {
+            setPhase('watch');
+            setScouting(null);
+            setBanner('SPECTATING');
+          }}
+          data-testid="cv-out-watch"
+          data-pad-default
+        >
+          Watch the rest
+        </Act>
+        {!on && (
+          <Act onClick={bout.skipToEnd} data-testid="cv-out-skip">
+            See the final result
+          </Act>
+        )}
+        <Act onClick={onExit} data-testid="cv-out-leave" data-pad-cancel>
+          Leave
+        </Act>
+      </footer>
+    </div>
   );
 }
 

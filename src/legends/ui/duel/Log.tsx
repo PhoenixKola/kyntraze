@@ -5,7 +5,7 @@ import type { Side } from '../../core/types';
 import { YOU, type DuelController } from '../../presentation/controller';
 import type { Chapter, Fact, Step } from '../../presentation/tale';
 import { CardArt } from '../Card';
-import { Dialog, lgArt } from '../Kit';
+import { Dialog, artUrl, lgArt } from '../Kit';
 import { tableArt } from '../TablePieces';
 import type { Duel } from './useDuel';
 
@@ -44,6 +44,23 @@ function Change({ f, onRead }: { f: Fact; onRead: (card: string) => void }) {
     </li>
   );
 }
+/** the picture of a step that is about no card */
+function stepPicture(s: Told) {
+  if (s.kind === 'pass') return s.both ? artUrl('ui/turns') : lgArt('ac_pass');
+  if (s.title === 'Start of the round') return artUrl('relics/dial');
+  return artUrl('ui/surge');
+}
+const WORD: [RegExp, () => string][] = [
+  [/^Opponent drew|^Their hand/, () => lgArt('back_foe')],
+  [/^You drew/, () => lgArt('back_you')],
+  [/is lost$/, () => artUrl('relics/burn')],
+  [/reserve$/, () => lgArt('rs_reserve')],
+  [/Ward$/, () => lgArt('st_ward')],
+  [/blocked/, () => lgArt('ac_block')],
+  [/countered$|no target/, () => lgArt('ac_cancel')],
+  [/deck/, () => artUrl('ui/deck')],
+];
+const wordPicture = (w: string) => (WORD.find(([re]) => re.test(w))?.[1] ?? (() => artUrl('ui/card')))();
 /** Passes are told only where they matter: when both let the round end, or when it is your move because the other side just passed. */
 type Told = Step & { both?: boolean };
 function told(steps: Step[], over: boolean): Told[] {
@@ -64,7 +81,9 @@ function Line({ s, foe, onRead }: { s: Told; foe: string; onRead: (card: string)
           <CardArt card={s.card} />
         </button>
       ) : (
-        <span className="pic" aria-hidden="true" />
+        <span className="pic sign" aria-hidden="true">
+          <img src={stepPicture(s)} alt="" draggable={false} />
+        </span>
       )}
       <div>
         <p>
@@ -86,7 +105,10 @@ function Line({ s, foe, onRead }: { s: Told; foe: string; onRead: (card: string)
         {s.words.length > 0 && (
           <ul className="words">
             {s.words.map((w, i) => (
-              <li key={i}>{w.replace(/^Opponent\b/, foe)}</li>
+              <li key={i}>
+                <img src={wordPicture(w)} alt="" draggable={false} />
+                {w.replace(/^Opponent\b/, foe)}
+              </li>
             ))}
           </ul>
         )}
@@ -125,7 +147,12 @@ function Open({ duel, ctl }: { duel: Duel; ctl: DuelController }) {
               Round {c.round}
               <small>{c.token === YOU ? 'You could attack' : 'The opponent could attack'}</small>
             </h3>
-            {drawn(c, ctl.foeName) && <p className="drew">{drawn(c, ctl.foeName)}</p>}
+            {drawn(c, ctl.foeName) && (
+              <p className="drew">
+                <img src={lgArt('back_you')} alt="" draggable={false} />
+                {drawn(c, ctl.foeName)}
+              </p>
+            )}
             <ol>
               {c.steps.map(s => (
                 <Line key={s.key} s={s} foe={ctl.foeName} onRead={read} />

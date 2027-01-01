@@ -31,6 +31,13 @@ export function defId(u: Unit): string {
   return !hero ? u.card : u.overdrive ? overdriveId(hero) : u.form ? formId(hero, u.form) : u.card;
 }
 export const defOf = (u: Unit): CardDef => CARD[defId(u)];
+/** A champion in its highest form, or in Overdrive, cannot be exhausted by the other side. */
+export const unshaken = (u: Unit): boolean => CARD[u.card].kind === 'champion' && (u.overdrive || u.form >= TOP[CARD[u.card].hero!]);
+/** What a card in hand becomes on the table: a champion comes back in the highest form it has reached this duel. */
+export function comesAs(b: Board, side: Side, card: string): string {
+  const form = b.players[side].reached[card];
+  return form ? formId(CARD[card].hero!, form) : card;
+}
 const hasKeyword = (u: Unit, k: Keyword) => !!u.keywords[k] || !!defOf(u).innate?.includes(k);
 /** A side's champion; a mixed deck may field two, so a hero picks its own (a neutral card takes the first). */
 export const championOf = (b: Board, side: Side, hero?: Allegiance): Unit | null =>

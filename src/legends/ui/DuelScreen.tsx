@@ -4,7 +4,7 @@ import { Mulligan, FocusCard, DuelResult, DuelPause } from './duel/Sheets';
 import { HistoryPanel } from './duel/Log';
 import { Finale, RoundSign } from './duel/Signs';
 import { Lanes, Realms, TableSurface } from './duel/Table';
-import { StackView, ActionButtons, Hand } from './duel/Hand';
+import { StackView, ActionButtons, DrawnCard, Hand } from './duel/Hand';
 import { Talk } from './duel/Talk';
 import { Outcome } from './duel/Outcome';
 import { useDuelKeys } from './duel/useDuelKeys';
@@ -16,7 +16,7 @@ import { useReading } from './duel/useReading';
 import { u, box } from './duel/shared';
 import type { CSSProperties } from 'react';
 import { CARD } from '../content/cards';
-import { costOf } from '../core/board';
+import { comesAs, costOf } from '../core/board';
 import { RULES, type Side } from '../core/types';
 import { YOU, THEM, type DuelController } from '../presentation/controller';
 import { CARD_H, CARD_W, cardAt, deckAt, fieldAt } from '../presentation/layout';
@@ -268,11 +268,14 @@ export function DuelScreen({
           <UnitPlates duel={duel} reading={reading} choice={choice} dragging={dragging} />
           {/* your hand */}
           <Hand duel={duel} choice={choice} reading={reading} dragging={dragging} ctl={ctl} />
+          <DrawnCard ctl={ctl} />
           <RoundSign shown={shown} />
           <StackView duel={duel} choice={choice} low={!!online} foe={ctl.foeName} />
           <Outcome duel={duel} reading={reading} />
           <div className="lg-left">
-            {adventure && <BossPanel ctl={ctl} onInspect={card => setInspect({ card, at: 'field' })} />}
+            {adventure && (
+              <BossPanel ctl={ctl} onInspect={card => setInspect(card ? { card, at: 'field' } : null)} onOpen={id => setLook({ id })} />
+            )}
             {puzzle && !ctl.over && <PuzzlePlate end={puzzle} />}
             {!ctl.run && <History feed={ctl.feed} log={ctl.log} onOpen={() => setHistory(true)} />}
           </div>
@@ -288,7 +291,7 @@ export function DuelScreen({
           {aim && act && <Aim {...aim} stage={stage} />}
           {ghostCard && (
             <div className="lg-ghost" ref={ghost} aria-hidden="true">
-              <CardFace card={ghostCard.card} cost={costOf(view, YOU, CARD[ghostCard.card])} className="hand" />
+              <CardFace card={comesAs(view, YOU, ghostCard.card)} cost={costOf(view, YOU, CARD[ghostCard.card])} className="hand" />
             </div>
           )}
           {banner && (

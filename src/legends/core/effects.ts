@@ -18,7 +18,7 @@ import {
   pendingOf,
 } from './context';
 import { RULES, type Side, type Allegiance, type Unit, other, type Effect, MARK_CAP, type CardInst, type State } from './types';
-import { findUnit, refUnit, unitsOf, championOf, stats, allUnits, defId, slotFree } from './board';
+import { findUnit, refUnit, unitsOf, championOf, stats, allUnits, defId, slotFree, unshaken } from './board';
 import { CARD } from '../content/cards';
 
 /** An encounter's next phase begins the moment its Core has fallen to the threshold and it still stands. */
@@ -314,7 +314,8 @@ export function run(c: Ctx, e: Effect, sc: Scope) {
         emit(c, { type: 'consume', unit: u.iid, mark: e.mark, n });
         damageUnit(c, u, n * e.per, false, by);
       } else if (e.op === 'exhaust') {
-        if (!u.exhausted) {
+        if (u.owner !== sc.side && unshaken(u)) emit(c, { type: 'steady', unit: u.iid });
+        else if (!u.exhausted) {
           u.exhausted = true;
           touch(c, u);
           emit(c, { type: 'exhaust', unit: u.iid });

@@ -24,6 +24,7 @@ export function imagine(v: View): State {
     mulliganed: p.mulliganed,
     fused: structuredClone(p.fused),
     fusedOnce: [...p.fusedOnce],
+    reached: { ...p.reached },
     showcase: p.showcase,
     deck: unknown(p.deckCount),
     pick: null,
