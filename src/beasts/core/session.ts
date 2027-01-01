@@ -57,12 +57,11 @@ function pickWild(zone: ZoneId, rng: Rng): { species: string; level: number } | 
 }
 /** one wild creature in forty comes in its rare colour */
 export const RARE_CHANCE = 1 / 40;
-export function wildCreature(j: Journal, zone: ZoneId, rng: Rng, rare = RARE_CHANCE): Creature | null {
+export function wildCreature(zone: ZoneId, rng: Rng, rare = RARE_CHANCE): Creature | null {
   const w = pickWild(zone, rng);
   if (!w) return null;
   const c = makeCreatureTemp(w.species, w.level, zone);
   if (rng.next() < rare) c.rare = true;
-  j.seen[w.species] = 1;
   return c;
 }
 /** Two strays from other open realms, as strong as what lives here. */

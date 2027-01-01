@@ -74,6 +74,7 @@ for (const [w, h] of [
     await page.getByTestId('start-run').click();
     await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__));
     await page.waitForTimeout(2200);
+    await page.mouse.move(w / 2, h / 3); // off the buttons, or a tooltip opens over the badge
     const dir = shotDir(TAG, 'hud', `${w}x${h}`),
       log: Record<string, unknown> = {};
     await sim(

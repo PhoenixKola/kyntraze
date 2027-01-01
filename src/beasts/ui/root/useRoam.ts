@@ -48,11 +48,11 @@ export function useRoam({ journey, battles }: { journey: Journey; battles: Battl
       const f = fieldOf(j.team),
         hidden = s.rng.next() < 0.18,
         rare = RARE_CHANCE * (f.bright ? 2 : 1) * (hidden ? 2 : 1),
-        one = wildCreature(j, j.zone, s.rng, rare);
+        one = wildCreature(j.zone, s.rng, rare);
       if (!one) return;
       const foes = [one];
       if (j.zone !== 'haven' && j.team.length > 1 && s.rng.next() < 0.34) {
-        const two = wildCreature(j, j.zone, s.rng, rare);
+        const two = wildCreature(j.zone, s.rng, rare);
         if (two) foes.push({ ...two, uid: 'wild2' });
       }
       s.list.push(newRoamer(s.seq++, foes, home, at, s.rng, hidden ? { hidden: true } : {}));

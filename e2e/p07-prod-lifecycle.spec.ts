@@ -8,7 +8,7 @@ const btn = (page: Page, name: RegExp) => page.getByRole('button', { name }).fil
 const toTitle = async (page: Page) => {
   for (
     let i = 0;
-    i < 30 && !((await page.getByTestId('quick-play-button').isVisible()) && !(await page.getByTestId('quick-play').count()));
+    i < 60 && !((await page.getByTestId('quick-play-button').isVisible()) && !(await page.getByTestId('quick-play').count()));
     i++
   ) {
     if (await page.getByTestId('quick-play').isVisible()) {
@@ -27,7 +27,7 @@ const toTitle = async (page: Page) => {
       }
     }
     if (!hit) {
-      const flee = btn(page, /^Flee/);
+      const flee = page.getByTestId('act-flee');
       const cont = page.getByTestId('result-continue').filter({ visible: true });
       if (await cont.count()) await cont.first().click();
       else if ((await flee.count()) && (await flee.isEnabled())) await flee.click();

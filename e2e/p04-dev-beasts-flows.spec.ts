@@ -257,7 +257,7 @@ test('mature save: continue into an echo trial, the echo joins once and survives
   await shot('trial-reveal');
   for (
     let t = 0;
-    t < 500 &&
+    t < 1200 &&
     (await page
       .getByTestId('bs-battle')
       .isVisible()

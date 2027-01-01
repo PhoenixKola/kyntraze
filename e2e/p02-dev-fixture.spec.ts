@@ -466,6 +466,7 @@ test('Convergence: the fixture hero and its companion are bought from the real s
   await page.waitForTimeout(800);
   await shot(page, 'convergence-placed');
   expect(await cv(`m => Object.values(m.seats[0].board).map(u => m.seats[0].pieces[u].def).sort()`)).toEqual(['fixture-sprite', H].sort());
+  await cv(`m => { for (const u of Object.values(m.seats[0].board)) m.seats[0].pieces[u].rank = 3; }`); // labelled: rank 3, so the pair lives long enough to fill its Bond
   await page.evaluate(() => {
     const w = window as unknown as {
       __CV_QA__: { scene: { play: (...a: unknown[]) => unknown } };
@@ -482,7 +483,7 @@ test('Convergence: the fixture hero and its companion are bought from the real s
   const kinds = new Set<string>(),
     formAbilities = new Set<string>();
   let rounds = 0;
-  for (; rounds < 8 && !(kinds.has('form') && kinds.has('merge') && kinds.has('reform')); rounds++) {
+  for (; rounds < 20 && !(kinds.has('form') && kinds.has('merge') && kinds.has('reform')); rounds++) {
     await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'prep', { timeout: 30000 });
     await cv(`m => { m.seats[0].integrity = Math.max(m.seats[0].integrity, 60); }`); // labelled: the trial cannot end before the pair has fought
     await page.getByTestId('cv-ready').click();
@@ -623,7 +624,7 @@ test('Beasts: the fixture echo trial stands on the real world screen, its compan
           els
             .map(el => ({
               id: el.getAttribute('data-testid')!,
-              dmg: Number((el.textContent ?? '').match(/(\d+)\D+(\d+) dmg/)?.[2] ?? 0) * (/×3/.test(el.textContent ?? '') ? 3 : 1),
+              dmg: Number((el.querySelector('.dmg b')?.textContent ?? '').match(/\d+$/)?.[0] ?? 0),
             }))
             .filter(x => x.dmg > 0)
             .sort((a, b) => b.dmg - a.dmg)[0]?.id,

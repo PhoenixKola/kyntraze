@@ -21,9 +21,11 @@ export const PAY = {
 } as const;
 export const cap = maxCopies;
 export const price = (id: string) => PRICE[CARD[id].rarity];
-/** exactly enough copies to build all four starters */
+/** copies a starter deck once held and a new player still gets */
+const KEPT: Record<string, number> = { sora_beast: 2, sora_harrier: 3, sora_voice: 3, astra_squire: 2 };
+/** enough copies to build every starter */
 export function starterOwned(): Record<string, number> {
-  const out: Record<string, number> = {};
+  const out: Record<string, number> = { ...KEPT };
   for (const d of DECKS)
     for (const id of new Set(deckCards(d))) out[id] = Math.max(out[id] ?? 0, deckCards(d).filter(c => c === id).length);
   return out;

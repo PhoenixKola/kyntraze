@@ -113,7 +113,7 @@ describe('rare colours', () => {
     const j = startJourney('Mira', 0, 'cinderling', 3),
       n = 8000;
     let rare = 0;
-    for (let i = 0; i < n; i++) if (wildCreature(j, 'canopy', new Rng(i))!.rare) rare++;
+    for (let i = 0; i < n; i++) if (wildCreature('canopy', new Rng(i))!.rare) rare++;
     expect(rare / n).toBeGreaterThan(RARE_CHANCE * 0.7);
     expect(rare / n).toBeLessThan(RARE_CHANCE * 1.3);
     const foe = { ...makeCreature(j, 'zephyrlet', 14, 'canopy'), rare: true as const },

@@ -112,6 +112,11 @@ test('beasts rig releases everything on exit, cycle after cycle', async ({ page 
         !(await page.locator('[role="dialog"]').count())
       )
         break;
+      // a lost battle offers "Try again" first
+      await page
+        .getByTestId('result-continue')
+        .click({ timeout: 300 })
+        .catch(() => undefined);
       await page
         .getByRole('button', { name: 'Continue' })
         .first()
