@@ -45,6 +45,8 @@ export const DIFFICULTY: Record<
     /** chance per tick to lift the core over a rival in the way */ lift: number;
     /** how often a shot is met perfectly, and how often it is only stopped */ parry: number;
     trap: number;
+    /** where the second player falls back to, as a part of the way from the own goal to the core */ cover: number;
+    /** how much more often the keeper answers a shot than the others */ keep: number;
     /** how often a fake shot is believed, and the chance to try one */ bite: number;
     fake: number;
     name: string;
@@ -62,6 +64,8 @@ export const DIFFICULTY: Record<
     lift: 0,
     parry: 0,
     trap: 0.12,
+    cover: 0.7,
+    keep: 1.5,
     bite: 0.9,
     fake: 0,
     name: 'Initiate',
@@ -69,7 +73,7 @@ export const DIFFICULTY: Record<
   },
   adept: {
     reaction: 11,
-    aimErr: 0.09,
+    aimErr: 0.15,
     boost: 0.8,
     pass: 0.3,
     charge: 0.4,
@@ -78,6 +82,8 @@ export const DIFFICULTY: Record<
     lift: 0.02,
     parry: 0.1,
     trap: 0.25,
+    cover: 0.6,
+    keep: 2.2,
     bite: 0.65,
     fake: 0.08,
     name: 'Adept',
@@ -85,7 +91,7 @@ export const DIFFICULTY: Record<
   },
   ascendant: {
     reaction: 7,
-    aimErr: 0.035,
+    aimErr: 0.08,
     boost: 1,
     pass: 0.45,
     charge: 0.7,
@@ -94,6 +100,8 @@ export const DIFFICULTY: Record<
     lift: 0.06,
     parry: 0.26,
     trap: 0.3,
+    cover: 0.55,
+    keep: 2,
     bite: 0.4,
     fake: 0.16,
     name: 'Ascendant',
@@ -196,6 +204,9 @@ interface Plan {
   form: boolean;
   pass: boolean;
 }
+/** how long after a kickoff nobody shoots straight at the goal, in ticks */
+const OPENING = 60 * 3,
+  /** how far from the middle of the goal the keeper stands when the core is near */ KEEP_OUT = 120;
 export class Bot {
   private plan: Plan = {
     role: 0,
@@ -212,6 +223,7 @@ export class Bot {
     pass: false,
   };
   private timer = 0;
+  /** ticks of play since the last kickoff */ private played = 0;
   private other = false;
   private hist: { x: number; y: number; vx: number; vy: number }[] = [];
   private holdLeft = 0;
@@ -247,12 +259,14 @@ export class Bot {
     if (this.hist.length > 30) this.hist.shift();
     const live = m.phase === 'live' || m.phase === 'so_live';
     if (!live) {
+      this.played = 0;
       this.striking = 0;
       this.holdLeft = 0;
       this.skill.reset();
       const dir = attackDir(p.team);
       return { ...NO_INPUT, ax: dir, ay: 0 };
     }
+    this.played++;
     if (--this.timer <= 0) {
       this.timer = D.reaction;
       this.decide(m, p);
@@ -295,7 +309,8 @@ export class Bot {
     if (mates.length > 2) {
       const keeper = [...mates].sort((a, b) => Math.abs(a.x - ownGoalX) - Math.abs(b.x - ownGoalX) || a.idx - b.idx)[0],
         out = rank.filter(q => q !== keeper),
-        alone = dist(keeper) < dist(out[0]) * 0.8 && Math.abs(tgt.x - ownGoalX) < 760;
+        // the keeper comes out only for a core it reaches before everybody else
+        alone = dist(keeper) < Math.min(dist(out[0]) * 0.8, ...foes.map(q => dist(q) * 0.8)) && Math.abs(tgt.x - ownGoalX) < 760;
       role = p === keeper ? (alone ? 0 : 2) : p === out[0] && !alone ? 0 : 1;
     }
     if (mates.length === 2 && myRank === 1) role = (c.x - ownGoalX) * dir < FIELD.w * 0.68 || threat ? 2 : 1;
@@ -318,7 +333,9 @@ export class Bot {
     plan.strike = 0;
     plan.pass = false;
     plan.form = !!p.formReady && hyp(p.x - c.x, p.y - c.y) < 950 && this.rng.chance(0.7);
-    const goalAim = { x: oppGoalX, y: FIELD.h / 2 + this.rng.range(-95, 95) };
+    // the first touches after a kickoff build an attack; a shot straight from the centre spot would meet no defence
+    const opening = this.played < OPENING && m.phase === 'live',
+      goalAim = { x: oppGoalX, y: opening ? (this.seat % 4 < 2 ? 0.08 : 0.92) * FIELD.h : FIELD.h / 2 + this.rng.range(-130, 130) };
     if (role === 0) {
       const shotX = goalAim.x - tgt.x,
         shotY = goalAim.y - tgt.y;
@@ -358,7 +375,7 @@ export class Bot {
         plan.ty = tgt.y;
       }
       plan.hold =
-        hyp(tgt.x - oppGoalX, tgt.y - FIELD.h / 2) > 640 && this.rng.chance(D.charge) && onTargetOpen && !plan.pass
+        hyp(tgt.x - oppGoalX, tgt.y - FIELD.h / 2) > 640 && this.rng.chance(D.charge) && onTargetOpen && !plan.pass && !opening
           ? this.rng.chance(SKILL[this.diff].sweet)
             ? 0.69
             : this.rng.range(0.25, 0.62)
@@ -379,15 +396,26 @@ export class Bot {
       plan.ty = clamp(FIELD.h / 2 + side * 320, 130, FIELD.h - 130);
       plan.aimX = dir;
       plan.aimY = 0;
-      if (coreInMyHalf) {
-        plan.tx = clamp(c.x + dir * 110, 200, FIELD.w - 200);
-      }
+      const owner = m.touches[m.touches.length - 1]?.team;
+      if (coreInMyHalf && owner === foe && call !== CALL.MINE) {
+        // the other side is coming: fall back between the core and the goal, a little to the side the keeper leaves open
+        const back = D.cover;
+        plan.tx = clamp(ownGoalX + (c.x - ownGoalX) * back, 200, FIELD.w - 200);
+        plan.ty = clamp(FIELD.h / 2 + (c.y - FIELD.h / 2) * back - side * 40, 130, FIELD.h - 130);
+      } else if (coreInMyHalf) plan.tx = clamp(c.x + dir * 110, 200, FIELD.w - 200);
     } else {
       const gx = ownGoalX + dir * 160,
         gy = FIELD.h / 2;
       const k = clamp(0.26 + 0.00007 * hyp(c.x - ownGoalX, 0), 0.26, 0.42);
-      plan.tx = gx + (c.x - gx) * k * 0.6;
+      plan.tx = gx + (c.x - gx) * k * 0.3;
       plan.ty = clamp(gy + (c.y - gy) * k * 1.4, GOAL_TOP - 70, GOAL_BOT + 70);
+      const close = Math.abs(c.x - ownGoalX) < 1000;
+      if (close && !threat) {
+        // stand on the line from the core to the middle of the goal, near the mouth
+        const [ux, uy] = unit(c.x - ownGoalX, c.y - gy, dir, 0);
+        plan.tx = ownGoalX + ux * KEEP_OUT;
+        plan.ty = clamp(gy + uy * KEEP_OUT, GOAL_TOP - 20, GOAL_BOT + 20);
+      }
       if (threat) {
         plan.tx = ownGoalX + dir * Math.min(90, Math.abs(c.x - ownGoalX) * 0.6);
         plan.ty = clamp(this.crossAt(samples, plan.tx) ?? c.y, GOAL_TOP - 10, GOAL_BOT + 10);
@@ -414,7 +442,7 @@ export class Bot {
       plan.ty = prey.y + prey.vy * 0.2;
       plan.boost = true;
     }
-    if (p.energy < 34 && role !== 0) {
+    if (p.energy < 34 && role !== 0 && !(role === 2 && (coreInMyHalf || threat))) {
       const pad = (p.air > 0 ? SKY_ORBS : FUEL_PADS)
         .filter(q => m.pads[q.id].t <= 0 && (call !== CALL.MINE || hyp(q.x - c.x, q.y - c.y) > 240))
         .sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y))[0];
@@ -431,7 +459,7 @@ export class Bot {
       (rescue
         ? far > 110 && p.energy >= TUNE.dashCost && this.rng.chance(D.ability)
         : far > 480 && p.energy > 70 && this.rng.chance(0.25 * D.ability));
-    if (level(p, m.core) && this.rng.chance(D.ability) && call !== CALL.PASS)
+    if (!opening && level(p, m.core) && this.rng.chance(D.ability) && call !== CALL.PASS)
       plan.ability = this.pickAbility(p, role, c, threat, foes, dir);
   }
   /** the height at which the predicted path passes the line x */
@@ -527,7 +555,7 @@ export class Bot {
     if (along < 0 || off > 60 || eta > 0.36) return false;
     if (last.tick !== this.judged) {
       this.judged = last.tick;
-      const roll = this.rng.next();
+      const roll = this.rng.next() / (this.plan.role === 2 ? D.keep : 1);
       this.guard = roll < D.parry ? 'parry' : roll < D.parry + D.trap && eta > TUNE.parryWindow + 0.03 ? 'trap' : '';
     }
     return this.guard === 'trap' || (this.guard === 'parry' && eta < 0.13);

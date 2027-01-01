@@ -568,7 +568,11 @@ export interface GameState {
   /** who took health this run, for the results screen (absent until the first hit) */ toll?: import('./toll').Toll;
   /** the practice room, in its own plan only */ room?: import('./practiceRoom').Room;
   /** what dealt the damage this run, for the results screen (absent until the first hit) */ dealtBy?: import('./dealt').DealtBy;
-  lastHit: { src: string; t: number } | null /** B18 run configuration + per-run meta state */;
+  lastHit: {
+    src: string;
+    t: number /** the co-op fighter it landed on */;
+    who?: number;
+  } | null /** B18 run configuration + per-run meta state */;
   run: RunState;
   /** B19: which runner this is, the state of its signature move, and whether its single transformation is unlocked in the save / was earned this run */ hero: HeroId;
   hx: HeroFx;

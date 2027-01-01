@@ -158,7 +158,9 @@ Fracture Marks are earned at the end of every run (once per run, never duplicate
 
 The hero screen also leads to the **practice room**: any form, card, path and legend of that hero against targets that never fall, with the damage per second and what it comes from. `T` opens its setup, nothing is earned there.
 
-Settings (Master / Music / Effects / Interface volume, Mute, Reduced Effects, Effect strength, Pause on blur) are stored locally. Touch-screen play is **not** a supported input.
+Settings (Master / Music / Effects / Interface volume, Mute, Reduced Effects, Effect strength, Pause on blur) are stored locally.
+
+**On a phone or tablet:** all six games can be played with fingers, held sideways. Rush and Arena draw a stick under the left thumb and the abilities under the right one; hold an ability and slide to aim it. In Arena, pushing the stick past its edge boosts. The other four games are played by tapping. Add the page to the home screen to play without the address bar.
 
 ## Requirements and running
 

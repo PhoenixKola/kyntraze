@@ -1,11 +1,13 @@
 import { BossBar } from './BossBar';
 import { AbilityBar } from './AbilityBar';
-import { formAccent, pct, runnerArt, BEAST, icon, TransBadge } from './HudParts';
+import { TouchKeys, formAccent, pct, runnerArt, BEAST, icon, TransBadge } from './HudParts';
 import { mmss } from '../../core/format';
 import { BURN_AT, FORMS, formIdOf } from '../../presentation/forms/forms';
 import { activeRegistry } from '../../characters/resolve';
 import { ultIcon } from '../../b22/artIcons';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { TouchInput } from '../../bridge/GameBridge';
+import { TouchButton } from '../../ui/TouchControls';
 import type { UiSnapshot, RunTrack } from '../../bridge/UiSnapshot';
 import { roundedTime } from '../../core/Math';
 import { RULES } from '../../core/Rules';
@@ -26,6 +28,7 @@ interface Props {
   reduced?: boolean;
   onForm?: (f: number, confirm: boolean) => void;
   onKey?: (code: string) => void;
+  /** set while the abilities are thumb buttons */ touch?: TouchInput;
 }
 
 function RunTrackBar({ r }: { r: RunTrack }) {
@@ -51,7 +54,7 @@ function useHitVignette(s: UiSnapshot) {
   return hit;
 }
 
-export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
+export function Hud({ s, pad, onPause, reduced, onForm, onKey, touch }: Props) {
   const hit = useHitVignette(s);
   useEffect(() => {
     prefetchGallery(s.hero, ASSET_BASE);
@@ -355,14 +358,16 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
               : s.asc.ult.cd > 0
                 ? `${Math.ceil(s.asc.ult.cd)}s`
                 : s.asc.ult.ready
-                  ? pad
-                    ? 'PRESS LB'
-                    : 'PRESS R'
+                  ? touch
+                    ? 'READY'
+                    : pad
+                      ? 'PRESS LB'
+                      : 'PRESS R'
                   : `${Math.floor(s.asc.ult.charge)}%`}
           </em>
         </div>
       )}
-      {s.asc?.ult?.trans && <TransBadge t={s.asc.ult.trans} pad={pad} />}
+      {s.asc?.ult?.trans && <TransBadge t={s.asc.ult.trans} pad={pad} touch={!!touch} />}
       {s.asc && s.asc.recipes.length > 0 && !s.asc.recipes.some(r => r.met > 0) && (
         <aside className="hud-quest folded" data-testid="hud-recipes" aria-label={`Legendary recipes: ${s.asc.recipes.length} to forge`}>
           <h4>
@@ -394,7 +399,22 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
           </ul>
         </aside>
       )}
-      <AbilityBar s={s} pad={pad} onKey={onKey} reduced={reduced} />
+      <TouchKeys.Provider value={touch ?? null}>
+        <AbilityBar s={s} pad={pad} onKey={onKey} reduced={reduced} />
+      </TouchKeys.Provider>
+      {touch && s.form > 0 && (
+        <TouchButton
+          className="hud-fly"
+          label={s.flying ? 'Land' : 'Fly'}
+          data={{ 'data-on': s.flying ? 1 : 0, 'data-testid': 'touch-fly' }}
+          down={() => touch.touchKey(s.party ? 'ControlLeft' : 'AltLeft', true)}
+          up={() => touch.touchKey(s.party ? 'ControlLeft' : 'AltLeft', false)}
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 20c-.9-3-2.600-4.700-5.300-5.200 1 .1 2-.1 2.800-.5C6.300 13.700 3.700 11 2 5.500c2.800 2.500 5.300 3.600 8 3.900L12 12l2-2.600c2.700-.3 5.200-1.400 8-3.900-1.700 5.500-4.300 8.200-7.500 8.800.8.4 1.800.6 2.800.5-2.700.5-4.400 2.200-5.300 5.200z" />
+          </svg>
+        </TouchButton>
+      )}
     </div>
   );
 }

@@ -108,3 +108,8 @@ html[data-text="large"] {
     --kz-t-route: 0ms;
   }
 }
+
+/* small print stays readable however small its surroundings are */
+:where(small) {
+  font-size: max(11px, 0.833em);
+}

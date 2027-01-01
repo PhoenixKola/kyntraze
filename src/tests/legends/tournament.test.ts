@@ -5,7 +5,7 @@ import { ALL_DECKS, deckCards } from '../../legends/content/decks';
 import { createMatch } from '../../legends/core/engine';
 import { playDuel, topOf, type Player, type Tally } from './bench';
 
-/** B51 tournament: every deck against every deck with paired seeds (each seed is played from both seats), the same tier on both sides unless LG_TIERS names two. Prints and writes the report to test-results/. Gated: LG_TOURN=<seeds per pairing>. */
+/** B51 tournament: every deck against every deck with paired seeds (each seed is played from both seats, and no two pairings share one: shared seeds once made the first seat look 9% stronger than it is), the same tier on both sides unless LG_TIERS names two. Prints and writes the report to test-results/. Gated: LG_TOURN=<seeds per pairing>. */
 it.runIf(process.env.LG_TOURN)(
   'tournament matrix',
   async () => {
@@ -33,7 +33,7 @@ it.runIf(process.env.LG_TOURN)(
       for (let j = i; j < n; j++)
         for (let k = 0; k < per; k++) {
           await new Promise(r => setTimeout(r, 0));
-          const seed = 9000 + k * 31 + i * 7 + j,
+          const seed = Math.imul(9000 + k * 4096 + i * 64 + j, 0x9e3779b1) >>> 0,
             a = only[i],
             b = only[j];
           for (const swap of [false, true]) {

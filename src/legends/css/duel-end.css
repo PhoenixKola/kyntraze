@@ -225,7 +225,7 @@
     inset 0 0 0 2px rgb(232 179 90 / 0.6);
 }
 .lm-verdict .fallen b {
-  font-size: 0.82em;
+  font-size: max(11px, 0.82em);
   line-height: 1.1;
 }
 .lm-verdict.run dd {
@@ -402,7 +402,7 @@
     height: 2.4em;
   }
   .lm-faces span {
-    font-size: 0.9em;
+    font-size: max(11px, 0.9em);
   }
   .lm-build {
     grid-template-columns: minmax(0, 1fr) 19em;
@@ -442,7 +442,7 @@
     translate: -50% -2.4em;
   }
   .lm-acad .stop b {
-    font-size: 0.9em;
+    font-size: max(11px, 0.9em);
   }
   .lm-acad .stop.gate .pic {
     width: 5.6em;
@@ -492,7 +492,7 @@
   }
   .lm-map .trail .node {
     width: 4.2em;
-    font-size: 0.85em;
+    font-size: max(11px, 0.85em);
   }
   .lm-map .trail .boss {
     width: 6em;
@@ -630,7 +630,7 @@
   .lm-trophies li > i {
     width: 2em;
     height: 2em;
-    font-size: 0.85em;
+    font-size: max(11px, 0.85em);
   }
   .lm-trophies .heroes li small {
     display: none;
@@ -706,7 +706,7 @@
     font-size: 1em;
   }
   .lm-shelf b {
-    font-size: 0.92em;
+    font-size: max(11px, 0.92em);
   }
   .lm-hub .lm-shelf .emblem {
     width: 1.6em;

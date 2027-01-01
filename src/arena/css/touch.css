@@ -1,0 +1,167 @@
+/* ===== the match on a phone (TouchDeck.tsx) ===== */
+.art-deck {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  font-size: calc(11 * var(--t));
+  user-select: none;
+  -webkit-user-select: none;
+}
+.art-hand {
+  position: absolute;
+  right: calc(var(--safe-r) + 54 * var(--t));
+  bottom: calc(var(--safe-b) + 52 * var(--t));
+  width: 0;
+  height: 0;
+}
+.art-b {
+  --sz: calc(54 * var(--t));
+  --dx: 0;
+  --dy: 0;
+  position: absolute !important;
+  left: calc(var(--dx) * -1 * var(--t) - var(--sz) / 2);
+  bottom: calc(var(--dy) * var(--t) - var(--sz) / 2);
+  width: var(--sz) !important;
+  height: var(--sz) !important;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: 0 0.25em 0.9em rgba(0, 0, 0, 0.6);
+}
+.art-b:active {
+  scale: 0.92;
+}
+.art-b small {
+  position: static !important;
+  translate: none !important;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  opacity: 1 !important;
+  text-shadow:
+    0 0 3px #000,
+    0 0 4px #000;
+}
+.art-b.arh-mv small {
+  position: absolute !important;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0 !important;
+}
+.art-strike {
+  --sz: calc(82 * var(--t));
+  background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--tc) 72%, #fff), color-mix(in srgb, var(--tc) 46%, #070a19) 72%);
+  border: 2px solid rgba(255, 255, 255, 0.72);
+}
+.art-strike[data-ready="0"] {
+  filter: grayscale(0.8) brightness(0.55);
+}
+.art-pass,
+.art-magnet {
+  background: linear-gradient(180deg, #24304f, #0a0f22);
+  border: 2px solid rgba(200, 218, 255, 0.55);
+}
+.art-pass {
+  --dx: 86;
+  --dy: -18;
+}
+.art-dash {
+  --dx: 70;
+  --dy: 50;
+}
+.art-slide {
+  --dx: 8;
+  --dy: 86;
+}
+.art-a0 {
+  --sz: calc(48 * var(--t));
+  --dx: 146;
+  --dy: -14;
+}
+.art-a1 {
+  --sz: calc(48 * var(--t));
+  --dx: 135;
+  --dy: 46;
+}
+.art-a2 {
+  --sz: calc(50 * var(--t));
+  --dx: 92;
+  --dy: 104;
+}
+.art-magnet {
+  --sz: calc(50 * var(--t));
+  --dx: 30;
+  --dy: 142;
+}
+.art-magnet[data-hot="1"] {
+  border-color: #fff;
+  box-shadow: 0 0 1.4em var(--hc);
+}
+.art-mid {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  bottom: calc(var(--safe-b) + 8px);
+  translate: -62% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.art-form .arh-form {
+  width: calc(54 * var(--t));
+  height: calc(54 * var(--t));
+}
+.art-fuel {
+  display: grid;
+  gap: 7px;
+  width: calc(132 * var(--t));
+}
+.art-fuel .arh-boost {
+  height: 10px;
+  margin: 0;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
+}
+.art-call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(10, 15, 34, 0.88);
+  border: 1px solid rgba(200, 218, 255, 0.5);
+  border-radius: 8px;
+}
+.art-call[data-wait="1"] {
+  opacity: 0.5;
+}
+/* the corners belong to the thumbs, so the small map moves up beside the score */
+.ar-match[data-touch="1"] .arh-map {
+  right: auto;
+  bottom: auto;
+  left: calc(var(--safe-l) + 8px);
+  top: 8px;
+  width: calc(112 * var(--t));
+}
+.ar-match[data-touch="1"] .arh-feed {
+  left: calc(var(--safe-l) + 8px);
+  top: calc(80 * var(--t));
+}
+.ar-match[data-touch="1"] .ar-actions {
+  right: calc(var(--safe-r) + 8px);
+}
+.ar-match[data-touch="1"] .ar-icon-btn {
+  min-width: 40px;
+  min-height: 40px;
+}
+.art-b > .ar-svg {
+  width: calc(var(--sz) * 0.42) !important;
+  height: calc(var(--sz) * 0.42) !important;
+}

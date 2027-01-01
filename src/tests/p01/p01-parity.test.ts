@@ -19,7 +19,9 @@ import { allTraces } from './traces';
  *  Legends alone re-captured at Legends rules version 6 (40-card decks, three copies, champion calls, a second draw from round 6).
  *  Every Rush case re-captured when the knockout streak was added (GameState.streak, crystals called in at a mark): with countKill switched off all 30 cases matched.
  *  Rush, Beasts and Convergence re-captured when the Rift enemies, the twelve Technique cards and the pull toward a begun recipe came to Rush, Beasts got pairs and timed strikes, and Convergence its new units:
- *  with the new enemies, cards and pull switched off every Rush case matched; Tactics, Legends and Arena are unchanged. */
+ *  with the new enemies, cards and pull switched off every Rush case matched; Tactics, Legends and Arena are unchanged.
+ *  Co-op Rush re-captured when the last hit began to name the fighter it struck (GameState.lastHit.who, co-op only): without that field every case matched.
+ *  Beasts re-captured when the reserve share, waiting gifts and draws changed, Convergence when the Mirror Tyrant and the Chronophage were rebalanced. */
 const FILE = new URL('./p01-baseline.json', import.meta.url);
 describe('Perfection P01 cross-engine deterministic parity', () => {
   it('Rush (solo, Mastery, Bond, Living, Nemesis, Odyssey, co-op, snapshots) and the five other engines match the recorded digests', () => {

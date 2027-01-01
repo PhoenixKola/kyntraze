@@ -26,7 +26,7 @@ import { Sanctuary, Shop } from './Haven';
 import { useRoam } from './root/useRoam';
 import { Dialogue, EvolutionScene, OptionsPanel } from './Misc';
 import { BattleResult } from './End';
-import { Btn, Modal, bArt, creatureUrl } from './kit';
+import { bArt, creatureUrl } from './kit';
 import { Ask } from '../../ui/Frame';
 import { Duel } from './Duel';
 import { TowerScreen } from './Tower';
@@ -86,7 +86,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   const { evoPair, onEvoCommit, onEvoChoice } = evolving;
 
   const saves = useSaves({ journey });
-  const { resetNow, setOptions, exportNow, importNow, begin } = saves;
+  const { first, setFirstOptions, resetNow, setOptions, exportNow, importNow, begin } = saves;
   const wrap = (children: React.ReactNode) => (
     <div
       data-flow=""
@@ -161,22 +161,18 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
           />
         )}
         {opts && !journal && (
-          <Modal
-            title="Options"
+          <OptionsPanel
+            options={first}
+            onChange={setFirstOptions}
             onClose={() => setOpts(false)}
-            actions={
-              <Btn v="primary" onClick={() => setOpts(false)}>
-                Done
-              </Btn>
-            }
-          >
-            <p>Begin a journey to change options; they are kept inside each journal.</p>
-          </Modal>
+            onImport={importNow}
+            unlockAll={unlockAll}
+          />
         )}
       </>,
     );
   if (screen === 'new') return wrap(<NewJourney onStart={begin} onBack={() => setScreen('home')} />);
-  if (screen === 'duel') return wrap(<Duel journal={journal} onExit={() => setScreen('home')} />);
+  if (screen === 'duel') return wrap(<Duel journal={journal} first={first} onExit={() => setScreen('home')} />);
   if (!journal)
     return wrap(
       <Home

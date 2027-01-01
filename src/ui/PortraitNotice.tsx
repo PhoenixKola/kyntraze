@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { isTouch } from './touch';
 import './portraitNotice.css';
 
 const QUERY = '(orientation: portrait) and (max-width: 760px)';
@@ -9,6 +10,17 @@ const subscribe = (cb: () => void) => {
 };
 const portrait = () => window.matchMedia(QUERY).matches;
 const dismissed = new Set<string>();
+/** Android can turn a full-screen page by itself, even with rotation locked; an iPhone cannot, so it is not offered there. */
+type Turn = ScreenOrientation & { lock?: (to: 'landscape') => Promise<void> };
+const canTurn = () => isTouch() && document.fullscreenEnabled && typeof (screen.orientation as Turn | undefined)?.lock === 'function';
+const turn = async () => {
+  try {
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    await (screen.orientation as Turn).lock!('landscape');
+  } catch {
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+  }
+};
 
 /** Narrow portrait screens: the games are laid out for landscape, so say so plainly, but never lock the player out. One press of "Continue anyway" hands every menu and back control back; the choice holds for that game until the page reloads. */
 export function PortraitNotice({ scope, title }: { scope: string; title: string }) {
@@ -52,6 +64,11 @@ export function PortraitNotice({ scope, title }: { scope: string; title: string 
         </svg>
         <h2 id="kz-portrait-h">Turn your device sideways</h2>
         <p>{title} is laid out for a landscape screen. You can carry on in portrait; menus and the way back still work.</p>
+        {canTurn() && (
+          <button type="button" className="main" onClick={() => void turn()} data-testid="portrait-turn">
+            Turn the screen for me
+          </button>
+        )}
         <button ref={btn} type="button" onClick={close} data-testid="portrait-continue">
           Continue anyway
         </button>

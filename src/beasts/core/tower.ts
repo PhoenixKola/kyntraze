@@ -3,7 +3,7 @@ import { GUARDIANS } from '../content/guardians';
 import { O, opponentCreature, type Opponent } from '../content/opponents';
 import { SPECIES, SPECIES_BY_ID, STARTERS } from '../content/species';
 import { asBoss, defaultRules, fighterFromCreature, newBattle, type BattleState } from './battle';
-import { addItem, addToRoster, bondTier, chosenStarter, makeCreature, type Journal, type Roster } from './progress';
+import { addGift, addItem, bondTier, chosenStarter, makeCreature, type Journal, type Roster } from './progress';
 import { Rng, hash32 } from './rng';
 import { maxHp } from './stats';
 import type { Creature } from './types';
@@ -162,7 +162,7 @@ export function settleFloor(j: Journal, state: BattleState): Climbed {
     out.prize = { coins: p.coins, items: p.items };
     if (p.rare) {
       const creature: Creature = { ...makeCreature(j, giftOf(j), 10, 'gift', 20), rare: true };
-      out.prize.gift = { creature, where: addToRoster(j, creature) };
+      out.prize.gift = { creature, where: addGift(j, creature) };
     }
     if (!j.tower.paid.includes(floor)) j.tower.paid.push(floor);
     run.items.tonic = (run.items.tonic ?? 0) + 1;

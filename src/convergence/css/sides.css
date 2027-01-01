@@ -110,7 +110,7 @@
 }
 .cv-stand .nm em {
   flex: none;
-  font: 800 calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--cu)))) var(--sans);
+  font: 800 calc(var(--kz-tx, 1) * max(11px, calc(11 * var(--cu)))) var(--sans);
   font-style: normal;
   letter-spacing: 0.06em;
   color: #2a0f04;

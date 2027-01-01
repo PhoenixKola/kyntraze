@@ -42,6 +42,7 @@ export function UnitPlates({ duel, reading, choice, dragging }: { duel: Duel; re
           style={box(at.x, at.y, (CARD_W + 4) * s, (CARD_H + 4) * s)}
           onPointerDown={x.owner === YOU ? take('unit', x.iid) : undefined}
           data-drop={ref}
+          data-hold
           onClick={() => pickUnit(x)}
           onContextMenu={e => {
             e.preventDefault();

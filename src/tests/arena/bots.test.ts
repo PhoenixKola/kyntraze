@@ -38,6 +38,41 @@ describe('Arena bots', () => {
     expect(touches).toBeGreaterThan(8);
     for (const p of m.players) expect(Number.isFinite(p.x + p.y)).toBe(true);
   });
+  it('let a kickoff open before anybody shoots, and keep scoring to a pace one can follow', { timeout: 240000 }, () => {
+    let goals = 0,
+      early = 0,
+      since = 0;
+    for (let seed = 1; seed <= 8; seed++) {
+      const { m, bots } = mk(3, ['ascendant', 'ascendant'], seed, 120);
+      let had = 0;
+      while (m.phase !== 'ended' && m.tick < 60 * 400) {
+        m.step(bots.map(b => b.think(m)));
+        const now = m.score[0] + m.score[1];
+        if (now > had && since < 60 * 4) early++;
+        had = now;
+        since = m.phase === 'live' ? since + 1 : 0;
+      }
+      goals += had;
+    }
+    expect(goals / 8).toBeLessThan(11);
+    expect(goals / 8).toBeGreaterThan(3);
+    expect(early / goals).toBeLessThan(0.15);
+  });
+  it('a stronger setting wins more than it loses', { timeout: 240000 }, () => {
+    for (const [hard, easy] of [
+      ['ascendant', 'adept'],
+      ['adept', 'initiate'],
+    ] as const) {
+      let diff = 0;
+      for (let seed = 1; seed <= 8; seed++) {
+        const flip = seed % 2 === 0,
+          { m, bots } = mk(3, flip ? [easy, hard] : [hard, easy], seed, 120);
+        play(m, bots);
+        diff += (m.score[0] - m.score[1]) * (flip ? -1 : 1);
+      }
+      expect(diff, `${hard} against ${easy}`).toBeGreaterThan(0);
+    }
+  });
   it('is deterministic with identical seeds', () => {
     const a = play(...(Object.values(mk(2, ['adept', 'initiate'], 11, 60)) as [Match, Bot[]])),
       b = play(...(Object.values(mk(2, ['adept', 'initiate'], 11, 60)) as [Match, Bot[]]));

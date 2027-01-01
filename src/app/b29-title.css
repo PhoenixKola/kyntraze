@@ -36,7 +36,7 @@
   font-weight: 800;
   color: #c79a3b;
   font-family: var(--kz-font);
-  font-size: 0.8em;
+  font-size: max(11px, 0.8em);
 }
 .bs-boot-card h1 {
   margin: 0;

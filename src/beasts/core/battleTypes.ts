@@ -28,6 +28,7 @@ export interface Fighter {
   /** what its species, trait, charm, bond and boss rules add */ perks: string[];
   /** turns spent on the field since it came in */ since: number;
   /** came in this turn */ arrived?: true;
+  /** has stood on the field in this battle */ fought?: true;
   /** a counter-switch: the next strike is stronger */ ready?: true;
   /** steps in front of its partner this turn */ cover?: true;
   /** struck this turn by this element of the other side, waiting for a partner's */ mark?: { aff: Affinity | 'neutral'; by: number };

@@ -138,7 +138,7 @@
   min-width: 1.7em;
   padding: 0.1em 0.45em;
   text-align: center;
-  font: 700 0.92em / 1.45 var(--kz-font);
+  font: 700 max(11px, 0.92em) / 1.45 var(--kz-font);
   color: #fff;
   background: rgb(255 255 255 / 0.14);
   border-radius: 0.3em;

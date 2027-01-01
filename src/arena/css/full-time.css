@@ -378,7 +378,7 @@
 .am-full .tricks h3 small {
   display: block;
   max-width: 16em;
-  font: 600 max(10px, 0.72em) / 1.3 var(--kz-font);
+  font: 600 max(11px, 0.72em) / 1.3 var(--kz-font);
   white-space: normal;
   color: #ffd98a;
 }

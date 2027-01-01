@@ -1,6 +1,7 @@
 /** Every stylesheet of this part of the app in cascade order. Imported first, so moving code around can never reorder the rules. */
 import './css/match.css';
 import './css/match-hud.css';
+import './css/touch.css';
 import './css/match-tricks.css';
 import './css/match-moments.css';
 import './css/menus.css';

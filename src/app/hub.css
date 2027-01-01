@@ -422,7 +422,7 @@
 }
 
 .nexus .hintbar {
-  font-size: max(calc(10.5px * var(--kz-tx, 1)), calc(var(--rm) * 0.92));
+  font-size: max(calc(11px * var(--kz-tx, 1)), calc(var(--rm) * 0.92));
   letter-spacing: 0;
   font-weight: 600;
 }
@@ -544,4 +544,15 @@
 }
 .nexus.calm :is(.nx-group, .nx-focus, .nx-att-bar > i) {
   animation: none;
+}
+@media (max-height: 420px) {
+  .nx-nav {
+    bottom: 0;
+    align-content: start;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  html[data-touch="1"] .nexus .nx-nav .nx-item {
+    min-height: 30px;
+  }
 }

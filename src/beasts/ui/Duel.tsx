@@ -1,6 +1,6 @@
 /** Friend Duel: pick a normalised level-25 team, then duel a friend through a private table code, or practise against the AI. Server-authoritative; nothing here touches the campaign save. */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { defaultOptions, type Journal } from '../core/progress';
+import type { Journal, Options } from '../core/progress';
 import { defaultRules, newBattle, type BattleState, type Command, type Ev } from '../core/battle';
 import { SPECIES_BY_ID } from '../content/species';
 import { LinkNotice } from '../../ui/LinkNotice';
@@ -25,7 +25,8 @@ interface Live {
   net: BeastsNet | null;
 }
 
-export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () => void }) {
+export function Duel({ journal, first, onExit }: { journal: Journal | null; first: Options; onExit: () => void }) {
+  const options = journal?.options ?? first;
   const pool = useMemo(() => {
     const all = duelSpecies();
     const own = journal ? all.filter(s => journal.owned[s.id]) : [];
@@ -109,7 +110,7 @@ export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () 
       state: newBattle(
         side(name || 'You', picked, 'm'),
         foe,
-        defaultRules({ itemLimit: 0, maxTurns: 40, size: 2, timing: journal?.options.timing ?? 'on' }),
+        defaultRules({ itemLimit: 0, maxTurns: 40, size: 2, timing: options.timing }),
         seed,
       ),
       key: ++keyRef.current,
@@ -175,7 +176,7 @@ export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () 
           key={live.key}
           start={live.state}
           mood="meadow"
-          options={journal?.options ?? defaultOptions()}
+          options={options}
           title={`${live.names[0]} vs ${live.names[1]}`}
           seed={live.state.rng}
           canBind={false}

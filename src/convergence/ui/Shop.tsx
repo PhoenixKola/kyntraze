@@ -1,4 +1,5 @@
 /** The shop: five painted cards in the metal of their tier, with copy pips toward the next star and a rich hover/focus card. It owns no rules: it reads the seat and calls back. */
+import { byTouch, isTouch } from '../../ui/touch';
 import { softName } from './softName';
 import { costOf, type SeatState, traitStates } from '../core/match';
 import { defOf } from '../content/units';
@@ -86,8 +87,8 @@ export function ShopGallery({
                 <SupplyLine s={supply(def)} />
                 <p className={`cv-note ${plan.includes(def) ? 'good' : ''}`}>
                   {plan.includes(def)
-                    ? 'In your plan. Right-click takes it out.'
-                    : 'Right-click adds it to your plan, and the shop will mark it.'}
+                    ? byTouch('In your plan.', 'In your plan. Right-click takes it out.')
+                    : byTouch('Tap to buy. Hold to read without buying.', 'Right-click adds it to your plan, and the shop will mark it.')}
                 </p>
                 {hits.length > 0 && (
                   <p className="cv-note good">
@@ -108,6 +109,7 @@ export function ShopGallery({
               className={`cv-offer tier-${d.tier} ${prog.owned ? 'own' : ''} ${need ? 'poor' : ''} ${prog.combines ? `merge up${prog.up}` : ''} ${plan.includes(def) ? 'wanted' : ''}`}
               data-testid={`cv-offer-${i}`}
               data-def={def}
+              data-hold
               aria-disabled={phase !== 'prep' || pending ? true : undefined}
               style={{ animationDelay: `${i * 55}ms`, ['--tier' as string]: TIER[d.tier].c }}
               onPointerEnter={() => onLook(def)}
@@ -120,7 +122,7 @@ export function ShopGallery({
               }}
               onContextMenu={e => {
                 e.preventDefault();
-                onPlan(def);
+                if (!isTouch()) onPlan(def);
               }}
               aria-label={`Offer ${i + 1}: ${d.name}, ${d.origin} ${d.role}, ${TIER[d.tier].name} tier, ${costOf(def)} Aether. ${progress}${plan.includes(def) ? ' In your plan.' : ''}${need ? ` ${need}.` : ''}`}
             >

@@ -1,17 +1,30 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as story from '../../content/story';
 import { SPECIES_BY_ID } from '../../content/species';
 import type { Options } from '../../core/progress';
 import { startJourney } from '../../core/session';
-import { clearJournal, exportJournal, importJournal } from '../../save/save';
-import type { Journey } from './useJourney';
+import { clearJournal, exportJournal, importJournal, loadFirstOptions, writeFirstOptions } from '../../save/save';
+import { useAccess } from '../../../ui/AccessRows';
+import { applyOptions, type Journey } from './useJourney';
 /** A new journey, export, import and reset. */
 export function useSaves({ journey }: { journey: Journey }) {
-  const { commit, enterWorld, say, kv, key, jr, setJournal, setOpts, setMenu, setScreen, edit, note, setNote } = journey;
+  const { journal, commit, enterWorld, say, kv, key, jr, setJournal, setOpts, setMenu, setScreen, edit, note, setNote } = journey;
+  const [first, setFirst] = useState(() => loadFirstOptions(kv, key)),
+    firstRef = useRef(first);
+  firstRef.current = first;
+  const { largeText } = useAccess();
+  useEffect(() => {
+    if (!journal) applyOptions(first, largeText);
+  }, [journal, first, largeText]);
+  const setFirstOptions = (o: Options) => {
+    setFirst(o);
+    writeFirstOptions(kv, o, key);
+  };
   // ---------- new journey and saving
   const begin = useCallback(
     (name: string, look: 0 | 1 | 2, starter: Parameters<typeof startJourney>[2]) => {
       const j = startJourney(name, look, starter, (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0 || 1);
+      j.options = { ...firstRef.current };
       commit(j);
       enterWorld(j);
       say(story.INTRO(j.keeper.name, SPECIES_BY_ID[starter].name));
@@ -50,6 +63,6 @@ export function useSaves({ journey }: { journey: Journey }) {
     const t = window.setTimeout(() => setNote(''), 4200);
     return () => window.clearTimeout(t);
   }, [note, setNote]);
-  return { resetNow, setOptions, exportNow, importNow, begin };
+  return { first, setFirstOptions, resetNow, setOptions, exportNow, importNow, begin };
 }
 export type Saves = ReturnType<typeof useSaves>;

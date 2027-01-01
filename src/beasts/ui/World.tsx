@@ -1,5 +1,6 @@
 /** Exploration screen: the zone illustration with a keeper who walks the traced paths (WASD or arrows, or click to walk), interaction prompts, wild patches and zone exits. */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTouch } from '../../ui/touch';
 import type { Journal } from '../core/progress';
 import { ZONE_BY_ID } from '../content/campaign';
 import { OPPONENT_BY_ID } from '../content/opponents';
@@ -62,6 +63,7 @@ export function World({ journal, area, spotVisible, spotDone, roam, onSpot, onEx
     [walking, setWalking] = useState(false),
     [hint, setHint] = useState<Spot | null>(null),
     [msg, setMsg] = useState('');
+  const touch = useTouch();
   const keys = useRef(new Set<string>()),
     path = useRef<Pt[]>([]),
     p = useRef<Pt>(start),
@@ -459,7 +461,19 @@ export function World({ journal, area, spotVisible, spotDone, roam, onSpot, onEx
       {hint && !paused && (
         <div className="bs-prompt" role="status" data-testid="bs-prompt">
           <kbd>E</kbd>
-          <span>{hint.label}</span>
+          {touch ? (
+            <button
+              type="button"
+              onClick={() => {
+                const s = near(p.current);
+                if (s) onSpot(s);
+              }}
+            >
+              <b>{hint.label}</b>
+            </button>
+          ) : (
+            <span>{hint.label}</span>
+          )}
         </div>
       )}
       {!paused && (

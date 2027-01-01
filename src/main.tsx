@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './app/App';
 import { ModeBoundary } from './ui/ModeBoundary';
 import { loadFonts } from './ui/fonts';
+import './ui/touch';
 import { applyAccess } from './core/access';
 import { validateContent } from './content/validateContent';
 const issues = validateContent();

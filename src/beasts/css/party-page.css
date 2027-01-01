@@ -453,7 +453,7 @@
   font: 800 1.3em / 1 var(--kz-font-title);
 }
 .bm-know em small {
-  font: 500 0.77em / 1.2 var(--kz-font);
+  font: 500 max(11px, 0.77em) / 1.2 var(--kz-font);
 }
 .bm-know button.on {
   opacity: 1;
@@ -556,7 +556,7 @@
   position: absolute;
   right: var(--pad);
   bottom: 1.4em;
-  font-size: 0.85em;
+  font-size: max(11px, 0.85em);
   color: var(--ink);
   background: var(--fibre), var(--sheet);
 }

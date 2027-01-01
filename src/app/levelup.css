@@ -440,7 +440,7 @@
   border-radius: 0.2em;
 }
 .lu-re kbd {
-  font: 700 0.85em / 1 var(--kz-font);
+  font: 700 max(11px, 0.85em) / 1 var(--kz-font);
   padding: 0.3em 0.5em;
   background: rgb(0 0 0 / 0.4);
   border-radius: 0.25em;
@@ -550,7 +550,7 @@
   min-width: 1.35em;
   padding: 0 0.25em;
   text-align: center;
-  font-size: 0.92em;
+  font-size: max(11px, 0.92em);
   line-height: 1.35;
   font-weight: 800;
   color: #0a1119;

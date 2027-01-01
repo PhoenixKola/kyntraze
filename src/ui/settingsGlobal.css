@@ -105,7 +105,7 @@
   font-weight: 700;
 }
 .ks-tab small {
-  font-size: 0.8em;
+  font-size: max(11px, 0.8em);
   color: #7f93a6;
 }
 .ks-tab:hover {
@@ -166,7 +166,7 @@
   align-items: center;
   gap: 6px 8px;
   margin: 0 0 12px;
-  font-size: 0.86em;
+  font-size: max(11px, 0.86em);
   line-height: 1.45;
   color: #9fb0c0;
 }
@@ -176,7 +176,7 @@
   max-width: 100%;
   padding: 2px 9px;
   border-radius: 99px;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.78em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.78em);
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #dfeaf3;
@@ -217,7 +217,7 @@
   color: #eef2f6;
 }
 .ks-text small {
-  font-size: 0.82em;
+  font-size: max(11px, 0.82em);
   color: #91a4b6;
 }
 .ks-text .ks-scope {
@@ -225,7 +225,7 @@
 }
 .ks-state {
   font-style: normal;
-  font-size: 0.74em;
+  font-size: max(11px, 0.74em);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -382,7 +382,7 @@
 
 .ks-map {
   display: grid;
-  font-size: 0.9em;
+  font-size: max(11px, 0.9em);
   border-radius: 10px;
   overflow: hidden;
   box-shadow: inset 0 0 0 1px rgba(243, 232, 207, 0.08);
@@ -408,7 +408,7 @@
 }
 .ks-map .pad-map-head {
   padding-block: 9px;
-  font-size: 0.74em;
+  font-size: max(11px, 0.74em);
   font-weight: 700;
   letter-spacing: 0.14em;
   background: rgba(243, 232, 207, 0.06);
@@ -430,7 +430,7 @@
   background: linear-gradient(180deg, rgba(8, 14, 23, 0.2), rgba(8, 14, 23, 0.6));
 }
 .ks-foot span {
-  font-size: 0.84em;
+  font-size: max(11px, 0.84em);
   color: #8a9db0;
 }
 .ks-save {

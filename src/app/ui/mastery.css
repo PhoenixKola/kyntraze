@@ -47,7 +47,7 @@
   border: 1px solid rgba(255, 207, 134, 0.5);
   border-radius: calc(5 * var(--u));
   background: linear-gradient(100deg, rgba(60, 40, 12, 0.9), rgba(14, 22, 34, 0.85));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--u))));
   color: #e8dcc4;
   animation: ma-rise 0.35s ease both;
 }
@@ -55,7 +55,7 @@
   color: var(--ma-gold);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 0.92em;
+  font-size: max(11px, 0.92em);
 }
 .ma-invite div {
   display: flex;
@@ -103,7 +103,7 @@
 }
 .ma-head small {
   display: block;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9 * var(--u))));
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ma-cy);
@@ -124,7 +124,7 @@
 }
 .ma-tabs button {
   font: inherit;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--u))));
   font-weight: 700;
   letter-spacing: 0.06em;
   padding: calc(4 * var(--u)) calc(12 * var(--u));
@@ -226,12 +226,12 @@
 }
 .ma-heroes b {
   display: block;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--u))));
   color: #f2eadb;
 }
 .ma-heroes small {
   display: block;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9 * var(--u))));
   color: var(--ma-cy);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -244,7 +244,7 @@
 }
 .ma-kicker {
   margin: 0;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9 * var(--u))));
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--ma-gold);
@@ -267,13 +267,13 @@
   background: linear-gradient(170deg, rgba(30, 48, 66, 0.7), rgba(12, 20, 32, 0.7));
   border: 1px solid rgba(143, 244, 255, 0.16);
   border-radius: calc(6 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--u))));
   line-height: 1.45;
   color: #c3d6de;
 }
 .ma-card h4 {
   margin: 0 0 calc(6 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--u))));
   letter-spacing: 0.05em;
   color: #fff1d6;
 }
@@ -318,13 +318,13 @@
   height: 1.6em;
   border-radius: 50%;
   font-style: normal;
-  font-size: 0.85em;
+  font-size: max(11px, 0.85em);
   background: #1f5664;
   color: #fff;
 }
 .ma-fine {
   margin: calc(10 * var(--u)) 0 0;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9 * var(--u))));
   color: #8fa9b3;
   line-height: 1.45;
 }
@@ -408,7 +408,7 @@
   box-shadow: 0 0 calc(6 * var(--u)) rgba(143, 244, 255, 0.8);
 }
 .ma-ribbon b {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9 * var(--u))));
   letter-spacing: 0.18em;
   color: var(--ma-gold);
   text-shadow: 0 0 6px rgba(255, 190, 90, 0.8);
@@ -416,7 +416,7 @@
 }
 .ma-link {
   font-style: normal;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(8 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(8 * var(--u))));
   font-weight: 800;
   letter-spacing: 0.16em;
   color: #b8ffcf;
@@ -432,13 +432,13 @@
   border: 1px solid rgba(255, 207, 134, 0.6);
 }
 .ma-open span {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--u))));
   font-weight: 800;
   letter-spacing: 0.16em;
   color: #fff0d0;
 }
 .ma-open small {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9 * var(--u))));
   color: var(--ma-gold);
 }
 .ma-flash {
@@ -498,7 +498,7 @@
   border: 1px solid rgba(143, 244, 255, 0.28);
   border-radius: calc(8 * var(--u));
   box-shadow: 0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(0, 0, 0, 0.5);
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--u))));
   --u: max(calc(100dvh / 540), 0.8px);
   animation: ma-rise 0.3s ease both;
 }
@@ -521,7 +521,7 @@
 }
 .ma-dojo header small {
   display: block;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(8 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(8 * var(--u))));
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ma-cy);
@@ -612,7 +612,7 @@
   border-radius: 50%;
   font-style: normal;
   font-weight: 800;
-  font-size: 0.9em;
+  font-size: max(11px, 0.9em);
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
@@ -631,7 +631,7 @@
 .ma-lessons em {
   flex: none;
   font-style: normal;
-  font-size: 0.82em;
+  font-size: max(11px, 0.82em);
   color: #7d97a2;
 }
 .ma-dojo,
@@ -758,7 +758,7 @@
 .ma-steps i {
   width: 1.7em;
   height: 1.7em;
-  font-size: 0.8em;
+  font-size: max(11px, 0.8em);
   font-weight: 800;
 }
 .ma-steps li {

@@ -58,6 +58,12 @@ import { CHRONICLE_BY_ID, chronicleOfPlan, type ChronicleId } from '../b31/chron
 import { MARKS_CAP, blankMeta, finalizeRun, contractAvailable, type RunReward, type RunResult } from '../sim/MetaSystem';
 import { NO_CONFIG, toolCharges, type RunConfig } from '../sim/RunConfig';
 import { HERO_KIT, SORA, UPGRADE_OVERRIDES } from '../content/heroKits';
+/** what the on-screen controls of a phone talk to */
+export interface TouchInput {
+  touchMove(x: number, y: number): void;
+  touchKey(code: string, down: boolean, aim?: { x: number; y: number } | null): void;
+  touchAim(aim: { x: number; y: number } | null): void;
+}
 export class GameBridge {
   private listeners = new Set<() => void>();
   private sim: Simulation | null = null;
@@ -682,6 +688,20 @@ export class GameBridge {
   }
   pressKey(code: string) {
     if (this.sim?.state.phase === 'running') this.injector?.(code);
+  }
+  /** The on-screen stick and the held buttons of a phone. */
+  private touch: TouchInput | null = null;
+  setTouch(t: TouchInput | null) {
+    this.touch = t;
+  }
+  touchMove(x: number, y: number) {
+    this.touch?.touchMove(x, y);
+  }
+  touchKey(code: string, down: boolean, aim: { x: number; y: number } | null = null) {
+    if (!down || this.sim?.state.phase === 'running') this.touch?.touchKey(code, down, aim);
+  }
+  touchAim(aim: { x: number; y: number } | null) {
+    this.touch?.touchAim(aim);
   }
   /** Form selector, from the pointer: hover highlights a card, a click starts it. */
   pickForm(f: number, confirm: boolean) {

@@ -145,14 +145,14 @@
   flex: none;
   justify-content: center;
   margin-top: 0.7em;
-  font-size: max(calc(10.5px * var(--kz-tx, 1)), calc(var(--rm) * 0.92));
+  font-size: max(calc(11px * var(--kz-tx, 1)), calc(var(--rm) * 0.92));
   letter-spacing: 0;
   font-weight: 600;
 }
 .b29 .keycap {
   height: auto;
   min-height: 1.7em;
-  font-size: max(calc(10px * var(--kz-tx, 1)), calc(var(--rm) * 0.84));
+  font-size: max(calc(11px * var(--kz-tx, 1)), calc(var(--rm) * 0.84));
   letter-spacing: 0;
 }
 

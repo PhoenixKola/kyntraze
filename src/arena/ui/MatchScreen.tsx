@@ -7,6 +7,8 @@ import { formIdOf } from '../../presentation/forms/forms';
 import { Ask, PauseMenu } from '../../ui/Frame';
 import { heroPainting } from '../../presentation/forms/heroArt';
 import { usePadLost } from '../../ui/padLost';
+import { useTouch } from '../../ui/touch';
+import { TouchDeck } from './TouchDeck';
 import { LinkNotice } from '../../ui/LinkNotice';
 import { FormReveal } from '../../ui/FormReveal';
 import { formReveal, warmForms } from '../../ui/revealStore';
@@ -50,6 +52,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
     [rv, setRv] = useState<RView | null>(null),
     [paused, setPaused] = useState(false),
     [confirm, setConfirm] = useState(false);
+  const thumbs = useTouch() && session.localSeats.length === 1;
   const [rotate, setRotate] = useState(false),
     [flash, setFlash] = useState<{ k: number; text: string } | null>(null),
     [bump, setBump] = useState<[number, number]>([0, 0]),
@@ -113,9 +116,10 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: viewOpts is rebuilt every render from the settings listed here
   useEffect(() => {
-    session.help = settings.aimHelp;
+    // a thumb aims less finely than a mouse
+    session.help = settings.aimHelp || thumbs;
     if (view.current) view.current.opts = viewOpts;
-  }, [settings, reduce, ready, session]);
+  }, [settings, reduce, ready, session, thumbs]);
 
   useEffect(() => {
     if (!ready) return;
@@ -264,7 +268,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
   const crestFor = (t: Team) =>
     cos && t === mine && settings.emblem > 0 ? arArt(`cosm/emblem${settings.emblem % 4}.webp`) : crestArt(teams[t].crest);
   return (
-    <div className="ar-match" data-testid="ar-match" data-phase={rv?.phase ?? 'loading'}>
+    <div className="ar-match" data-touch={thumbs ? 1 : 0} data-testid="ar-match" data-phase={rv?.phase ?? 'loading'}>
       <canvas ref={canvas} className="ar-canvas" aria-label="Match pitch" data-testid="ar-canvas" />
       {!ready && (
         <div className="ar-loading" role="status">
@@ -308,6 +312,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
           <GuestNote rv={rv} />
           <Feed ref={feedRef} items={session.feed} players={rv.players} local={local} tc={tc} />
           {rv.phase !== 'replay' &&
+            !thumbs &&
             local.map(
               (seat, i) =>
                 rv.players[seat] && (
@@ -327,6 +332,15 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
                   />
                 ),
             )}
+          {thumbs && rv.phase !== 'replay' && rv.phase !== 'ended' && !paused && rv.players[local[0]] && (
+            <TouchDeck
+              p={rv.players[local[0]]}
+              tc={tc(rv.players[local[0]].team)}
+              call={rv.phase === 'live' || rv.phase === 'countdown' ? callName(rv, local[0]) : null}
+              lift={liftOf(rv, local[0])}
+              magnet={magnetOf(rv, local[0])}
+            />
+          )}
           {local.map(
             (seat, i) =>
               rv.phase === 'live' &&

@@ -52,6 +52,10 @@
   font: 700 var(--kz-fs-body) var(--kz-font);
   cursor: pointer;
 }
+.kz-portrait-card .main + button {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--kz-text);
+}
 .kz-portrait-card button:focus-visible {
   outline: none;
   box-shadow: var(--kz-focus-ring);

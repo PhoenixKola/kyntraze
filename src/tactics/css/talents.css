@@ -5,7 +5,7 @@
 .tm-menu .tag {
   min-width: 1.5em;
   padding: 0.05em 0.4em;
-  font: 800 0.82em / 1.4 var(--kz-font);
+  font: 800 max(11px, 0.82em) / 1.4 var(--kz-font);
   text-align: center;
   color: #071016;
   background: var(--kz-theme-hi);
@@ -58,7 +58,7 @@
   font: 700 1.3em / 1.05 var(--kz-font-title);
 }
 .tm-talents nav small {
-  font-size: 0.86em;
+  font-size: max(11px, 0.86em);
   color: rgb(255 255 255 / 0.84);
 }
 .tm-talents nav button:is(:hover, .on) img {
@@ -204,7 +204,7 @@
 }
 .tm-talents ol small {
   display: block;
-  font-size: 0.92em;
+  font-size: max(11px, 0.92em);
   color: rgb(255 255 255 / 0.84);
 }
 .tm-talents .shut img {
@@ -259,7 +259,7 @@
   gap: 0.45em;
   width: fit-content;
   padding: 0.14em 0.8em 0.14em 0.25em;
-  font-size: 0.92em;
+  font-size: max(11px, 0.92em);
   font-weight: 700;
   color: #fff;
   background: rgb(var(--kz-veil) / 0.94);

@@ -549,3 +549,28 @@
   font: 700 1.6em / 1 var(--kz-font-title);
   color: var(--gold);
 }
+@media (max-width: 760px) {
+  .cm-roster {
+    grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+  }
+  .cm-wall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cm-wall .tiers {
+    --c: calc((52vw - var(--pad) - 4em) / 10.9);
+  }
+  .cm-wall .row button {
+    min-width: 0;
+  }
+}
+@media (max-height: 420px) {
+  .cm-unit .say {
+    padding-top: 3.4em;
+    gap: 0.35em;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .cm-unit h2 {
+    font-size: 2.5em;
+  }
+}

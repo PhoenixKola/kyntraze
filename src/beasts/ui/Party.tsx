@@ -164,7 +164,9 @@ export function Party({
     <Page
       testId="bs-party"
       title="Party"
-      sub={`Team ${journal.team.length} of ${TEAM_MAX} · Storage ${journal.storage.length} of ${STORAGE_MAX}`}
+      sub={`Team ${journal.team.length} of ${TEAM_MAX} · Storage ${journal.storage.length} of ${STORAGE_MAX}${
+        journal.waiting.length ? ` · ${journal.waiting.length} waiting for room` : ''
+      }`}
       scene={art ?? (sp ? evoSceneUrl(sp.aff) : '')}
       onBack={onClose}
       backId="party-close"

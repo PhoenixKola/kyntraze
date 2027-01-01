@@ -1,0 +1,97 @@
+/* On-screen controls for a phone or a tablet. Sizes follow the height of the screen: 1 unit is 1px at 390px. */
+:root {
+  --t: clamp(0.84px, 0.2564vh, 1.45px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+html[data-touch="1"] {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+html[data-touch="1"] :is(button, [role="button"], img) {
+  -webkit-touch-callout: none;
+}
+html[data-touch="1"] :is(button, [role="button"], a, label) {
+  touch-action: manipulation;
+}
+/* key caps mean nothing without a keyboard */
+html[data-touch="1"] kbd {
+  display: none !important;
+}
+.tc-zone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 6;
+  width: 42%;
+  height: 72%;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tc-stick {
+  position: absolute;
+  left: calc(var(--safe-l) + 92px);
+  bottom: calc(var(--safe-b) + 14px);
+  width: 116px;
+  height: 116px;
+  margin: 0 0 0 -58px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid rgba(225, 240, 250, 0.38);
+  background: radial-gradient(circle, rgba(8, 14, 24, 0.28) 52%, rgba(8, 14, 24, 0.55));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  opacity: 0.62;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.tc-stick[data-on="1"] {
+  margin: -58px 0 0 -58px;
+  opacity: 1;
+}
+.tc-stick[data-push="1"] {
+  border-color: #7defff;
+  box-shadow:
+    0 0 18px rgba(90, 215, 255, 0.75),
+    inset 0 0 14px rgba(90, 215, 255, 0.5);
+}
+.tc-stick i {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fff, #b9cbd8 46%, #6f8596);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+.tc-stick span {
+  position: absolute;
+  top: -20px;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow:
+    0 0 3px #000,
+    0 0 5px #000;
+}
+.tc-stick[data-on="1"]:not([data-push="1"]) span {
+  opacity: 0.55;
+}
+.tc-btn {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+/* a fingertip needs more height than a mouse pointer */
+html[data-touch="1"] :is(button, [role="tab"], input[type="range"], select):not(.qa-bar *) {
+  min-height: 34px;
+}
+html[data-touch="1"] :is(.kz-hints, .nxc-hints, p.keys) {
+  display: none !important;
+}

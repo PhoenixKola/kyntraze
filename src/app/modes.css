@@ -22,14 +22,14 @@
   top: 0;
   height: 100%;
   max-width: none;
-  width: 46%;
+  width: 42%;
   object-fit: cover;
   object-position: 50% 0;
   mask: linear-gradient(90deg, transparent, #000 34%);
 }
 .b29.lit.ms .b29-veil {
   background:
-    linear-gradient(90deg, rgb(3 7 13 / 0.96) 0, rgb(3 7 13 / 0.93) 42%, rgb(3 7 13 / 0.7) 58%, rgb(3 7 13 / 0.08) 84%),
+    linear-gradient(90deg, rgb(3 7 13 / 0.96) 0, rgb(3 7 13 / 0.93) 52%, rgb(3 7 13 / 0.8) 64%, rgb(3 7 13 / 0.1) 84%),
     linear-gradient(180deg, rgb(3 7 13 / 0.55), transparent 20%, transparent 70%, rgb(3 7 13 / 0.92) 96%);
 }
 .ms .b29-body {
@@ -591,6 +591,12 @@
   }
   .ms-list {
     grid-row: 1;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .ms-list .ms-mode {
+    flex: 0 0 auto;
+    min-height: 32px;
   }
   .ms-bar {
     grid-column: 1 / 3;

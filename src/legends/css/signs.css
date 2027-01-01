@@ -20,7 +20,7 @@
   padding: 0 calc(12 * var(--u)) calc(4 * var(--u));
 }
 .lg-round small {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--u))));
   font-weight: 800;
   letter-spacing: 0.08em;
   line-height: 1.1;
@@ -124,7 +124,7 @@
 }
 .lg-act kbd {
   padding: 0 0.35em;
-  font: 800 max(10px, 0.84em) / 1.35 var(--kz-font);
+  font: 800 max(11px, 0.84em) / 1.35 var(--kz-font);
   letter-spacing: 0;
   color: #1c1208;
   background: #ffe2a0;

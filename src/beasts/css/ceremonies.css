@@ -263,7 +263,7 @@
   width: 3em;
   height: 3em;
   border-radius: 50%;
-  font-size: max(10px, 0.95em);
+  font-size: max(11px, 0.95em);
   color: var(--cream);
   background:
     radial-gradient(closest-side, #20150b 74%, transparent 76% 100%), conic-gradient(var(--good) calc(var(--p) * 1%), rgba(0, 0, 0, 0.42) 0);

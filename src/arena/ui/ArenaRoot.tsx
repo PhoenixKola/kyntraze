@@ -8,6 +8,7 @@ import type { MatchResult } from '../core/results';
 import { ArenaAudio } from '../presentation/audio';
 import { LocalSession, type HumanSeat, type Session } from '../presentation/controller';
 import { KeyboardMouse, Pad, SPLIT_P1, SPLIT_P2, padsConnected } from '../presentation/input';
+import { arenaTouch } from '../presentation/touch';
 import { applyMatch } from '../save/progress';
 import { isUnlockAll } from '../../core/profileStore';
 import {
@@ -155,7 +156,7 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
         pause = () => sessionRef.current?.pause();
       humans.push({
         seat: 0,
-        device: new KeyboardMouse(target, () => (split && p2Pad === null ? SPLIT_P1 : prof.settings.bindings), pause),
+        device: new KeyboardMouse(target, () => (split && p2Pad === null ? SPLIT_P1 : prof.settings.bindings), pause, arenaTouch),
       });
       if (split)
         humans.push({

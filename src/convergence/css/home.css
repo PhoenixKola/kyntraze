@@ -73,7 +73,7 @@
 }
 .cm-logo h1 small {
   display: block;
-  font-size: 0.5em;
+  font-size: max(11px, 0.5em);
   line-height: 1;
   color: #efe6ff;
 }
@@ -113,7 +113,7 @@
   white-space: nowrap;
 }
 .cm-resume small {
-  font: 600 0.88em / 1.2 var(--kz-font);
+  font: 600 max(11px, 0.88em) / 1.2 var(--kz-font);
   opacity: 0.85;
 }
 @media (max-width: 1000px) {
@@ -516,4 +516,17 @@
 .cm-boards .cm-go {
   flex: none;
   margin-left: auto;
+}
+@media (max-height: 420px) {
+  .cm-door > span {
+    inset: auto 15% 11%;
+  }
+  .cm-door:not(.play) > span {
+    inset: auto 12% 13%;
+  }
+  .cm-door:not(.play) b {
+    max-width: 84%;
+    font-size: max(11px, 0.96em);
+    white-space: normal;
+  }
 }

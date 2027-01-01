@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { acquireRigs, hasRig, prewarm } from '../../rig/RigCreature';
 import { isUnlockAll } from '../../../core/profileStore';
 import { SPECIES } from '../../content/species';
-import type { Journal } from '../../core/progress';
+import type { Journal, Options } from '../../core/progress';
 import { chapterOf, refreshFlags, type Outcome } from '../../core/session';
 import { browserKV, activeKey, loadJournal, writeJournal } from '../../save/save';
 import { areaOf } from '../../world/areaData';
@@ -15,6 +15,12 @@ import { MOOD_OF } from '../battleDisplay';
 import type { Line } from '../Misc';
 import { creatureUrl } from '../kit';
 import { rareUrl } from '../rare';
+
+export function applyOptions(o: Options, largeText: boolean) {
+  setVolumes(o.music, o.sfx);
+  document.documentElement.dataset.bsText = largeText ? 'large' : o.textSize;
+  document.documentElement.dataset.bsRm = o.reducedMotion ? '1' : '';
+}
 
 /** The journal in play, what is open on screen, and how both are saved. */
 export function useJourney({ entry }: { entry: string | undefined }) {
@@ -86,11 +92,7 @@ export function useJourney({ entry }: { entry: string | undefined }) {
   const { largeText } = useAccess();
   // biome-ignore lint/correctness/useExhaustiveDependencies: only the options matter here
   useEffect(() => {
-    if (journal) {
-      setVolumes(journal.options.music, journal.options.sfx);
-      document.documentElement.dataset.bsText = largeText ? 'large' : journal.options.textSize;
-      document.documentElement.dataset.bsRm = journal.options.reducedMotion ? '1' : '';
-    }
+    if (journal) applyOptions(journal.options, largeText);
   }, [journal?.options, largeText]);
   useEffect(() => {
     const team = jr.current?.team.map(c => c.species) ?? [],

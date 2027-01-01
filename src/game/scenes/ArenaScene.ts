@@ -3,6 +3,7 @@ import { installShakePolicy } from '../render/cameraKick';
 import { MasteryFx } from '../render/masteryFx';
 import { P03_DEFERRED } from '../render/flightFx';
 import { BURN_AT, FORMS, formIdOf, landAt, revealBeat, type FormId } from '../../presentation/forms/forms';
+import { isTouch } from '../../ui/touch';
 import { formReveal } from '../../ui/revealStore';
 import { CombatReadout } from '../render/combatReadout';
 import { loadSave } from '../../sim/SaveSystem';
@@ -183,6 +184,7 @@ export class ArenaScene extends Phaser.Scene {
     }
     this.bridge.bind(this.simulation);
     this.bridge.setInjector(code => this.controller?.inject(code));
+    this.bridge.setTouch(this.controller);
     this.audio = sharedAbilityAudio();
     this.events.on('b21-cue', this.onCue);
     this.audio?.setMuted(this.bridge.getSettings().mute);
@@ -403,7 +405,7 @@ export class ArenaScene extends Phaser.Scene {
         moved = ptr.x !== this.lastPtrX || ptr.y !== this.lastPtrY || ptr.isDown;
       this.lastPtrX = ptr.x;
       this.lastPtrY = ptr.y;
-      this.controller.setPointerAim(d > 14 ? { x: dx / d, y: dy / d, d } : null, moved);
+      this.controller.setPointerAim(d > 14 && !isTouch() ? { x: dx / d, y: dy / d, d } : null, moved && !isTouch());
       this.controller.selectorOpen = pl && this.simulation.state.selector.open;
     } // B13: Silver Rift aim
     let simDelta = delta;
@@ -777,6 +779,7 @@ export class ArenaScene extends Phaser.Scene {
     formReveal.clear();
     this.worldFeel?.destroy();
     this.worldFeel = null;
+    this.bridge.setTouch(null);
     this.bridge.setInjector(null); // the bridge outlives the run (App keeps it until the next one): its injector must not keep this scene and its game alive
     this.events.off('b21-cue', this.onCue);
     window.removeEventListener('keydown', this.unlockAudio);

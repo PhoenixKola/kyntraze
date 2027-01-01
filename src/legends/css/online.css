@@ -135,7 +135,7 @@
   color: var(--dim);
 }
 .lm-online code {
-  font-size: 0.95em;
+  font-size: max(11px, 0.95em);
   color: var(--kz-theme-hi);
   user-select: text;
 }
@@ -302,11 +302,25 @@
   place-items: center;
   width: 1.6em;
   height: 1.6em;
-  font: 800 0.88em var(--kz-font);
+  font: 800 max(11px, 0.88em) var(--kz-font);
   font-style: normal;
   border-radius: 50%;
   background: #2563b8;
 }
 .lm-roster b {
   color: var(--kz-theme-hi);
+}
+@media (max-height: 420px) {
+  .lm-online .table {
+    align-content: start;
+    gap: 0.6em;
+  }
+  .lm-online .doors > * {
+    padding-block: 0.9em 1em;
+  }
+  .lm-online .who label {
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0.7em;
+  }
 }

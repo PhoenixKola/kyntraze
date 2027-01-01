@@ -70,11 +70,13 @@ export function BattleResult({
   onClose: () => void;
   onRetry?: () => void;
 }) {
-  const tone: Tone = o.fled ? 'flee' : o.won ? 'win' : 'lose',
+  const tone: Tone = o.draw ? 'draw' : o.fled ? 'flee' : o.won ? 'win' : 'lose',
     stay = [...journal.team, ...journal.storage],
     learned = o.growth.flatMap(g => (g.k === 'learn' ? [g] : []));
   let i = 0;
-  const say = o.blackout ? (
+  const say = o.draw ? (
+    'Neither side could finish it. Nothing is lost: try again, or go back to the Haven and heal.'
+  ) : o.blackout ? (
     onRetry ? (
       'Your team was overwhelmed. Try again with your team, items and coins as they were, or be carried back to the Haven and healed.'
     ) : (
@@ -96,7 +98,7 @@ export function BattleResult({
   return (
     <End
       tone={tone}
-      word={o.blackout ? 'You blacked out' : o.fled ? 'You got away' : o.won ? 'Victory' : 'Defeat'}
+      word={o.draw ? 'A draw' : o.blackout ? 'You blacked out' : o.fled ? 'You got away' : o.won ? 'Victory' : 'Defeat'}
       lead={o.bound?.species ?? lead}
       rare={o.bound ? o.bound.rare : (journal.team.find(c => c.hp > 0) ?? journal.team[0]).rare}
       say={say}
@@ -137,6 +139,7 @@ export function BattleResult({
               coins
             </p>
           </div>
+          {!!o.rested?.length && <p className="rested">Creatures that stayed in reserve earn 70% of the experience.</p>}
           <ul className="grew">
             {journal.team.map(c => {
               const up = o.levels[c.uid] ?? 0;
@@ -168,7 +171,7 @@ export function BattleResult({
                       ? 'joined your team.'
                       : o.boundWhere === 'storage'
                         ? 'was sent to storage.'
-                        : 'could not be kept: everything is full.'}
+                        : 'waits for you: team and storage are full. Set a creature free in the Party to make room.'}
                   </span>
                 </li>
               )}

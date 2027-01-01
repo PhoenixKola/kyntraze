@@ -1,3 +1,4 @@
+import { byTouch } from '../../ui/touch';
 import { ArtCover } from '../../ui/ArtCover';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MasteryCodex } from './MasteryUi';
@@ -327,7 +328,7 @@ export function HeroSelect({
             {isLocked
               ? cur.how
               : fi === 0
-                ? 'Transformations awaken in a run: fill Drive, then press F.'
+                ? `Transformations awaken in a run: fill Drive, then ${byTouch('tap the form button', 'press F')}.`
                 : 'Preview only. Awakens in a run once Drive is full.'}
           </small>
         </div>

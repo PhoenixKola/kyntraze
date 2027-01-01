@@ -37,6 +37,7 @@ export interface Journal {
   keeper: { name: string; look: 0 | 1 | 2 };
   team: Creature[];
   storage: Creature[];
+  /** one-time gifts that found team and storage full; they move in as soon as there is room */ waiting: Creature[];
   seen: Record<SpeciesId, 1>;
   owned: Record<SpeciesId, 1>;
   items: Record<string, number>;
@@ -90,6 +91,7 @@ export function newJournal(name: string, look: 0 | 1 | 2 = 0, seed = 1): Journal
     keeper: { name: name.trim().slice(0, 14) || 'Keeper', look },
     team: [],
     storage: [],
+    waiting: [],
     seen: {},
     owned: {},
     items: { seal: 5, tonic: 3 },
@@ -219,7 +221,7 @@ export const addBond = (c: Creature, n: number) => {
 };
 export const bondTier = (b: number): 0 | 1 | 2 | 3 => (b >= 75 ? 3 : b >= 45 ? 2 : b >= 20 ? 1 : 0);
 
-export type Roster = 'team' | 'storage' | 'full';
+export type Roster = 'team' | 'storage' | 'waiting' | 'full';
 export function addToRoster(j: Journal, c: Creature): Roster {
   if (c.rare) j.rares[c.species] = 1;
   j.seen[c.species] = 1;
@@ -233,6 +235,23 @@ export function addToRoster(j: Journal, c: Creature): Roster {
     return 'storage';
   }
   return 'full';
+}
+/** A creature that can only be won once: with everything full it waits instead of being lost. */
+export function addGift(j: Journal, c: Creature): Roster {
+  const where = addToRoster(j, c);
+  if (where !== 'full') return where;
+  j.waiting.push(c);
+  return 'waiting';
+}
+/** Lets waiting gifts in while there is room. */
+export function admitWaiting(j: Journal): Creature[] {
+  const came: Creature[] = [];
+  while (j.waiting.length && !rosterFull(j)) {
+    const c = j.waiting.shift()!;
+    addToRoster(j, c);
+    came.push(c);
+  }
+  return came;
 }
 export const rosterFull = (j: Journal) => j.team.length >= TEAM_MAX && j.storage.length >= STORAGE_MAX;
 const findCreature = (j: Journal, uid: string): { c: Creature; where: 'team' | 'storage'; idx: number } | null => {
@@ -282,6 +301,7 @@ export function release(j: Journal, uid: string): boolean {
   if (!canRelease(j, uid).ok) return false;
   const f = findCreature(j, uid)!;
   (f.where === 'team' ? j.team : j.storage).splice(f.idx, 1);
+  admitWaiting(j);
   return true;
 }
 export function restoreTeam(j: Journal) {

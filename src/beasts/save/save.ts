@@ -84,6 +84,37 @@ function tower(x: unknown): Journal['tower'] {
       : null,
   };
 }
+function options(x: unknown): Options {
+  const o = rec(x),
+    d = defaultOptions();
+  return {
+    reducedMotion: bool(o.reducedMotion, d.reducedMotion),
+    battleSpeed: o.battleSpeed === 2 ? 2 : 1,
+    textSize: o.textSize === 'large' ? 'large' : 'normal',
+    highContrast: bool(o.highContrast, d.highContrast),
+    music: num(o.music, 0, 1, d.music),
+    sfx: num(o.sfx, 0, 1, d.sfx),
+    autoCenter: bool(o.autoCenter, d.autoCenter),
+    battleHints: bool(o.battleHints, d.battleHints),
+    timing: o.timing === 'auto' ? 'auto' : 'on',
+  };
+}
+/** Options chosen before there is a journal; the next journey starts with them. */
+const firstKey = (key: string) => `${key}.options`;
+export function loadFirstOptions(kv: KV, key = activeKey()): Options {
+  try {
+    return options(JSON.parse(kv.getItem(firstKey(key)) ?? '{}'));
+  } catch {
+    return defaultOptions();
+  }
+}
+export function writeFirstOptions(kv: KV, o: Options, key = activeKey()) {
+  try {
+    kv.setItem(firstKey(key), JSON.stringify(o));
+  } catch {
+    /* storage blocked: the choice lasts until the page closes */
+  }
+}
 export function parseJournal(text: string): { ok: true; journal: Journal } | { ok: false; why: string } {
   if (text.length > SIZE_LIMIT) return { ok: false, why: 'too large' };
   let raw: unknown;
@@ -101,14 +132,16 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
     storage = (Array.isArray(r.storage) ? r.storage : [])
       .map(creature)
       .filter((c): c is Creature => !!c)
-      .slice(0, 60);
+      .slice(0, 60),
+    waiting = (Array.isArray(r.waiting) ? r.waiting : [])
+      .map(creature)
+      .filter((c): c is Creature => !!c)
+      .slice(0, 20);
   if (!team.length && !storage.length) return { ok: false, why: 'no creatures' };
   if (!team.length) team.push(storage.shift()!);
   const k = rec(r.keeper),
-    o = rec(r.options),
     rc = rec(r.records),
     at = rec(r.at),
-    d = defaultOptions(),
     er = emptyRecords();
   const seen: Record<string, 1> = {},
     owned: Record<string, 1> = {};
@@ -118,7 +151,7 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
       owned[id] = 1;
       seen[id] = 1;
     }
-  for (const c of [...team, ...storage]) {
+  for (const c of [...team, ...storage, ...waiting]) {
     owned[c.species] = 1;
     seen[c.species] = 1;
   }
@@ -135,17 +168,6 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
       worn[c.charm] = (worn[c.charm] ?? 0) + 1;
       if (worn[c.charm] > (charms[c.charm] ?? 0)) delete c.charm;
     }
-  const opts: Options = {
-    reducedMotion: bool(o.reducedMotion, d.reducedMotion),
-    battleSpeed: o.battleSpeed === 2 ? 2 : 1,
-    textSize: o.textSize === 'large' ? 'large' : 'normal',
-    highContrast: bool(o.highContrast, d.highContrast),
-    music: num(o.music, 0, 1, d.music),
-    sfx: num(o.sfx, 0, 1, d.sfx),
-    autoCenter: bool(o.autoCenter, d.autoCenter),
-    battleHints: bool(o.battleHints, d.battleHints),
-    timing: o.timing === 'auto' ? 'auto' : 'on',
-  };
   return {
     ok: true,
     journal: {
@@ -156,6 +178,7 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
       },
       team,
       storage,
+      waiting,
       seen,
       owned,
       items: numMap(r.items),
@@ -168,7 +191,7 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
       secrets: strs(r.secrets),
       beaten: strs(r.beaten),
       milestones: strs(r.milestones),
-      options: opts,
+      options: options(r.options),
       records: {
         battles: num(rc.battles, 0, 1e7, er.battles),
         wins: num(rc.wins, 0, 1e7, 0),

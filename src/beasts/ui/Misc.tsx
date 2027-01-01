@@ -258,9 +258,9 @@ export function OptionsPanel({
   options: Options;
   onChange: (o: Options) => void;
   onClose: () => void;
-  onExport: () => void;
+  /** absent while there is no journal yet */ onExport?: () => void;
   onImport: (t: string) => boolean;
-  onReset: () => void;
+  onReset?: () => void;
   unlockAll: boolean;
 }) {
   const [tab, setTab] = useState<OptTab>('sound'),
@@ -346,25 +346,29 @@ export function OptionsPanel({
         )}
         {tab === 'journal' && (
           <>
-            <ActRow
-              label="Back up"
-              note={`Downloads this journal${unlockAll ? ' (the test journal)' : ''} as a file.`}
-              action="Export"
-              onClick={onExport}
-            />
+            {onExport && (
+              <ActRow
+                label="Back up"
+                note={`Downloads this journal${unlockAll ? ' (the test journal)' : ''} as a file.`}
+                action="Export"
+                onClick={onExport}
+              />
+            )}
             <ActRow
               label="Restore"
-              note="Replaces this journal with a backup file, after checking it."
+              note={onReset ? 'Replaces this journal with a backup file, after checking it.' : 'Brings back a journal from a backup file.'}
               action="Import"
               onClick={() => file.current?.click()}
             />
-            <ActRow
-              label="Start over"
-              note="Deletes every creature and all progress in this journal."
-              action="Erase"
-              danger
-              onClick={() => setConfirm(true)}
-            />
+            {onReset && (
+              <ActRow
+                label="Start over"
+                note="Deletes every creature and all progress in this journal."
+                action="Erase"
+                danger
+                onClick={() => setConfirm(true)}
+              />
+            )}
             <input
               ref={file}
               type="file"
@@ -392,7 +396,7 @@ export function OptionsPanel({
           yesTestId="erase-confirm"
           onNo={() => setConfirm(false)}
           onYes={() => {
-            onReset();
+            onReset?.();
             setConfirm(false);
           }}
         >

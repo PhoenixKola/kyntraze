@@ -135,7 +135,7 @@
 .bs-prompt kbd {
   padding: 0.25em 0.6em;
   border-radius: 1em;
-  font: 800 max(10px, 0.78em) var(--sans);
+  font: 800 max(11px, 0.78em) var(--sans);
   color: var(--cream);
   background: rgba(20, 10, 4, 0.85);
 }

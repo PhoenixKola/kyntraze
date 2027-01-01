@@ -154,7 +154,7 @@
 }
 .bd-title small {
   display: block;
-  font-size: 0.7em;
+  font-size: max(11px, 0.7em);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   font-weight: 800;
@@ -192,7 +192,7 @@
 .bd-tabs:not(.forms) button small {
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  font-size: 0.62em;
+  font-size: max(11px, 0.62em);
   font-weight: 700;
 }
 .bd-tabs:not(.forms) button.on {
@@ -208,7 +208,7 @@
 .bd-tabs.forms span {
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  font-size: 0.68em;
+  font-size: max(11px, 0.68em);
 }
 .bd-tabs.forms button {
   border-radius: 999px;
@@ -241,7 +241,7 @@
   align-items: baseline;
   gap: 0.7em;
   margin: 0 0 0.7em;
-  font-size: 0.78em;
+  font-size: max(11px, 0.78em);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: #fff;
@@ -257,7 +257,7 @@
 }
 .bd-arts h4 em {
   font-style: normal;
-  font-size: 0.85em;
+  font-size: max(11px, 0.85em);
   letter-spacing: 0.08em;
   text-transform: none;
   color: var(--dim);
@@ -268,14 +268,14 @@
   justify-content: space-between;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 0.72em;
+  font-size: max(11px, 0.72em);
 }
 .bd-trials li.done {
   background: linear-gradient(90deg, color-mix(in srgb, var(--ac) 18%, transparent), rgba(255, 255, 255, 0.03));
 }
 .bd-fine {
   margin: 0.6em 0 0;
-  font-size: 0.78em;
+  font-size: max(11px, 0.78em);
   line-height: 1.45;
   color: var(--dim);
 }
@@ -316,7 +316,7 @@
   border-radius: 50%;
   background: var(--ac);
   color: #07101e;
-  font-size: 0.8em;
+  font-size: max(11px, 0.8em);
   font-weight: 900;
 }
 .bd-art:disabled {
@@ -367,10 +367,10 @@
   border-color: rgba(255, 255, 255, 0.35);
 }
 .bd-modes li b {
-  font-size: 0.88em;
+  font-size: max(11px, 0.88em);
 }
 .bd-modes li small {
-  font-size: 0.7em;
+  font-size: max(11px, 0.7em);
   color: var(--dim);
 }
 .bd-data {

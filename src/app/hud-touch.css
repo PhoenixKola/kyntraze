@@ -1,0 +1,133 @@
+/* Rush on a phone: the ability tiles become thumb buttons around the dash, in the lower right corner. */
+.game-shell[data-thumbs="1"] .arena-viewport {
+  touch-action: none;
+}
+.game-shell[data-thumbs="1"] .hud {
+  --pad: max(calc(14 * var(--u)), 8px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.game-shell[data-thumbs="1"] .hud-health {
+  left: calc(var(--pad) + var(--safe-l));
+}
+.game-shell[data-thumbs="1"] :is(.hud-pause, .hud-map) {
+  right: calc(var(--pad) + var(--safe-r));
+}
+.game-shell[data-thumbs="1"] .hud-pause {
+  min-width: 42px;
+  min-height: 36px;
+}
+.game-shell[data-thumbs="1"] .hud-pause .pause-bars {
+  scale: 1.25;
+}
+.game-shell[data-thumbs="1"] .hud-map.atlas {
+  width: calc(112 * var(--t));
+}
+.game-shell[data-thumbs="1"] .hud-slots:not(.compact) {
+  left: auto;
+  right: calc(var(--safe-r) + 50 * var(--t));
+  bottom: calc(var(--safe-b) + 50 * var(--t));
+  width: 0;
+  height: 0;
+  transform: none;
+  z-index: 7;
+}
+.game-shell[data-thumbs="1"] .hud-slots:not(.compact) .mantle {
+  display: none;
+}
+.game-shell[data-thumbs="1"] .hud-slots:not(.compact) .slot,
+.game-shell[data-thumbs="1"] .hud-fly {
+  --sz: calc(56 * var(--t));
+  --dx: 0;
+  --dy: 0;
+  --sh: circle(50%) !important;
+  position: absolute;
+  left: calc(var(--dx) * -1 * var(--t) - var(--sz) / 2);
+  bottom: calc(var(--dy) * var(--t) - var(--sz) / 2);
+  pointer-events: auto;
+  touch-action: none;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.6));
+}
+.game-shell[data-thumbs="1"] .hud-slots:not(.compact) .slot:active {
+  scale: 0.92;
+}
+.game-shell[data-thumbs="1"] .hud-slots:not(.compact) .slot-ico {
+  margin-bottom: 0;
+}
+.game-shell[data-thumbs="1"] .hud-slots .slot[data-slot="shift"] {
+  --sz: calc(76 * var(--t));
+}
+.game-shell[data-thumbs="1"] .hud-slots .slot[data-slot="q"] {
+  --dx: 84;
+  --dy: -14;
+}
+.game-shell[data-thumbs="1"] .hud-slots .slot[data-slot="e"] {
+  --dx: 67;
+  --dy: 52;
+}
+.game-shell[data-thumbs="1"] .hud-slots .slot[data-slot="r"] {
+  --dx: 4;
+  --dy: 84;
+}
+.game-shell[data-thumbs="1"] .hud-slots .slot[data-slot="f"] {
+  --sz: calc(50 * var(--t));
+  --dx: 145;
+  --dy: 14;
+}
+.game-shell[data-thumbs="1"] .hud-slots .slot[data-slot="sig"] {
+  --sz: calc(50 * var(--t));
+  --dx: 124;
+  --dy: 76;
+}
+.game-shell[data-thumbs="1"] .hud-slots .slot[data-slot="od"] {
+  --sz: calc(50 * var(--t));
+  --dx: 70;
+  --dy: 117;
+}
+.game-shell[data-thumbs="1"] .hud-slots:not(.compact) .slot-num {
+  inset: 0;
+  font-size: calc(var(--kz-tx, 1) * 17 * var(--t));
+}
+.game-shell[data-thumbs="1"] .hud-slots:not(.compact) .slot-tip {
+  display: none !important;
+}
+.game-shell[data-thumbs="1"] .hud-fly {
+  --sz: calc(50 * var(--t));
+  left: auto;
+  right: calc(var(--safe-r) + 50 * var(--t) + 2 * var(--t) - var(--sz) / 2);
+  bottom: calc(var(--safe-b) + 50 * var(--t) + 145 * var(--t) - var(--sz) / 2);
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  width: var(--sz);
+  height: var(--sz);
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(180deg, #17232d, #0a1117);
+  box-shadow: inset 0 0 0 2px #9db3be;
+}
+.hud-fly[data-on="1"] {
+  color: #0a1117 !important;
+  background: #cfeeff !important;
+}
+.hud-fly svg {
+  width: 62%;
+  height: 62%;
+}
+.game-shell[data-thumbs="1"] .hud-quest {
+  left: calc(var(--pad) + var(--safe-l));
+  bottom: auto;
+  top: calc(var(--pad) + var(--pm) + max(22px, calc(34 * var(--hu))));
+}
+.game-shell[data-thumbs="1"] .hud-tech {
+  left: calc(var(--pad) + var(--safe-l));
+}
+.game-shell[data-thumbs="1"] .hud-trans {
+  bottom: calc(10 * var(--t));
+}
+.game-shell[data-thumbs="1"] .hud-ult {
+  bottom: calc(10 * var(--t));
+}
+.game-shell[data-thumbs="1"] .hud:has(.hud-trans) .hud-ult {
+  bottom: calc(40 * var(--t));
+}

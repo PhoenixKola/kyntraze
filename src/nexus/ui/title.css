@@ -183,7 +183,7 @@
   min-width: 0;
 }
 .kt-label small {
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.82em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.82em);
   line-height: 1.25;
 }
 .kt-arrow {
@@ -379,7 +379,7 @@
   position: absolute;
   right: 1.4em;
   bottom: 1em;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.78em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.78em);
   color: rgba(201, 212, 226, 0.6);
   letter-spacing: 0.06em;
 }
@@ -397,7 +397,7 @@
   border-radius: 8px;
   background: rgba(4, 8, 15, 0.72);
   border: 1px dashed rgba(112, 216, 232, 0.35);
-  font-size: 0.74em;
+  font-size: max(11px, 0.74em);
 }
 .kt-dev span {
   padding: 0 0.4em;
@@ -558,7 +558,7 @@
 }
 .kt-credits-list dt {
   color: var(--kz-gold);
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.78em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.78em);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -572,7 +572,7 @@
 .kt-credits-foot {
   position: relative;
   color: #9fb0c2;
-  font-size: 0.84em;
+  font-size: max(11px, 0.84em);
   line-height: 1.6;
 }
 .kt-credits-foot b {
@@ -674,4 +674,8 @@
   .nxt-curtain {
     opacity: 0;
   }
+}
+html[data-touch="1"] .kt-dev button {
+  min-height: 30px;
+  min-width: 34px;
 }

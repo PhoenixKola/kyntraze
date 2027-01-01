@@ -73,7 +73,7 @@
   font-size: 1.18em;
 }
 .lm-puz .say small {
-  font-size: 0.9em;
+  font-size: max(11px, 0.9em);
   color: #d9d2ee;
 }
 .lm-puz .tables i {
@@ -115,7 +115,7 @@
   display: grid;
   gap: calc(6 * var(--u));
   padding: calc(10 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(14 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(14 * var(--u))));
   line-height: 1.2;
   text-align: center;
   color: #fff;

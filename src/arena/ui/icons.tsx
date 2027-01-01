@@ -2,6 +2,37 @@
 import type { ReactNode } from 'react';
 
 const P: Record<string, ReactNode> = {
+  strike: (
+    <>
+      <circle cx="15.5" cy="8.5" r="4.500" />
+      <path d="M3 21l6.500-6.500M3 15l4-4M9 21l4-4" />
+    </>
+  ),
+  pass: (
+    <>
+      <path d="M3.500 16.500C7 9 12 7.500 18 9.500" />
+      <path d="M14.500 5.500l4.500 4.300-5.500 3" />
+      <circle cx="5" cy="19" r="1.500" />
+    </>
+  ),
+  lift: (
+    <>
+      <circle cx="12" cy="7.500" r="3.500" />
+      <path d="M12 21v-6M8.500 17.500L12 14l3.500 3.500M5 21h14" />
+    </>
+  ),
+  magnet: (
+    <>
+      <path d="M5 4v8a7 7 0 0 0 14 0V4h-4.500v8a2.500 2.500 0 0 1-5 0V4H5z" />
+      <path d="M5 8h4.500M14.500 8H19" />
+    </>
+  ),
+  call: (
+    <>
+      <path d="M4 10v4h3l7 4V6l-7 4H4z" />
+      <path d="M17.500 9.500a3.500 3.500 0 0 1 0 5M7.500 14v5h2.500v-3.800" />
+    </>
+  ),
   sound: (
     <>
       <path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z" />

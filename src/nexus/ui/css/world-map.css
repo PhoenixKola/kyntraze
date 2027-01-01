@@ -23,7 +23,7 @@
   justify-content: center;
   gap: 0.8em;
   color: var(--tx-dim);
-  font-size: 0.9em;
+  font-size: max(11px, 0.9em);
 }
 .nxa-pager button {
   min-width: 2.4em;
@@ -34,7 +34,10 @@
 }
 @media (max-height: 640px) {
   .nxa-dense .nxa-prev {
-    width: min(3.6em, 100%);
+    width: min(3em, 100%);
+  }
+  .nxa-dense .nxa-card {
+    padding-block: 0.25em 0.3em;
   }
   .nxa-dense .nxa-card em {
     display: none;
@@ -78,7 +81,7 @@
   text-shadow: 0 0.05em 0 rgba(255, 244, 214, 0.7);
 }
 .nxm-cartouche span {
-  font-size: clamp(calc(10px * var(--kz-tx, 1)), 0.82em, 16px);
+  font-size: clamp(calc(11px * var(--kz-tx, 1)), 0.82em, 16px);
   font-weight: 700;
   letter-spacing: 0.12em;
   color: #6b4a22;
@@ -125,12 +128,12 @@
   border-radius: 0.55em;
   background: rgba(0, 0, 0, 0.22);
   border-left: 0.2em solid var(--ac);
-  font-size: 0.9em;
+  font-size: max(11px, 0.9em);
   line-height: 1.35;
 }
 .nxm-route em {
   font-style: normal;
-  font-size: 0.78em;
+  font-size: max(11px, 0.78em);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -142,7 +145,7 @@
   padding: 0;
   display: grid;
   gap: 0.3em;
-  font-size: 0.9em;
+  font-size: max(11px, 0.9em);
   color: var(--tx);
 }
 .nxm-inside li {

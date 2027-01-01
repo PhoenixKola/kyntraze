@@ -8,6 +8,7 @@ import { ArenaNet, checkServer, getNet, officialServer, remember, savedName, sav
 import { DURATIONS, maxHumans, type RoomCfg, type RoomInfo, type ServerMsg } from '../net/protocol';
 import { NetSession } from '../net/session';
 import { KeyboardMouse } from '../presentation/input';
+import { arenaTouch } from '../presentation/touch';
 import type { MatchCtx, ModeApi } from './api';
 import { Sheet } from '../../ui/Frame';
 import { Faces, Figure, Page, Pick, tint } from './Page';
@@ -108,6 +109,7 @@ export default function OnlineScreen({ api }: { api: ModeApi }) {
       document.querySelector<HTMLElement>('.ar-root') ?? document.body,
       () => api.getProfile().settings.bindings,
       () => undefined,
+      arenaTouch,
     );
     started.current = true;
     api.attach(new NetSession(n, m, dev, api.audio, { replays: api.getProfile().settings.replays }), ctx);

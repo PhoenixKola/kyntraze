@@ -97,14 +97,14 @@
   z-index: 2;
   scale: 1.06;
 }
-.lm-book .leaf em,
-.lm-build li em {
+.lm-book .leaf em:not(.lg-text em),
+.lm-build li em:not(.lg-text em) {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 0.35em;
   height: 1.2em;
-  font: 700 0.9em var(--kz-font);
+  font: 700 max(11px, 0.9em) var(--kz-font);
 }
 .lm-book em .lg-ic {
   width: 1.2em;
@@ -208,7 +208,7 @@
 .lm-box .acts .kz-b {
   min-height: 2.5em;
   padding: 0.2em 0.1em;
-  font-size: 0.88em;
+  font-size: max(11px, 0.88em);
 }
 .lm-code {
   display: grid;
@@ -377,7 +377,7 @@
   transition: width 0.25s var(--kz-ease);
 }
 .lm-build .kinds {
-  font-size: 0.9em;
+  font-size: max(11px, 0.9em);
   color: var(--dim);
 }
 .lm-build .lm-curve {
@@ -527,12 +527,12 @@
   align-content: center;
 }
 .lm-trophies li small {
-  font-size: 0.88em;
+  font-size: max(11px, 0.88em);
   color: var(--dim);
 }
 .lm-trophies li em {
   font-style: normal;
-  font-size: 0.84em;
+  font-size: max(11px, 0.84em);
   color: var(--kz-theme-hi);
 }
 .lm-trophies .all {
@@ -788,11 +788,11 @@
   background: linear-gradient(transparent, rgb(8 5 20 / 0.88) 46%);
 }
 .lm-strip small {
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.78em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.78em);
   color: rgb(255 255 255 / 0.84);
 }
 .lm-strip b {
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.88em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.88em);
 }
 :is(.lm, .lm-full) .lm-strip button:not(.on):is(:hover, :focus-visible) {
   translate: 0 -0.25em;

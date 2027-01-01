@@ -296,6 +296,41 @@ export function MiniMap({ rv, local, cols, mid }: { rv: RView; local: number[]; 
   });
   return <canvas ref={cv} className="arh-map" data-mid={mid ? 1 : 0} aria-hidden data-testid="ar-map" />;
 }
+/** The awakening: a portrait inside the ring that fills. */
+export function FormRing({ p, cue }: { p: PV /** the key to press, when there is one */; cue?: string }) {
+  const h = HEROES[p.hero],
+    nextAt = nextForm(p.hero, p.tier),
+    next = h.forms[nextAt],
+    on = inForm(p),
+    ready = !!p.formReady && !on,
+    id = formIdOf(p.hero, on ? p.form : nextAt),
+    fill = on ? Math.min(1, p.formT / formDur(p)) : Math.min(1, p.resonance / next.threshold);
+  const label = on
+    ? `${h.forms[p.form].name}, ${endless(p) ? 'for the whole match' : `${Math.ceil(p.formT / 60)} seconds left`}`
+    : ready
+      ? `Awaken ${h.forms[p.formReady].name}`
+      : `Resonance ${Math.floor(p.resonance)} of ${next.threshold} for ${next.name}`;
+  return (
+    <div
+      className="arh-form"
+      data-ready={ready ? 1 : 0}
+      data-on={on ? 1 : 0}
+      data-fin={p.fin}
+      style={css({ '--f': fill })}
+      title={label}
+      aria-label={label}
+      role="img"
+    >
+      <i className="arh-ring" />
+      <img src={portrait(p.hero, on ? p.form : nextAt)} alt="" />
+      {on && !endless(p) && <em>{Math.ceil(p.formT / 60)}</em>}
+      {ready && cue && <kbd>{cue}</kbd>}
+      {ready && id && <strong>{next.name}</strong>}
+      {on && p.fin === 1 && cue && <kbd>{cue}</kbd>}
+      {on && p.fin > 0 && <strong data-testid="ar-finisher">{p.fin === 2 ? 'Strike now' : 'Finisher ready'}</strong>}
+    </div>
+  );
+}
 export function Dock({
   p,
   keys,
@@ -323,16 +358,9 @@ export function Dock({
 }) {
   const h = HEROES[p.hero],
     nextAt = nextForm(p.hero, p.tier),
-    next = h.forms[nextAt],
     on = inForm(p),
     ready = !!p.formReady && !on,
-    id = formIdOf(p.hero, on ? p.form : nextAt),
-    fill = on ? Math.min(1, p.formT / formDur(p)) : Math.min(1, p.resonance / next.threshold);
-  const label = on
-    ? `${h.forms[p.form].name}, ${endless(p) ? 'for the whole match' : `${Math.ceil(p.formT / 60)} seconds left`}`
-    : ready
-      ? `Awaken ${h.forms[p.formReady].name}`
-      : `Resonance ${Math.floor(p.resonance)} of ${next.threshold} for ${next.name}`;
+    fill = on ? Math.min(1, p.formT / formDur(p)) : Math.min(1, p.resonance / h.forms[nextAt].threshold);
   const pct = Math.floor(fill * 100),
     awaken =
       p.fin === 2 && on
@@ -356,24 +384,7 @@ export function Dock({
       data-testid="ar-dock"
     >
       {count > 1 && <span className="arh-seat">P{slot + 1}</span>}
-      <div
-        className="arh-form"
-        data-ready={ready ? 1 : 0}
-        data-on={on ? 1 : 0}
-        data-fin={p.fin}
-        style={css({ '--f': fill })}
-        title={label}
-        aria-label={label}
-        role="img"
-      >
-        <i className="arh-ring" />
-        <img src={portrait(p.hero, on ? p.form : nextAt)} alt="" />
-        {on && !endless(p) && <em>{Math.ceil(p.formT / 60)}</em>}
-        {ready && <kbd>{keys[3]}</kbd>}
-        {ready && id && <strong>{next.name}</strong>}
-        {on && p.fin === 1 && <kbd>{keys[3]}</kbd>}
-        {on && p.fin > 0 && <strong data-testid="ar-finisher">{p.fin === 2 ? 'Strike now' : 'Finisher ready'}</strong>}
-      </div>
+      <FormRing p={p} cue={keys[3]} />
       {h.abilities.map((a, i) => {
         const cd = i === 2 ? p.sigCd : p.abCd[i],
           short = cd <= 0 && p.energy < a.cost;

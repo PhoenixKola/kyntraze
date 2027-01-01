@@ -1,9 +1,13 @@
 /** Single pieces of the run HUD. */
 import { ASSET_BASE } from '../assetBase';
 import type { AbilityTip } from '../../bridge/abilityTips';
-import { useState, useRef, useEffect, type CSSProperties } from 'react';
+import { createContext, useContext, useState, useRef, useEffect, type CSSProperties } from 'react';
+import type { TouchInput } from '../../bridge/GameBridge';
+import { useHold } from '../../ui/TouchControls';
 import { activeRegistry, portraitPath, crestPath } from '../../characters/resolve';
 
+/** set while the ability tiles are thumb buttons */
+export const TouchKeys = createContext<TouchInput | null>(null);
 export const SLOT_KEY: Record<string, string> = { sig: 'KeyV', od: 'KeyG', shift: 'ShiftLeft', q: 'KeyQ', e: 'KeyE', r: 'KeyR', f: 'KeyF' };
 export const icon = (name: string) => `url(${ASSET_BASE}ui/icons/${name}.png)`;
 export const pct = (v: number) => `${Math.max(0, Math.min(100, v))}%`;
@@ -92,7 +96,7 @@ export const runnerArt = (hero: string, form: number) => ({
   crest: hero === 'kai' ? `ui/kit/crest-${form ? `f${Math.min(form, 3)}` : 'base'}.webp` : heroCrest(hero, form > 0),
 });
 /** Pass D3: Stillfire Transcendence. Two feat pips while Apex lasts, the ready emblem (life on its frame only), the run's single use and the last refusal. */
-export function TransBadge({ t, pad }: { t: import('../../bridge/ascView').TransView; pad: boolean }) {
+export function TransBadge({ t, pad, touch }: { t: import('../../bridge/ascView').TransView; pad: boolean; touch?: boolean }) {
   const key = pad ? 'B' : 'G';
   if (t.active)
     return (
@@ -125,7 +129,7 @@ export function TransBadge({ t, pad }: { t: import('../../bridge/ascView').Trans
       {t.ready ? (
         <>
           <img className="hud-trans-emblem" src={`${ASSET_BASE}art/fx/kai-trans/emblem.webp`} alt="" draggable={false} />
-          <b>TRANSCENDENCE · PRESS {key}</b>
+          <b>TRANSCENDENCE · {touch ? 'READY' : `PRESS ${key}`}</b>
         </>
       ) : (
         <>
@@ -186,11 +190,26 @@ export function Slot({
     if (p.cooling && !cooling && state !== 'locked') flash('ready', 320);
     else if (!p.cooling && cooling && seconds > 0.4 && p.seconds <= 0.05) flash('cast', 230);
   }, [cooling, seconds, state, quiet]);
+  const touch = useContext(TouchKeys),
+    thumbs = touch && live && code;
+  const deny = () => {
+    if (cls === 'cooling' || cls === 'locked') flash('deny', 210);
+  };
   const use = () => {
     if (!live || !code) return;
-    if (cls === 'cooling' || cls === 'locked') flash('deny', 210);
+    deny();
     onUse?.(code);
   };
+  const hold = useHold({
+    down: () => {
+      deny();
+      if (thumbs) touch.touchKey(code, true);
+    },
+    up: aim => {
+      if (thumbs) touch.touchKey(code, false, aim);
+    },
+    aim: aim => touch?.touchAim(aim),
+  });
   return (
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is chosen at run time and always takes this attribute
     <div
@@ -203,9 +222,10 @@ export function Slot({
       role={live ? 'button' : 'img'}
       tabIndex={live ? 0 : -1}
       aria-label={`${tip?.name ?? name}: ${text ?? (cooling ? `${seconds.toFixed(1)} seconds` : 'ready')}.${live ? ' Click to use.' : ''}`}
+      {...(thumbs ? hold : {})}
       onMouseDown={e => e.preventDefault()}
       onClick={e => {
-        use();
+        if (!thumbs) use();
         e.currentTarget.blur();
       }}
       onMouseLeave={e => e.currentTarget.blur()}

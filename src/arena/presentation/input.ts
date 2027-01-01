@@ -1,5 +1,7 @@
 /** Input devices. Each device turns raw keys / mouse / pad into the sport's normalized Input (move, aim, held buttons, edge presses). Press edges accumulate until the sim consumes them, so a quick tap is never lost between ticks. */
+import { isTouch } from '../../ui/touch';
 import { AIM_RANGE, HELD, PRESS, type Input } from '../core/types';
+import type { TouchPad } from './touch';
 
 export type Action =
   | 'up'
@@ -137,7 +139,9 @@ export class KeyboardMouse implements Device {
     private target: HTMLElement,
     private bind: () => Bindings,
     private onPause: () => void,
+    private thumbs: TouchPad | null = null,
   ) {
+    thumbs?.reset();
     window.addEventListener('keydown', this.kd);
     window.addEventListener('keyup', this.ku);
     window.addEventListener('blur', this.blur);
@@ -216,7 +220,7 @@ export class KeyboardMouse implements Device {
     });
   };
   private md = (e: MouseEvent) => {
-    if (e.button === 1 || !(e.target instanceof HTMLCanvasElement)) return;
+    if (isTouch() || e.button === 1 || !(e.target instanceof HTMLCanvasElement)) return;
     const code = `Mouse${e.button}`;
     this.down.add(code);
     this.mouse.cx = e.clientX;
@@ -235,6 +239,7 @@ export class KeyboardMouse implements Device {
     });
   };
   private mm = (e: MouseEvent) => {
+    if (isTouch()) return;
     this.mouse.cx = e.clientX;
     this.mouse.cy = e.clientY;
     this.mouse.moved = true;
@@ -260,7 +265,7 @@ export class KeyboardMouse implements Device {
     }
     let ax = 0,
       ay = 0;
-    if (this.mouse.moved && aimFrom) {
+    if (this.mouse.moved && aimFrom && !isTouch()) {
       const w = toWorld(this.mouse.cx, this.mouse.cy),
         dx = w.x - aimFrom.x,
         dy = w.y - aimFrom.y,
@@ -278,6 +283,12 @@ export class KeyboardMouse implements Device {
       (this.held('boost') ? HELD.BOOST : 0) |
       (this.held('magnet') ? HELD.MAGNET : 0) |
       (this.held('dash') ? HELD.FLY : 0);
+    if (this.thumbs) {
+      const t = this.thumbs.read();
+      if (!mx && !my) [mx, my] = [t.mx, t.my];
+      if (t.ax || t.ay) [ax, ay] = [t.ax, t.ay];
+      return { mx, my, ax, ay, held: held | t.held, press: press | t.press };
+    }
     return { mx, my, ax, ay, held, press };
   }
   /** Mouse is used for aim only once it has moved over the pitch, so keyboard-only play falls back to move/facing aim. */

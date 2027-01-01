@@ -274,9 +274,9 @@ export function nearestSlot(s: GameState, x: number, y: number): number {
   }
   return Math.max(best, 0);
 }
-/** Enemy AI hook: aim this enemy at the nearest standing fighter. */
-export function pickTarget(s: GameState, e: Enemy) {
-  if (s.party) swapTo(s, nearestSlot(s, e.x, e.y));
+/** Enemy AI hook: aim this enemy at the nearest standing fighter, or at `held`, the fighter it has hold of. */
+export function pickTarget(s: GameState, e: Enemy, held: number | null = null) {
+  if (s.party) swapTo(s, held !== null && standing(s, held) ? held : nearestSlot(s, e.x, e.y));
 }
 
 /* ------------------------------------------------------------------ shared XP + level-up queue */

@@ -1,6 +1,7 @@
 /** The collection: a binder of cards, a shelf of decks with their builder, and the milestones as each hero's trophies. */
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Num } from '../../ui/Num';
+import { byTouch } from '../../ui/touch';
 import {
   MILESTONES,
   PAY,
@@ -652,6 +653,7 @@ function Editor({
                     setLook(c.id);
                   }}
                   data-testid={`lg-add-${c.id}`}
+                  data-hold
                   aria-label={`Add ${c.name}, ${used} of ${max} in the deck`}
                 >
                   <CardFace card={c.id} />
@@ -706,7 +708,7 @@ function Editor({
         <Curve list={curve} top={tallest} from={1} />
         <p className="kinds">
           {kinds.map(([k, n]) => `${n} ${k}${n > 1 ? 's' : ''}`).join(' · ') ||
-            'Choose a card on the left to begin. Right-click one to read it large.'}
+            `Choose a card on the left to begin. ${byTouch('Hold', 'Right-click')} one to read it large.`}
         </p>
         <ol>
           {Object.keys(cards)
@@ -721,6 +723,7 @@ function Editor({
                     setLook(id);
                   }}
                   data-testid={`lg-remove-${id}`}
+                  data-hold
                   aria-label={`Remove one ${CARD[id].name}`}
                   style={{ backgroundImage: `linear-gradient(90deg, #100b22 34%, rgb(16 11 34 / .25)), url(${artUrl(`cards/${id}`)})` }}
                 >

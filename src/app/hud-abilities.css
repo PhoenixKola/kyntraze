@@ -153,7 +153,7 @@
   top: max(-7px, calc(-6 * var(--hu)));
   right: -3px;
   padding: 0 4px;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(7.5 * var(--hu))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(7.5 * var(--hu))));
   font-weight: 900;
   letter-spacing: 0.06em;
   line-height: 1.35;
@@ -205,7 +205,7 @@
   border-radius: 0;
   background: #0a1116;
   color: #e6eef1;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(8 * var(--hu))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(8 * var(--hu))));
   font-weight: 800;
   letter-spacing: 0.06em;
   line-height: 1;
@@ -251,13 +251,13 @@
   max-width: none;
   height: auto;
   padding: 0 2px;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(7.5 * var(--hu))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(7.5 * var(--hu))));
   line-height: 1.25;
   letter-spacing: -0.03em;
   white-space: nowrap;
 }
 .hud-partner .hud-slots.compact .slot-num {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--hu))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--hu))));
 }
 .hud-partner .hud-slots.compact .slot-tag,
 .hud-partner .hud-slots.compact .mantle,
@@ -344,7 +344,7 @@
   padding: 0 max(5px, calc(6 * var(--u)));
   background: linear-gradient(90deg, rgba(7, 11, 16, 0.94), rgba(7, 11, 16, 0.72));
   clip-path: polygon(0 0, 100% 0, 100% 100%, 7px 100%, 0 calc(100% - 7px));
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(9 * var(--u)), 12px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(9 * var(--u)), 12px));
   font-weight: 800;
   letter-spacing: 0.18em;
   color: color-mix(in srgb, var(--tone) 80%, #fff);
@@ -361,7 +361,7 @@
 }
 .hud-map .map-foot small {
   margin-left: 3px;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.82em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.82em);
   letter-spacing: 0.04em;
   color: #8fa2ad;
   font-weight: 700;
@@ -421,7 +421,7 @@
   padding: 0 calc(5 * var(--hu));
   border: 1px solid rgba(255, 207, 134, 0.45);
   color: #ffe2a8;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--hu))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--hu))));
   letter-spacing: 0;
   line-height: 1.4;
 }

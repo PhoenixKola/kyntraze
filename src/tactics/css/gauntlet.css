@@ -72,7 +72,7 @@
   color: var(--kz-theme-hi);
 }
 .tm-gaunt .offer h2 small {
-  font: 600 0.45em var(--kz-font);
+  font: 600 max(11px, 0.45em) var(--kz-font);
   color: var(--dim);
 }
 .tm-gaunt .cards {

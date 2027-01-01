@@ -70,14 +70,14 @@
   letter-spacing: 0.03em;
 }
 .tip-title em {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9 * var(--u))));
   color: #ff9d6a;
 }
 .tip-key {
   flex: none;
   min-width: 1.8em;
   text-align: center;
-  font: 800 calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u)))) / 1 var(--k-font, inherit);
+  font: 800 calc(var(--kz-tx, 1) * max(11px, calc(11 * var(--u)))) / 1 var(--k-font, inherit);
   padding: 4px 6px;
   color: #f4dfae;
   background: #141c24;
@@ -174,12 +174,12 @@
   overflow: hidden;
   text-overflow: clip;
   white-space: nowrap;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(7 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(7 * var(--u))));
   letter-spacing: 0.04em;
 }
 .form-row li em {
   font-style: normal;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(6 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(6 * var(--u))));
   letter-spacing: 0.12em;
   color: var(--k-mute);
 }
@@ -235,7 +235,7 @@
   gap: 8px;
   cursor: pointer;
   padding: 5px 12px 5px 5px;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(11 * var(--u))));
   font-weight: 800;
   letter-spacing: 0.1em;
   background: rgba(255, 255, 255, 0.05);
@@ -290,7 +290,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   letter-spacing: 0.08em;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9 * var(--u))));
   padding-bottom: calc(4 * var(--u));
 }
 

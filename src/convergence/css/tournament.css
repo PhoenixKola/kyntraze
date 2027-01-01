@@ -25,7 +25,7 @@
   border: 1px solid #ffffff22;
   border-left: 3px solid #8a929e;
   background: #ffffff08;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.85em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.85em);
   line-height: 1.35;
 }
 .cv-pair.on {
@@ -34,7 +34,7 @@
 }
 .cv-pair b {
   letter-spacing: 0.14em;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.78em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.78em);
 }
 .cv-ladder {
   list-style: none;
@@ -58,18 +58,18 @@
   align-items: baseline;
 }
 .cv-ladder header i {
-  font: 800 max(calc(10px * var(--kz-tx, 1)), 0.62em) var(--sans);
+  font: 800 max(calc(11px * var(--kz-tx, 1)), 0.62em) var(--sans);
   letter-spacing: 0.18em;
   color: #ffc24a;
   font-style: normal;
 }
 .cv-ladder header small {
   color: var(--mute);
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.74em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.74em);
 }
 .cv-ladder p {
   margin: 0.2em 0 0;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.82em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.82em);
   line-height: 1.35;
 }
 .cv-od {
@@ -79,13 +79,13 @@
 }
 .cv-od h4 {
   margin: 0 0 0.25em;
-  font: 700 max(calc(10px * var(--kz-tx, 1)), 0.72em) var(--sans);
+  font: 700 max(calc(11px * var(--kz-tx, 1)), 0.72em) var(--sans);
   letter-spacing: 0.2em;
   color: #ffe08a;
 }
 .cv-od p {
   margin: 0.2em 0 0;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.82em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.82em);
   line-height: 1.4;
 }
 /* P04: on short screens the wide modal followed the height unit down to ~360px and the arena cards overflowed it; it keeps a usable width, and the four arenas sit in one compact row */
@@ -155,7 +155,7 @@
 .cv-tile small {
   letter-spacing: 0.3em;
   font-weight: 700;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.72em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.72em);
   color: var(--brass);
 }
 .cv-tile b {
@@ -181,7 +181,7 @@
   color: var(--gold);
   font-weight: 700;
   letter-spacing: 0.08em;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.85em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.85em);
   margin-top: 0.3em;
 }
 .cv-tile.academy.new {
@@ -214,7 +214,7 @@
 .cv-milestone small {
   color: var(--brass);
   letter-spacing: 0.24em;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.68em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.68em);
   font-weight: 700;
 }
 .cv-milestone b {
@@ -309,7 +309,7 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
   display: block;
 }
 .cv-cface b {
-  font: 700 max(calc(10px * var(--kz-tx, 1)), 0.8em) var(--serif);
+  font: 700 max(calc(11px * var(--kz-tx, 1)), 0.8em) var(--serif);
   color: #fff;
 }
 .cv-scoutbanner {
@@ -330,7 +330,7 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
 .cv-scoutbanner > span {
   display: grid;
   letter-spacing: 0.14em;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.78em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.78em);
   font-weight: 700;
   color: var(--teal);
 }
@@ -358,7 +358,7 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
 .cv-next small {
   color: var(--ember);
   letter-spacing: 0.2em;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.62em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.62em);
   font-weight: 700;
 }
 .cv-next b {
@@ -444,7 +444,7 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.9em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.9em);
 }
 .cv-fights .res {
   font-weight: 700;
@@ -474,7 +474,7 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
   background: #0d0819ee;
   border: 1px solid var(--violet);
   letter-spacing: 0.14em;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.78em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.78em);
   font-weight: 700;
 }
 .cv-replaybar b {

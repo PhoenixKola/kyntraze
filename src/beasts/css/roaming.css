@@ -161,7 +161,7 @@
   border-radius: 0.8em;
   white-space: nowrap;
   text-align: center;
-  font: 700 max(10.5px, 0.92em) / 1.25 var(--sans);
+  font: 700 max(11px, 0.92em) / 1.25 var(--sans);
   color: var(--cream);
   background: rgba(20, 12, 6, 0.93);
   border: 1px solid color-mix(in srgb, var(--aff) 60%, #e6bd6c);
@@ -173,7 +173,7 @@
 }
 .bs-roam-tag small {
   margin-left: 0.5em;
-  font: 600 max(10px, 0.9em) var(--sans);
+  font: 600 max(11px, 0.9em) var(--sans);
   color: #e9d9b4;
 }
 .bs-roam.hunt .shade {

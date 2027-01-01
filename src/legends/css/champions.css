@@ -78,7 +78,7 @@
   padding: 0.1em 0.5em;
   border: 0;
   cursor: pointer;
-  font: 700 0.92em / 1.2 var(--kz-font);
+  font: 700 max(11px, 0.92em) / 1.2 var(--kz-font);
   color: var(--dim);
   background: none;
   border-radius: 0.6em;
@@ -191,7 +191,7 @@
     0 1px 2px #000;
 }
 .lm-acad .stop small {
-  font-size: 0.82em;
+  font-size: max(11px, 0.82em);
   font-weight: 700;
   color: var(--kz-theme-hi);
   text-shadow: 0 1px 3px #000;
@@ -424,7 +424,7 @@
   transition: background 0.14s;
 }
 .lm-lab .moments small {
-  font-size: 0.86em;
+  font-size: max(11px, 0.86em);
   color: var(--dim);
 }
 .lm .moments button:not(.on):hover {

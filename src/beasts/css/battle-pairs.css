@@ -129,7 +129,7 @@
   background: #8f2413;
 }
 .bs-stance b {
-  font: 800 max(10px, 0.74em) / 1 var(--sans);
+  font: 800 max(11px, 0.74em) / 1 var(--sans);
   color: #fff;
 }
 .bs-phases {
@@ -212,7 +212,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 700 max(10.5px, 0.86em) var(--sans);
+  font: 700 max(11px, 0.86em) var(--sans);
 }
 .bs-int em {
   flex: none;
@@ -220,12 +220,12 @@
   align-items: baseline;
   gap: 0.35em;
   white-space: nowrap;
-  font: 800 max(10.5px, 0.95em) var(--sans);
+  font: 800 max(11px, 0.95em) var(--sans);
   font-variant-numeric: tabular-nums;
   color: #ffcfae;
 }
 .bs-int em small {
-  font: 600 max(10px, 0.72em) var(--sans);
+  font: 600 max(11px, 0.72em) var(--sans);
   color: #e9d9b4;
 }
 .bs-int.ko em {
@@ -263,7 +263,7 @@
   padding: 0.18em 0.75em;
   border-radius: 1em;
   white-space: nowrap;
-  font: 800 max(10.5px, 0.82em) / 1.4 var(--sans);
+  font: 800 max(11px, 0.82em) / 1.4 var(--sans);
   color: #ffe0cf;
   background: #54200f;
   border: 1px solid #ff9a6c;
@@ -393,7 +393,7 @@
   --to: 0;
 }
 .bs-move-s .dmg small {
-  font: 800 max(10px, 0.95em) var(--sans);
+  font: 800 max(11px, 0.95em) var(--sans);
   color: #ffe27a;
 }
 .bs-btop .bs-pips {
@@ -423,7 +423,7 @@
   white-space: nowrap;
 }
 .bs-foeres small {
-  font: 600 max(10px, 0.72em) var(--sans);
+  font: 600 max(11px, 0.72em) var(--sans);
 }
 .bs-foeres b {
   font: 800 0.95em var(--sans);
@@ -467,7 +467,7 @@
   border: 1px solid var(--edge);
 }
 .bs-res-n {
-  font: 700 max(10px, 0.78em) var(--sans);
+  font: 700 max(11px, 0.78em) var(--sans);
 }
 .bs-res-bar {
   position: relative;
@@ -483,7 +483,7 @@
 .bs-res-v {
   min-width: 1.8em;
   text-align: right;
-  font: 800 max(10px, 0.85em) var(--sans);
+  font: 800 max(11px, 0.85em) var(--sans);
   font-variant-numeric: tabular-nums;
 }
 .bs-res.full {
@@ -525,7 +525,7 @@
   white-space: nowrap;
 }
 .bs-res button small {
-  font: 800 max(10px, 0.82em) var(--sans);
+  font: 800 max(11px, 0.82em) var(--sans);
   color: #5a3208;
 }
 .bs-turnof {
@@ -557,7 +557,7 @@
   padding: 0.1em 0.7em;
   border-radius: 1em;
   cursor: pointer;
-  font: 700 max(10px, 0.82em) var(--sans);
+  font: 700 max(11px, 0.82em) var(--sans);
   color: var(--cream);
   background: #3a2412;
   border: 1px solid #7a5530;

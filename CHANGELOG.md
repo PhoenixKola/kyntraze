@@ -1,5 +1,17 @@
 # Changelog
 
+## Play on a phone, and a round of fixes
+
+- All six games can be played on a phone held sideways. Rush and Arena have a stick under the left thumb and every ability under the right one; slide from an ability to aim it. Key hints make room for touch wording, and the page can be added to the home screen and opens full screen there.
+- On a phone, hold a Legends card or a unit in the Convergence shop to read it; letting go does not play or buy it. Held upright, an Android phone can turn the screen for you.
+- Small print in menus and on screen during play is at least 11 pixels at any window size. Only the small Legends cards still shrink with their picture.
+- Rush co-op: a Chain Warden no longer freezes in place when the fighter it holds falls, and it chains the fighter it really hit.
+- Arena: fewer goals, and far fewer straight from the kickoff. Keepers hold their line, come out only for a core they reach first, and no longer leave the goal to fetch energy under attack.
+- Beasts: creatures in reserve earn 70% of the experience. A one-time gift that finds a full bag waits for you. Each guardian gives a charm of its own. A draw or a fight that runs out of time costs no coins. The options can be opened before the first journey.
+- Convergence: the Mirror Tyrant is weaker and the Chronophage stronger, so both are a fair fight for their level.
+- Rush: the text on the mode screen no longer runs over Kai's picture.
+- Older saves keep working.
+
 ## Hands, tails and slashes
 
 - Ren: seen from behind, his tails grow out of his back and lie over him; before, they stood behind the whole figure. His slashes curve toward the enemy and no longer look as if they fly at him. The thin line around Crimson Break is gone.

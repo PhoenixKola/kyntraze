@@ -65,7 +65,7 @@
   outline-offset: 0.12em;
 }
 .bs-layer kbd {
-  font: 600 max(10px, 0.72em) var(--sans);
+  font: 600 max(11px, 0.72em) var(--sans);
   padding: 0.05em 0.4em;
   border: 1px solid currentColor;
   border-radius: 0.3em;
@@ -74,7 +74,7 @@
 }
 .bs-layer .bs-note {
   color: var(--dim);
-  font-size: max(10px, 0.85em);
+  font-size: max(11px, 0.85em);
 }
 html[data-bs-text="large"] .bs-root {
   font-size: clamp(13px, calc(1.05vh + 0.5vw + 3px), 22px);
@@ -93,7 +93,7 @@ html[data-bs-text="large"] .bs-root {
   letter-spacing: 0.02em;
 }
 .bs-root kbd {
-  font: 600 max(10px, 0.72em) var(--sans);
+  font: 600 max(11px, 0.72em) var(--sans);
   padding: 0.05em 0.4em;
   border: 1px solid currentColor;
   border-radius: 0.3em;
@@ -155,7 +155,7 @@ html[data-bs-rm="1"] .bs-layer *::after {
   text-align: center;
 }
 .bs-btn small {
-  font: 500 max(10px, 0.72em) var(--sans);
+  font: 500 max(11px, 0.72em) var(--sans);
   letter-spacing: 0;
   opacity: 0.75;
 }
@@ -198,7 +198,7 @@ html[data-bs-rm="1"] .bs-layer *::after {
   filter: grayscale(0.4);
 }
 .bs-note {
-  font-size: max(10px, 0.85em);
+  font-size: max(11px, 0.85em);
   color: var(--dim);
   margin: 0.3em 0;
 }
@@ -238,7 +238,7 @@ html[data-bs-rm="1"] .bs-layer *::after {
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
-  font: 600 max(10px, 0.75em) var(--sans);
+  font: 600 max(11px, 0.75em) var(--sans);
   padding: 0.15em 0.6em 0.15em 0.4em;
   border-radius: 2em;
   border: 0.08em solid rgba(226, 182, 96, 0.38);
@@ -373,11 +373,11 @@ html[data-bs-rm="1"] .bs-layer *::after {
 }
 .bs-pick small {
   color: var(--dim);
-  font-size: max(10px, 0.78em);
+  font-size: max(11px, 0.78em);
 }
 .bs-pick em {
   font-style: normal;
-  font-size: max(10px, 0.85em);
+  font-size: max(11px, 0.85em);
   color: #e6d6ae;
   white-space: nowrap;
 }
@@ -484,7 +484,7 @@ html[data-bs-rm="1"] .bs-layer *::after {
   animation: bs-arrive-veil 0.7s ease-out both;
 }
 .bs-arrive small {
-  font: 700 max(10px, 0.72em) var(--sans);
+  font: 700 max(11px, 0.72em) var(--sans);
   letter-spacing: 0.45em;
   text-transform: uppercase;
   color: var(--gold);
@@ -612,11 +612,11 @@ html[data-bs-rm="1"] .bs-layer *::after {
   max-width: 100%;
 }
 .bs-dlg-mentor b {
-  font-size: max(10px, 0.8em);
+  font-size: max(11px, 0.8em);
   overflow-wrap: anywhere;
 }
 .bs-dlg-mentor small {
-  font-size: max(10px, 0.66em);
+  font-size: max(11px, 0.66em);
   opacity: 0.8;
 }
 @keyframes bs-blink {

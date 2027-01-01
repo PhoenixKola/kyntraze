@@ -75,7 +75,7 @@
   width: 15em;
 }
 .am-coach .ar-bars small {
-  font-size: 0.92em;
+  font-size: max(11px, 0.92em);
   letter-spacing: 0;
   text-transform: capitalize;
   color: #fff;
@@ -422,7 +422,7 @@
 }
 .am-tabs em {
   margin-left: 0.6em;
-  font-size: 0.82em;
+  font-size: max(11px, 0.82em);
   font-variant-numeric: tabular-nums;
   opacity: 0.8;
 }
@@ -549,7 +549,7 @@
 }
 .am-shelves h3 small {
   margin-left: 0.5em;
-  font: 500 0.78em var(--kz-font);
+  font: 500 max(11px, 0.78em) var(--kz-font);
   color: var(--dim);
 }
 .am-shelves .cups {
@@ -758,7 +758,7 @@
   display: block;
 }
 .am-hist span small {
-  font-size: 0.9em;
+  font-size: max(11px, 0.9em);
   color: var(--dim);
 }
 .am-hist li em {
@@ -771,7 +771,7 @@
   font-weight: 800;
 }
 .am-hist li em small {
-  font-size: 0.82em;
+  font-size: max(11px, 0.82em);
   font-weight: 500;
   color: var(--dim);
 }
@@ -862,7 +862,7 @@
   display: block;
   height: 1.35em;
   margin: 0.25em 0;
-  font-size: 0.86em;
+  font-size: max(11px, 0.86em);
   background: linear-gradient(90deg, #2f86b8 calc(var(--p) * 100%), rgb(255 255 255 / 0.16) 0);
   clip-path: polygon(0.35em 0, 100% 0, calc(100% - 0.35em) 100%, 0 100%);
 }

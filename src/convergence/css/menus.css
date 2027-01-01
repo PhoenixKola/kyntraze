@@ -237,7 +237,7 @@
 }
 .cm-tabs em {
   margin-left: 0.45em;
-  font-size: 0.86em;
+  font-size: max(11px, 0.86em);
   opacity: 0.8;
   font-variant-numeric: tabular-nums;
 }

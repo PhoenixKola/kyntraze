@@ -1,5 +1,6 @@
 /** Practice Academy: drills with medals in three groups, plus a freeplay sandbox. */
 import { mmss } from '../../core/format';
+import { isTouch } from '../../ui/touch';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { HEROES } from '../content/kits';
 import { DRILLS, DRILL_PARTS as PARTS, Drill, drillConfig, type DrillDef, type DrillPart as Part } from '../core/drills';
@@ -13,6 +14,21 @@ import type { MatchCtx, ModeApi } from './api';
 import { Faces, Figure, MEDAL, Medal, Page, tint } from './Page';
 import { Board } from './drillArt';
 import { Bars, arArt } from './kit';
+
+/** the lessons of the academy, in the words of the on-screen buttons */
+const thumbWords = (t: string) =>
+  t
+    .replace('Hold Shift to boost', 'Push the stick past its edge to boost')
+    .replace('Pass (C or K)', 'Pass')
+    .replace('(V, or press the right stick)', '(the Lift button)')
+    .replace('which keys to press', 'what to press')
+    .replace('Press X (or the left stick)', 'Tap Block')
+    .replace('Press X', 'Tap Block')
+    .replace(/press F to awaken/i, m => `${m[0] === 'P' ? 'T' : 't'}ap your portrait to awaken`)
+    .replace('press Pass (C or K)', 'tap Pass')
+    .replace('dash (Space)', 'dash')
+    .replace('lift the core (V)', 'lift the core')
+    .replace(/ \((Q|E|R)\)/, '');
 
 function recordDrill(p: Profile, id: string, d: Drill): { profile: Profile; earned: string[] } {
   const next: Profile = JSON.parse(JSON.stringify(p)) as Profile,
@@ -131,9 +147,10 @@ function DrillHud({
       </div>
     );
   const keys = api.getProfile().settings.bindings,
+    touch = isTouch(),
     /** the lessons name the default keys; whoever changed theirs reads their own */
     say = (t: string) =>
-      t
+      (touch ? thumbWords(t) : t)
         .replace(/right click/g, keyLabel(keys.slide[0]).toLowerCase() === 'right click' ? 'right click' : keyLabel(keys.slide[0]))
         .replace(/\bSpace\b/g, keyLabel(keys.dash[0])),
     over = drill.state === 'done' || drill.state === 'failed',

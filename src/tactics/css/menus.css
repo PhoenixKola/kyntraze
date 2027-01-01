@@ -83,7 +83,7 @@
   min-width: 1.8em;
   padding: 0.05em 0.5em;
   text-align: center;
-  font: 700 0.9em / 1.6 var(--kz-font);
+  font: 700 max(11px, 0.9em) / 1.6 var(--kz-font);
   color: #fff;
   background: rgb(255 255 255 / 0.16);
   border: 0;
@@ -278,7 +278,7 @@
 }
 .tm-tabs small {
   display: block;
-  font-size: 0.82em;
+  font-size: max(11px, 0.82em);
   font-weight: 500;
 }
 .tm-tabs em {
@@ -463,7 +463,7 @@
 }
 .tm-fight :is(.top u, .top em) {
   padding: 0.12em 0.75em;
-  font-size: 0.88em;
+  font-size: max(11px, 0.88em);
   font-weight: 700;
   background: rgb(var(--kz-veil) / 0.82);
   clip-path: polygon(0.35em 0, 100% 0, calc(100% - 0.35em) 100%, 0 100%);
@@ -507,7 +507,7 @@
   color: var(--dim);
 }
 .tm-fight :is(.grant, .tale) {
-  font-size: 0.92em;
+  font-size: max(11px, 0.92em);
 }
 .tm-fight .grant {
   color: #ffdf94;

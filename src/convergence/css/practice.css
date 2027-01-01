@@ -203,7 +203,7 @@
   font-size: 1.5em;
 }
 .cm-lab .team em {
-  font: 600 0.68em var(--kz-font);
+  font: 600 max(11px, 0.68em) var(--kz-font);
   color: var(--dim);
 }
 .cm-lab .team p,

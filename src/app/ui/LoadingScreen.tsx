@@ -2,19 +2,23 @@ import { useEffect, useState } from 'react';
 import { HEROES } from '../../content/heroes';
 import { heroPainting } from '../../presentation/forms/heroArt';
 import { ASSET_BASE } from '../assetBase';
+import { byTouch } from '../../ui/touch';
 import { nice } from './b29/Kit';
 import type { ArenaId } from '../../content/arenas';
 import { UNLOCK_BY_ID, CONTRACT_BY_ID, type BoonId, type ContractId, type UnlockId } from '../../content/meta';
 const CLASSIC_TIP = 'The Fracture Warden arrives at 8:00. The Null Seraph waits at 15:00.';
-const TIPS = [
+const allTips = () => [
   'Keep moving: your fists fire on their own when something is in range.',
-  'Fill the DRIVE bar to 65 % and press F to transform.',
+  `Fill the DRIVE bar to 65 % and ${byTouch('tap the form button', 'press F')} to transform.`,
   'Dash makes you briefly untouchable. Use it to cross a swarm.',
   'Pick up the teal shards: they are your experience.',
-  'Press Left Alt once to fly (Ctrl in co-op) while transformed; press it again to land with a slam.',
+  byTouch(
+    'Tap the wings to fly while transformed; tap them again to land with a slam.',
+    'Press Left Alt once to fly (Ctrl in co-op) while transformed; press it again to land with a slam.',
+  ),
   'Elites wear a gold health bar. Break their guard, then punish the recovery.',
   CLASSIC_TIP,
-  'Overdrive fills while you fight transformed. Press G when it is ready.',
+  `Overdrive fills while you fight transformed. ${byTouch('Tap its button', 'Press G')} when it is ready.`,
   'Lore: the Nexus holds still between runs, but the world outside never does.',
 ];
 let introPlayed = false;
@@ -82,12 +86,13 @@ export function LoadingScreen({
     introPlayed = true;
     return first;
   });
+  const [TIPS] = useState(allTips);
   const [ti, setTi] = useState(() => Math.floor(Math.random() * TIPS.length));
   const [shown, setShown] = useState(0);
   useEffect(() => {
     const id = window.setInterval(() => setTi(t => (t + 1) % TIPS.length), 4200);
     return () => window.clearInterval(id);
-  }, []);
+  }, [TIPS.length]);
   useEffect(() => {
     let raf = 0;
     const tick = () => {

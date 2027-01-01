@@ -4,7 +4,7 @@ import type { Mods } from '../../content/mods';
 import type { UnitDef, Status } from '../../content/units';
 
 export const CAP_TICKS = 600;
-export const RULES_VERSION = 'cv-0.4';
+export const RULES_VERSION = 'cv-0.5';
 export interface BattleSpec {
   uid: number;
   def: string;

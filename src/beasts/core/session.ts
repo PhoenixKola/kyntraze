@@ -10,6 +10,7 @@ import {
   addBond,
   bondTier,
   addCharm,
+  addGift,
   addItem,
   addToRoster,
   chosenStarter,
@@ -21,6 +22,7 @@ import {
   restoreTeam,
   type GrowthEvent,
   type Journal,
+  type Roster,
 } from './progress';
 import type { Rng } from './rng';
 import { HUNT_BY_ID } from '../content/hunts';
@@ -146,7 +148,7 @@ export const GUARDIAN_CHARM: Record<string, string> = {
   guardian_quarry: 'ch_hammer',
   guardian_rift: 'ch_crown',
   heart_avatar: 'ch_hunger',
-  heart_seraph: 'ch_crown',
+  heart_seraph: 'ch_guard',
 };
 export const xpYield = (species: string, level: number, trainer: boolean) => {
   const b = SPECIES_BY_ID[species].base;
@@ -157,13 +159,15 @@ export interface Outcome {
   won: boolean;
   fled: boolean;
   bound?: Creature;
-  boundWhere?: 'team' | 'storage' | 'full';
+  boundWhere?: Roster;
   coins: number;
   xp: number;
   growth: GrowthEvent[];
   flags: string[];
   newMilestones: string[];
   blackout: boolean;
+  /** neither side could finish it: nothing is lost */ draw?: boolean;
+  /** creatures that stayed in reserve and earned a smaller share */ rested?: string[];
   /** a charm that came with the win */ charm?: string;
   levels: Record<string, number>;
 }
@@ -198,9 +202,12 @@ export function applyBattle(
   if (!out.won) {
     out.blackout = true;
     restoreTeam(j);
-    const lost = Math.floor(j.coins * 0.1);
-    j.coins -= lost;
-    out.coins = -lost;
+    if (r.winner === 'draw') out.draw = true;
+    else {
+      const lost = Math.floor(j.coins * 0.1);
+      j.coins -= lost;
+      out.coins = -lost;
+    }
     j.zone = 'haven';
     return out;
   }
@@ -220,12 +227,12 @@ export function applyBattle(
     }
     xp = Math.floor(xp * 0.5);
   }
-  const participants = new Set<string>();
-  for (const f of me.fighters) if (f.hp > 0 || f.energy !== 60) participants.add(f.uid);
+  const fought = new Set(me.fighters.filter(f => f.fought).map(f => f.uid));
+  out.rested = j.team.filter(c => c.hp > 0 && !fought.has(c.uid)).map(c => c.uid);
   out.xp = xp;
   for (const c of j.team) {
     if (c.hp <= 0) continue;
-    const share = participants.has(c.uid) ? 1 : RESERVE_SHARE;
+    const share = fought.has(c.uid) ? 1 : RESERVE_SHARE;
     const before = c.level;
     out.growth.push(...gainXp(c, xp * share, ctx.zone));
     addBond(c, trainer ? 2 : 1);
@@ -246,7 +253,7 @@ export function applyBattle(
     out.flags.push(o.sets);
     if (o.kind === 'trial') {
       const echo = makeCreature(j, o.team[0].species, o.team[0].level, 'trial', 20);
-      const where = addToRoster(j, echo);
+      const where = addGift(j, echo);
       out.bound = echo;
       out.boundWhere = where;
       setFlag(j, 'first_echo');

@@ -1,7 +1,7 @@
 /* Shared since the eager-loading days of Tactics: every mode's bare `.empty` note is dimmed and slightly smaller. Imported where tactics.css used to sit in the startup cascade, so its precedence is unchanged. */
 .empty {
   color: var(--dim);
-  font-size: 0.85em;
+  font-size: max(11px, 0.85em);
 }
 /* Loading placeholder for lazily loaded modes (shell-owned so it is styled before the mode's own CSS arrives) */
 .mode-boot {

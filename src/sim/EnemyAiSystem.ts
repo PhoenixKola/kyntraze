@@ -6,7 +6,7 @@ import { steerAround } from './Navigation';
 import { attackSlotFree } from './attackSlots';
 import { AIM_LOCK_FRACTION, ENEMIES, RANGED_BAND, groundDy, isBoss, isRealmKind, type MobKind } from '../content/enemies';
 import { isRiftKind } from '../content/riftEnemies';
-import { tickRiftMarks, updateRiftEnemy } from './RiftEnemies';
+import { heldSlot, tickRiftMarks, updateRiftEnemy } from './RiftEnemies';
 import { cleanupRealm, onDodgedHazard, updateDecoy, updateRealmEnemy, wellFactor } from './RealmEnemies';
 import { feetInCircle, feetInCone, feetInLane, feetInRect } from './Ground';
 import { damagePlayer } from './damage';
@@ -76,7 +76,7 @@ export function moveEnemies(state: GameState, dt: number) {
   for (const e of state.enemies) {
     if (e.hp <= 0) continue;
     if (state.party) {
-      pickTarget(state, e);
+      pickTarget(state, e, heldSlot(e));
       p = state.player;
     } // B22.6: each enemy hunts the nearest standing fighter
     if (isBoss(e.kind)) {

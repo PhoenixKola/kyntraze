@@ -1,5 +1,5 @@
 import type { InputState } from '../../sim/GameState';
-import { PadTracker, browserPads, type PadButton, type PadLike, type PadSample } from './gamepadMap';
+import { PadTracker, applyDeadzone, browserPads, snap8, type PadButton, type PadLike, type PadSample } from './gamepadMap';
 export class InputController {
   private keys = new Set<string>();
   private pressed = new Set<string>();
@@ -46,11 +46,35 @@ export class InputController {
   private readonly onUp = (event: KeyboardEvent) => {
     this.keys.delete(event.code);
   };
+  /** the on-screen stick and the aim of a thumb that slides off a held button */
+  private stick = { x: 0, y: 0 };
+  private drag: { x: number; y: number } | null = null;
+  private dragEnds = Infinity;
+  touchMove(x: number, y: number) {
+    const d = applyDeadzone(x, y);
+    this.stick = snap8(d.x, d.y);
+  }
+  touchKey(code: string, down: boolean, aim: { x: number; y: number } | null = null) {
+    if (down) {
+      this.lastDevice = 'kb';
+      if (!this.keys.has(code)) this.pressed.add(code);
+      this.keys.add(code);
+    } else this.keys.delete(code);
+    this.touchAim(aim);
+    // a shot leaves when the thumb lifts, so its aim has to outlast the thumb
+    if (!down) this.dragEnds = performance.now() + 150;
+  }
+  touchAim(aim: { x: number; y: number } | null) {
+    this.drag = aim;
+    this.dragEnds = Infinity;
+  }
   private sigAbort = false;
   private readonly onBlur = () => {
     this.sigAbort = true;
     this.keys.clear();
     this.pressed.clear();
+    this.stick = { x: 0, y: 0 };
+    this.drag = null;
     this.pad.reset();
     this.onFocusLost();
   };
@@ -144,8 +168,12 @@ export class InputController {
     if (s.pressed.has('START')) this.onPause();
     const selCancel = this.cancelReq || (this.selectorOpen && s.pressed.has('B'));
     this.cancelReq = false;
-    const kx = Number(this.coop ? key('KeyD') : key('KeyD', 'ArrowRight')) - Number(this.coop ? key('KeyA') : key('KeyA', 'ArrowLeft')),
-      ky = Number(this.coop ? key('KeyS') : key('KeyS', 'ArrowDown')) - Number(this.coop ? key('KeyW') : key('KeyW', 'ArrowUp'));
+    const keyX = Number(this.coop ? key('KeyD') : key('KeyD', 'ArrowRight')) - Number(this.coop ? key('KeyA') : key('KeyA', 'ArrowLeft')),
+      keyY = Number(this.coop ? key('KeyS') : key('KeyS', 'ArrowDown')) - Number(this.coop ? key('KeyW') : key('KeyW', 'ArrowUp'));
+    const thumb = keyX === 0 && keyY === 0,
+      kx = thumb ? this.stick.x : keyX,
+      ky = thumb ? this.stick.y : keyY;
+    if (this.drag && performance.now() > this.dragEnds) this.drag = null;
     const usePad = kx === 0 && ky === 0;
     const p = (...b: Array<'A' | 'X' | 'Y' | 'LB' | 'RB' | 'LT' | 'RT'>) => b.some(n => s.pressed.has(n));
     const selConfirm = this.pressed.has('Space') || consume('Enter', 'NumpadEnter') || p('A');
@@ -160,11 +188,13 @@ export class InputController {
       sphere = consume('KeyR');
     const stick = s.aim.x !== 0 || s.aim.y !== 0,
       pointer = !stick && this.pointerAim !== null && this.pointerAt > -1e8 && this.lastDevice === 'kb'; // once the mouse has been used it keeps aiming (Lance / Nova / Rift follow the cursor)
-    const aim = stick
-      ? { x: s.aim.x, y: s.aim.y, src: 'stick' as const }
-      : pointer
-        ? { x: this.pointerAim!.x, y: this.pointerAim!.y, src: 'pointer' as const, d: this.pointerAim!.d }
-        : null;
+    const aim = this.drag
+      ? { ...this.drag, src: 'stick' as const }
+      : stick
+        ? { x: s.aim.x, y: s.aim.y, src: 'stick' as const }
+        : pointer
+          ? { x: this.pointerAim!.x, y: this.pointerAim!.y, src: 'pointer' as const, d: this.pointerAim!.d }
+          : null;
     return {
       x: usePad ? s.move.x : kx,
       y: usePad ? s.move.y : ky,

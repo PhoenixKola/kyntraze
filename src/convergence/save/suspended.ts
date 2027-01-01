@@ -23,13 +23,15 @@ export interface Suspended {
   t: Tournament;
   acc: Acc;
 }
-const BUILD = `${RULES.version}/${TOURNAMENT_VERSION}/${AI_VERSION}`;
+const BUILD = `${RULES.version}/${TOURNAMENT_VERSION}/${AI_VERSION}`,
+  /** 0.5 changed only the strength of two units, so a tournament from 0.4 goes on */
+  READS = [BUILD, BUILD.replace('cv-0.5', 'cv-0.4')];
 export const suspendedKey = () => profileKey(STORES.convergenceRun);
 
 function read(text: string): Suspended | null {
   const x = JSON.parse(text) as Suspended,
     m = x?.t?.match;
-  if (x?.build !== BUILD || !ARENAS.includes(x.arena) || !m || m.phase === 'over' || !Array.isArray(m.seats) || m.seats.length !== 8)
+  if (!READS.includes(x?.build) || !ARENAS.includes(x.arena) || !m || m.phase === 'over' || !Array.isArray(m.seats) || m.seats.length !== 8)
     return null;
   if (!Array.isArray(x.t.ids) || x.t.ids.length !== 8 || !Array.isArray(x.acc?.hist)) return null;
   if (m.seats[0].eliminated || m.seats.some(s => Object.values(s.pieces).some(p => !Object.hasOwn(UNIT, p.def)))) return null;

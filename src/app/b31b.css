@@ -43,7 +43,7 @@
 }
 .lf-toast small {
   display: block;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(11 * var(--u))));
   color: #c7dbe2;
   line-height: 1.25;
 }
@@ -89,7 +89,7 @@
   align-items: baseline;
 }
 .lf-card b {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(11 * var(--u))));
   letter-spacing: 0.1em;
   color: #f3fbff;
   text-transform: uppercase;
@@ -101,21 +101,21 @@
 }
 .lf-card em {
   font-style: normal;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9.5 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9.5 * var(--u))));
   letter-spacing: 0.12em;
   color: var(--a);
   white-space: nowrap;
 }
 .lf-card p {
   margin: calc(1 * var(--u)) 0 calc(3 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(11 * var(--u))));
   line-height: 1.25;
   color: #dcebf0;
 }
 .lf-card small {
   display: block;
   margin-top: calc(2 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9.5 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9.5 * var(--u))));
   color: #93a9b2;
   line-height: 1.25;
 }
@@ -148,7 +148,7 @@
   align-items: center;
   gap: calc(5 * var(--u));
   padding: calc(3 * var(--u)) calc(7 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10.5 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10.5 * var(--u))));
   background: rgba(5, 10, 16, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.14);
   overflow: hidden;
@@ -160,7 +160,7 @@
   border-left: calc(3 * var(--u)) solid #ff6a78;
 }
 .lf-fx li span {
-  font-size: 0.8em;
+  font-size: max(11px, 0.8em);
 }
 .lf-fx li.boon span {
   color: #6fe3a0;
@@ -181,7 +181,7 @@
 .lf-fx li em {
   font-style: normal;
   color: #9bb;
-  font-size: 0.85em;
+  font-size: max(11px, 0.85em);
 }
 .lf-fx li small {
   color: #cfe;
@@ -222,7 +222,7 @@
   display: flex;
   align-items: center;
   gap: 3px;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--u))));
   font-weight: 800;
   color: #fff;
   text-shadow: 0 1px 3px #000;
@@ -261,7 +261,7 @@
   text-transform: uppercase;
 }
 .lf-bargain header small {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--u))));
   color: #cba7b8;
 }
 .lf-bargain > div {
@@ -276,14 +276,14 @@
 }
 .lf-bargain h4 {
   margin: 0 0 calc(2 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--u))));
   letter-spacing: 0.1em;
   color: #fff;
   text-transform: uppercase;
 }
 .lf-bargain p {
   margin: calc(2 * var(--u)) 0;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10.5 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10.5 * var(--u))));
   line-height: 1.25;
   display: flex;
   gap: calc(5 * var(--u));
@@ -295,7 +295,7 @@
   color: #ffaab4;
 }
 .lf-bargain article small {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9.5 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9.5 * var(--u))));
   color: #a99;
 }
 .lf-ch {

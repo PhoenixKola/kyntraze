@@ -173,7 +173,7 @@
 .hp-num em {
   font-style: normal;
   font-weight: 700;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.8em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.8em);
   color: #f6d9d5;
 }
 .hp-ico {
@@ -195,7 +195,7 @@
   top: 50%;
   transform: translateY(-50%);
   z-index: 3;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(8 * var(--hu))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(8 * var(--hu))));
   font-weight: 900;
   letter-spacing: 0.14em;
   color: #fff;
@@ -252,7 +252,7 @@
   font-weight: 700;
   color: #a6dcd6;
   font-variant-numeric: tabular-nums;
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.9em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.9em);
 }
 .bar-xp.near i {
   background: linear-gradient(90deg, #5fe3d6, #e6fffb);
@@ -309,7 +309,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 6px;
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(9.5 * var(--hu)), 13px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(9.5 * var(--hu)), 13px));
   font-weight: 800;
   letter-spacing: 0.12em;
   color: #fff6e2;
@@ -372,7 +372,7 @@
   display: flex;
   align-items: center;
   gap: max(5px, calc(6 * var(--hu)));
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(9.5 * var(--hu)), 13px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(9.5 * var(--hu)), 13px));
 }
 .hud-partner .pp-face {
   flex: none;
@@ -413,7 +413,7 @@
 .hud-partner .pp-state {
   padding: 1px 5px;
   letter-spacing: 0.08em;
-  font-size: 0.85em;
+  font-size: max(11px, 0.85em);
   font-weight: 800;
   color: var(--ink);
   border: 1px solid var(--hair);
@@ -473,7 +473,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(8.5 * var(--hu)), 12px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(8.5 * var(--hu)), 12px));
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #fff;
@@ -517,7 +517,7 @@
   justify-content: center;
   gap: max(6px, calc(7 * var(--hu)));
   max-width: 100%;
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(8.5 * var(--hu)), 12px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(8.5 * var(--hu)), 12px));
   font-weight: 700;
   letter-spacing: 0.2em;
   color: rgba(236, 216, 180, 0.78);
@@ -549,7 +549,7 @@
   align-items: center;
   justify-content: center;
   gap: 2px max(8px, calc(10 * var(--hu)));
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(9.5 * var(--hu)), 13px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(9.5 * var(--hu)), 13px));
   line-height: 1.25;
 }
 .clock-kills {
@@ -568,7 +568,7 @@
   transform: rotate(45deg);
 }
 .clock-kills small {
-  font-size: max(calc(10px * var(--kz-tx, 1)), 0.85em);
+  font-size: max(calc(11px * var(--kz-tx, 1)), 0.85em);
   font-weight: 600;
   color: var(--dim);
 }
@@ -670,7 +670,7 @@
   max-width: 100%;
   margin-top: max(4px, calc(4 * var(--hu)));
   padding: 1px 8px 1px 6px;
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(8 * var(--hu)), 11px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(8 * var(--hu)), 11px));
   font-weight: 800;
   letter-spacing: 0.12em;
   color: #1a1206;
@@ -722,6 +722,6 @@
   border: 0;
   background: none;
   color: var(--dim);
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(7.5 * var(--hu))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(7.5 * var(--hu))));
   letter-spacing: 0.08em;
 }

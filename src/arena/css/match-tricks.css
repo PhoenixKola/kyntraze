@@ -60,7 +60,7 @@
   bottom: calc(100% + 0.3em);
   translate: -50% 0;
   white-space: nowrap;
-  font-size: max(10px, 0.72em);
+  font-size: max(11px, 0.72em);
   line-height: 1.1;
   font-weight: 700;
   color: #fff;
@@ -73,7 +73,7 @@
   right: auto;
   left: 0;
   bottom: calc(100% + 1em);
-  font-size: 0.82em;
+  font-size: max(11px, 0.82em);
 }
 .arh-dock[data-coop="1"][data-side="right"] .arh-body {
   left: auto;
@@ -195,7 +195,7 @@
   animation: arh-chain-say 0.3s 0.05s var(--ease) both;
 }
 .arh-chain small {
-  font-size: max(10px, 0.84em);
+  font-size: max(11px, 0.84em);
   font-weight: 600;
   line-height: 1.25;
   color: #d5e0ff;

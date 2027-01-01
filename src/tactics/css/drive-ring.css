@@ -109,7 +109,7 @@
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 .tb-plate.side .tb-ring > em {
-  font-size: max(10px, calc(12 * var(--u)));
+  font-size: max(11px, calc(12 * var(--u)));
 }
 .tb-plate.full .tb-ring {
   width: calc(124 * var(--u));

@@ -53,7 +53,7 @@
   align-items: baseline;
   gap: calc(8 * var(--u));
   min-width: 0;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(11 * var(--u))));
   text-shadow:
     0 1px 0 #000,
     0 0 4px #000;
@@ -73,7 +73,7 @@
 }
 .rv-name .tier {
   font-style: normal;
-  font-size: 0.82em;
+  font-size: max(11px, 0.82em);
   letter-spacing: 0.14em;
   padding: 1px calc(6 * var(--u));
   border: 1px solid color-mix(in srgb, var(--rv-s) 80%, #000);
@@ -126,7 +126,7 @@
   display: flex;
   align-items: center;
   gap: calc(8 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9 * var(--u))));
   letter-spacing: 0.12em;
   color: #aab4c0;
   min-height: calc(12 * var(--u));
@@ -163,7 +163,7 @@
 }
 .rival-warning em {
   font-style: italic;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--u))));
   color: #c8d0da;
   letter-spacing: 0.1em;
 }
@@ -173,7 +173,7 @@
   transform: translateX(-50%);
   top: calc(var(--pad) + max(calc(94 * var(--u)), 90px) + calc(66 * var(--u)));
   padding: calc(3 * var(--u)) calc(14 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--u))));
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--rv-a);
@@ -202,7 +202,7 @@
   letter-spacing: 0.12em;
   margin-right: calc(10 * var(--u));
   text-transform: uppercase;
-  font-size: 0.82em;
+  font-size: max(11px, 0.82em);
 }
 @media (prefers-reduced-motion: reduce) {
   .rival-plate,
@@ -280,7 +280,7 @@
 }
 .rvc-body h3 {
   margin: calc(16 * var(--u)) 0 calc(6 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--u))));
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--rv-g);
@@ -316,12 +316,12 @@
   object-position: 50% 12%;
 }
 .rvc-forms b {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--u))));
   letter-spacing: 0.1em;
   color: var(--rv-a);
 }
 .rvc-forms small {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(11 * var(--u))));
   color: #aab4c0;
   line-height: 1.4;
 }
@@ -347,33 +347,33 @@
 }
 .rvc-moves em {
   font-style: normal;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--u))));
   letter-spacing: 0.14em;
   color: var(--rv-g);
   text-transform: uppercase;
 }
 .rvc-moves span {
   grid-column: 1 / -1;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--u))));
   color: #b6c0cc;
   line-height: 1.45;
 }
 .rvc-feats li {
   display: flex;
   flex-direction: column;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--u))));
   color: #7d8896;
 }
 .rvc-feats li.on {
   color: #ffe3a3;
 }
 .rvc-feats span {
-  font-size: 0.92em;
+  font-size: max(11px, 0.92em);
   opacity: 0.8;
 }
 .rvc-locked,
 .rvc-rec {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--u))));
   color: #8e99a6;
   font-style: italic;
 }

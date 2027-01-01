@@ -89,7 +89,7 @@ jobs:
           curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:2599/health
           kill $!
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test prod-smoke save-in-run --project=prod --project=game --workers=1
+      - run: npx playwright test prod-smoke save-in-run phone.spec arena-play --project=prod --project=game --workers=1
         env:
           PW_PROD: 1
           PW_SWIFTSHADER: 1

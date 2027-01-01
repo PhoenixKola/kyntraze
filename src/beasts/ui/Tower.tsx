@@ -188,7 +188,7 @@ function FloorEnd({ journal: j, done, onNext, onRead }: { journal: Journal; done
                       ? 'joined your team in its rare colour.'
                       : gift.where === 'storage'
                         ? 'waits in your storage, in its rare colour.'
-                        : 'could not be kept: everything is full.'}
+                        : 'waits for you, in its rare colour. Set a creature free in the Party to make room.'}
                   </span>
                 </p>
               )}

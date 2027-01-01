@@ -135,7 +135,7 @@ input:focus-visible {
   justify-content: center;
   gap: calc(10 * var(--u));
   padding: 0 calc(10 * var(--u)) calc(2 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(11 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(11 * var(--u))));
   text-shadow:
     0 1px 0 #000,
     0 0 4px #000,
@@ -295,7 +295,7 @@ input:focus-visible {
   align-items: center;
   gap: 1px;
   width: calc(52 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(7.5 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(7.5 * var(--u))));
   letter-spacing: 0.08em;
   font-weight: 900;
   color: var(--k-dim);
@@ -368,7 +368,7 @@ input:focus-visible {
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 0 0 1px rgba(120, 140, 152, 0.35);
   color: #f1f6f6;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--u))));
   letter-spacing: 0.08em;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
 }

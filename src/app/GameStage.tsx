@@ -4,6 +4,8 @@ import type { StoryBeat } from '../b22/story';
 import type { GameBridge } from '../bridge/GameBridge';
 import { type ArenaId, ARENAS } from '../content/arenas';
 import { useRef, useState, useSyncExternalStore, useEffect } from 'react';
+import { TouchStick } from '../ui/TouchControls';
+import { useTouch } from '../ui/touch';
 import { usePadLost } from '../ui/padLost';
 import { warmForms } from '../ui/revealStore';
 import { type ChronResult, ResultsScreen, type OnlineResultView } from './ui/ResultsScreen';
@@ -61,6 +63,7 @@ export function GameStage({
     listener => bridge.subscribe(listener),
     () => bridge.snapshot(),
   );
+  const touch = useTouch();
   const [outroSeen, setOutroSeen] = useState(false);
   const [ready, setReady] = useState(false);
   const onHome = () => {
@@ -175,7 +178,7 @@ export function GameStage({
   const hint = (slot: Parameters<typeof keyHint>[0]) =>
     keyHint(slot, { pad, chooser: snapshot.party?.chooser ?? 0, coop: !!snapshot.party && !bridge.getNet() });
   return (
-    <div className={`game-shell ${snapshot.dojo || snapshot.room ? 'in-dojo' : ''}`} data-testid="game-shell">
+    <div data-thumbs={touch ? 1 : 0} className={`game-shell ${snapshot.dojo || snapshot.room ? 'in-dojo' : ''}`} data-testid="game-shell">
       <div role="group" className="arena-viewport" ref={setHost} aria-label="Playable Kyntraze arena" />
       {ready && (
         <Hud
@@ -185,8 +188,10 @@ export function GameStage({
           reduced={bridge.calm()}
           onForm={(f, go) => bridge.pickForm(f, go)}
           onKey={code => bridge.pressKey(code)}
+          touch={touch && snapshot.phase === 'running' ? bridge : undefined}
         />
       )}
+      {ready && touch && snapshot.phase === 'running' && <TouchStick onMove={(x, y) => bridge.touchMove(x, y)} />}
       {ready && <FormReveal />}
       {ready && snapshot.mastery && <MasteryCue m={snapshot.mastery} reduced={bridge.calm()} />}
       {ready && snapshot.dojo && snapshot.phase === 'running' && (

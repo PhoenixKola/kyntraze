@@ -758,7 +758,7 @@
   font: 800 4em / 0.9 var(--kz-font-title);
 }
 .bm-tallybook b small {
-  font-size: 0.45em;
+  font-size: max(11px, 0.45em);
   color: var(--ink2);
 }
 .bm-tallybook div > span {

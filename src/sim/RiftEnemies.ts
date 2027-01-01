@@ -14,6 +14,8 @@ import { feetInCircle } from './Ground';
 export const RIFT_TAGS = ['chain_hook', 'chain_slam', 'brood_bite', 'burrow_erupt', 'mender_ring', 'herald_ring', 'herald_toll'] as const;
 
 const ex = (e: Enemy) => (e.ex ??= {});
+/** the fighter a Chain Warden has on its chain */
+export const heldSlot = (e: Enemy): number | null => ((e.ex?.teth ?? 0) > 0 ? (e.ex!.who ?? 0) : null);
 const side = (e: Enemy) => (e.id % 2 === 0 ? 1 : -1);
 const rad = (deg: number) => (deg * Math.PI) / 180;
 const inWorld = (x: number, y: number) => x > 80 && y > 80 && x < RULES.worldWidth - 80 && y < RULES.worldHeight - 80;
@@ -126,8 +128,13 @@ export function updateRiftEnemy(state: GameState, e: Enemy, dt: number) {
     case 'chain_warden': {
       const T = X.teth ?? 0;
       if (T > 0) {
-        const mine = !state.party || state.party.cur === X.who;
-        if (!mine) return;
+        if (state.party && state.party.cur !== X.who) {
+          // the one on the chain went down: let go and turn to the other
+          X.teth = 0;
+          pushEnemyEvent(state, 'enemy_strike', e, v.x, v.y, 'chain_snap');
+          rest(e, a.recover);
+          return;
+        }
         X.teth = T - dt;
         e.aimX = v.x;
         e.aimY = v.y;
@@ -196,7 +203,7 @@ export function updateRiftEnemy(state: GameState, e: Enemy, dt: number) {
         if (X.hook > 0 && L?.src === 'chain_hook' && state.time - L.t < 0.2) {
           X.hook = 0;
           X.teth = R.chain.hold;
-          X.who = state.party?.cur ?? 0;
+          X.who = L.who ?? 0;
           X.hpAt = e.hp;
           pushEnemyEvent(state, 'enemy_strike', e, v.x, v.y, 'chain_caught');
           return;

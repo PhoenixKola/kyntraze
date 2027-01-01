@@ -215,7 +215,7 @@
   align-items: center;
   gap: calc(5 * var(--u));
   padding: calc(3 * var(--u)) calc(9 * var(--u));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(8 * var(--u))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(8 * var(--u))));
   letter-spacing: 0.14em;
   color: #aebfca;
   white-space: nowrap;
@@ -287,7 +287,7 @@
   opacity: 0.55;
 }
 .hud-trans.spent small {
-  font-size: 0.85em;
+  font-size: max(11px, 0.85em);
   color: #7f8e9a;
   letter-spacing: 0.08em;
 }

@@ -93,7 +93,7 @@ export function damagePlayer(
   );
   p.invulnerable = RULES.contactInvulnerability;
   state.b22.bossHurt = true;
-  state.lastHit = { src, t: state.time };
+  state.lastHit = state.party ? { src, t: state.time, who: state.party.cur } : { src, t: state.time };
   noteHurt(state, had - p.hp, src, by);
   techHurt(state);
   if (state.nem) rivalHurt(state);

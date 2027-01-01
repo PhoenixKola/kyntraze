@@ -180,7 +180,7 @@
   font: 700 1.3em / 1.05 var(--kz-font-title);
 }
 .tm-party nav small {
-  font-size: 0.86em;
+  font-size: max(11px, 0.86em);
   color: rgb(255 255 255 / 0.84);
 }
 .tm-party nav i {
@@ -372,7 +372,7 @@
 }
 .tm-party .sets .keep {
   height: 1.8em;
-  font-size: 0.8em;
+  font-size: max(11px, 0.8em);
   color: var(--dim);
 }
 .tm-party .slot {
@@ -418,7 +418,7 @@
 }
 .tm-party .worn small {
   display: block;
-  font-size: 0.85em;
+  font-size: max(11px, 0.85em);
   color: var(--dim);
 }
 .tm-party .worn b {
@@ -511,7 +511,7 @@
 }
 .tm-party .path small {
   display: block;
-  font-size: 0.86em;
+  font-size: max(11px, 0.86em);
   color: var(--dim);
 }
 .tm-party .path .open > * {
@@ -541,7 +541,7 @@
   color: var(--kz-theme-hi);
 }
 .tm-party aside h3 small {
-  font: 600 0.6em var(--kz-font);
+  font: 600 max(11px, 0.6em) var(--kz-font);
   color: var(--dim);
 }
 .tm-party aside ul {
@@ -578,14 +578,14 @@
 }
 .tm-party aside li em {
   display: block;
-  font-size: 0.86em;
+  font-size: max(11px, 0.86em);
   color: var(--dim);
 }
 .tm-party aside li em::first-letter {
   text-transform: uppercase;
 }
 .tm-party aside li small {
-  font-size: 0.92em;
+  font-size: max(11px, 0.92em);
 }
 .tm-party aside .kz-b {
   min-width: 6em;
@@ -690,7 +690,7 @@
 }
 .tm-shop .fire p {
   margin-top: 0.6em;
-  font-size: 0.92em;
+  font-size: max(11px, 0.92em);
   color: var(--dim);
 }
 .tm-shop .stall {
@@ -782,7 +782,7 @@
 }
 .tm-shop .flasks .pips small {
   flex: 1 0 100%;
-  font-size: 0.86em;
+  font-size: max(11px, 0.86em);
   color: var(--dim);
 }
 .tm-shop .flasks .kz-b {
@@ -791,7 +791,7 @@
 .tm-shop .why {
   min-height: 1.4em;
   margin-top: 0.3em;
-  font-size: 0.86em;
+  font-size: max(11px, 0.86em);
   color: #ffcf9f;
 }
 .tm-shop .goods {
@@ -833,7 +833,7 @@
 }
 .tm-shop .goods li em {
   display: block;
-  font-size: 0.87em;
+  font-size: max(11px, 0.87em);
   color: var(--dim);
 }
 .tm-shop .goods li em::first-letter {

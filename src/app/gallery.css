@@ -39,7 +39,7 @@
 }
 .fg-eyebrow {
   margin: 0;
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(10 * var(--u)), 13px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(10 * var(--u)), 13px));
   letter-spacing: 0.42em;
   text-transform: uppercase;
   font-weight: 700;
@@ -56,7 +56,7 @@
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
 }
 .fg-drive {
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(10.5 * var(--u)), 13px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(10.5 * var(--u)), 13px));
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #9aa6ba;
@@ -281,7 +281,7 @@
   place-items: center;
   width: clamp(18px, calc(22 * var(--u)), 28px);
   height: clamp(18px, calc(22 * var(--u)), 28px);
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(12 * var(--u)), 15px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(12 * var(--u)), 15px));
   font-weight: 800;
   color: #d9deea;
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -305,7 +305,7 @@
   margin-left: auto;
   flex: none;
   font-style: normal;
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(9 * var(--u)), 11px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(9 * var(--u)), 11px));
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--e2);
@@ -318,14 +318,14 @@
   row-gap: 2px;
 }
 .fg-cost {
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(10 * var(--u)), 13px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(10 * var(--u)), 13px));
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--e2);
 }
 .fg-line {
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(11 * var(--u)), 14px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(11 * var(--u)), 14px));
   color: #b8c0cf;
 }
 .fg-moves {
@@ -338,7 +338,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(11.5 * var(--u)), 15px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(11.5 * var(--u)), 15px));
   line-height: 1.2;
   color: #e4e8f0;
 }
@@ -347,7 +347,7 @@
   min-width: clamp(16px, calc(19 * var(--u)), 24px);
   padding: 1px 4px;
   font: inherit;
-  font-size: 0.78em;
+  font-size: max(11px, 0.78em);
   font-weight: 800;
   text-align: center;
   color: #cfd5e2;
@@ -372,7 +372,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: clamp(10px, calc(18 * var(--u)), 28px);
-  font-size: calc(var(--kz-tx, 1) * clamp(10px, calc(10 * var(--u)), 13px));
+  font-size: calc(var(--kz-tx, 1) * clamp(11px, calc(10 * var(--u)), 13px));
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 700;

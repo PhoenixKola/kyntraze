@@ -217,7 +217,7 @@
   width: 20cqw;
   min-width: 15px;
   aspect-ratio: 1;
-  font-size: calc(var(--kz-tx, 1) * max(10px, 13.5cqw));
+  font-size: calc(var(--kz-tx, 1) * max(11px, 13.5cqw));
   font-weight: 900;
   line-height: 1;
   color: #fff;

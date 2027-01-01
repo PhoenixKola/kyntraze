@@ -40,7 +40,7 @@
   min-width: 0;
 }
 .ody-chap {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u, 1px))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9 * var(--u, 1px))));
   letter-spacing: 0.16em;
   color: var(--gold);
   white-space: nowrap;
@@ -54,7 +54,7 @@
   white-space: nowrap;
 }
 .ody-risk {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u, 1px))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9 * var(--u, 1px))));
   padding: 1px 6px;
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.08);
@@ -152,7 +152,7 @@
 }
 .ody-mod {
   font-style: normal;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(9 * var(--u, 1px))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(9 * var(--u, 1px))));
   color: #fff2c4;
   border: 1px solid rgba(255, 233, 160, 0.5);
   border-radius: 99px;
@@ -207,7 +207,7 @@
   margin: 0;
   color: var(--gold);
   letter-spacing: 0.2em;
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--u, 1px))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--u, 1px))));
 }
 .ody-card header {
   display: flex;

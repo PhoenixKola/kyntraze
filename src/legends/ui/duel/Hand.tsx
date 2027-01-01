@@ -69,6 +69,11 @@ export function Hand({
               }
               onPointerDown={take('card', c.iid)}
               onClick={() => pickCard(c.iid)}
+              data-hold
+              onContextMenu={e => {
+                e.preventDefault();
+                duel.setLook({ id: c.card });
+              }}
               onMouseEnter={read}
               onMouseLeave={() => setInspect(null)}
               onFocus={read}

@@ -248,7 +248,7 @@
   color: var(--r);
 }
 .tm-plate .pay small {
-  font-size: 0.86em;
+  font-size: max(11px, 0.86em);
   color: var(--dim);
 }
 .tm-plate .more {

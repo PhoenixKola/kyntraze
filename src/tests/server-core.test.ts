@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { connect, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { startServer } from '../server';
 import { createGuessLock, originRule } from '../server/lobby';
 import { Store } from '../server/store';
@@ -82,6 +82,7 @@ describe('a closed socket is finished', () => {
     );
     await sleep(60);
     sock.write(Buffer.concat([frame('hi'), frame('bye'), frame('after')]));
+    await vi.waitFor(() => expect(got).toContain('bye'));
     await sleep(60);
     sock.write(frame('later'));
     for (let i = 0; i < 40; i++) sock.write(Buffer.alloc(65536, 1));

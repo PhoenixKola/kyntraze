@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   gap: calc(6 * var(--hu));
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(10 * var(--hu))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(10 * var(--hu))));
   letter-spacing: 0.16em;
   color: #ffd98a;
   text-transform: uppercase;
@@ -48,7 +48,7 @@
   color: #d7e9ec;
 }
 .hud-quest .q-name {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--hu))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--hu))));
   letter-spacing: 0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -74,7 +74,7 @@
   box-shadow: 0 0 6px rgba(255, 190, 110, 0.6);
 }
 .hud-quest b {
-  font-size: calc(var(--kz-tx, 1) * max(10px, calc(12 * var(--hu))));
+  font-size: calc(var(--kz-tx, 1) * max(11px, calc(12 * var(--hu))));
   color: #e9f6f7;
   min-width: 2.2em;
   text-align: right;

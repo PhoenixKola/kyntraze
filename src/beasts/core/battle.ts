@@ -581,7 +581,7 @@ function doAction(c: Ctx, side: SideId, i: number, cmd: Command) {
       sd.switched = true;
       c.ev({ k: 'switch', side, slot, from: i, to: cmd.to });
       enter(c, side, cmd.to);
-      sd.fighters[cmd.to].arrived = true;
+      sd.fighters[cmd.to].fought = sd.fighters[cmd.to].arrived = true;
       return;
     }
     case 'item':
@@ -815,7 +815,10 @@ function endTurn(c: Ctx) {
 export function newBattle(a: SideSetup, b: SideSetup, rules: Rules, seed: number): BattleState {
   const s = clone(setUp(a, b, rules, seed)),
     c = new Ctx(s);
-  for (const [sd, i] of field(s)) runPerks(c, sd, i, p => p.enter);
+  for (const [sd, i] of field(s)) {
+    s.sides[sd].fighters[i].fought = true;
+    runPerks(c, sd, i, p => p.enter);
+  }
   s.evSeq = 0;
   return s;
 }
@@ -828,6 +831,7 @@ export function replaceFainted(prev: BattleState, side: SideId, idx: number): { 
     slot = s.need[side][0];
   if (s.phase !== 'replace' || slot === undefined || !g || g.fainted || sd.active.includes(idx)) return { state: s, events: [] };
   sd.active[slot] = idx;
+  g.fought = true;
   s.need[side] = s.need[side].slice(1);
   c.ev({ k: 'send', side, slot, idx });
   enter(c, side, idx);
